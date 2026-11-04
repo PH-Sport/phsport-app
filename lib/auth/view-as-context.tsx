@@ -3,7 +3,9 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { AuthContext, useAuth, type Profile } from '@/lib/auth/auth-context';
 import type { Designer } from '@/lib/hooks/use-designers';
-import { deriveAccess, viewModeFor, type ProfileRole, type ViewMode } from '@/lib/utils/access';
+import { createClient } from '@/lib/supabase/client';
+import { clearSwrCache } from '@/lib/swr/persistent-cache';
+import { deriveAccess, homeFor, viewModeFor, type ProfileRole, type ViewMode } from '@/lib/utils/access';
 
 const STORAGE_KEY = 'phsport:view-as';
 
@@ -24,6 +26,10 @@ interface ViewAsContextValue {
   simulatedDesignerName: string | null;
   enterDesignerView: (designer: Designer) => void;
   exitToManager: () => void;
+  /** Rol con el que trabaja la cuenta dev (apartado Debug). Nulo: acceso total. */
+  testRole: ProfileRole | null;
+  /** Lo guarda en la base y recarga la app en la entrada de ese rol. */
+  chooseTestRole: (role: ProfileRole | null) => Promise<void>;
   /** Identidad REAL (para el menú de cuenta y la píldora). */
   realName: string | null;
   /** Nombre corto real (display_name) para el día a día. */
@@ -41,6 +47,8 @@ const ViewAsContext = createContext<ViewAsContextValue>({
   simulatedDesignerName: null,
   enterDesignerView: () => {},
   exitToManager: () => {},
+  testRole: null,
+  chooseTestRole: async () => {},
   realName: null,
   realDisplayName: null,
   realEmail: null,
@@ -95,8 +103,26 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
     setState(REAL);
   }, []);
 
-  // Solo dev puede simular; en cualquier otro caso, identidad real.
-  const simulating = isDev && state.mode === 'designer' && !!state.designerId;
+  const testRole = isDev ? (realProfile?.dev_role ?? null) : null;
+
+  const chooseTestRole = useCallback(
+    async (role: ProfileRole | null) => {
+      const { error } = await createClient().rpc('set_dev_role', { p_role_id: role?.id ?? null });
+      if (error) throw error;
+      // Recarga entera: lo guardado en caché es de la cara anterior, y la persona que
+      // se estuviera viendo no tiene sentido con otro rol.
+      window.localStorage.removeItem(STORAGE_KEY);
+      clearSwrCache();
+      window.location.href = homeFor(
+        viewModeFor({ kind: 'AGENCIA', is_dev: true, roles: realProfile?.roles ?? [], dev_role: role })
+      );
+    },
+    [realProfile?.roles]
+  );
+
+  // Solo dev puede simular; en cualquier otro caso, identidad real. Tampoco probando
+  // un rol: la base le negaría los datos de esa persona y parecería un fallo.
+  const simulating = isDev && !testRole && state.mode === 'designer' && !!state.designerId;
 
   // Identidad EFECTIVA inyectada en el AuthContext para todos los consumidores.
   // Es un disfraz de solo frontend: servidor y RLS siguen viendo la cuenta real.
@@ -129,6 +155,8 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
       simulatedDesignerName: simulating ? state.designerName : null,
       enterDesignerView,
       exitToManager,
+      testRole,
+      chooseTestRole,
       realName: realProfile?.full_name ?? null,
       realDisplayName: realProfile?.display_name ?? null,
       realEmail: realUser?.email ?? null,
@@ -136,7 +164,7 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
       realViewMode: viewModeFor(realProfile),
       realAvatarUrl: realProfile?.avatar_url ?? null,
     }),
-    [isDev, simulating, state.designerId, state.designerName, enterDesignerView, exitToManager, realProfile, realUser?.email]
+    [isDev, simulating, state.designerId, state.designerName, enterDesignerView, exitToManager, testRole, chooseTestRole, realProfile, realUser?.email]
   );
 
   return (

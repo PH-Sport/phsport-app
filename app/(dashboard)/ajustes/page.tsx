@@ -13,6 +13,8 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
 import { showsCreative } from '@/lib/utils/navigation';
+import { useViewAs } from '@/lib/auth/view-as-context';
+import { DebugSection } from '@/components/features/account/debug-section';
 import { AccountTab } from '@/components/features/account/account-tab';
 import { NotificationsTab } from '@/components/features/account/notifications-tab';
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
@@ -29,6 +31,9 @@ const rise = {
 
 function SettingsContent() {
   const { user, profile, access } = useAuth();
+  // La identidad real, no la efectiva: si se está viendo la app como otra persona,
+  // tiene que seguir aquí la salida.
+  const { isDev } = useViewAs();
   // La pestaña Miembros la ve quien invita o reparte roles en algún departamento.
   const canMembers = canSeeMembers(access);
   const showsDesign = showsCreative(access);
@@ -147,6 +152,9 @@ function SettingsContent() {
               )}
             </Button>
           </div>
+
+          {/* Después de «Guardar»: esto se aplica al elegir, no al guardar. */}
+          {isDev && <DebugSection />}
         </motion.div>
       ) : (
         <MembersPanel />

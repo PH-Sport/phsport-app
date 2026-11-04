@@ -1,6 +1,7 @@
 'use client';
 
-import { Eye } from 'lucide-react';
+import { Eye, FlaskConical } from 'lucide-react';
+import { toast } from 'sonner';
 import { Hint } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
@@ -15,13 +16,36 @@ import { useViewAs } from '@/lib/auth/view-as-context';
  *
  * Lo que sí se queda es esto: estar viendo la app como otra persona es un estado
  * anómalo y temporal, fácil de olvidar, y su aviso tiene que estar a la vista
- * mientras dure.
+ * mientras dure. Lo mismo trabajar con un rol de prueba, y más: se guarda en la
+ * cuenta y también vale en la app de producción.
  */
 export function ViewAsPill() {
   const { status, profile } = useAuth();
-  const { simulating, simulatedDesignerName, exitToManager } = useViewAs();
+  const { simulating, simulatedDesignerName, exitToManager, testRole, chooseTestRole } = useViewAs();
 
-  if (status !== 'AUTHENTICATED' || !profile || !simulating) return null;
+  if (status !== 'AUTHENTICATED' || !profile) return null;
+
+  if (testRole) {
+    return (
+      <Hint label="Volver a Acceso total" side="bottom">
+        <button
+          type="button"
+          data-test-role-pill
+          onClick={() => {
+            chooseTestRole(null).catch(() => toast.error('No se pudo volver a Acceso total'));
+          }}
+          aria-label={`Trabajando con el rol ${testRole.name} — volver a Acceso total`}
+          className="flex items-center gap-1.5 rounded-full bg-status-warning/15 px-2.5 py-1 text-[11px] font-semibold text-status-warning transition-opacity hover:opacity-80 md:text-[10px]"
+        >
+          <FlaskConical className="h-3 w-3" />
+          <span className="hidden sm:inline">Rol de prueba · </span>
+          {testRole.name}
+        </button>
+      </Hint>
+    );
+  }
+
+  if (!simulating) return null;
 
   return (
     <Hint label="Volver a Mánager" side="bottom">

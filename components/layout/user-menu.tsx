@@ -13,34 +13,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Collapse } from '@/components/ui/collapse';
 import { RowSeparator } from '@/components/ui/row';
-import {
-  Check,
-  ChevronDown,
-  Crown,
-  Eye,
-  HelpCircle,
-  LogOut,
-  Settings,
-  UserCog,
-  Users,
-} from 'lucide-react';
+import { HelpCircle, LogOut, Settings, Users } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SPRINGS } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { useDesigners } from '@/lib/hooks/use-designers';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
-import { ViewAsMenuSection } from './view-as-menu-section';
 import { cn } from '@/lib/utils';
 
 export function UserMenu() {
   const router = useRouter();
   // status/logout/access (efectivo) de useAuth; identidad REAL de useViewAs.
   const { status, logout, access } = useAuth();
-  const { isDev, realName, realDisplayName, realEmail, realProfile, realViewMode, realAvatarUrl } =
+  const { realName, realDisplayName, realEmail, realProfile, realViewMode, realAvatarUrl } =
     useViewAs();
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -185,7 +172,6 @@ export function UserMenu() {
               {/* En móvil no hay barra lateral, así que esta es la única
                   puerta a la ayuda: por eso está aquí y no solo allí. */}
               <SheetRow icon={HelpCircle} label="Ayuda" onClick={() => go('/ayuda')} />
-              {isDev && <ViewAsSheetSection />}
             </ul>
 
             <div className="border-t border-border py-1">
@@ -269,8 +255,6 @@ export function UserMenu() {
                     <span>Ayuda</span>
                   </DropdownMenuItem>
 
-                  {isDev && <ViewAsMenuSection />}
-
                   <DropdownMenuSeparator className="bg-border" />
                   <DropdownMenuItem
                     onClick={() => setLogoutDialogOpen(true)}
@@ -326,66 +310,5 @@ function SheetRow({
         {trailing}
       </button>
     </li>
-  );
-}
-
-/**
- * «Ver como» en la hoja móvil: lo mismo que ViewAsMenuSection, pero con
- * filas de hoja en vez de items de desplegable (que solo funcionan dentro
- * de un DropdownMenu). Plegado con la extensión suave de la app.
- */
-function ViewAsSheetSection() {
-  const {
-    simulating,
-    simulatedDesignerId,
-    simulatedDesignerName,
-    enterDesignerView,
-    exitToManager,
-  } = useViewAs();
-  const { designers } = useDesigners();
-  const [open, setOpen] = useState(false);
-  const activeLabel = simulating ? simulatedDesignerName : 'Mánager';
-
-  return (
-    <>
-      <RowSeparator inset={52} />
-      <SheetRow
-        icon={Eye}
-        label={`Ver como · ${activeLabel ?? ''}`}
-        onClick={() => setOpen((v) => !v)}
-        trailing={
-          <motion.span
-            initial={false}
-            animate={{ rotate: open ? 0 : -90 }}
-            transition={SPRINGS.snappy}
-          >
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-          </motion.span>
-        }
-      />
-      <Collapse open={open}>
-        <ul className="bg-muted/30 py-1">
-          <SheetRow
-            icon={Crown}
-            label="Mánager"
-            onClick={exitToManager}
-            trailing={!simulating ? <Check className="h-4 w-4 text-primary" /> : undefined}
-          />
-          {designers.map((d) => (
-            <SheetRow
-              key={d.id}
-              icon={UserCog}
-              label={d.displayName}
-              onClick={() => enterDesignerView(d)}
-              trailing={
-                simulating && simulatedDesignerId === d.id ? (
-                  <Check className="h-4 w-4 text-role-designer" />
-                ) : undefined
-              }
-            />
-          ))}
-        </ul>
-      </Collapse>
-    </>
   );
 }

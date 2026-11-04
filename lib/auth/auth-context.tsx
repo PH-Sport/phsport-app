@@ -155,6 +155,7 @@ export function AuthProvider({
           JSON.stringify(prev.profile?.roles) === JSON.stringify(profile.roles) &&
           prev.profile?.avatar_url === profile.avatar_url &&
           prev.profile?.is_dev === profile.is_dev &&
+          JSON.stringify(prev.profile?.dev_role) === JSON.stringify(profile.dev_role) &&
           prev.profile?.accent_color === profile.accent_color;
 
         // If nothing changed, return previous state to avoid re-render

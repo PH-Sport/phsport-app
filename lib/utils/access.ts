@@ -51,6 +51,8 @@ export interface ProfileWithRoles {
   roles: ProfileRole[];
   avatar_url?: string | null;
   is_dev?: boolean;
+  /** Rol con el que trabaja una cuenta con `is_dev` (apartado Debug). Sin la marca no cuenta. */
+  dev_role?: ProfileRole | null;
   accent_color?: string | null;
 }
 
@@ -61,7 +63,9 @@ export interface ProfileWithRoles {
  */
 export const PROFILE_ROLES_EMBED =
   'profile_roles!profile_roles_profile_id_fkey(role:roles(id, name, department, role_permissions(permission)))';
-export const PROFILE_WITH_ROLES_SELECT = `*, ${PROFILE_ROLES_EMBED}`;
+const DEV_ROLE_EMBED =
+  'dev_role:roles!profiles_dev_role_id_fkey(id, name, department, role_permissions(permission))';
+export const PROFILE_WITH_ROLES_SELECT = `*, ${PROFILE_ROLES_EMBED}, ${DEV_ROLE_EMBED}`;
 
 export interface RawRole {
   id: string;
@@ -72,6 +76,7 @@ export interface RawRole {
 /** Forma anidada que devuelve PostgREST con PROFILE_ROLES_EMBED. */
 export interface RawProfileRoles {
   profile_roles?: { role: RawRole | null }[] | null;
+  dev_role?: RawRole | null;
 }
 
 function isPermission(x: string): x is Permission {
@@ -81,6 +86,16 @@ function isDepartment(x: string): x is Department {
   return (DEPARTMENTS as readonly string[]).includes(x);
 }
 
+function toRole(r: RawRole | null | undefined): ProfileRole | null {
+  if (!r || !isDepartment(r.department)) return null;
+  return {
+    id: r.id,
+    name: r.name,
+    department: r.department,
+    permissions: (r.role_permissions ?? []).map((p) => p.permission).filter(isPermission),
+  };
+}
+
 /**
  * Convierte la forma anidada de PostgREST en `roles: ProfileRole[]`.
  * Permisos o departamentos que el código no conoce se descartan en silencio:
@@ -88,20 +103,14 @@ function isDepartment(x: string): x is Department {
  */
 export function normalizeProfile<T extends RawProfileRoles>(
   raw: T
-): Omit<T, 'profile_roles'> & { roles: ProfileRole[] } {
-  const { profile_roles, ...rest } = raw;
+): Omit<T, 'profile_roles' | 'dev_role'> & { roles: ProfileRole[]; dev_role: ProfileRole | null } {
+  const { profile_roles, dev_role, ...rest } = raw;
   const roles: ProfileRole[] = [];
   for (const row of profile_roles ?? []) {
-    const r = row?.role;
-    if (!r || !isDepartment(r.department)) continue;
-    roles.push({
-      id: r.id,
-      name: r.name,
-      department: r.department,
-      permissions: (r.role_permissions ?? []).map((p) => p.permission).filter(isPermission),
-    });
+    const role = toRole(row?.role);
+    if (role) roles.push(role);
   }
-  return { ...rest, roles };
+  return { ...rest, roles, dev_role: toRole(dev_role) };
 }
 
 /**
@@ -135,29 +144,36 @@ const NO_ACCESS: Access = {
  * del estado): todos los departamentos y todos los poderes. Todos menos
  * `recibir_asignaciones`, que no es un poder sino «ser diseñador»: con él la
  * cuenta tomaría la cara de diseñador y entraría en /mi-semana. La base hace lo
- * mismo con `is_dev` en `has_permission` e `in_department` (migración 053);
- * si esto cambia, cambia allí también.
+ * mismo con `is_dev` en `has_permission` e `in_department` (migraciones 053 y
+ * 054); si esto cambia, cambia allí también.
  */
 const DEV_PERMISSIONS: readonly Permission[] = PERMISSIONS.filter((p) => p !== 'recibir_asignaciones');
 
 /**
  * Une los permisos de todos los roles, más los de la marca de desarrollador,
  * que suma y nunca quita. Un JUGADOR no obtiene nada, tenga la marca o no.
+ *
+ * Si la cuenta con la marca está probando un rol (apartado Debug), cuenta ese rol
+ * y nada más, igual que en la base. Con una diferencia a propósito: aquí
+ * `recibir_asignaciones` sí vale, porque es lo que da la cara de diseñador. En la
+ * base no, para que la cuenta nunca sirva de destino de una asignación.
  */
 export function deriveAccess(
-  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev'> | null | undefined
+  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined
 ): Access {
   if (!profile) return NO_ACCESS;
   if (profile.kind !== 'AGENCIA') {
     return { ...NO_ACCESS, kind: profile.kind, roleNames: profile.roles.map((r) => r.name) };
   }
+  const testRole = profile.is_dev ? profile.dev_role : null;
+  const activeRoles = testRole ? [testRole] : profile.roles;
   const permissions = new Set<Permission>();
   const departments = new Set<Department>();
-  for (const role of profile.roles) {
+  for (const role of activeRoles) {
     departments.add(role.department);
     for (const p of role.permissions) permissions.add(p);
   }
-  if (profile.is_dev) {
+  if (profile.is_dev && !testRole) {
     for (const d of DEPARTMENTS) departments.add(d);
     for (const p of DEV_PERMISSIONS) permissions.add(p);
   }
@@ -165,7 +181,7 @@ export function deriveAccess(
     kind: profile.kind,
     permissions,
     departments,
-    roleNames: profile.roles.map((r) => r.name),
+    roleNames: activeRoles.map((r) => r.name),
     can: (p) => permissions.has(p),
     inDepartment: (d) => departments.has(d),
   };
@@ -179,7 +195,7 @@ export function deriveAccess(
 export type ViewMode = 'manager' | 'designer' | 'agent';
 
 export function viewModeFor(
-  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev'> | null | undefined
+  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined
 ): ViewMode {
   if (!profile) return 'designer';
   // Una cuenta JUGADOR (ya no nacen: Jugadores salió de la app, migración 052)

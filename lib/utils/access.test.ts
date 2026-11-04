@@ -334,3 +334,82 @@ describe('la cuenta de desarrollador', () => {
     expect(a.can('gestionar_agentes')).toBe(false);
   });
 });
+
+// El apartado Debug (migración 054): la cuenta elige con qué rol trabaja y, mientras
+// tanto, cuenta ese rol y nada más, ni los suyos ni el acceso total.
+describe('la cuenta de desarrollador probando un rol', () => {
+  const directorConBaja = {
+    ...director,
+    permissions: [...director.permissions, 'dar_de_baja_jugadores'] as const,
+  };
+  const probando = (dev_role: ProfileWithRoles['dev_role']) => ({
+    ...base,
+    is_dev: true,
+    roles: [gestor],
+    dev_role,
+  });
+
+  it('como Agente solo hay Agentes: ni sus roles reales ni el acceso total', () => {
+    const a = deriveAccess(probando(agente));
+    expect(a.inDepartment('agentes')).toBe(true);
+    expect(a.inDepartment('creativo')).toBe(false);
+    expect(a.can('gestionar_roles')).toBe(false);
+    expect(a.can('dar_de_baja_jugadores')).toBe(false);
+    expect(viewModeFor(probando(agente))).toBe('agent');
+  });
+
+  it('como Director puede dar de baja', () => {
+    expect(deriveAccess(probando(directorConBaja)).can('dar_de_baja_jugadores')).toBe(true);
+  });
+
+  it('como Diseñador tiene la cara de diseñador', () => {
+    expect(deriveAccess(probando(disenador)).can('recibir_asignaciones')).toBe(true);
+    expect(viewModeFor(probando(disenador))).toBe('designer');
+  });
+
+  it('como Gestor creativo no ve Agentes', () => {
+    const a = deriveAccess(probando(gestor));
+    expect(a.inDepartment('agentes')).toBe(false);
+    expect(viewModeFor(probando(gestor))).toBe('manager');
+  });
+
+  it('sin rol de prueba vuelve al acceso total', () => {
+    const a = deriveAccess(probando(null));
+    expect(a.inDepartment('agentes')).toBe(true);
+    expect(a.can('gestionar_agentes')).toBe(true);
+  });
+
+  it('sin la marca, el rol de prueba no vale', () => {
+    const a = deriveAccess({ ...base, is_dev: false, roles: [disenador], dev_role: directorConBaja });
+    expect(a.inDepartment('agentes')).toBe(false);
+    expect(a.can('dar_de_baja_jugadores')).toBe(false);
+    expect(a.can('recibir_asignaciones')).toBe(true);
+  });
+
+  it('un futbolista no obtiene nada', () => {
+    const a = deriveAccess({ ...base, kind: 'JUGADOR', is_dev: true, roles: [], dev_role: director });
+    expect(a.inDepartment('agentes')).toBe(false);
+    expect(a.can('gestionar_agentes')).toBe(false);
+  });
+
+  it('normalizeProfile traduce el rol de prueba y descarta lo que no conoce', () => {
+    const raw = (department: string) => ({
+      ...base,
+      profile_roles: [],
+      dev_role: {
+        id: 'r4',
+        name: 'Director',
+        department,
+        role_permissions: [{ permission: 'gestionar_agentes' }, { permission: 'volar' }],
+      },
+    });
+    expect(normalizeProfile(raw('agentes')).dev_role).toEqual({
+      id: 'r4',
+      name: 'Director',
+      department: 'agentes',
+      permissions: ['gestionar_agentes'],
+    });
+    expect(normalizeProfile(raw('marketing')).dev_role).toBeNull();
+    expect(normalizeProfile({ ...base, profile_roles: [] }).dev_role).toBeNull();
+  });
+});

@@ -47,6 +47,20 @@ describe('canEnterRoute', () => {
   });
 });
 
+describe('la cuenta de desarrollador probando un rol', () => {
+  const probando = (department: 'creativo' | 'agentes') =>
+    deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [role('creativo')], dev_role: role(department) });
+
+  it('como Agente solo ve el campograma y no entra en creativo', () => {
+    expect(navKeysFor(probando('agentes'))).toEqual(['campograma']);
+    expect(canEnterRoute('/disenos', probando('agentes'))).toBe(false);
+  });
+  it('como creativo no ve el campograma', () => {
+    expect(navKeysFor(probando('creativo'))).toEqual(['inicio', 'semana', 'disenos']);
+    expect(canEnterRoute('/campograma', probando('creativo'))).toBe(false);
+  });
+});
+
 describe('showsCreative', () => {
   it('quien solo es de Agentes no ve lo de creativo, y la cuenta de desarrollador sí', () => {
     expect(showsCreative(accessWith(role('agentes')))).toBe(false);

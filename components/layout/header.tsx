@@ -81,7 +81,8 @@ export function Header() {
 
         <div className="flex shrink-0 items-center gap-2">
           {/* El rol ya no se anuncia aquí: no cambia, y vive en el menú de perfil
-              junto al nombre y el correo. Solo queda el aviso de «Ver como». */}
+              junto al nombre y el correo. Solo queda el aviso de ver como otra
+              persona o de trabajar con un rol de prueba. */}
           <ViewAsPill />
           {/* El tema vive ahora en el menú de perfil, no en la primera vista. */}
           <NotificationsDropdown />

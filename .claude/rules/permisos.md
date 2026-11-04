@@ -33,6 +33,13 @@ uno, cambia el otro. La marca solo se pone desde el panel de Supabase; no abras
 nunca una vía para escribirla desde el cliente (columna, función, ruta o una
 política de INSERT en `profiles`, que hoy no tiene), porque es la llave de todo.
 
+**Esa cuenta puede estar probando un rol** (`profiles.dev_role_id`, migración 054,
+apartado Debug de Ajustes): mientras tanto cuenta ese rol y nada más, ni sus roles
+reales ni el acceso total, en la base y en la app. Por eso una política o una función
+nueva no debe leer `profile_roles` para preguntar por quien llama: tiene que pasar por
+`has_permission` o `in_department`, o la prueba dejará de valer. Para recorrer personas,
+sí se leen los roles reales: la cuenta no debe aparecer en listas ajenas.
+
 **La cartera de Agentes** (`portfolio_*`, migración 051): verla, dar de alta y
 editar es de todo el departamento (`in_department(…, 'agentes')`); dar de baja
 y recuperar es `dar_de_baja_jugadores`, de Director. Esa diferencia la guarda un

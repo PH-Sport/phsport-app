@@ -23,11 +23,11 @@
 -- `has_permission`, y la cuenta valdría de destino. La cara de diseñador la da la
 -- app (`deriveAccess`), y ninguna política pide ese permiso.
 --
--- `main` no lee esta columna y no llama a estas funciones. Pero sí pasa por las
--- políticas: si la cuenta se deja puesto un rol de otro departamento, en la app de
--- producción verá vacío lo que ese rol no vea, hasta que vuelva a Acceso total desde
--- staging. Solo le pasa a esa cuenta, y deja de pasar cuando este código llegue a
--- `main`, porque allí también tendrá el aviso y la salida.
+-- `main` no lee esta columna. Pero sí pasa por las políticas y por
+-- `portfolio_names()`: si la cuenta se deja puesto un rol de otro departamento, en
+-- la app de producción verá vacío lo que ese rol no vea, hasta que vuelva a Acceso
+-- total desde staging. Solo le pasa a esa cuenta, y deja de pasar cuando este código
+-- llegue a `main`, porque allí también tendrá el aviso y la salida.
 --
 -- Para revertirlo: volver a crear `has_permission` e `in_department` como en la 053,
 -- `drop function public.set_dev_role(uuid)` y

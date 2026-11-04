@@ -36,15 +36,15 @@ export function UserMenu() {
   const isMobile = useIsMobile();
   // Altura medida en píxeles (subpíxel exacto) para el despliegue del menú.
   // Animar height a un número — en vez de 'auto' — evita el swap final de framer
-  // (el "microcorte"). El ResizeObserver la mantiene al día, así el "Ver como"
-  // interno también empuja la altura sin recortarse.
+  // (el "microcorte"). El ResizeObserver la mantiene al día si el contenido cambia
+  // de alto.
   const roRef = useRef<ResizeObserver | null>(null);
   const [menuHeight, setMenuHeight] = useState(0);
 
   // Callback ref: mide la altura real en píxeles (subpíxel exacto) en cuanto el
   // contenido monta en el portal, y la mantiene al día con ResizeObserver.
   // Animar height a ese número — en vez de 'auto' — evita el swap final de framer
-  // (el "microcorte"); el RO deja crecer el "Ver como" interno sin recortarse.
+  // (el "microcorte"); el RO deja crecer el contenido sin recortarse.
   const measureRef = useCallback((node: HTMLDivElement | null) => {
     roRef.current?.disconnect();
     if (!node) return;

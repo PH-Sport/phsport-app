@@ -1,6 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-11-04 (tarde): el campograma ya se consulta en la app
+> **Actualizado:** 2026-11-04 (noche): la cuenta de desarrollador ya elige con
+> qué rol trabaja, en el apartado Debug de Ajustes (§5 de noviembre), con la
+> migración 054 aplicada. Antes, 2026-11-04 (tarde): el campograma ya se consulta en la app
 > (fase 3, §4 de noviembre). Sigue la fase 4, editar (pendiente 13). Antes, ese
 > mismo día: la cuenta de desarrollador ya es admin absoluto (§3 de noviembre),
 > con la migración 053 aplicada. Antes, el 2026-11-02 (noche): Mario cambia el orden: antes de
@@ -1221,6 +1223,68 @@ Playwright no es Safari de iOS: lo que se prueba es que el foco llega dentro del
 toque), y lo que ve un agente en Ajustes, porque no hay sesión de agente en las pruebas: lo mira Mario con
 la cuenta de prueba, en staging.
 
+### 5. El apartado Debug: la cuenta de desarrollador elige con qué rol trabaja (2026-11-04)
+
+Es el comienzo del perfil debug (pendiente 6). Al final de Ajustes → General, un
+apartado que solo ve la cuenta con la marca `is_dev`, como las opciones de
+desarrollador de un teléfono. Se elige con qué rol trabajar (Acceso total o
+cualquiera de la base) y **la base trata a la cuenta de verdad como ese rol**, sin
+crear cuentas. Sustituye a «Ver como» en el menú de la cuenta. Plan:
+`docs/superpowers/plans/2026-11-04-apartado-debug.md`. La regla, en
+`.claude/rules/permisos.md`.
+
+**Por qué así y no ampliando «Ver como».** «Ver como» es un disfraz de pantalla: la
+base sigue viendo la cuenta real y no prueba ningún permiso. Se propuso añadirle
+«Agentes» y Mario lo paró: era otro parche.
+
+**Cómo funciona.** La migración 054 añade `profiles.dev_role_id`, que solo se escribe
+con `set_dev_role`, y que `has_permission` e `in_department` obedecen si la cuenta
+tiene la marca. Mientras tanto los roles reales dejan de sumar; `profile_roles` no se
+toca. `deriveAccess` hace lo mismo en la app, y la cara, el menú y la puerta de cada
+pantalla siguen solos. Elegir rol limpia la caché y recarga en la entrada de ese rol.
+
+**Con lo que hay que convivir:**
+
+- **El rol se guarda en la cuenta, no en el dispositivo.** Si se deja puesto, en
+  producción la cuenta ve solo lo de ese rol hasta volver a Acceso total desde
+  staging. Solo le pasa a esa cuenta, y deja de pasar cuando este código llegue a
+  `main`.
+- **`PROFILE_WITH_ROLES_SELECT` pide la columna:** sin la 054 no carga ningún perfil
+  de `preview`. Ya está aplicada; cuenta si alguna vez se revierte.
+- **`recibir_asignaciones` nunca vale en la base para esta cuenta,** tampoco como
+  Diseñador, para que no sirva de destino de una asignación. En la app sí, porque da
+  la cara de diseñador. Es la única diferencia a propósito entre las dos.
+- **Un rol no es una persona.** Como Diseñador se ve la semana propia, vacía. Para ver
+  la de alguien, el apartado mantiene «Ver la app como una persona», que sigue siendo
+  solo visual y solo funciona con Acceso total.
+
+**Lo que sacó la revisión.** Viendo como otra persona, guardar en Ajustes escribía de
+verdad en el perfil de esa persona: el `user.id` es el suyo y la base lo deja pasar,
+por `gestionar_roles`. Ya pasaba antes, pero el selector ha venido a esa misma página.
+Ahora, mientras dure, en Ajustes solo queda el apartado Debug.
+
+**Un rodeo.** La prueba de navegador falló en Safari de escritorio y pareció culpa de
+este cambio. No lo es: la versión anterior se cuelga igual (pendiente 16).
+
+**Comprobado.** Tipos, lint, 257 pruebas y build. Una revisión con contexto limpio
+antes de aplicar, sin hallazgos que lo impidieran. En la base: las ocho cuentas sin la marca dan
+exactamente lo mismo antes y después de la 054 (misma huella), y la que la tiene da
+lo mismo que antes con el rol a nulo. Con sesiones simuladas, en una transacción que
+se deshizo: como Agente ve 165 jugadores y 0 diseños y no puede dar de baja; como
+Director sí, y recupera; como Gestor o Diseñador ve 1492 diseños y 0 jugadores; como
+Diseñador no vale de destino. Vuelve a Acceso total desde cualquiera. Una cuenta sin
+la marca no llama a `set_dev_role` ni escribe la columna, y si se la rellenan desde el
+panel, no le da nada. Con la sesión real de Mario, en Chrome y en WebKit con formato de
+iPhone, cambiando de rol con la interfaz: Agente y Director entran en `/campograma` y
+solo ven eso, sin el «+»; Gestor entra en `/inicio` con tres entradas; Diseñador, en
+`/mi-semana`. La píldora vuelve a Acceso total, el selector también, y al terminar
+ninguna cuenta tiene rol de prueba en la base. Prueba nueva (`e2e/debug.spec.ts`), que
+no cambia de rol para no escribir: en verde.
+
+**Sin comprobar:** en un iPhone de verdad y en Safari de escritorio (pendiente 16). Con
+un rol de prueba, el distintivo del menú y de Ajustes sigue enseñando el rol real: es
+menor y se ha dejado así.
+
 ---
 
 ## Qué queda pendiente
@@ -1361,6 +1425,10 @@ migración con su permiso y revisión con contexto limpio.
   pruebas, una notificación de prueba suena en el móvil de un diseñador de
   verdad. Van detrás de la línea base del pendiente 9.
 
+**2026-11-04: empieza el perfil debug.** Mario pidió que elegir rol no fuera otro
+disfraz: el apartado Debug de Ajustes (§5 de noviembre) hace que la base trate a la
+cuenta como el rol elegido. Las herramientas de prueba irán en ese mismo apartado.
+
 ### 7. Un sistema de ayuda para toda la app — HECHO el 2026-09-08
 
 Estuvo anotado y aparcado desde el 2026-07-02. **Ya no está pendiente:** se
@@ -1448,7 +1516,7 @@ una por MCP con el nombre sin prefijo, que es como están las últimas.
 - **Instalar Xcode** para probar iOS real (18 y 26) sin depender del móvil de
   Mario. No está instalado; se maneja con `xcrun simctl`, no con Playwright.
 
-### 11. Aplicar la 049 tras el merge a `main` (la 045, la 046, la 047, la 048, la 050, la 051, la 052 y la 053 ya están)
+### 11. Aplicar la 049 tras el merge a `main` (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
 
 **La 045 y la 046 se aplicaron el 2026-09-17** por MCP, registradas como
 `politicas_por_permiso` y `jugadores_y_archivos`, con permiso expreso de Mario
@@ -1470,8 +1538,8 @@ también el despliegue de la función de borrar cuentas (`admin-delete-user`),
 cuyo código ya está en el repo. **La 050 de Agentes no esperó al merge:** se
 aplicó el 2026-10-12, antes de integrar su rama en `preview` (§1 de octubre).
 La 052 tampoco: solo quita filas de permisos, que `main` no lee (§2 de
-noviembre). Ni la 053, que solo cambia lo que tiene la cuenta de desarrollador
-(§3 de noviembre).
+noviembre). Ni la 053 y la 054, que solo cambian lo que tiene la cuenta de
+desarrollador (§3 y §5 de noviembre).
 
 **Lo que queda de Jugadores en la base**, para borrar tras el merge si
 Jugadores no vuelve (§2 de noviembre):
@@ -1583,8 +1651,8 @@ El orden, tal como quedó:
    espera a la limpieza tras el merge (pendiente 11). Falta que Mario abra en
    staging un enlace de invitación de personal, sin completar el alta.
 3. **Campograma, fases 3 y 4, junto con el admin absoluto de la cabina**
-   (pendientes 13 y 6). El admin absoluto y la fase 3 están HECHOS el 2026-11-04
-   (§3 y §4 de noviembre); sigue la fase 4. De la fase 6, antes del merge solo se cuadra la cartera; la
+   (pendientes 13 y 6). El admin absoluto, la fase 3 y el apartado Debug están
+   HECHOS el 2026-11-04 (§3, §4 y §5 de noviembre); sigue la fase 4. De la fase 6, antes del merge solo se cuadra la cartera; la
    retirada del campograma suelto va después (pendiente 13.2). Las
    herramientas de prueba de la cabina esperan a Supabase Pro (pendiente 6).
 4. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
@@ -1621,6 +1689,22 @@ perfil, el detalle de un diseño, las confirmaciones y los diálogos de escritor
 Hoy nadie pierde lo que está escribiendo por tocar fuera. Si se arregla para todos,
 crear un diseño a medias se podría cerrar de un toque. Lo sensato es hacerlo solo
 para `mobileSheet`, y lo decide Mario.
+
+### 16. Ajustes se cuelga en WebKit de escritorio
+
+Encontrado el 2026-11-04 al probar el apartado Debug. **Ya pasaba antes:** la versión
+anterior a ese cambio (`308d019`) da lo mismo.
+
+- **Entrada:** abrir `/ajustes` con el motor WebKit de Playwright en formato de
+  escritorio (1440×900).
+- **Esperado:** carga la página.
+- **Real:** deja de responder y no pinta el contenido. Tres de tres. No pasa en
+  `/ayuda`, ni en Chrome, ni en WebKit con formato de iPhone.
+
+**No se ha buscado la causa, ni se sabe si pasa en un Safari de verdad.** Lo primero es
+abrir Ajustes en el Safari del Mac: si carga, es cosa del motor de pruebas y aquí no hay
+nada que arreglar. Mientras tanto, `e2e/debug.spec.ts` está marcado como pendiente en
+ese motor.
 
 ---
 

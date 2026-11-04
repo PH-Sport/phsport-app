@@ -94,7 +94,7 @@ export function DebugSection() {
             <p className="text-sm text-muted-foreground">
               {testRole
                 ? 'Solo con Acceso total.'
-                : 'Solo cambia la pantalla: la base te sigue viendo como eres, así que no prueba permisos.'}
+                : 'Solo cambia la pantalla: la base te sigue viendo como eres, así que no prueba permisos. Mientras dure, en Ajustes solo queda este apartado.'}
             </p>
           </div>
         </div>

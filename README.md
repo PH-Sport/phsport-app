@@ -20,7 +20,8 @@ semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 «Mi semana», con lo pendiente y lo entregado agrupado por semanas.
 
 **Campograma.** La cartera de jugadores del departamento de Agentes, por demarcación
-y categoría: campo, lista ordenable, ficha y búsqueda. De momento, solo consulta.
+y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,
+dan de baja y recuperan jugadores, con aviso de duplicado e historial de cambios.
 
 **Avisos.** Notificaciones dentro de la app, por correo y push, cuando te asignan
 trabajo o se acerca una entrega.

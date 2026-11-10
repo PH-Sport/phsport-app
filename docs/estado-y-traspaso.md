@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-11-04 (noche): la cuenta de desarrollador ya elige con
+> **Actualizado:** 2026-11-10: el campograma ya se edita, y Campo y Lista pasan a
+> la navegación (§6 de noviembre). Antes, 2026-11-04 (noche): la cuenta de desarrollador ya elige con
 > qué rol trabaja, en el apartado Debug de Ajustes (§5 de noviembre), con la
 > migración 054 aplicada. Antes, 2026-11-04 (tarde): el campograma ya se consulta en la app
 > (fase 3, §4 de noviembre). Sigue la fase 4, editar (pendiente 13). Antes, ese
@@ -1154,7 +1155,7 @@ en escritorio y entra en `/campograma`.
 **Un defecto visual que queda.** Con cuatro entradas, «Campograma» mide 69 px y
 cada hueco de la barra de abajo, 54 px en un iPhone de 375 de ancho (SE o mini):
 se corta y se pega a «Diseños». En un iPhone 15 cabe por poco (72 px). Hoy solo le
-pasa a quien tenga los dos departamentos. Sin arreglar: pendiente 13.4.
+pasa a quien tenga los dos departamentos. Arreglado el 2026-11-10 (§6).
 
 **Sin comprobar:** que Mario lo vea en su iPhone.
 
@@ -1284,6 +1285,81 @@ no cambia de rol para no escribir: en verde.
 **Sin comprobar:** en un iPhone de verdad y en Safari de escritorio (pendiente 16). Con
 un rol de prueba, el distintivo del menú y de Ajustes sigue enseñando el rol real: es
 menor y se ha dejado así.
+
+### 6. El campograma ya se edita (fase 4, 2026-11-10)
+
+Los agentes dan de alta, editan, dan de baja y recuperan jugadores desde la app, con
+aviso de duplicado e historial. Sin migración: las reglas ya estaban en la base desde
+la 051 (quién puede qué, la fecha y el autor de la baja, y el historial, todo en
+triggers). La app escribe directamente en `portfolio_players`
+(`lib/services/portfolio.ts`); la lógica, con sus pruebas, en `lib/utils/campograma.ts`.
+Plan: `docs/superpowers/plans/2026-11-10-campograma-fase-4-editar.md`.
+
+**Campo y Lista pasan a la navegación,** como pidió Mario: son dos entradas de la barra de
+abajo y de la lateral, como Semana y Diseños en creativo, y la pantalla pierde su
+selector. Comparten categoría, búsqueda y panel porque viven en el layout de
+`/campograma`. Se enciende la entrada de la ruta más larga que encaje
+(`activeNavHref`). Con el acceso total son cinco entradas, y caben incluso en un iPhone
+de 375 de ancho (43 px por hueco; la etiqueta más larga mide 42). «Campograma» ya no se
+corta: la entrada se llama «Campo».
+
+**Cómo funciona, y lo que se decidió:**
+
+- **«Nuevo jugador»** está junto al título en el ordenador y en el «+» de la barra en el
+  móvil. En el campograma el «+» crea un jugador; en las pantallas de creativo sigue
+  creando diseños. Lo ve quien es de Agentes.
+- **«Editar»** en la ficha abre el mismo formulario, relleno. Se puede cambiar cualquier
+  dato, también la división y la foto (un enlace). Guardar sin cambios no envía nada.
+- **Duplicado:** si hay alguien con el mismo nombre (sin tildes, mayúsculas ni espacios de
+  más) y el mismo año, también entre los de baja, pregunta «¿Es otra persona?» y deja
+  guardar. Al editar, solo si cambian el nombre o el año.
+- **Baja:** pide motivo y cierra el panel. **«De baja»** es un contador más, solo para
+  quien puede recuperar (Director y la cuenta de desarrollador); desde ahí, la ficha
+  dice desde cuándo y por qué, y deja recuperar.
+- **Historial:** los diez últimos cambios al final de la ficha, en llano.
+- **Sin permiso, un cambio no falla en silencio:** la RLS deja un UPDATE en cero filas sin
+  error, así que la app pide la fila de vuelta y, si no llega, lo dice.
+- **Nada de la cartera se guarda en el equipo:** las claves de SWR que empiezan por
+  `portfolio` (la cartera, los de baja, el historial, los nombres) no pasan a `localStorage`.
+
+**Un incidente, para no repetirlo.** Las pruebas de navegador sirven una cartera inventada
+con `page.route` y apuntan lo que la app envía. En WebKit, la petición de un alta pasó por
+el service worker de la PWA, se saltó la intercepción y llegó a la base de producción. No
+se guardó nada porque la categoría inventada no existe y la base la rechazó. Comprobado
+después: 165 jugadores, ninguno de baja, y el historial sin cambios desde el 2026-10-12.
+Ahora esas pruebas bloquean el service worker, y los datos inventados usan categorías que
+no existen e ids que no son uuid, para que si algo se escapa no pueda escribir. Está en
+`.claude/rules/pruebas-navegador.md`. De paso explica una rareza de la fase 3: una prueba
+con cartera inventada pasaba en WebKit antes de su arreglo porque no usaba los datos
+inventados.
+
+**Lo que sacó la revisión:**
+
+- Pulsar dos veces «Sí, es otra persona» con mala cobertura podía guardar el alta dos
+  veces. Ahora el formulario se queda bloqueado hasta que termina de recargar.
+- Al acabar una cesión, el historial decía «Cedido a: X → sin confirmar». Ahora dice «—»,
+  porque no es un dato que falte.
+
+**Comprobado.** Tipos, lint, 280 pruebas y build. Pruebas de navegador del campograma, el
+apartado Debug y los títulos, en los cuatro motores: 101 en verde y 11 saltadas a
+propósito (las de solo móvil o solo escritorio, y Debug en Safari de escritorio,
+pendiente 16). Las de editar comprueban lo que la app enviaría, sin escribir. En la base,
+con sesiones simuladas que se deshacen: como Agente da de alta y edita, guardar sin
+cambios no ensucia el historial, quitar la cesión borra el destino y la baja se le niega
+con su aviso; como Director da de baja (la base pone fecha y autor), lo ve en la lista de
+bajas y lo recupera, todo con su rastro; como Gestor creativo no da de alta ni edita.
+Ningún nombre de la cartera en lo escrito. La cartera, intacta.
+
+**Sin comprobar:**
+
+- En un iPhone de verdad: el teclado sobre el botón de guardar en la hoja del formulario,
+  y los desplegables dentro de la hoja.
+- Que un agente sin permiso de baja no vea el botón: no hay sesión de agente en las pruebas
+  sin cambiar el rol de prueba, que escribe en la base. Lo cubren el código y la regla de
+  la base, y Mario puede mirarlo con el apartado Debug.
+
+**Detalle menor que queda:** tras dar de baja en el ordenador, el panel se cierra en blanco
+durante la animación (unos 300 ms).
 
 ---
 
@@ -1608,9 +1684,9 @@ es de creativo y la base no le dejaría).
 Lo que falta, **en este orden**:
 
 1. ~~Fase 3: el campograma, solo consulta.~~ HECHA el 2026-11-04 (§4 de noviembre).
-2. **Fases 4 y 6:** editar (alta, edición, baja y recuperación, aviso de
-   duplicado e historial) y retirada del campograma suelto. La fase 5, el
-   autocompletado, se adelantó y está hecha (§1 de noviembre). **La retirada
+2. **Fases 4 y 6:** la 4, editar, HECHA el 2026-11-10 (§6 de noviembre). Queda la 6,
+   retirar el campograma suelto. La fase 5, el autocompletado, se adelantó y está
+   hecha (§1 de noviembre). **La retirada
    no puede cerrarse antes del merge:** el spec §8 la ata a que los que usan
    el campograma suelto pasen a la app, y los agentes no entran hasta
    entonces. Antes del merge, de la fase 6 solo cabe el punto 3.
@@ -1625,9 +1701,8 @@ de baja desde la app; al añadirlo, volver a la lista o cerrar.
 4. **Mario no tendrá rol de Agentes** (decidido el 2026-10-14). HECHO el
    2026-11-04: ve y gestiona el campograma con la cuenta de desarrollador (§3 de
    noviembre). Se descartaron dos vías: una fila a mano en `profile_roles` y
-   enseñar las cuentas `is_dev` en Miembros. Queda un defecto: en un iPhone de
-   375 de ancho (SE o mini), «Campograma» se corta en la barra de abajo. Hoy solo
-   le pasa a quien tenga los dos departamentos.
+   enseñar las cuentas `is_dev` en Miembros. El defecto de «Campograma» cortado en
+   la barra de abajo se fue el 2026-11-10: la entrada pasó a llamarse «Campo» (§6).
 
 **No se invita a ningún agente real hasta el merge de `preview` a `main`**:
 usan producción, y `preview` va por delante con la tanda de roles sin validar
@@ -1652,7 +1727,7 @@ El orden, tal como quedó:
    staging un enlace de invitación de personal, sin completar el alta.
 3. **Campograma, fases 3 y 4, junto con el admin absoluto de la cabina**
    (pendientes 13 y 6). El admin absoluto, la fase 3 y el apartado Debug están
-   HECHOS el 2026-11-04 (§3, §4 y §5 de noviembre); sigue la fase 4. De la fase 6, antes del merge solo se cuadra la cartera; la
+   HECHOS el 2026-11-04 (§3, §4 y §5 de noviembre), y la fase 4 el 2026-11-10 (§6). De la fase 6, antes del merge solo se cuadra la cartera; la
    retirada del campograma suelto va después (pendiente 13.2). Las
    herramientas de prueba de la cabina esperan a Supabase Pro (pendiente 6).
 4. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté

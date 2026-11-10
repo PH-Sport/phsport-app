@@ -175,12 +175,15 @@ interface Envio {
   cuerpo: Record<string, unknown> | null;
 }
 
-async function conCarteraEditable(page: Page) {
+async function conCarteraEditable(page: Page, { recargaLenta = false } = {}) {
   const filas: Record<string, unknown>[] = JUGADORES.map((j) => ({ ...j, division: null }));
   const envios: Envio[] = [];
   await page.route('**/rest/v1/portfolio_players*', async (ruta) => {
     const req = ruta.request();
     if (req.method() === 'GET') {
+      // Con mala cobertura, la recarga de después de guardar tarda: así se ve qué
+      // queda en pantalla mientras tanto.
+      if (recargaLenta && envios.length > 0) await new Promise((r) => setTimeout(r, 2500));
       const url = req.url();
       if (url.includes('deactivated_at=not.is.null')) return ruta.fulfill({ json: filas.filter((f) => f.deactivated_at) });
       return ruta.fulfill({ json: filas.filter((f) => !f.deactivated_at) });
@@ -276,6 +279,27 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     expect(envios).toHaveLength(0);
     await page.getByRole('button', { name: 'Sí, es otra persona' }).click();
     await expect.poll(() => envios.length).toBe(1);
+  });
+
+  test('mientras se recarga tras un alta, un segundo toque no la repite', async ({ page }) => {
+    const envios = await conCarteraEditable(page, { recargaLenta: true });
+    await abrirAlta(page);
+    await page.getByLabel('Nombre').fill('prueba alfa');
+    await elegir(page, 'Demarcación', 'Mediocentro');
+    await page.getByLabel('Año').fill('2003');
+    await page.getByRole('button', { name: 'Dar de alta' }).click();
+    const otraPersona = page.getByRole('button', { name: 'Sí, es otra persona' });
+    await otraPersona.click();
+    await expect.poll(() => envios.length).toBe(1);
+
+    // La recarga sigue en curso: el formulario aún está, y no debe dejar guardar otra vez.
+    await page.waitForTimeout(300);
+    if (await otraPersona.isVisible()) await otraPersona.click({ force: true });
+    if (await page.getByRole('button', { name: 'Dar de alta' }).isVisible()) {
+      await page.getByRole('button', { name: 'Dar de alta' }).click({ force: true });
+    }
+    await page.waitForTimeout(3000);
+    expect(envios).toHaveLength(1);
   });
 
   test('editar envía solo esa fila, y guardar sin cambios no envía nada', async ({ page }) => {

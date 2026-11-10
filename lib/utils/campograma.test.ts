@@ -337,6 +337,14 @@ describe('describeChange', () => {
     expect(describeChange(cambio('reactivate', {}), categorias).title).toBe('Recuperado');
   });
 
+  it('al acabar una cesión, el destino no queda «sin confirmar»: ya no hay', () => {
+    const d = describeChange(
+      cambio('update', { situation: { old: 'loaned', new: null }, loaned_to: { old: 'Club Beta', new: null } }),
+      categorias
+    );
+    expect(d.lines).toEqual(['Situación: Cedido → Ninguna', 'Cedido a: Club Beta → —']);
+  });
+
   it('la foto no se enseña como enlace', () => {
     const d = describeChange(cambio('update', { photo_url: { old: null, new: 'https://ejemplo.test/a.jpg' } }), categorias);
     expect(d.lines).toEqual(['Foto: sin foto → con foto']);

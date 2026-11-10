@@ -382,6 +382,8 @@ const SITUATION_LABEL: Record<string, string> = { loaned: 'Cedido', pending: 'Mo
 function valueLabel(field: string, value: unknown, categories: PortfolioCategory[]): string {
   if (field === 'situation') return value ? (SITUATION_LABEL[String(value)] ?? String(value)) : 'Ninguna';
   if (field === 'photo_url') return value ? 'con foto' : 'sin foto';
+  // Sin destino no es un dato que falte: la cesión se acabó.
+  if (field === 'loaned_to' && !value) return '—';
   if (value === null || value === undefined || value === '') return 'sin confirmar';
   if (field === 'position') return POSITION_LABEL[value as Position] ?? String(value);
   if (field === 'category_id') return categories.find((c) => c.id === value)?.name ?? String(value);

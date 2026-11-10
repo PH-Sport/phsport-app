@@ -5,8 +5,8 @@
 hechas el 2026-10-11 y el 2026-10-12; ver §1 y §2 de octubre en
 `docs/estado-y-traspaso.md`. La fase 5 (autocompletado) se adelantó y está
 hecha el 2026-11-02 (§1 de noviembre). El acceso de Mario y la fase 3 (solo
-consulta), el 2026-11-04 (§3 y §4 de noviembre). Siguiente: fase 4 (pendientes 13
-y 14 del estado).
+consulta), el 2026-11-04 (§3 y §4 de noviembre). La fase 4 (editar), el 2026-11-10
+(§6 de noviembre). Queda la 6, que va después del paso a producción (pendiente 13).
 **Alcance:** el departamento de Agentes, la cartera de jugadores con su campograma
 y su edición, y el autocompletado de nombres al crear diseños.
 

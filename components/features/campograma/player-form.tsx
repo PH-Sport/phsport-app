@@ -55,7 +55,8 @@ interface PlayerFormProps {
   categories: PortfolioCategory[];
   /** La categoría que se estaba viendo: la del alta, salvo que se cambie. */
   defaultCategoryId: string | undefined;
-  onSaved: (id: string) => void;
+  /** Lo que haya que hacer tras guardar (recargar y abrir la ficha). Se espera entero. */
+  onSaved: (id: string) => Promise<void> | void;
   onCancel: () => void;
 }
 
@@ -83,9 +84,11 @@ export function PlayerFormView({ player, categories, defaultCategoryId, onSaved,
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     if (player && !hasPlayerChanges(player, form)) {
-      onSaved(player.id);
+      await onSaved(player.id);
       return;
     }
+    // `saving` no vuelve a falso tras guardar: el formulario sigue en pantalla mientras
+    // se recarga la cartera, y con mala cobertura un segundo toque repetiría el alta.
     setSaving(true);
     try {
       // Al editar solo se pregunta si cambia el nombre o el año: si no, una pareja que
@@ -96,16 +99,16 @@ export function PlayerFormView({ player, categories, defaultCategoryId, onSaved,
         const matches = findDuplicates(await listPlayerNames(), form, player?.id);
         if (matches.length > 0) {
           setDuplicates(matches);
+          setSaving(false);
           return;
         }
       }
       const write = toPlayerWrite(form);
       const id = player ? await updatePlayer(player.id, write) : await createPlayer(write);
       toast.success(player ? 'Cambios guardados' : 'Jugador dado de alta');
-      onSaved(id);
+      await onSaved(id);
     } catch (e) {
       toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo guardar. Inténtalo de nuevo.');
-    } finally {
       setSaving(false);
     }
   };

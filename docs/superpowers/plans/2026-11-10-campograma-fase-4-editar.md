@@ -2,7 +2,7 @@
 
 > **Para agentes:** SUB-SKILL OBLIGATORIA: usar superpowers:executing-plans para ejecutar este plan tarea por tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** confirmado por Mario el 2026-11-10; en curso.
+**Estado:** hecho el 2026-11-10. Lo hecho y lo no comprobado, en el §6 de noviembre del estado.
 
 **Objetivo:** que los agentes den de alta, cambien y den de baja jugadores desde la app, con aviso de duplicado e historial. Además, el ajuste de navegación que pidió Mario ese día: Campo y Lista pasan de la barra de la pantalla a la navegación de la app.
 
@@ -43,27 +43,27 @@
 - Fuera el selector Campo/Lista de la barra de la pantalla.
 - Con Acceso total, la barra de abajo tendría cinco entradas. Se mide en un iPhone de 375 de ancho; si no caben, se le cuenta a Mario antes de decidir nada.
 
-- [ ] Pruebas que fallan: `navKeysFor` da `['campo', 'lista']` a un agente y cinco entradas a la cuenta con acceso total; la función que elige la entrada activa prefiere la ruta más larga.
-- [ ] Implementar. Ajustar `e2e/campograma.spec.ts`, que cambiaba de vista con las pestañas.
-- [ ] Comprobar en pantalla, en iPhone SE, iPhone 15 y escritorio: con la cuenta de prueba como Agente y con Acceso total. Commit.
+- [x] Pruebas que fallan: `navKeysFor` da `['campo', 'lista']` a un agente y cinco entradas a la cuenta con acceso total; la función que elige la entrada activa prefiere la ruta más larga.
+- [x] Implementar. Ajustar `e2e/campograma.spec.ts`, que cambiaba de vista con las pestañas.
+- [x] Comprobar en pantalla, en iPhone SE, iPhone 15 y escritorio: con la cuenta de prueba como Agente y con Acceso total. Commit.
 
 ### Task 2: la lógica del formulario, el duplicado y el historial
 
 **Archivos:** Modificar `lib/utils/campograma.ts` y su prueba.
 
-- [ ] `validatePlayerForm(form)`: nombre, demarcación y categoría obligatorios; año de cuatro cifras entre 1930 y 2030 o vacío; destino obligatorio si está cedido.
-- [ ] `toPlayerWrite(form)`: recorta, vacío a nulo, y sin destino si no está cedido.
-- [ ] `findDuplicates(players, form, excludeId)`: mismo nombre sin tildes ni mayúsculas y mismo año, también entre los de baja.
-- [ ] `describeChange(change, categories)`: una línea por campo, con las etiquetas de demarcación, categoría y situación, y «sin confirmar» para lo vacío.
-- [ ] Cada una con su prueba antes. Commit.
+- [x] `validatePlayerForm(form)`: nombre, demarcación y categoría obligatorios; año de cuatro cifras entre 1930 y 2030 o vacío; destino obligatorio si está cedido.
+- [x] `toPlayerWrite(form)`: recorta, vacío a nulo, y sin destino si no está cedido.
+- [x] `findDuplicates(players, form, excludeId)`: mismo nombre sin tildes ni mayúsculas y mismo año, también entre los de baja.
+- [x] `describeChange(change, categories)`: una línea por campo, con las etiquetas de demarcación, categoría y situación, y «sin confirmar» para lo vacío.
+- [x] Cada una con su prueba antes. Commit.
 
 ### Task 3: leer y escribir
 
 **Archivos:** Crear `lib/services/portfolio.ts`, `lib/hooks/use-player-history.ts`. Modificar `lib/hooks/use-portfolio.ts`.
 
-- [ ] `createPlayer`, `updatePlayer`, `deactivatePlayer(id, reason)`, `reactivatePlayer(id)`. Los errores de la base se traducen a un aviso legible: sobre todo, el de baja sin permiso.
-- [ ] Los de baja, solo para quien puede recuperarlos. El historial de un jugador: los diez últimos cambios, con el nombre de quien los hizo.
-- [ ] Tras escribir, se revalida la cartera. Commit.
+- [x] `createPlayer`, `updatePlayer`, `deactivatePlayer(id, reason)`, `reactivatePlayer(id)`. Los errores de la base se traducen a un aviso legible: sobre todo, el de baja sin permiso.
+- [x] Los de baja, solo para quien puede recuperarlos. El historial de un jugador: los diez últimos cambios, con el nombre de quien los hizo.
+- [x] Tras escribir, se revalida la cartera. Commit.
 
 ### Task 4: alta y edición
 
@@ -75,7 +75,7 @@
 - **El formulario usa el mismo panel:** hoja inferior en móvil, más alta que la de consulta para que quepa con el teclado fuera; panel lateral en escritorio.
 - **Duplicado:** al guardar, si hay alguien con el mismo nombre y año, el formulario pregunta «¿Es otra persona?», con un botón para guardar igualmente.
 
-- [ ] Implementar y comprobar con respuestas inventadas: lo que se envía al dar de alta y al editar, el aviso de duplicado, y que guardar sin cambios no da error. Commit.
+- [x] Implementar y comprobar con respuestas inventadas: lo que se envía al dar de alta y al editar, el aviso de duplicado, y que guardar sin cambios no da error. Commit.
 
 ### Task 5: baja, recuperación y lista de bajas
 
@@ -85,20 +85,20 @@
 - **«Dar de baja»** en la ficha, solo para quien tiene el permiso. Pide el motivo y confirmación.
 - **La lista de bajas es un contador más, «De baja»,** junto a cedidos y pendientes, y solo lo ve quien puede recuperar. Desde ella se abre la ficha, con «Recuperar».
 
-- [ ] Implementar y comprobar con respuestas inventadas, como Agente y como Director (rol de prueba del apartado Debug, sin escribir). Commit.
+- [x] Implementar y comprobar con respuestas inventadas, como Agente y como Director (rol de prueba del apartado Debug, sin escribir). Commit.
 
 ### Task 6: historial en la ficha
 
 **Archivos:** Modificar `detail-panel.tsx`.
 
-- [ ] «Últimos cambios» al final de la ficha: quién, cuándo, y qué pasó de qué a qué. El alta, la baja y la recuperación, con su nombre. Commit.
+- [x] «Últimos cambios» al final de la ficha: quién, cuándo, y qué pasó de qué a qué. El alta, la baja y la recuperación, con su nombre. Commit.
 
 ### Task 7: comprobación y cierre
 
-- [ ] En la base, con sesiones simuladas que se deshacen: el recorrido entero como Agente y como Director, con lo que debe dejar y lo que no.
-- [ ] Pruebas de navegador en los cuatro motores. Buscar nombres de la cartera en lo escrito en la fase.
-- [ ] Revisión con contexto limpio y una tanda de arreglos.
-- [ ] Documentación: §6 de noviembre del estado, pendientes 13 y 14, el spec, el README si cambia lo que hace el producto, y este plan. Commit.
+- [x] En la base, con sesiones simuladas que se deshacen: el recorrido entero como Agente y como Director, con lo que debe dejar y lo que no.
+- [x] Pruebas de navegador en los cuatro motores. Buscar nombres de la cartera en lo escrito en la fase.
+- [x] Revisión con contexto limpio y una tanda de arreglos.
+- [x] Documentación: §6 de noviembre del estado, pendientes 13 y 14, el spec, el README si cambia lo que hace el producto, y este plan. Commit.
 
 ## Fuera de este plan
 

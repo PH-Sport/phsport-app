@@ -7,6 +7,8 @@ describe('persistableEntries', () => {
       ['designs', [1]],
       ['portfolio', { players: [] }],
       ['portfolio-names', []],
+      ['portfolio-inactive', []],
+      ['portfolio-history:abc', []],
     ]);
     expect(persistableEntries(map)).toEqual([['designs', [1]]]);
   });

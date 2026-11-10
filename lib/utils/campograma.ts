@@ -404,3 +404,35 @@ export function describeChange(
   return { title: 'Cambios', lines };
 }
 
+/** Un jugador de baja, con cuándo y por qué salió. */
+export interface InactivePlayer extends PortfolioPlayer {
+  deactivatedAt: string;
+  deactivationReason: string;
+}
+
+export function toInactivePlayer(
+  row: PortfolioPlayerRow & { deactivated_at: string; deactivation_reason: string }
+): InactivePlayer {
+  return {
+    ...toPortfolioPlayer(row),
+    deactivatedAt: row.deactivated_at,
+    deactivationReason: row.deactivation_reason,
+  };
+}
+
+/**
+ * El error de la base, en llano. El de la baja sin permiso lo escribe el trigger de
+ * la 051 pensando en quien lo lee, así que se enseña tal cual.
+ */
+export function portfolioErrorMessage(error: { code?: string; message?: string }): string {
+  if (error.code === '42501') {
+    return error.message?.startsWith('Solo un director')
+      ? `${error.message}.`
+      : 'No tienes permiso para cambiar la cartera.';
+  }
+  if (error.code === '23514' || error.code === '23502' || error.code === '23503') {
+    return 'Algún dato no es válido. Revisa el formulario.';
+  }
+  return 'No se pudo guardar. Inténtalo de nuevo.';
+}
+

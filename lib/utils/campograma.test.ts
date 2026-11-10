@@ -8,6 +8,8 @@ import {
   formFromPlayer,
   isActiveRow,
   matchesSearch,
+  portfolioErrorMessage,
+  toInactivePlayer,
   otherCategoriesWithHits,
   PITCH_XY,
   POSITION_LABEL,
@@ -337,5 +339,47 @@ describe('describeChange', () => {
   it('la foto no se enseña como enlace', () => {
     const d = describeChange(cambio('update', { photo_url: { old: null, new: 'https://ejemplo.test/a.jpg' } }), categorias);
     expect(d.lines).toEqual(['Foto: sin foto → con foto']);
+  });
+});
+
+describe('portfolioErrorMessage', () => {
+  it('la baja sin permiso se dice como la dice la base', () => {
+    expect(
+      portfolioErrorMessage({
+        code: '42501',
+        message: 'Solo un director puede dar de baja o recuperar a un jugador',
+      })
+    ).toBe('Solo un director puede dar de baja o recuperar a un jugador.');
+  });
+  it('la RLS, en llano', () => {
+    expect(portfolioErrorMessage({ code: '42501', message: 'new row violates row-level security policy' })).toBe(
+      'No tienes permiso para cambiar la cartera.'
+    );
+  });
+  it('un dato que la base no acepta, y lo demás', () => {
+    expect(portfolioErrorMessage({ code: '23514', message: 'x' })).toBe('Algún dato no es válido. Revisa el formulario.');
+    expect(portfolioErrorMessage({ code: 'XX000', message: 'x' })).toBe('No se pudo guardar. Inténtalo de nuevo.');
+  });
+});
+
+describe('toInactivePlayer', () => {
+  it('añade cuándo y por qué salió', () => {
+    const p = toInactivePlayer({
+      id: 'z1',
+      name: 'Prueba Baja',
+      birth_year: null,
+      owner_club: null,
+      situation: null,
+      loaned_to: null,
+      position: 'POR',
+      category_id: 'cat_a',
+      photo_url: null,
+      division: null,
+      deactivated_at: '2026-11-10T10:00:00Z',
+      deactivation_reason: 'Se va',
+    });
+    expect(p.deactivatedAt).toBe('2026-11-10T10:00:00Z');
+    expect(p.deactivationReason).toBe('Se va');
+    expect(p.name).toBe('Prueba Baja');
   });
 });

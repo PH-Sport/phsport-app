@@ -4,7 +4,9 @@ import useSWR from 'swr';
 import { createClient } from '@/lib/supabase/client';
 import {
   isActiveRow,
+  toInactivePlayer,
   toPortfolioPlayer,
+  type InactivePlayer,
   type PortfolioCategory,
   type PortfolioPlayer,
   type PortfolioPlayerRow,
@@ -50,3 +52,22 @@ export function usePortfolio() {
     retry: () => void mutate(),
   };
 }
+
+async function fetchInactive(): Promise<InactivePlayer[]> {
+  const { data, error } = await createClient()
+    .from('portfolio_players')
+    .select(`${PLAYER_COLUMNS}, deactivation_reason`)
+    .not('deactivated_at', 'is', null)
+    .order('deactivated_at', { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as (PortfolioPlayerRow & { deactivated_at: string; deactivation_reason: string })[]).map(
+    toInactivePlayer
+  );
+}
+
+/** Los de baja, solo para quien puede recuperarlos: a nadie más le sirve la lista. */
+export function useInactivePlayers(enabled: boolean) {
+  const { data, error } = useSWR<InactivePlayer[]>(enabled ? 'portfolio-inactive' : null, fetchInactive);
+  return { inactive: data ?? [], error };
+}
+

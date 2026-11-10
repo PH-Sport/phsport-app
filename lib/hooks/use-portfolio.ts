@@ -11,7 +11,7 @@ import {
 } from '@/lib/utils/campograma';
 
 const PLAYER_COLUMNS =
-  'id, name, birth_year, owner_club, situation, loaned_to, position, category_id, photo_url, deactivated_at';
+  'id, name, birth_year, owner_club, situation, loaned_to, position, category_id, photo_url, division, deactivated_at';
 
 interface Portfolio {
   players: PortfolioPlayer[];

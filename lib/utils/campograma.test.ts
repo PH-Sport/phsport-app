@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   clubLabel,
   countByCategory,
+  describeChange,
+  EMPTY_PLAYER_FORM,
+  findDuplicates,
+  formFromPlayer,
   isActiveRow,
   matchesSearch,
   otherCategoriesWithHits,
@@ -15,9 +19,13 @@ import {
   signalPlayers,
   sortPlayers,
   splitCoach,
+  toPlayerWrite,
   toPortfolioPlayer,
+  validatePlayerForm,
   yearLabel,
   type PortfolioPlayer,
+  type PlayerForm,
+  type PortfolioChange,
   type PortfolioPlayerRow,
 } from './campograma';
 
@@ -32,6 +40,7 @@ const player = (over: Partial<PortfolioPlayer> = {}): PortfolioPlayer => ({
   position: 'MC',
   categoryId: 'cat_a',
   photoUrl: null,
+  division: null,
   ...over,
 });
 
@@ -167,6 +176,7 @@ describe('las filas de la base', () => {
     position: 'MC',
     category_id: 'cat_a',
     photo_url: null,
+    division: null,
     deactivated_at: null,
   };
 
@@ -181,6 +191,7 @@ describe('las filas de la base', () => {
       position: 'MC',
       categoryId: 'cat_a',
       photoUrl: null,
+      division: null,
     });
   });
 
@@ -199,5 +210,132 @@ describe('otherCategoriesWithHits', () => {
   });
   it('sin coincidencias fuera no hay nada que ofrecer', () => {
     expect(otherCategoriesWithHits(categories, { cat_a: 2 }, 'cat_a')).toEqual([]);
+  });
+});
+
+describe('el formulario de un jugador', () => {
+  const lleno: PlayerForm = {
+    ...EMPTY_PLAYER_FORM,
+    name: '  Prueba Uno ',
+    position: 'MC',
+    categoryId: 'cat_a',
+  };
+
+  it('pide nombre, demarcación y categoría', () => {
+    const errores = validatePlayerForm(EMPTY_PLAYER_FORM);
+    expect(Object.keys(errores).sort()).toEqual(['categoryId', 'name', 'position']);
+    expect(validatePlayerForm(lleno)).toEqual({});
+  });
+
+  it('el año, vacío o de cuatro cifras entre 1930 y 2030', () => {
+    for (const malo of ['03', '2003a', '1929', '2031', ' 20 03']) {
+      expect(validatePlayerForm({ ...lleno, birthYear: malo }).birthYear).toBeTruthy();
+    }
+    for (const bueno of ['', '  ', '2003', ' 1994 ']) {
+      expect(validatePlayerForm({ ...lleno, birthYear: bueno }).birthYear).toBeUndefined();
+    }
+  });
+
+  it('cedido pide a dónde, y la foto tiene que ser un enlace', () => {
+    expect(validatePlayerForm({ ...lleno, situation: 'loaned' }).loanedTo).toBeTruthy();
+    expect(validatePlayerForm({ ...lleno, situation: 'loaned', loanedTo: 'Club Beta' }).loanedTo).toBeUndefined();
+    expect(validatePlayerForm({ ...lleno, photoUrl: 'foto.jpg' }).photoUrl).toBeTruthy();
+    expect(validatePlayerForm({ ...lleno, photoUrl: 'https://ejemplo.test/a.jpg' }).photoUrl).toBeUndefined();
+  });
+
+  it('lo que se guarda: recortado, lo vacío a nulo, y sin destino si no está cedido', () => {
+    expect(toPlayerWrite({ ...lleno, birthYear: ' 2003 ', ownerClub: '  ', loanedTo: 'Club Beta' })).toEqual({
+      name: 'Prueba Uno',
+      position: 'MC',
+      category_id: 'cat_a',
+      birth_year: 2003,
+      owner_club: null,
+      situation: null,
+      loaned_to: null,
+      division: null,
+      photo_url: null,
+    });
+    expect(toPlayerWrite({ ...lleno, situation: 'loaned', loanedTo: ' Club Beta ' })).toMatchObject({
+      situation: 'loaned',
+      loaned_to: 'Club Beta',
+    });
+  });
+
+  it('una ficha se puede volver a escribir tal cual', () => {
+    const p = player({ name: 'Prueba Uno', birthYear: null, ownerClub: null, situation: 'loaned', loanedTo: 'Club Beta' });
+    const form = formFromPlayer(p);
+    expect(form).toMatchObject({ birthYear: '', ownerClub: '', situation: 'loaned', loanedTo: 'Club Beta' });
+    expect(toPlayerWrite(form)).toMatchObject({ birth_year: null, owner_club: null, loaned_to: 'Club Beta' });
+  });
+});
+
+describe('findDuplicates', () => {
+  const filas = [
+    { id: 'a', name: 'Prueba Muñoz', birth_year: 2003 },
+    { id: 'b', name: 'Prueba Munoz', birth_year: 2004 },
+    { id: 'c', name: 'Otra Persona', birth_year: null },
+  ];
+  const form = (name: string, birthYear: string): PlayerForm => ({ ...EMPTY_PLAYER_FORM, name, birthYear });
+
+  it('mismo nombre sin tildes, mayúsculas ni espacios de más, y mismo año', () => {
+    expect(findDuplicates(filas, form('  prueba   MUNOZ ', '2003')).map((f) => f.id)).toEqual(['a']);
+  });
+  it('mismo nombre con otro año no es duplicado', () => {
+    expect(findDuplicates(filas, form('Prueba Muñoz', '2010'))).toEqual([]);
+  });
+  it('sin año, coincide con quien tampoco lo tiene', () => {
+    expect(findDuplicates(filas, form('otra persona', '')).map((f) => f.id)).toEqual(['c']);
+  });
+  it('al editar, el propio jugador no cuenta', () => {
+    expect(findDuplicates(filas, form('Prueba Muñoz', '2003'), 'a')).toEqual([]);
+  });
+});
+
+describe('describeChange', () => {
+  const categorias = [
+    { id: 'cat_a', name: 'Categoría A', shortName: 'Cat A', coach: null },
+    { id: 'cat_b', name: 'Categoría B', shortName: 'Cat B', coach: null },
+  ];
+  const cambio = (action: PortfolioChange['action'], changes: PortfolioChange['changes']): PortfolioChange => ({
+    id: 1,
+    action,
+    changes,
+    actorName: 'Alguien',
+    createdAt: '2026-11-10T10:00:00Z',
+  });
+
+  it('un cambio cuenta cada dato, de qué a qué, con sus etiquetas', () => {
+    const d = describeChange(
+      cambio('update', {
+        owner_club: { old: null, new: 'Club Beta' },
+        position: { old: 'MC', new: 'DEL' },
+        category_id: { old: 'cat_a', new: 'cat_b' },
+        situation: { old: null, new: 'pending' },
+      }),
+      categorias
+    );
+    expect(d.title).toBe('Cambios');
+    expect(d.lines).toEqual([
+      'Club: sin confirmar → Club Beta',
+      'Demarcación: Mediocentro → Delantero',
+      'Categoría: Categoría A → Categoría B',
+      'Situación: Ninguna → Movimiento pendiente',
+    ]);
+  });
+
+  it('el alta, la baja con su motivo y la recuperación tienen su nombre', () => {
+    expect(describeChange(cambio('create', { name: { old: null, new: 'Prueba' } }), categorias)).toEqual({
+      title: 'Alta',
+      lines: [],
+    });
+    expect(
+      describeChange(cambio('deactivate', { deactivation_reason: { old: null, new: 'Se va' } }), categorias)
+    ).toEqual({ title: 'Baja', lines: ['Motivo: Se va'] });
+    expect(describeChange(cambio('reactivate', {}), categorias).title).toBe('Recuperado');
+  });
+
+  it('la foto no se enseña como enlace', () => {
+    const d = describeChange(cambio('update', { photo_url: { old: null, new: 'https://ejemplo.test/a.jpg' } }), categorias);
+    expect(d.lines).toEqual(['Foto: sin foto → con foto']);
   });
 });

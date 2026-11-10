@@ -105,6 +105,8 @@ export interface PortfolioPlayer {
   position: Position;
   categoryId: string;
   photoUrl: string | null;
+  /** No está en el origen y no se inventa: vacía hasta que alguien la sepa. */
+  division: string | null;
 }
 
 export interface PortfolioCategory {
@@ -125,6 +127,7 @@ export interface PortfolioPlayerRow {
   position: Position;
   category_id: string;
   photo_url: string | null;
+  division: string | null;
   deactivated_at: string | null;
 }
 
@@ -139,6 +142,7 @@ export function toPortfolioPlayer(row: PortfolioPlayerRow): PortfolioPlayer {
     position: row.position,
     categoryId: row.category_id,
     photoUrl: row.photo_url,
+    division: row.division,
   };
 }
 
@@ -225,3 +229,178 @@ export function splitCoach(coach: string): { name: string; team: string | null }
   const [name, team] = coach.split('—').map((part) => part.trim());
   return { name, team: team || null };
 }
+
+// ─── Alta y edición (fase 4) ─────────────────────────────────────────────
+
+/** Lo que se escribe en el formulario: todo texto, como llega de los campos. */
+export interface PlayerForm {
+  name: string;
+  position: Position | '';
+  categoryId: string;
+  birthYear: string;
+  ownerClub: string;
+  situation: '' | 'loaned' | 'pending';
+  loanedTo: string;
+  division: string;
+  photoUrl: string;
+}
+
+export const EMPTY_PLAYER_FORM: PlayerForm = {
+  name: '',
+  position: '',
+  categoryId: '',
+  birthYear: '',
+  ownerClub: '',
+  situation: '',
+  loanedTo: '',
+  division: '',
+  photoUrl: '',
+};
+
+export function formFromPlayer(p: PortfolioPlayer): PlayerForm {
+  return {
+    name: p.name,
+    position: p.position,
+    categoryId: p.categoryId,
+    birthYear: p.birthYear === null ? '' : String(p.birthYear),
+    ownerClub: p.ownerClub ?? '',
+    situation: p.situation ?? '',
+    loanedTo: p.loanedTo ?? '',
+    division: p.division ?? '',
+    photoUrl: p.photoUrl ?? '',
+  };
+}
+
+export type PlayerFormErrors = Partial<Record<keyof PlayerForm, string>>;
+
+/**
+ * Lo que la base rechazaría, dicho antes y en llano. El año, además, no se deja a la
+ * base: «03» sería un año válido para ella y el Numbers original ya trajo años de dos
+ * cifras que acabaron mostrando 2098.
+ */
+export function validatePlayerForm(form: PlayerForm): PlayerFormErrors {
+  const errors: PlayerFormErrors = {};
+  if (!form.name.trim()) errors.name = 'Falta el nombre.';
+  if (!form.position || !(POSITIONS as readonly string[]).includes(form.position)) {
+    errors.position = 'Falta la demarcación.';
+  }
+  if (!form.categoryId) errors.categoryId = 'Falta la categoría.';
+  const year = form.birthYear.trim();
+  if (year && (!/^\d{4}$/.test(year) || Number(year) < 1930 || Number(year) > 2030)) {
+    errors.birthYear = 'El año va con cuatro cifras, entre 1930 y 2030.';
+  }
+  if (form.situation === 'loaned' && !form.loanedTo.trim()) errors.loanedTo = 'Falta a qué club está cedido.';
+  const photo = form.photoUrl.trim();
+  if (photo && !/^https?:\/\//i.test(photo)) errors.photoUrl = 'La foto tiene que ser un enlace (https://…).';
+  return errors;
+}
+
+/** La fila que se escribe en `portfolio_players`. */
+export interface PlayerWrite {
+  name: string;
+  position: Position;
+  category_id: string;
+  birth_year: number | null;
+  owner_club: string | null;
+  situation: 'loaned' | 'pending' | null;
+  loaned_to: string | null;
+  division: string | null;
+  photo_url: string | null;
+}
+
+const orNull = (s: string) => s.trim() || null;
+
+/**
+ * Sin destino si no está cedido: la base exige las dos cosas a la vez, y pasar de
+ * «cedido» a otra situación no debe dejar un destino colgado. Solo con un formulario
+ * que haya pasado `validatePlayerForm`.
+ */
+export function toPlayerWrite(form: PlayerForm): PlayerWrite {
+  const situation = form.situation || null;
+  return {
+    name: form.name.trim(),
+    position: form.position as Position,
+    category_id: form.categoryId,
+    birth_year: form.birthYear.trim() ? Number(form.birthYear.trim()) : null,
+    owner_club: orNull(form.ownerClub),
+    situation,
+    loaned_to: situation === 'loaned' ? orNull(form.loanedTo) : null,
+    division: orNull(form.division),
+    photo_url: orNull(form.photoUrl),
+  };
+}
+
+const sameName = (s: string) => normalizeName(s.trim().replace(/\s+/g, ' '));
+
+/**
+ * Quien ya está con el mismo nombre (sin tildes, mayúsculas ni espacios de más) y el
+ * mismo año, también entre los de baja. Solo avisa: hay apellidos repetidos que son
+ * personas distintas, así que nunca se bloquea ni se junta.
+ */
+export function findDuplicates<T extends { id: string; name: string; birth_year: number | null }>(
+  rows: T[],
+  form: PlayerForm,
+  excludeId?: string
+): T[] {
+  const name = sameName(form.name);
+  const year = form.birthYear.trim() ? Number(form.birthYear.trim()) : null;
+  return rows.filter((r) => r.id !== excludeId && r.birth_year === year && sameName(r.name) === name);
+}
+
+/** Una fila de `portfolio_changes`, con el nombre de quien la hizo. */
+export interface PortfolioChange {
+  id: number;
+  action: 'create' | 'update' | 'deactivate' | 'reactivate';
+  changes: Record<string, { old: unknown; new: unknown }>;
+  actorName: string | null;
+  createdAt: string;
+}
+
+const FIELD_LABEL: Record<string, string> = {
+  name: 'Nombre',
+  birth_year: 'Año',
+  owner_club: 'Club',
+  situation: 'Situación',
+  loaned_to: 'Cedido a',
+  position: 'Demarcación',
+  category_id: 'Categoría',
+  photo_url: 'Foto',
+  division: 'División',
+  deactivation_reason: 'Motivo',
+};
+
+const SITUATION_LABEL: Record<string, string> = { loaned: 'Cedido', pending: 'Movimiento pendiente' };
+
+function valueLabel(field: string, value: unknown, categories: PortfolioCategory[]): string {
+  if (field === 'situation') return value ? (SITUATION_LABEL[String(value)] ?? String(value)) : 'Ninguna';
+  if (field === 'photo_url') return value ? 'con foto' : 'sin foto';
+  if (value === null || value === undefined || value === '') return 'sin confirmar';
+  if (field === 'position') return POSITION_LABEL[value as Position] ?? String(value);
+  if (field === 'category_id') return categories.find((c) => c.id === value)?.name ?? String(value);
+  return String(value);
+}
+
+/**
+ * El historial en llano: un título y una línea por dato. El alta no detalla nada (la
+ * ficha ya enseña lo que tiene); la baja dice su motivo. `creative_player_id` no se
+ * enseña: es un enlace interno.
+ */
+export function describeChange(
+  change: PortfolioChange,
+  categories: PortfolioCategory[]
+): { title: string; lines: string[] } {
+  if (change.action === 'create') return { title: 'Alta', lines: [] };
+  if (change.action === 'reactivate') return { title: 'Recuperado', lines: [] };
+  if (change.action === 'deactivate') {
+    const reason = change.changes.deactivation_reason?.new;
+    return { title: 'Baja', lines: reason ? [`Motivo: ${String(reason)}`] : [] };
+  }
+  const lines = Object.entries(change.changes)
+    .filter(([field]) => FIELD_LABEL[field])
+    .map(
+      ([field, { old, new: next }]) =>
+        `${FIELD_LABEL[field]}: ${valueLabel(field, old, categories)} → ${valueLabel(field, next, categories)}`
+    );
+  return { title: 'Cambios', lines };
+}
+

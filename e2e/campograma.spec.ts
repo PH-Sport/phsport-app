@@ -96,6 +96,7 @@ const JUGADORES = [
 async function conCarteraInventada(page: Page) {
   await page.route('**/rest/v1/portfolio_players*', (ruta) => ruta.fulfill({ json: JUGADORES }));
   await page.route('**/rest/v1/portfolio_categories*', (ruta) => ruta.fulfill({ json: CATEGORIAS }));
+  await page.route('**/rest/v1/portfolio_changes*', (ruta) => ruta.fulfill({ json: [] }));
   await page.goto('/campograma');
   await expect(page.locator('[data-position]')).toHaveCount(11);
 }
@@ -196,7 +197,20 @@ async function conCarteraEditable(page: Page) {
     return ruta.fulfill({ json: [{ id }] });
   });
   await page.route('**/rest/v1/portfolio_categories*', (ruta) => ruta.fulfill({ json: CATEGORIAS }));
-  await page.route('**/rest/v1/portfolio_changes*', (ruta) => ruta.fulfill({ json: [] }));
+  await page.route('**/rest/v1/portfolio_changes*', (ruta) =>
+    ruta.fulfill({
+      json: [
+        {
+          id: 2,
+          action: 'update',
+          changes: { owner_club: { old: null, new: 'Club Beta' }, position: { old: 'MC', new: 'DEL' } },
+          created_at: '2026-11-10T10:00:00Z',
+          actor: { display_name: 'Alguien Inventado' },
+        },
+        { id: 1, action: 'create', changes: {}, created_at: '2026-10-12T10:00:00Z', actor: null },
+      ],
+    })
+  );
   await page.goto('/campograma');
   await expect(page.locator('[data-position]')).toHaveCount(11);
   return envios;
@@ -312,6 +326,19 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     await expect.poll(() => envios.length).toBe(2);
     expect(envios[1].cuerpo).toEqual({ deactivated_at: null, deactivation_reason: null });
     await expect(deBaja).toContainText('0');
+  });
+
+  test('la ficha cuenta los últimos cambios: qué, quién y de qué a qué', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').first().click();
+    const entradas = page.locator('[data-history-entry]');
+    await expect(entradas).toHaveCount(2);
+    await expect(entradas.first()).toContainText('Cambios');
+    await expect(entradas.first()).toContainText('Alguien Inventado');
+    await expect(entradas.first()).toContainText('Club: sin confirmar → Club Beta');
+    await expect(entradas.first()).toContainText('Demarcación: Mediocentro → Delantero');
+    await expect(entradas.nth(1)).toContainText('Alta');
   });
 
   test('en móvil, el «+» del campograma abre el alta de un jugador', async ({ page, isMobile }) => {

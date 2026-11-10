@@ -15,6 +15,7 @@ import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import {
   clubLabel,
+  describeChange,
   matchesSearch,
   POSITION_LABEL,
   POSITION_LINE,
@@ -29,7 +30,7 @@ import {
   type Position,
   type Signal,
 } from '@/lib/utils/campograma';
-import { playerHistoryKey } from '@/lib/hooks/use-player-history';
+import { playerHistoryKey, usePlayerHistory } from '@/lib/hooks/use-player-history';
 import { LINE_TEXT } from './pitch';
 import { PlayerFormView } from './player-form';
 
@@ -172,6 +173,49 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const Unconfirmed = () => <span className="italic text-muted-foreground">Sin confirmar</span>;
 
+/** Los últimos cambios de la ficha (spec §5): qué, quién y cuándo, de qué a qué. */
+function History({ playerId, categories }: { playerId: string; categories: PortfolioCategory[] }) {
+  const { changes, error, isLoading } = usePlayerHistory(playerId);
+
+  let content: React.ReactNode;
+  if (error) content = <p className="text-sm text-muted-foreground">No se pudo cargar el historial.</p>;
+  else if (isLoading) content = <p className="text-sm text-muted-foreground">Cargando…</p>;
+  else if (changes.length === 0) content = <p className="text-sm text-muted-foreground">Sin cambios todavía.</p>;
+  else {
+    content = (
+      <ol className="space-y-3">
+        {changes.map((c) => {
+          const { title, lines } = describeChange(c, categories);
+          return (
+            <li key={c.id} data-history-entry className="text-sm">
+              <p>
+                <b className="font-semibold">{title}</b>
+                <span className="text-muted-foreground">
+                  {' · '}
+                  {dateLabel(c.createdAt)}
+                  {c.actorName && ` · ${c.actorName}`}
+                </span>
+              </p>
+              {lines.map((line) => (
+                <p key={line} className="text-muted-foreground">
+                  {line}
+                </p>
+              ))}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
+  return (
+    <section className="mt-6 border-t border-border pt-4">
+      <h3 className="mb-3 text-eyebrow text-muted-foreground">Últimos cambios</h3>
+      {content}
+    </section>
+  );
+}
+
 function PlayerCard({
   player,
   categoryName,
@@ -180,6 +224,7 @@ function PlayerCard({
   onEdit,
   onDeactivate,
   onReactivate,
+  categories,
 }: {
   player: PortfolioPlayer | InactivePlayer;
   categoryName: string;
@@ -191,6 +236,7 @@ function PlayerCard({
   onDeactivate?: () => void;
   /** Solo con permiso de baja, y solo si está de baja. */
   onReactivate?: () => void;
+  categories: PortfolioCategory[];
 }) {
   const inactive = 'deactivatedAt' in player ? player : null;
   const backLabel = back ? `Volver a ${listTitle(back)}` : undefined;
@@ -268,6 +314,7 @@ function PlayerCard({
           )}
         </div>
       )}
+      <History playerId={player.id} categories={categories} />
     </>
   );
 }
@@ -507,6 +554,7 @@ export function DetailPanel({
               : undefined
           }
           onReactivate={canDeactivate && isInactive ? () => void reactivate(player.id) : undefined}
+          categories={categories}
         />
       );
     }

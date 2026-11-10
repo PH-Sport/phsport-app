@@ -36,6 +36,7 @@ import {
   Goal,
   HelpCircle,
   Home,
+  List,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
@@ -44,7 +45,7 @@ import {
 import { Hint } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Access, type ViewMode } from '@/lib/utils/access';
-import { navKeysFor, type NavKey } from '@/lib/utils/navigation';
+import { activeNavHref, navKeysFor, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { cn } from '@/lib/utils';
 
@@ -153,7 +154,8 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
       ? { href: '/equipo', label: 'Semana', icon: CalendarRange }
       : { href: '/mi-semana', label: 'Semana', icon: CalendarRange },
   disenos: () => ({ href: '/disenos', label: 'Diseños', icon: Palette }),
-  campograma: () => ({ href: '/campograma', label: 'Campograma', icon: Goal }),
+  campo: () => ({ href: '/campograma', label: 'Campo', icon: Goal }),
+  lista: () => ({ href: '/campograma/lista', label: 'Lista', icon: List }),
 };
 
 /** Entradas de navegación por departamento. La tab bar se adapta al número. */
@@ -209,6 +211,10 @@ function SidebarBody({
   onItemClick?: () => void;
   showToggle: boolean;
 }) {
+  const activeHref = activeNavHref(
+    items.map((i) => i.href),
+    pathname
+  );
   return (
     <div className="flex h-full flex-col p-3">
       <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
@@ -218,7 +224,7 @@ function SidebarBody({
           <NavRow
             key={item.href}
             item={item}
-            active={isItemActive(pathname, item.href)}
+            active={item.href === activeHref}
             expanded={expanded}
             onClick={onItemClick}
           />

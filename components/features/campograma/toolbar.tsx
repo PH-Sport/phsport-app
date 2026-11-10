@@ -55,8 +55,6 @@ interface ToolbarProps {
   total: number;
   bySignal: Record<Signal, number>;
   onOpenSignal: (signal: Signal) => void;
-  /** El selector de vista: nunca cede sitio, así que va fuera de lo que se encoge. */
-  viewSwitch?: React.ReactNode;
 }
 
 export function Toolbar({
@@ -69,7 +67,6 @@ export function Toolbar({
   total,
   bySignal,
   onOpenSignal,
-  viewSwitch,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,8 +83,8 @@ export function Toolbar({
       <Tally total={total} bySignal={bySignal} onOpenSignal={onOpenSignal} />
 
       {/* flex-nowrap, y no es un detalle: mientras la fila podía envolver, a mitad de
-          transición la suma de anchos se pasaba, y el selector de vista bajaba de
-          línea y volvía a subir. */}
+          transición la suma de anchos se pasaba y los controles bajaban de línea y
+          volvían a subir. */}
       <div className="flex flex-nowrap items-center gap-2">
         <Tabs value={categoryId} onValueChange={onCategoryChange} className="hidden lg:block">
           <TabsList>
@@ -182,7 +179,6 @@ export function Toolbar({
           )}
         </div>
 
-        {viewSwitch && <div className="flex-none">{viewSwitch}</div>}
       </div>
     </div>
   );

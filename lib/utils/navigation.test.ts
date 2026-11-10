@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveAccess, type ProfileRole } from './access';
-import { canEnterRoute, navKeysFor, routeDepartment, showsCreative } from './navigation';
+import { activeNavHref, canEnterRoute, navKeysFor, routeDepartment, showsCreative } from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -52,7 +52,7 @@ describe('la cuenta de desarrollador probando un rol', () => {
     deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [role('creativo')], dev_role: role(department) });
 
   it('como Agente solo ve el campograma y no entra en creativo', () => {
-    expect(navKeysFor(probando('agentes'))).toEqual(['campograma']);
+    expect(navKeysFor(probando('agentes'))).toEqual(['campo', 'lista']);
     expect(canEnterRoute('/disenos', probando('agentes'))).toBe(false);
   });
   it('como creativo no ve el campograma', () => {
@@ -73,23 +73,41 @@ describe('navKeysFor', () => {
     expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos']);
   });
   it('un agente solo ve el campograma', () => {
-    expect(navKeysFor(accessWith(role('agentes')))).toEqual(['campograma']);
+    expect(navKeysFor(accessWith(role('agentes')))).toEqual(['campo', 'lista']);
   });
   it('con los dos, el campograma va al final', () => {
     expect(navKeysFor(accessWith(role('creativo'), role('agentes')))).toEqual([
       'inicio',
       'semana',
       'disenos',
-      'campograma',
+      'campo',
+      'lista',
     ]);
   });
   it('sin roles (o con la sesión aún cargando) se ve lo de creativo, como hasta ahora', () => {
     expect(showsCreative(accessWith())).toBe(true);
     expect(navKeysFor(accessWith())).toEqual(['inicio', 'semana', 'disenos']);
   });
-  it('la cuenta de desarrollador ve las cuatro entradas y entra en todo', () => {
+  it('la cuenta de desarrollador ve las cinco entradas y entra en todo', () => {
     const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [role('creativo')] });
-    expect(navKeysFor(dev)).toEqual(['inicio', 'semana', 'disenos', 'campograma']);
+    expect(navKeysFor(dev)).toEqual(['inicio', 'semana', 'disenos', 'campo', 'lista']);
     expect(canEnterRoute('/campograma', dev)).toBe(true);
+  });
+});
+
+describe('activeNavHref', () => {
+  const hrefs = ['/inicio', '/campograma', '/campograma/lista'];
+
+  it('en la lista se enciende Lista, no también Campo', () => {
+    expect(activeNavHref(hrefs, '/campograma/lista')).toBe('/campograma/lista');
+  });
+  it('en el campo, Campo', () => {
+    expect(activeNavHref(hrefs, '/campograma')).toBe('/campograma');
+  });
+  it('una ruta de dentro enciende su sección', () => {
+    expect(activeNavHref(['/equipo'], '/equipo/abc')).toBe('/equipo');
+  });
+  it('sin coincidencia, nada', () => {
+    expect(activeNavHref(hrefs, '/ajustes')).toBeUndefined();
   });
 });

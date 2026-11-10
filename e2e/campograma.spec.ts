@@ -9,6 +9,12 @@ import { RUTA_SESION } from './sesion-ruta';
 
 const haySesion = Boolean(process.env.PLAYWRIGHT_USER && process.env.PLAYWRIGHT_PASS);
 
+/** Campo y Lista se cambian desde la navegación: la barra lateral o la de abajo. */
+async function irA(page: Page, href: string) {
+  await page.locator(`a[href="${href}"]:visible`).first().click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+}
+
 test.describe('Campograma', () => {
   test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
   test.use({ storageState: haySesion ? RUTA_SESION : undefined });
@@ -34,13 +40,24 @@ test.describe('Campograma', () => {
     await expect(filas).toHaveCount(0);
   });
 
-  test('la vista Lista enseña filas y se vuelve al campo', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Lista' }).click();
+  test('Lista, desde la navegación, enseña filas y se vuelve al campo', async ({ page }) => {
+    await irA(page, '/campograma/lista');
     await expect(page.locator('[data-position]')).toHaveCount(0);
     await expect(page.locator('[data-list-row]:visible, [data-table-row]:visible').first()).toBeVisible();
 
-    await page.getByRole('tab', { name: 'Campo' }).click();
+    await irA(page, '/campograma');
     await expect(page.locator('[data-position]')).toHaveCount(11);
+  });
+
+  test('al pasar de Campo a Lista se conserva la búsqueda', async ({ page }) => {
+    const lupa = page.getByRole('button', { name: 'Buscar', exact: true });
+    if (await lupa.isVisible()) await lupa.click();
+    await page.getByRole('searchbox').fill('zzzzzz');
+    await expect(page.locator('[data-no-results]')).toBeVisible();
+
+    await irA(page, '/campograma/lista');
+    await expect(page.getByRole('searchbox')).toHaveValue('zzzzzz');
+    await expect(page.locator('[data-no-results]')).toBeVisible();
   });
 
   test('una búsqueda sin coincidencias apaga los discos y lo dice', async ({ page }) => {
@@ -93,7 +110,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     await expect(page.locator('[data-player]').getByText('sin confirmar')).toHaveCount(2);
     await page.keyboard.press('Escape');
 
-    await page.getByRole('tab', { name: 'Lista' }).click();
+    await irA(page, '/campograma/lista');
     const fila = page.locator('[data-list-row]:visible, [data-table-row]:visible').filter({ hasText: 'Prueba Sin Datos' });
     await expect(fila.getByText('sin confirmar')).toHaveCount(2);
   });

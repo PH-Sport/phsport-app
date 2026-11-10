@@ -28,8 +28,8 @@ import { SPRINGS } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { viewModeFor } from '@/lib/utils/access';
-import { showsCreative } from '@/lib/utils/navigation';
-import { buildNavItems, isItemActive } from './app-sidebar';
+import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
+import { buildNavItems } from './app-sidebar';
 import { cn } from '@/lib/utils';
 
 export function MobileTabBar() {
@@ -53,8 +53,11 @@ export function MobileTabBar() {
   const canCreateDesigns = showsCreative(access);
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
-  const activeHref =
-    items.find(({ href }) => isItemActive(pathname, href))?.href ?? items[0]?.href;
+  const routeHref = activeNavHref(
+    items.map(({ href }) => href),
+    pathname
+  );
+  const activeHref = routeHref ?? items[0]?.href;
   const shownHref = pendingHref ?? activeHref;
   // Posición de la pastilla, en celdas. Nunca -1: sin coincidencia, la primera.
   const activeIndex = Math.max(
@@ -132,7 +135,7 @@ export function MobileTabBar() {
             </motion.span>
 
             {items.map(({ href, label, icon: Icon }) => {
-              const active = isItemActive(pathname, href);
+              const active = href === routeHref;
               const shown = shownHref === href;
               return (
                 <li key={href}>

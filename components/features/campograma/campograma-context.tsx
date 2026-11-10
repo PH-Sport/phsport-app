@@ -1,0 +1,32 @@
+'use client';
+
+import { createContext, useContext } from 'react';
+import type { PortfolioPlayer } from '@/lib/utils/campograma';
+import type { DetailView } from './detail-panel';
+import type { PlayerSort } from './player-list';
+
+/**
+ * Lo que comparten Campo y Lista. Vive en el layout de /campograma, que Next
+ * conserva al pasar de una ruta a la otra: así la categoría, la búsqueda, el orden
+ * y el panel se mantienen al cambiar de vista desde la navegación.
+ */
+export interface CampogramaState {
+  /** Los jugadores de la categoría elegida. */
+  inCategory: PortfolioPlayer[];
+  /** Los de la categoría elegida que encajan con la búsqueda. */
+  matching: PortfolioPlayer[];
+  query: string;
+  sort: PlayerSort;
+  setSort: (sort: PlayerSort) => void;
+  openDetail: (view: DetailView) => void;
+}
+
+const CampogramaContext = createContext<CampogramaState | null>(null);
+
+export const CampogramaProvider = CampogramaContext.Provider;
+
+export function useCampograma(): CampogramaState {
+  const state = useContext(CampogramaContext);
+  if (!state) throw new Error('useCampograma solo funciona dentro del layout de /campograma');
+  return state;
+}

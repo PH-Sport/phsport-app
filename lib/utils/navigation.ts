@@ -41,11 +41,26 @@ export function canEnterRoute(pathname: string, access: DepartmentAccess): boole
   return access.inDepartment(department);
 }
 
-export type NavKey = 'inicio' | 'semana' | 'disenos' | 'campograma';
+/**
+ * Campo y Lista son dos entradas, como Semana y Diseños en creativo (Mario,
+ * 2026-11-10): son dos maneras de ver la cartera, y así la pantalla no lleva su
+ * propio selector.
+ */
+export type NavKey = 'inicio' | 'semana' | 'disenos' | 'campo' | 'lista';
 
 export function navKeysFor(access: DepartmentAccess): NavKey[] {
   const keys: NavKey[] = [];
   if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos');
-  if (access.inDepartment('agentes')) keys.push('campograma');
+  if (access.inDepartment('agentes')) keys.push('campo', 'lista');
   return keys;
+}
+
+/**
+ * La entrada que se enciende: la de la ruta más larga que encaje. Por prefijo a
+ * secas, en /campograma/lista se encenderían Campo y Lista a la vez.
+ */
+export function activeNavHref(hrefs: readonly string[], pathname: string): string | undefined {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(href + '/'))
+    .sort((a, b) => b.length - a.length)[0];
 }

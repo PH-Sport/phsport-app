@@ -102,7 +102,9 @@ async function conCarteraInventada(page: Page) {
 
 test.describe('Campograma, con una cartera inventada', () => {
   test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
-  test.use({ storageState: haySesion ? RUTA_SESION : undefined });
+  // Sin service worker: en WebKit, lo que pasa por él no lo ve `page.route` y
+  // llegaría la cartera de verdad (ver «editar con una cartera inventada»).
+  test.use({ storageState: haySesion ? RUTA_SESION : undefined, serviceWorkers: 'block' });
 
   test('sin año ni club se lee «sin confirmar», sin huecos', async ({ page }) => {
     await conCarteraInventada(page);
@@ -153,6 +155,140 @@ test.describe('Campograma, con una cartera inventada', () => {
       return document.activeElement?.getAttribute('type');
     });
     expect(enfocado).toBe('search');
+  });
+});
+
+/**
+ * Alta y edición sin escribir en la base: la cartera inventada se sirve desde aquí,
+ * y lo que la app envía se apunta en lugar de llegar a la base.
+ *
+ * Dos barreras, porque la base es la de producción. Una: sin service worker. En
+ * WebKit, lo que pide la app a través de él no pasa por `page.route`, y el
+ * 2026-11-10 un alta llegó así a la base de verdad. Dos: si aun así se escapa algo,
+ * no puede escribir: las categorías inventadas no existen y los ids no son uuid, así
+ * que la base lo rechaza.
+ */
+interface Envio {
+  metodo: string;
+  url: string;
+  cuerpo: Record<string, unknown> | null;
+}
+
+async function conCarteraEditable(page: Page) {
+  const filas: Record<string, unknown>[] = JUGADORES.map((j) => ({ ...j, division: null }));
+  const envios: Envio[] = [];
+  await page.route('**/rest/v1/portfolio_players*', async (ruta) => {
+    const req = ruta.request();
+    if (req.method() === 'GET') {
+      const url = req.url();
+      if (url.includes('deactivated_at=not.is.null')) return ruta.fulfill({ json: [] });
+      return ruta.fulfill({ json: filas.filter((f) => !f.deactivated_at) });
+    }
+    const cuerpo = req.postDataJSON() as Record<string, unknown>;
+    envios.push({ metodo: req.method(), url: req.url(), cuerpo });
+    if (req.method() === 'POST') {
+      filas.push({ ...JUGADORES[0], ...cuerpo, id: 'nuevo1', division: null });
+      return ruta.fulfill({ status: 201, json: [{ id: 'nuevo1' }] });
+    }
+    const id = new URL(req.url()).searchParams.get('id')?.replace('eq.', '') ?? '';
+    const fila = filas.find((f) => f.id === id);
+    if (fila) Object.assign(fila, cuerpo);
+    return ruta.fulfill({ json: [{ id }] });
+  });
+  await page.route('**/rest/v1/portfolio_categories*', (ruta) => ruta.fulfill({ json: CATEGORIAS }));
+  await page.route('**/rest/v1/portfolio_changes*', (ruta) => ruta.fulfill({ json: [] }));
+  await page.goto('/campograma');
+  await expect(page.locator('[data-position]')).toHaveCount(11);
+  return envios;
+}
+
+const abrirAlta = (page: Page) =>
+  page.locator('button[aria-label="Nuevo jugador"]:visible, button:visible:has-text("Nuevo jugador")').first().click();
+
+async function elegir(page: Page, campo: string, opcion: string) {
+  await page.getByRole('combobox', { name: campo }).click();
+  await page.getByRole('option', { name: opcion, exact: true }).click();
+}
+
+test.describe('Campograma, editar con una cartera inventada', () => {
+  test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
+  test.use({ storageState: haySesion ? RUTA_SESION : undefined, serviceWorkers: 'block' });
+
+  test('dar de alta envía lo escrito, con lo vacío a nulo, y abre la ficha nueva', async ({ page }) => {
+    const envios = await conCarteraEditable(page);
+    await abrirAlta(page);
+    await page.getByLabel('Nombre').fill('  Prueba Nueva ');
+    await elegir(page, 'Demarcación', 'Delantero');
+    await page.getByLabel('Año').fill('2004');
+    await page.getByRole('button', { name: 'Dar de alta' }).click();
+
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Prueba Nueva' })).toBeVisible();
+    expect(envios).toHaveLength(1);
+    expect(envios[0].metodo).toBe('POST');
+    expect(envios[0].cuerpo).toEqual({
+      name: 'Prueba Nueva',
+      position: 'DEL',
+      category_id: 'cat_a',
+      birth_year: 2004,
+      owner_club: null,
+      situation: null,
+      loaned_to: null,
+      division: null,
+      photo_url: null,
+    });
+  });
+
+  test('un año de dos cifras se dice en el formulario y no se envía', async ({ page }) => {
+    const envios = await conCarteraEditable(page);
+    await abrirAlta(page);
+    await page.getByLabel('Nombre').fill('Prueba Nueva');
+    await elegir(page, 'Demarcación', 'Delantero');
+    await page.getByLabel('Año').fill('04');
+    await page.getByRole('button', { name: 'Dar de alta' }).click();
+
+    await expect(page.getByText('El año va con cuatro cifras')).toBeVisible();
+    expect(envios).toHaveLength(0);
+  });
+
+  test('con el mismo nombre y año pregunta, y deja guardar si es otra persona', async ({ page }) => {
+    const envios = await conCarteraEditable(page);
+    await abrirAlta(page);
+    await page.getByLabel('Nombre').fill('prueba alfa');
+    await elegir(page, 'Demarcación', 'Mediocentro');
+    await page.getByLabel('Año').fill('2003');
+    await page.getByRole('button', { name: 'Dar de alta' }).click();
+
+    await expect(page.locator('[data-duplicate-warning]')).toBeVisible();
+    expect(envios).toHaveLength(0);
+    await page.getByRole('button', { name: 'Sí, es otra persona' }).click();
+    await expect.poll(() => envios.length).toBe(1);
+  });
+
+  test('editar envía solo esa fila, y guardar sin cambios no envía nada', async ({ page }) => {
+    const envios = await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').first().click();
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByLabel('Club propietario').fill('Club Nuevo');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+
+    await expect(page.getByRole('dialog').getByText('Club Nuevo')).toBeVisible();
+    expect(envios).toHaveLength(1);
+    expect(envios[0].metodo).toBe('PATCH');
+    expect(envios[0].url).toContain('id=eq.a1');
+    expect(envios[0].cuerpo).toMatchObject({ owner_club: 'Club Nuevo', name: 'Prueba Alfa' });
+
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
+    expect(envios).toHaveLength(1);
+  });
+
+  test('en móvil, el «+» del campograma abre el alta de un jugador', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el alta es el botón junto al título.');
+    await conCarteraEditable(page);
+    await page.getByRole('button', { name: 'Nuevo jugador' }).click();
+    await expect(page.locator('[data-player-form]')).toBeVisible();
   });
 });
 

@@ -6,6 +6,7 @@ import {
   EMPTY_PLAYER_FORM,
   findDuplicates,
   formFromPlayer,
+  hasPlayerChanges,
   isActiveRow,
   matchesSearch,
   portfolioErrorMessage,
@@ -381,5 +382,16 @@ describe('toInactivePlayer', () => {
     expect(p.deactivatedAt).toBe('2026-11-10T10:00:00Z');
     expect(p.deactivationReason).toBe('Se va');
     expect(p.name).toBe('Prueba Baja');
+  });
+});
+
+describe('hasPlayerChanges', () => {
+  const p = player({ name: 'Prueba Uno', birthYear: 2003, ownerClub: 'Club Alfa' });
+  it('el formulario tal cual, o con espacios de más, no cambia nada', () => {
+    expect(hasPlayerChanges(p, formFromPlayer(p))).toBe(false);
+    expect(hasPlayerChanges(p, { ...formFromPlayer(p), name: ' Prueba Uno  ', ownerClub: 'Club Alfa ' })).toBe(false);
+  });
+  it('un dato distinto, sí', () => {
+    expect(hasPlayerChanges(p, { ...formFromPlayer(p), ownerClub: 'Club Beta' })).toBe(true);
   });
 });

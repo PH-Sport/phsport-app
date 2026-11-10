@@ -330,6 +330,14 @@ export function toPlayerWrite(form: PlayerForm): PlayerWrite {
   };
 }
 
+/**
+ * Guardar sin haber cambiado nada no envía nada: ni ensucia el historial (la base
+ * tampoco lo haría) ni hace esperar. Compara lo que se escribiría.
+ */
+export function hasPlayerChanges(player: PortfolioPlayer, form: PlayerForm): boolean {
+  return JSON.stringify(toPlayerWrite(formFromPlayer(player))) !== JSON.stringify(toPlayerWrite(form));
+}
+
 const sameName = (s: string) => normalizeName(s.trim().replace(/\s+/g, ' '));
 
 /**

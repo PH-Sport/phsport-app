@@ -29,6 +29,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { viewModeFor } from '@/lib/utils/access';
 import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
+import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
 import { cn } from '@/lib/utils';
 
@@ -49,8 +50,11 @@ export function MobileTabBar() {
   // Solo las secciones principales: Ajustes ya vive en el dropdown del perfil.
   const items = buildNavItems(viewModeFor(profile), access);
   // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
-  // que la base no le deja usar.
-  const canCreateDesigns = showsCreative(access);
+  // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
+  // y eso es de Agentes.
+  const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
+  const createsPlayer = onCampograma && access.inDepartment('agentes');
+  const canCreateDesigns = !onCampograma && showsCreative(access);
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
   const routeHref = activeNavHref(
@@ -160,11 +164,11 @@ export function MobileTabBar() {
 
         {/* Acción separada (trailing) — el CTA primario de la app. Misma esquina
             2xl que la píldora: pieza de la misma familia, no un círculo ajeno. */}
-        {canCreateDesigns && (
+        {(canCreateDesigns || createsPlayer) && (
           <button
             type="button"
-            onClick={openCreate}
-            aria-label="Crear diseños"
+            onClick={createsPlayer ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
+            aria-label={createsPlayer ? 'Nuevo jugador' : 'Crear diseños'}
             className={cn(
               'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-overlay',
               'outline-none transition-transform duration-200 ease-out-expo active:scale-95',

@@ -33,3 +33,11 @@ Con un archivo concreto, no con toda la suite: sin archivo, `sesion` intenta ent
 esos valores y falla. Y si a media pasada caen a `/login` con `Request rate limit
 reached` en el registro, es el límite de Supabase Auth por repetir tanto la misma
 sesión, no un fallo de la app: espera y repite solo las que cayeron.
+
+**Una prueba que sirve datos inventados con `page.route` tiene que bloquear el service
+worker** (`test.use({ serviceWorkers: 'block' })`). En WebKit, con la PWA instalada, lo
+que pide la app no pasa por `page.route` y llega a la base, que es la de producción. Pasó
+el 2026-11-10 con un alta de prueba: no se guardó solo porque la categoría inventada no
+existe. Por eso, además, los datos inventados usan categorías que no existen e ids que
+no son uuid: si algo se escapa, la base lo rechaza.
+

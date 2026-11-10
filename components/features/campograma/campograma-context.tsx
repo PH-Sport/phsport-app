@@ -21,6 +21,12 @@ export interface CampogramaState {
   openDetail: (view: DetailView) => void;
 }
 
+/**
+ * El «+» de la barra de abajo abre el alta de un jugador estando en el campograma.
+ * La barra vive fuera de este layout, así que se lo dice con un evento.
+ */
+export const NEW_PLAYER_EVENT = 'phsport:nuevo-jugador';
+
 const CampogramaContext = createContext<CampogramaState | null>(null);
 
 export const CampogramaProvider = CampogramaContext.Provider;

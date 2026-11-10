@@ -2,7 +2,9 @@
 
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Pencil } from 'lucide-react';
+import { useSWRConfig } from 'swr';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
@@ -22,14 +24,18 @@ import {
   type Position,
   type Signal,
 } from '@/lib/utils/campograma';
+import { playerHistoryKey } from '@/lib/hooks/use-player-history';
 import { LINE_TEXT } from './pitch';
+import { PlayerFormView } from './player-form';
 
 export type ListView = { kind: 'position'; position: Position } | { kind: 'signal'; signal: Signal };
 
 export type DetailView =
   | ListView
   | { kind: 'player'; playerId: string; back: ListView | null }
-  | { kind: 'coach'; categoryId: string };
+  | { kind: 'coach'; categoryId: string }
+  /** Alta (sin `playerId`) o edición. Al cancelar se vuelve a `back`, o se cierra. */
+  | { kind: 'form'; playerId: string | null; back: DetailView | null };
 
 const SITUATION_DOT = {
   loaned: { className: 'bg-situation-loaned', title: 'En cesión' },
@@ -155,11 +161,14 @@ function PlayerCard({
   categoryName,
   back,
   onBack,
+  onEdit,
 }: {
   player: PortfolioPlayer;
   categoryName: string;
   back: ListView | null;
   onBack: () => void;
+  /** Solo para quien es de Agentes: la base no deja editar a nadie más. */
+  onEdit?: () => void;
 }) {
   const backLabel = back ? `Volver a ${listTitle(back)}` : undefined;
   return (
@@ -193,6 +202,7 @@ function PlayerCard({
         </Field>
         <Field label="Club">{player.ownerClub ?? <Unconfirmed />}</Field>
         <Field label="Categoría">{categoryName}</Field>
+        <Field label="División">{player.division ?? <Unconfirmed />}</Field>
       </dl>
       {player.situation === 'loaned' && (
         <p className="mt-4 border-t border-border pt-4 text-sm">
@@ -207,6 +217,14 @@ function PlayerCard({
       )}
       {player.situation === 'pending' && (
         <p className="mt-4 border-t border-border pt-4 text-sm">Pendiente de movimiento.</p>
+      )}
+      {onEdit && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+            Editar
+          </Button>
+        </div>
       )}
     </>
   );
@@ -234,6 +252,8 @@ interface DetailPanelProps {
   categories: PortfolioCategory[];
   category: PortfolioCategory | undefined;
   query: string;
+  /** Es de Agentes: da de alta y edita. */
+  canEdit: boolean;
 }
 
 /**
@@ -241,8 +261,9 @@ interface DetailPanelProps {
  * contenido. Las dos piezas son diálogos de Radix, así que `DialogTitle` vale en
  * las dos.
  */
-export function DetailPanel({ view, onChange, players, categories, category, query }: DetailPanelProps) {
+export function DetailPanel({ view, onChange, players, categories, category, query, canEdit }: DetailPanelProps) {
   const isMobile = useIsMobile();
+  const { mutate } = useSWRConfig();
 
   // Mientras se cierra sigue enseñando lo último: sin esto la hoja bajaría vacía.
   const lastView = useRef<DetailView | null>(null);
@@ -257,13 +278,29 @@ export function DetailPanel({ view, onChange, players, categories, category, que
     direction.current = 1;
     onChange({ kind: 'player', playerId, back });
   };
-  const goBack = (back: ListView) => {
+  const goBack = (back: DetailView) => {
     direction.current = -1;
     onChange(back);
   };
 
+  /** Tras guardar: la cartera, el historial de ese jugador y los nombres del autocompletado. */
+  const refreshAfterWrite = async (playerId: string) => {
+    await Promise.all([
+      mutate('portfolio'),
+      mutate('portfolio-inactive'),
+      mutate('portfolio-names'),
+      mutate(playerHistoryKey(playerId)),
+    ]);
+  };
+
   const inCategory = players.filter((p) => p.categoryId === category?.id);
   const matching = inCategory.filter((p) => matchesSearch(p, query));
+
+  function close(open: boolean) {
+    if (open) return;
+    direction.current = 0;
+    onChange(null);
+  }
 
   let body: React.ReactNode = null;
   if (shown?.kind === 'position') {
@@ -302,12 +339,44 @@ export function DetailPanel({ view, onChange, players, categories, category, que
           categoryName={categories.find((c) => c.id === player.categoryId)?.name ?? ''}
           back={back}
           onBack={() => back && goBack(back)}
+          onEdit={
+            canEdit
+              ? () => {
+                  direction.current = 1;
+                  onChange({ kind: 'form', playerId: player.id, back: shown });
+                }
+              : undefined
+          }
         />
       );
     }
   } else if (shown?.kind === 'coach') {
     const coachCategory = categories.find((c) => c.id === shown.categoryId);
     if (coachCategory) body = <CoachCard category={coachCategory} />;
+  } else if (shown?.kind === 'form') {
+    const editing = shown.playerId ? (players.find((p) => p.id === shown.playerId) ?? null) : null;
+    const back = shown.back;
+    body = (
+      <>
+        <Header
+          eyebrow={editing ? 'Editar' : (category?.shortName ?? '')}
+          title={editing ? editing.name : 'Nuevo jugador'}
+          onBack={back ? () => goBack(back) : undefined}
+          backLabel={back ? 'Volver sin guardar' : undefined}
+        />
+        <PlayerFormView
+          player={editing}
+          categories={categories}
+          defaultCategoryId={category?.id}
+          onCancel={() => (back ? goBack(back) : close(false))}
+          onSaved={async (id) => {
+            await refreshAfterWrite(id);
+            direction.current = 0;
+            onChange({ kind: 'player', playerId: id, back: null });
+          }}
+        />
+      </>
+    );
   }
 
   const content = (
@@ -322,18 +391,17 @@ export function DetailPanel({ view, onChange, players, categories, category, que
     </motion.div>
   );
 
-  const close = (open: boolean) => {
-    if (open) return;
-    direction.current = 0;
-    onChange(null);
-  };
-
   if (isMobile) {
     return (
       <Dialog open={view !== null} onOpenChange={close}>
         {/* Siempre mide lo mismo: así volver cae siempre en el mismo sitio y el dedo
             lo encuentra sin mirar. */}
-        <DialogContent mobileSheet focusPanelOnOpen className="h-[60dvh] p-0">
+        <DialogContent
+          mobileSheet
+          focusPanelOnOpen
+          // El formulario, más alto: con el teclado fuera, a la consulta le sobra y a él no.
+          className={cn('p-0', shown?.kind === 'form' ? 'h-[85dvh]' : 'h-[60dvh]')}
+        >
           {content}
         </DialogContent>
       </Dialog>

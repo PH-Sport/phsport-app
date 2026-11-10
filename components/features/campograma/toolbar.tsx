@@ -12,10 +12,12 @@ function Tally({
   total,
   bySignal,
   onOpenSignal,
+  inactive,
 }: {
   total: number;
   bySignal: Record<Signal, number>;
   onOpenSignal: (signal: Signal) => void;
+  inactive?: { count: number; onOpen: () => void };
 }) {
   const cell = (value: number, label: string) => (
     <>
@@ -26,7 +28,7 @@ function Tally({
   const SHORT_LABEL: Record<Signal, string> = { loaned: 'En cesión', pending: 'Pte. mov.', noClub: 'Sin club' };
 
   return (
-    <div className="flex items-start gap-6">
+    <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
       <div>{cell(total, 'Jugadores')}</div>
       {(Object.keys(SIGNALS) as Signal[]).map((signal) => (
         <button
@@ -40,6 +42,17 @@ function Tally({
           {cell(bySignal[signal], SHORT_LABEL[signal])}
         </button>
       ))}
+      {inactive && (
+        <button
+          type="button"
+          data-signal="inactive"
+          disabled={inactive.count === 0}
+          onClick={inactive.onOpen}
+          className="rounded-md text-left transition-opacity hover:opacity-70 disabled:pointer-events-none disabled:opacity-50"
+        >
+          {cell(inactive.count, 'De baja')}
+        </button>
+      )}
     </div>
   );
 }
@@ -55,6 +68,8 @@ interface ToolbarProps {
   total: number;
   bySignal: Record<Signal, number>;
   onOpenSignal: (signal: Signal) => void;
+  /** La lista de bajas: solo para quien puede recuperar. */
+  inactive?: { count: number; onOpen: () => void };
 }
 
 export function Toolbar({
@@ -67,6 +82,7 @@ export function Toolbar({
   total,
   bySignal,
   onOpenSignal,
+  inactive,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
   const inputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +96,7 @@ export function Toolbar({
 
   return (
     <div className="space-y-4">
-      <Tally total={total} bySignal={bySignal} onOpenSignal={onOpenSignal} />
+      <Tally total={total} bySignal={bySignal} onOpenSignal={onOpenSignal} inactive={inactive} />
 
       {/* flex-nowrap, y no es un detalle: mientras la fila podía envolver, a mitad de
           transición la suma de anchos se pasaba y los controles bajaban de línea y

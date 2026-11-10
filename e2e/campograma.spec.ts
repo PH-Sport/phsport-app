@@ -181,7 +181,7 @@ async function conCarteraEditable(page: Page) {
     const req = ruta.request();
     if (req.method() === 'GET') {
       const url = req.url();
-      if (url.includes('deactivated_at=not.is.null')) return ruta.fulfill({ json: [] });
+      if (url.includes('deactivated_at=not.is.null')) return ruta.fulfill({ json: filas.filter((f) => f.deactivated_at) });
       return ruta.fulfill({ json: filas.filter((f) => !f.deactivated_at) });
     }
     const cuerpo = req.postDataJSON() as Record<string, unknown>;
@@ -282,6 +282,36 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
     expect(envios).toHaveLength(1);
+  });
+
+  test('dar de baja pide motivo, lo envía y el jugador pasa a «De baja», desde donde se recupera', async ({
+    page,
+  }) => {
+    const envios = await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').first().click();
+    await page.getByRole('button', { name: 'Dar de baja' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Dar de baja' }).click();
+    await expect(page.getByText('Falta el motivo.')).toBeVisible();
+    expect(envios).toHaveLength(0);
+
+    await page.getByLabel('Motivo').fill('  Se va  ');
+    await page.getByRole('dialog').getByRole('button', { name: 'Dar de baja' }).click();
+    await expect.poll(() => envios.length).toBe(1);
+    expect(envios[0].metodo).toBe('PATCH');
+    expect(envios[0].url).toContain('id=eq.a1');
+    expect(envios[0].cuerpo).toMatchObject({ deactivation_reason: 'Se va' });
+    expect(typeof envios[0].cuerpo?.deactivated_at).toBe('string');
+
+    const deBaja = page.locator('[data-signal="inactive"]');
+    await expect(deBaja).toContainText('1');
+    await deBaja.click();
+    await page.locator('[data-player]').first().click();
+    await expect(page.locator('[data-inactive-note]')).toContainText('Se va');
+    await page.getByRole('button', { name: 'Recuperar' }).click();
+    await expect.poll(() => envios.length).toBe(2);
+    expect(envios[1].cuerpo).toEqual({ deactivated_at: null, deactivation_reason: null });
+    await expect(deBaja).toContainText('0');
   });
 
   test('en móvil, el «+» del campograma abre el alta de un jugador', async ({ page, isMobile }) => {

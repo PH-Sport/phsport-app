@@ -16,7 +16,7 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { useAuth } from '@/lib/auth/auth-context';
-import { usePortfolio } from '@/lib/hooks/use-portfolio';
+import { useInactivePlayers, usePortfolio } from '@/lib/hooks/use-portfolio';
 import {
   countByCategory,
   matchesSearch,
@@ -33,6 +33,9 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const { status, access } = useAuth();
   // La base deja dar de alta y editar a todo Agentes (051).
   const canEdit = access.inDepartment('agentes');
+  // Dar de baja y recuperar es de Director (y de la cuenta de desarrollador): 051.
+  const canDeactivate = access.can('dar_de_baja_jugadores');
+  const { inactive } = useInactivePlayers(canDeactivate);
   const { players, categories, isLoading, error, retry } = usePortfolio();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -52,6 +55,10 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   );
   const matching = useMemo(() => inCategory.filter((p) => matchesSearch(p, query)), [inCategory, query]);
   const counts = useMemo(() => countByCategory(players, query), [players, query]);
+  const inactiveMatching = useMemo(
+    () => inactive.filter((p) => p.categoryId === category?.id && matchesSearch(p, query)),
+    [inactive, category?.id, query]
+  );
 
   const changeCategory = (id: string) => {
     setCategoryId(id);
@@ -98,6 +105,11 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
               noClub: signalPlayers(matching, 'noClub').length,
             }}
             onOpenSignal={(signal) => setDetail({ kind: 'signal', signal })}
+            inactive={
+              canDeactivate
+                ? { count: inactiveMatching.length, onOpen: () => setDetail({ kind: 'inactive' }) }
+                : undefined
+            }
           />
           {query.trim() !== '' && (
             <SearchElsewhere
@@ -137,6 +149,9 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
         category={category}
         query={query}
         canEdit={canEdit}
+        canDeactivate={canDeactivate}
+        inactive={inactiveMatching}
+        allInactive={inactive}
       />
     </DashboardPage>
   );

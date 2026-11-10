@@ -1,12 +1,16 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, Pencil } from 'lucide-react';
+import { ChevronLeft, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { deactivatePlayer, PortfolioWriteError, reactivatePlayer } from '@/lib/services/portfolio';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import {
@@ -19,6 +23,7 @@ import {
   SIGNALS,
   splitCoach,
   yearLabel,
+  type InactivePlayer,
   type PortfolioCategory,
   type PortfolioPlayer,
   type Position,
@@ -28,14 +33,20 @@ import { playerHistoryKey } from '@/lib/hooks/use-player-history';
 import { LINE_TEXT } from './pitch';
 import { PlayerFormView } from './player-form';
 
-export type ListView = { kind: 'position'; position: Position } | { kind: 'signal'; signal: Signal };
+export type ListView =
+  | { kind: 'position'; position: Position }
+  | { kind: 'signal'; signal: Signal }
+  /** Los de baja de la categoría elegida (solo quien puede recuperarlos). */
+  | { kind: 'inactive' };
 
 export type DetailView =
   | ListView
   | { kind: 'player'; playerId: string; back: ListView | null }
   | { kind: 'coach'; categoryId: string }
   /** Alta (sin `playerId`) o edición. Al cancelar se vuelve a `back`, o se cierra. */
-  | { kind: 'form'; playerId: string | null; back: DetailView | null };
+  | { kind: 'form'; playerId: string | null; back: DetailView | null }
+  /** Confirmar una baja: pide el motivo. */
+  | { kind: 'deactivate'; playerId: string; back: DetailView };
 
 const SITUATION_DOT = {
   loaned: { className: 'bg-situation-loaned', title: 'En cesión' },
@@ -43,8 +54,13 @@ const SITUATION_DOT = {
 };
 
 function listTitle(view: ListView): string {
-  return view.kind === 'position' ? POSITION_LABEL[view.position] : SIGNALS[view.signal].title;
+  if (view.kind === 'position') return POSITION_LABEL[view.position];
+  if (view.kind === 'signal') return SIGNALS[view.signal].title;
+  return 'De baja';
 }
+
+const dateLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function Header({
   eyebrow,
@@ -162,14 +178,21 @@ function PlayerCard({
   back,
   onBack,
   onEdit,
+  onDeactivate,
+  onReactivate,
 }: {
-  player: PortfolioPlayer;
+  player: PortfolioPlayer | InactivePlayer;
   categoryName: string;
   back: ListView | null;
   onBack: () => void;
   /** Solo para quien es de Agentes: la base no deja editar a nadie más. */
   onEdit?: () => void;
+  /** Solo con permiso de baja, y solo si está activo. */
+  onDeactivate?: () => void;
+  /** Solo con permiso de baja, y solo si está de baja. */
+  onReactivate?: () => void;
 }) {
+  const inactive = 'deactivatedAt' in player ? player : null;
   const backLabel = back ? `Volver a ${listTitle(back)}` : undefined;
   return (
     <>
@@ -218,12 +241,31 @@ function PlayerCard({
       {player.situation === 'pending' && (
         <p className="mt-4 border-t border-border pt-4 text-sm">Pendiente de movimiento.</p>
       )}
-      {onEdit && (
+      {inactive && (
+        <p data-inactive-note className="mt-4 border-t border-border pt-4 text-sm">
+          De baja desde el {dateLabel(inactive.deactivatedAt)}. Motivo: {inactive.deactivationReason}
+        </p>
+      )}
+      {(onEdit || onDeactivate || onReactivate) && (
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onEdit}>
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
-            Editar
-          </Button>
+          {onEdit && (
+            <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+              <Pencil className="mr-1.5 h-3.5 w-3.5" />
+              Editar
+            </Button>
+          )}
+          {onReactivate && (
+            <Button type="button" variant="outline" size="sm" onClick={onReactivate}>
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              Recuperar
+            </Button>
+          )}
+          {onDeactivate && (
+            <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={onDeactivate}>
+              <UserMinus className="mr-1.5 h-3.5 w-3.5" />
+              Dar de baja
+            </Button>
+          )}
         </div>
       )}
     </>
@@ -244,6 +286,73 @@ function CoachCard({ category }: { category: PortfolioCategory }) {
   );
 }
 
+/**
+ * La baja pide motivo (spec §5). No borra: la base guarda la fecha y quién la dio, y
+ * un director puede recuperarlo desde la lista de bajas.
+ */
+function DeactivateForm({
+  player,
+  onCancel,
+  onDone,
+  onBack,
+}: {
+  player: PortfolioPlayer;
+  onCancel: () => void;
+  onDone: () => Promise<void>;
+  onBack: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const confirm = async () => {
+    if (!reason.trim()) {
+      setError('Falta el motivo.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await deactivatePlayer(player.id, reason);
+      await onDone();
+    } catch (e) {
+      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo dar de baja. Inténtalo de nuevo.');
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Header eyebrow="Dar de baja" title={player.name} onBack={onBack} backLabel="Volver a la ficha" />
+      <p className="mt-3 text-sm text-muted-foreground">
+        Sale del campo y de la lista. No se borra: queda la fecha, el motivo y quién lo hizo, y se puede
+        recuperar desde «De baja».
+      </p>
+      <div className="mt-4 space-y-1.5">
+        <Label htmlFor="baja-motivo">Motivo</Label>
+        <Textarea
+          id="baja-motivo"
+          value={reason}
+          onChange={(e) => {
+            setReason(e.target.value);
+            setError(null);
+          }}
+          rows={3}
+          aria-invalid={error ? true : undefined}
+        />
+        {error && <p className="text-xs text-destructive">{error}</p>}
+      </div>
+      <div className="mt-4 flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="destructive" onClick={() => void confirm()} disabled={saving}>
+          Dar de baja
+        </Button>
+      </div>
+    </>
+  );
+}
+
 interface DetailPanelProps {
   view: DetailView | null;
   onChange: (view: DetailView | null) => void;
@@ -254,6 +363,12 @@ interface DetailPanelProps {
   query: string;
   /** Es de Agentes: da de alta y edita. */
   canEdit: boolean;
+  /** Tiene `dar_de_baja_jugadores`: da de baja y recupera. */
+  canDeactivate: boolean;
+  /** Los de baja de la categoría elegida que encajan con la búsqueda. */
+  inactive: InactivePlayer[];
+  /** Todos los de baja: una ficha se puede abrir desde cualquier categoría. */
+  allInactive: InactivePlayer[];
 }
 
 /**
@@ -261,7 +376,18 @@ interface DetailPanelProps {
  * contenido. Las dos piezas son diálogos de Radix, así que `DialogTitle` vale en
  * las dos.
  */
-export function DetailPanel({ view, onChange, players, categories, category, query, canEdit }: DetailPanelProps) {
+export function DetailPanel({
+  view,
+  onChange,
+  players,
+  categories,
+  category,
+  query,
+  canEdit,
+  canDeactivate,
+  inactive,
+  allInactive,
+}: DetailPanelProps) {
   const isMobile = useIsMobile();
   const { mutate } = useSWRConfig();
 
@@ -281,6 +407,18 @@ export function DetailPanel({ view, onChange, players, categories, category, que
   const goBack = (back: DetailView) => {
     direction.current = -1;
     onChange(back);
+  };
+
+  const reactivate = async (playerId: string) => {
+    try {
+      await reactivatePlayer(playerId);
+      await refreshAfterWrite(playerId);
+      toast.success('Jugador recuperado');
+      direction.current = 0;
+      onChange({ kind: 'player', playerId, back: null });
+    } catch (e) {
+      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo recuperar. Inténtalo de nuevo.');
+    }
   };
 
   /** Tras guardar: la cartera, el historial de ese jugador y los nombres del autocompletado. */
@@ -329,8 +467,21 @@ export function DetailPanel({ view, onChange, players, categories, category, que
         onOpenPlayer={(id) => openPlayer(id, shown)}
       />
     );
+  } else if (shown?.kind === 'inactive') {
+    body = (
+      <PlayerList
+        eyebrow={category?.shortName ?? ''}
+        title="De baja"
+        shown={inactive}
+        total={inactive.length}
+        emptyText="Nadie de baja en esta categoría."
+        onOpenPlayer={(id) => openPlayer(id, shown)}
+      />
+    );
   } else if (shown?.kind === 'player') {
-    const player = players.find((p) => p.id === shown.playerId);
+    const player =
+      players.find((p) => p.id === shown.playerId) ?? allInactive.find((p) => p.id === shown.playerId);
+    const isInactive = !!player && 'deactivatedAt' in player;
     if (player) {
       const back = shown.back;
       body = (
@@ -347,14 +498,42 @@ export function DetailPanel({ view, onChange, players, categories, category, que
                 }
               : undefined
           }
+          onDeactivate={
+            canDeactivate && !isInactive
+              ? () => {
+                  direction.current = 1;
+                  onChange({ kind: 'deactivate', playerId: player.id, back: shown });
+                }
+              : undefined
+          }
+          onReactivate={canDeactivate && isInactive ? () => void reactivate(player.id) : undefined}
         />
       );
     }
   } else if (shown?.kind === 'coach') {
     const coachCategory = categories.find((c) => c.id === shown.categoryId);
     if (coachCategory) body = <CoachCard category={coachCategory} />;
+  } else if (shown?.kind === 'deactivate') {
+    const player = players.find((p) => p.id === shown.playerId);
+    const back = shown.back;
+    if (player) {
+      body = (
+        <DeactivateForm
+          player={player}
+          onCancel={() => goBack(back)}
+          onDone={async () => {
+            await refreshAfterWrite(player.id);
+            toast.success('Jugador dado de baja');
+            close(false);
+          }}
+          onBack={() => goBack(back)}
+        />
+      );
+    }
   } else if (shown?.kind === 'form') {
-    const editing = shown.playerId ? (players.find((p) => p.id === shown.playerId) ?? null) : null;
+    const editing = shown.playerId
+      ? (players.find((p) => p.id === shown.playerId) ?? allInactive.find((p) => p.id === shown.playerId) ?? null)
+      : null;
     const back = shown.back;
     body = (
       <>

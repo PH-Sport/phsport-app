@@ -2096,7 +2096,12 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    con una cuenta que no pueda aprobar y en un iPhone de verdad.
 3. **Mario lo prueba en su iPhone** desde staging, con diseños de prueba que no
    salen en las semanas del equipo. Los avisos de revisión están apagados para todos
-   salvo su cuenta (057).
+   salvo su cuenta (057). Los diseños de prueba (2026-11-30) son tres, sin diseñador
+   y con entrega el 7 de junio de 2027 para que no salgan en las semanas de nadie:
+   «PRUEBA feed 1» y «PRUEBA feed 2», con imagen y esperando revisión (se les quitó
+   a mano quién la subió, para que la cuenta de Mario pueda revisarlos), y «PRUEBA
+   subir», sin imagen. **Borrarlos al terminar** desde la ficha, con «Eliminar
+   diseño», que se lleva también las imágenes del cubo.
 4. **Enseñárselo al equipo** y recoger qué cambiar. Preguntas abiertas: si Izan y
    Lluís cierran revisiones, si hace falta carrusel o vídeo, y si subir debe contar
    como entregado.

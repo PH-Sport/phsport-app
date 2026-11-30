@@ -64,7 +64,7 @@ describe('la cuenta de desarrollador probando un rol', () => {
     expect(canEnterRoute('/disenos', probando('agentes'))).toBe(false);
   });
   it('como creativo no ve el campograma', () => {
-    expect(navKeysFor(probando('creativo'))).toEqual(['inicio', 'semana', 'disenos']);
+    expect(navKeysFor(probando('creativo'))).toEqual(['inicio', 'semana', 'disenos', 'revision']);
     expect(canEnterRoute('/campograma', probando('creativo'))).toBe(false);
   });
 });
@@ -77,8 +77,8 @@ describe('showsCreative', () => {
 });
 
 describe('navKeysFor', () => {
-  it('creativo ve sus tres entradas', () => {
-    expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos']);
+  it('creativo ve sus cuatro entradas', () => {
+    expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos', 'revision']);
   });
   it('un agente solo ve el campograma', () => {
     expect(navKeysFor(accessWith(role('agentes')))).toEqual(['campo', 'lista']);
@@ -88,17 +88,18 @@ describe('navKeysFor', () => {
       'inicio',
       'semana',
       'disenos',
+      'revision',
       'campo',
       'lista',
     ]);
   });
   it('sin roles (o con la sesión aún cargando) se ve lo de creativo, como hasta ahora', () => {
     expect(showsCreative(accessWith())).toBe(true);
-    expect(navKeysFor(accessWith())).toEqual(['inicio', 'semana', 'disenos']);
+    expect(navKeysFor(accessWith())).toEqual(['inicio', 'semana', 'disenos', 'revision']);
   });
-  it('la cuenta de desarrollador ve las cinco entradas y entra en todo', () => {
+  it('la cuenta de desarrollador ve las seis entradas y entra en todo', () => {
     const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [role('creativo')] });
-    expect(navKeysFor(dev)).toEqual(['inicio', 'semana', 'disenos', 'campo', 'lista']);
+    expect(navKeysFor(dev)).toEqual(['inicio', 'semana', 'disenos', 'revision', 'campo', 'lista']);
     expect(canEnterRoute('/campograma', dev)).toBe(true);
   });
 });
@@ -125,11 +126,11 @@ describe('la vista de la cuenta de desarrollador', () => {
   const devAccess = deriveAccess(dev);
 
   it('en Creativo ve solo lo de creativo, y en Agentes solo el campograma', () => {
-    expect(navKeysFor(devAccess, 'creativo')).toEqual(['inicio', 'semana', 'disenos']);
+    expect(navKeysFor(devAccess, 'creativo')).toEqual(['inicio', 'semana', 'disenos', 'revision']);
     expect(navKeysFor(devAccess, 'agentes')).toEqual(['campo', 'lista']);
   });
   it('sin vista, todo como antes', () => {
-    expect(navKeysFor(devAccess)).toEqual(['inicio', 'semana', 'disenos', 'campo', 'lista']);
+    expect(navKeysFor(devAccess)).toEqual(['inicio', 'semana', 'disenos', 'revision', 'campo', 'lista']);
   });
   it('la vista solo vale con acceso total: ni a otras cuentas ni probando un rol', () => {
     expect(devViewFor(dev, 'agentes')).toBe('agentes');

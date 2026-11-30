@@ -1,0 +1,205 @@
+/**
+ * Feed de revisión — la lógica pura: quién puede opinar, qué pasa con cada
+ * opinión, qué ve cada cual en su feed y cómo se nombran los archivos. La usan
+ * las rutas de servidor y las pantallas; aquí viven sus pruebas.
+ *
+ * Reglas (Mario, 2026-11-30):
+ * - Lo da por aprobado quien tenga `aprobar_disenos` (el gestor de creativo).
+ *   El visto bueno de los demás queda apuntado, pero no lo cierra.
+ * - Un «pedir cambios» de cualquiera lo devuelve al diseñador.
+ * - El motivo de los cambios es opcional.
+ * - Subir a revisión cuenta como entregado: el plazo es del diseñador, y lo que
+ *   se tarde en revisar no debe contar en su contra.
+ */
+
+import type { DesignStatus } from '@/lib/types/design';
+
+export const REVIEW_REASONS = ['dato', 'cara', 'colores'] as const;
+export type ReviewReason = (typeof REVIEW_REASONS)[number];
+
+export const REVIEW_REASON_LABELS: Record<ReviewReason, string> = {
+  dato: 'Dato erróneo',
+  cara: 'Caras',
+  colores: 'Colores',
+};
+
+export type ReviewVerdict = 'approve' | 'changes';
+export type ReviewStatus = 'pending' | 'changes' | 'approved';
+
+export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
+  pending: 'En revisión',
+  changes: 'Cambios pedidos',
+  approved: 'Aprobado',
+};
+
+/** El rótulo del estado, también cuando aún no se ha subido nada. */
+export function reviewStatusLabel(status: ReviewStatus | null | undefined): string {
+  return status ? REVIEW_STATUS_LABELS[status] : 'Sin subir';
+}
+
+export type ReviewRefusal = 'not_pending' | 'stale_version' | 'own_design';
+
+export type ReviewDecision =
+  | { ok: true; status: ReviewStatus }
+  | { ok: false; reason: ReviewRefusal };
+
+/** Por qué no se acepta una opinión, dicho para quien la intenta dar. */
+export const REVIEW_REFUSAL_MESSAGES: Record<ReviewRefusal, string> = {
+  not_pending: 'Este diseño ya no está esperando revisión.',
+  stale_version: 'Hay una versión más nueva de este diseño; revisa esa.',
+  own_design: 'No puedes revisar tu propio diseño.',
+};
+
+/**
+ * Qué estado deja una opinión. Solo se opina sobre la última versión de un diseño
+ * que espera revisión, y nunca sobre lo propio (ni el diseñador asignado ni quien
+ * subió la versión).
+ */
+export function decideReview(input: {
+  status: ReviewStatus | null | undefined;
+  verdict: ReviewVerdict;
+  canApprove: boolean;
+  isAuthor: boolean;
+  isLatestVersion: boolean;
+}): ReviewDecision {
+  if (input.status !== 'pending') return { ok: false, reason: 'not_pending' };
+  if (!input.isLatestVersion) return { ok: false, reason: 'stale_version' };
+  if (input.isAuthor) return { ok: false, reason: 'own_design' };
+  if (input.verdict === 'changes') return { ok: true, status: 'changes' };
+  return { ok: true, status: input.canApprove ? 'approved' : 'pending' };
+}
+
+/**
+ * Lo que cambia en el diseño al subir una versión: vuelve a esperar revisión y
+ * cuenta como entregado. Si ya lo estaba, conserva la fecha de la primera
+ * entrega: una versión con cambios no la mueve.
+ */
+export function afterUpload(
+  design: { status: DesignStatus; delivered_at?: string | null },
+  now: Date
+) {
+  return {
+    review_status: 'pending' as const,
+    status: 'DELIVERED' as const,
+    delivered_at:
+      design.status === 'DELIVERED' && design.delivered_at ? design.delivered_at : now.toISOString(),
+    reviewed_by: null,
+    approved_at: null,
+  };
+}
+
+/** Lo que cambia en el diseño cuando una opinión mueve su estado. */
+export function afterDecision(status: ReviewStatus, reviewerId: string, now: Date) {
+  return status === 'approved'
+    ? { review_status: status, reviewed_by: reviewerId, approved_at: now.toISOString() }
+    : { review_status: status, reviewed_by: null, approved_at: null };
+}
+
+export function nextVersionNumber(versions: ReadonlyArray<{ version: number }>): number {
+  return versions.reduce((max, v) => Math.max(max, v.version), 0) + 1;
+}
+
+export function latestVersion<T extends { version: number }>(versions: ReadonlyArray<T>): T | null {
+  return versions.reduce<T | null>((best, v) => (!best || v.version > best.version ? v : best), null);
+}
+
+/** Lo mínimo de un diseño en revisión para decidir si sale en el feed de alguien. */
+export interface FeedCandidate {
+  review_status: ReviewStatus | null;
+  designer_id?: string | null;
+  latest: { id: string; uploaded_by: string | null; created_at: string } | null;
+  reviews: ReadonlyArray<{ version_id: string; reviewer_id: string }>;
+}
+
+/**
+ * Sale en tu feed lo que espera revisión, no es tuyo y aún no has opinado sobre
+ * su última versión. Al opinar desaparece de tu feed, aunque siga esperando a
+ * que lo cierre un responsable.
+ */
+export function isInFeedOf(item: FeedCandidate, userId: string): boolean {
+  if (item.review_status !== 'pending' || !item.latest) return false;
+  if (item.designer_id === userId || item.latest.uploaded_by === userId) return false;
+  const latestId = item.latest.id;
+  return !item.reviews.some((r) => r.version_id === latestId && r.reviewer_id === userId);
+}
+
+/** Primero lo que más lleva esperando. */
+export function sortFeed<T extends FeedCandidate>(items: ReadonlyArray<T>): T[] {
+  return [...items].sort((a, b) => (a.latest?.created_at ?? '').localeCompare(b.latest?.created_at ?? ''));
+}
+
+// ─── Archivos ──────────────────────────────────────────────────────────────
+
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+export const ACCEPTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export type AcceptedMime = (typeof ACCEPTED_MIME_TYPES)[number];
+
+const EXTENSIONS: Record<AcceptedMime, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+export function isAcceptedMime(mime: string): mime is AcceptedMime {
+  return (ACCEPTED_MIME_TYPES as readonly string[]).includes(mime);
+}
+
+/** Qué impide subir un archivo, o null si se puede. El cubo tiene los mismos límites. */
+export function uploadProblem(file: { type: string; size: number }): string | null {
+  if (!isAcceptedMime(file.type)) return 'Sube una imagen JPG, PNG o WebP.';
+  if (file.size > MAX_UPLOAD_BYTES) return 'La imagen pasa de 50 MB.';
+  if (file.size === 0) return 'El archivo está vacío.';
+  return null;
+}
+
+/** Medidas de la vista previa: el lado largo a `max` como mucho, sin agrandar nunca. */
+export function previewSize(width: number, height: number, max = 1600): { width: number; height: number } {
+  const longest = Math.max(width, height);
+  if (longest <= max) return { width, height };
+  const scale = max / longest;
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}
+
+/** Dónde vive cada archivo de una versión en el cubo `revision`. */
+export function storagePaths(designId: string, versionId: string, mime: AcceptedMime) {
+  return {
+    original: `${designId}/${versionId}.${EXTENSIONS[mime]}`,
+    preview: `${designId}/${versionId}-preview.jpg`,
+  };
+}
+
+/** Comprobación del servidor: las rutas que manda el navegador son las de esa versión. */
+export function pathsMatch(
+  designId: string,
+  versionId: string,
+  mime: string,
+  paths: { storage_path: string; preview_path: string }
+): boolean {
+  if (!isAcceptedMime(mime)) return false;
+  const expected = storagePaths(designId, versionId, mime);
+  return paths.storage_path === expected.original && paths.preview_path === expected.preview;
+}
+
+/**
+ * Nombre del archivo al descargar el original: «Jugador - Título v2.jpg». Sin
+ * caracteres que rompan un nombre de archivo en Windows o macOS.
+ */
+export function downloadName(design: { player?: string | null; title?: string | null }, version: number, mime: string): string {
+  const ext = isAcceptedMime(mime) ? EXTENSIONS[mime] : 'jpg';
+  const base = [design.player, design.title]
+    .map((s) => (s ?? '').trim())
+    .filter(Boolean)
+    .join(' - ')
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `${base || 'diseño'} v${version}.${ext}`;
+}
+
+/** Cuántos dieron el visto bueno y cuántos pidieron cambios en una versión. */
+export function tallyVotes(reviews: ReadonlyArray<{ verdict: ReviewVerdict }>) {
+  return {
+    approvals: reviews.filter((r) => r.verdict === 'approve').length,
+    changes: reviews.filter((r) => r.verdict === 'changes').length,
+  };
+}

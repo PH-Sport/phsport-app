@@ -1,4 +1,6 @@
-/** Utilidades de imagen para el recorte/compresión de avatares (lado cliente). */
+/** Utilidades de imagen del lado cliente: recorte de avatares y vistas previas del feed de revisión. */
+
+import { previewSize } from './review';
 
 export interface PixelCrop {
   x: number;
@@ -67,4 +69,44 @@ export async function getCroppedJpeg(
       quality
     );
   });
+}
+
+/**
+ * Vista previa ligera de un diseño para el feed de revisión: el lado largo a 1600 px
+ * y JPEG al 85 %. Pesa una fracción del original y basta para revisar en el móvil;
+ * para mirar caras de cerca está el original. JPEG y no WebP porque Safari no sabe
+ * exportar WebP desde un lienzo y devolvería un PNG enorme sin avisar.
+ */
+export async function makeReviewPreview(
+  file: Blob
+): Promise<{ blob: Blob; width: number; height: number }> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url);
+    const width = image.naturalWidth;
+    const height = image.naturalHeight;
+    const size = previewSize(width, height);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No se pudo crear el lienzo de imagen');
+    // Fondo blanco por si el PNG trae transparencia (JPEG no la soporta).
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size.width, size.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, size.width, size.height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('No se pudo generar la vista previa'))),
+        'image/jpeg',
+        0.85
+      );
+    });
+    return { blob, width, height };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

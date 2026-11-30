@@ -14,6 +14,7 @@ const ROUTE_DEPARTMENTS: ReadonlyArray<readonly [string, Department]> = [
   ['/mi-semana', 'creativo'],
   ['/equipo', 'creativo'],
   ['/disenos', 'creativo'],
+  ['/revision', 'creativo'],
   ['/campograma', 'agentes'],
 ];
 
@@ -46,12 +47,13 @@ export function canEnterRoute(pathname: string, access: DepartmentAccess): boole
  * 2026-11-10): son dos maneras de ver la cartera, y así la pantalla no lleva su
  * propio selector.
  */
-export type NavKey = 'inicio' | 'semana' | 'disenos' | 'campo' | 'lista';
+export type NavKey = 'inicio' | 'semana' | 'disenos' | 'revision' | 'campo' | 'lista';
 
 const KEY_DEPARTMENT: Record<NavKey, Department> = {
   inicio: 'creativo',
   semana: 'creativo',
   disenos: 'creativo',
+  revision: 'creativo',
   campo: 'agentes',
   lista: 'agentes',
 };
@@ -59,7 +61,7 @@ const KEY_DEPARTMENT: Record<NavKey, Department> = {
 /** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
 export function navKeysFor(access: DepartmentAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
-  if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos');
+  if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos', 'revision');
   if (access.inDepartment('agentes')) keys.push('campo', 'lista');
   return view ? keys.filter((k) => KEY_DEPARTMENT[k] === view) : keys;
 }

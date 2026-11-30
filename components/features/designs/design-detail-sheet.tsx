@@ -41,6 +41,7 @@ import type { Design, DesignStatus } from '@/lib/types/design';
 import { STATUS_LABELS, getDesignContext } from '@/lib/types/design';
 import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
+import { DesignReviewSection } from '@/components/features/review/design-review-section';
 
 interface DesignDetailSheetProps {
   designId: string | null;
@@ -314,6 +315,18 @@ export function DesignDetailSheet({
                     <p className="mt-1 text-sm whitespace-pre-wrap">{design.details}</p>
                   </div>
                 )}
+
+                {/* Revisión: subir la imagen, ver opiniones y descargar el original */}
+                <DesignReviewSection
+                  designId={design.id}
+                  designTitle={design.title}
+                  designerId={design.designer_id}
+                  onChanged={() => {
+                    // Subir lo da por entregado: la ficha y la lista de fuera lo tienen que ver.
+                    mutate();
+                    onDesignUpdated?.();
+                  }}
+                />
 
                 {/* Acción principal de estado */}
                 {design.status === 'BACKLOG' ? (

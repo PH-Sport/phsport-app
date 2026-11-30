@@ -7,6 +7,8 @@ import {
   unauthorizedResponse,
   notFoundResponse,
 } from '@/lib/api/errors';
+import { logger } from '@/lib/utils/logger';
+import { REVIEW_BUCKET } from '@/lib/services/designs/review';
 
 export async function GET(
   request: Request,
@@ -86,9 +88,23 @@ export async function DELETE(
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) return unauthorizedResponse();
 
+  // Las imágenes del feed de revisión se leen antes: el borrado en cascada se lleva
+  // las filas de sus versiones, pero no los archivos del cubo.
+  const { data: versions } = await supabase
+    .from('design_versions')
+    .select('storage_path, preview_path')
+    .eq('design_id', id);
+
   // Cualquier usuario autenticado puede eliminar diseños.
   const { error } = await supabase.from('designs').delete().eq('id', id);
   if (error) return internalErrorResponse(error, 'design delete', reqId);
+
+  const files = (versions ?? []).flatMap((v) => [v.storage_path, v.preview_path]);
+  if (files.length > 0) {
+    // Si falla, el diseño ya está borrado: se apunta y se sigue, no se deshace.
+    const { error: removeError } = await supabase.storage.from(REVIEW_BUCKET).remove(files);
+    if (removeError) logger.serverError('[API] review files cleanup', { reqId, error: removeError });
+  }
 
   return NextResponse.json({ ok: true, message: 'Diseño eliminado' });
 }

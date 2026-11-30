@@ -23,6 +23,9 @@ export const PERMISSIONS = [
   // Dar de baja y recuperar jugadores de la cartera. Solo Director (spec §2):
   // un agente da de alta y edita, pero no saca a nadie del campograma.
   'dar_de_baja_jugadores',
+  // Dar un diseño por aprobado en el feed de revisión (migración 056). Opinar puede
+  // todo creativo; cerrar la revisión, solo quien tenga este.
+  'aprobar_disenos',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -269,6 +272,7 @@ const PERMISSION_PHRASE: Record<Permission, string> = {
   invitar_agentes: 'invita agentes',
   gestionar_agentes: 'cambia sus roles',
   dar_de_baja_jugadores: 'da de baja y recupera jugadores',
+  aprobar_disenos: 'aprueba diseños',
 };
 
 /**

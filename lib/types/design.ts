@@ -2,6 +2,7 @@
 // Estos tipos se usan tanto en modo demo como en producción
 
 import type { DesignStatus } from './filters';
+import type { ReviewStatus } from '@/lib/utils/review';
 
 // Tipo de estado del diseño (ya definido en filters.ts pero lo re-exportamos)
 export type { DesignStatus } from './filters';
@@ -148,7 +149,10 @@ export interface Design {
   created_at?: string; // ISO 8601 string (opcional, para historial)
   updated_at?: string; // ISO 8601 string (opcional, para historial)
   created_by?: string; // UUID (opcional)
-  reviewed_by?: string; // UUID (opcional)
+  reviewed_by?: string; // UUID de quien lo aprobó en el feed de revisión
+  /** Revisión de la última versión subida; nulo si no se ha subido ninguna (migración 056). */
+  review_status?: ReviewStatus | null;
+  approved_at?: string | null; // ISO 8601 string
   former_designer_id?: string; // UUID del diseñador eliminado (registro histórico)
   former_designer_name?: string; // display_name congelado del diseñador eliminado
   delivered_at?: string; // ISO 8601 string (opcional)

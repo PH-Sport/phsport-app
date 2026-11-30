@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DESIGN_TYPES } from '@/lib/types/design';
+import { ACCEPTED_MIME_TYPES, MAX_UPLOAD_BYTES, REVIEW_REASONS } from '@/lib/utils/review';
 
 const DESIGN_STATUS_VALUES = ['BACKLOG', 'DELIVERED'] as const;
 
@@ -85,3 +86,30 @@ export const updateAssigneeSchema = z
   })
   .strict();
 export type UpdateAssigneeInput = z.infer<typeof updateAssigneeSchema>;
+
+// ─── Feed de revisión (migración 056) ─────────────────────────────────────────
+
+/** POST /api/designs/:id/versions — el navegador ya subió los archivos al cubo. */
+export const createVersionSchema = z
+  .object({
+    version_id: uuid,
+    storage_path: z.string().min(1).max(300),
+    preview_path: z.string().min(1).max(300),
+    mime_type: z.enum(ACCEPTED_MIME_TYPES),
+    size_bytes: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+    width: z.number().int().positive().max(30000),
+    height: z.number().int().positive().max(30000),
+  })
+  .strict();
+export type CreateVersionInput = z.infer<typeof createVersionSchema>;
+
+/** POST /api/designs/:id/reviews — el motivo es opcional (decisión de Mario). */
+export const createReviewSchema = z
+  .object({
+    version_id: uuid,
+    verdict: z.enum(['approve', 'changes']),
+    reasons: z.array(z.enum(REVIEW_REASONS)).max(REVIEW_REASONS.length).optional(),
+    note: z.string().trim().max(1000).nullable().optional(),
+  })
+  .strict();
+export type CreateReviewInput = z.infer<typeof createReviewSchema>;

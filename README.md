@@ -13,6 +13,11 @@ instalable (PWA), en castellano.
 entregado. Alta en lote desde un taller de tarjetas, con un agente conversacional
 que interpreta el encargo en lenguaje natural y lo convierte en tarjetas.
 
+**Revisión.** El diseñador sube la imagen desde la ficha del diseño y el equipo la
+revisa en `/revision`, una tarjeta tras otra: a la derecha si vale, a la izquierda
+para pedir cambios, con motivo opcional. Lo da por aprobado un responsable; el
+original se descarga desde la ficha. Sustituye a las revisiones por WhatsApp.
+
 **Reparto.** Asignación automática ponderada por la carga de cada diseñador en la
 semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 
@@ -79,7 +84,7 @@ Medir rendimiento o pintado **siempre** sobre `build` + `start`, nunca sobre
 ```
 app/
   (auth)/           login, invitación, restablecer contraseña
-  (dashboard)/      inicio · mi-semana · disenos · equipo · ajustes · ayuda
+  (dashboard)/      inicio · mi-semana · disenos · revision · equipo · ajustes · ayuda
   api/designs/      rutas de servidor (validación zod en lib/api/schemas.ts)
 components/
   ui/               sistema de diseño propio (Surface, Row, PulseDot…) + shadcn

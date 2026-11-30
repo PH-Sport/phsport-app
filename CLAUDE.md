@@ -93,7 +93,7 @@ ve no es lo real.
 ## Cómo está montado
 
 ```
-app/(dashboard)/     inicio · mi-semana · disenos · equipo · campograma · ajustes · ayuda
+app/(dashboard)/     inicio · mi-semana · disenos · revision · equipo · campograma · ajustes · ayuda
 app/api/designs/     rutas de servidor, con validación zod en lib/api/schemas.ts
 components/ui/       sistema de diseño propio (Surface, Row, PulseDot…) + shadcn
 components/layout/   shell: header, sidebar, tab bar móvil
@@ -170,7 +170,12 @@ Code trabajando en el mismo directorio y cambiando de rama. Comprueba
 
 **La base de datos de desarrollo es la de producción.** No hay entorno de
 staging: `.env.local` apunta al proyecto real. Todo lo que se escriba lo ven los
-diseñadores. Lee cuanto quieras; para escribir, pregunta.
+diseñadores. Lee cuanto quieras; para escribir, pregunta. **Y una prueba no puede
+avisar a nadie:** los avisos (campanita, móvil, correo) salen de disparadores de la
+base, así que cualquier prueba desde local o staging llega al móvil de personas de
+verdad. Antes de probar algo que avise, apágalo para el equipo, como hace la 057
+con el feed de revisión; avisar de que llegarán no basta (pasó el 2026-11-30: seis
+avisos a Eva, Diego y José por una prueba).
 
 **El repositorio es público en GitHub** (hasta que la app llegue a
 producción). Ningún dato de un jugador —de la cartera de Agentes o de las

@@ -40,6 +40,7 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  ScanEye,
   Settings,
 } from 'lucide-react';
 import { Hint } from '@/components/ui/tooltip';
@@ -156,6 +157,8 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
       ? { href: '/equipo', label: 'Semana', icon: CalendarRange }
       : { href: '/mi-semana', label: 'Semana', icon: CalendarRange },
   disenos: () => ({ href: '/disenos', label: 'Diseños', icon: Palette }),
+  // Feed de revisión (migración 056): lo que el equipo tiene pendiente de mirar.
+  revision: () => ({ href: '/revision', label: 'Revisión', icon: ScanEye }),
   campo: () => ({ href: '/campograma', label: 'Campo', icon: Goal }),
   lista: () => ({ href: '/campograma/lista', label: 'Lista', icon: List }),
 };

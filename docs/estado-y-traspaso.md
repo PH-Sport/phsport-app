@@ -1,6 +1,11 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-11-17: Local y Visitante sugieren los equipos ya
+> **Actualizado:** 2026-11-30: primera versión del feed de revisión (§9 de
+> noviembre), para enseñarla al equipo. Las migraciones 056 y 057 están aplicadas,
+> con permiso de Mario, y el feed probado en el navegador; sus avisos, apagados para
+> el equipo mientras se prueba. Falta enseñarlo (pendiente 18). El trabajo del 16
+> y el 17 que seguía sin guardar ya está en el historial (`4148ffe`). Antes,
+> 2026-11-17: Local y Visitante sugieren los equipos ya
 > escritos, y queda escrito cómo se suben los diseños (§8 de noviembre). Quitar
 > la carga de toda la app está decidido y espera al commit de la otra sesión
 > (pendiente 17). Antes, 2026-11-16: quedan cuatro roles, la cuenta de desarrollador
@@ -1518,6 +1523,122 @@ Visitante mientras está abierta, como la de Jugador tapa Local.
 
 Quitar la carga, que Mario pidió a la vez, es el pendiente 17.
 
+### 9. Primera versión del feed de revisión (2026-11-30)
+
+**Por qué.** Hoy los diseños se revisan en WhatsApp y acaba siendo un lío. Mario
+lo pidió con prisa (2026-11-27): un feed como el de inspiración, deslizando a un
+lado o a otro. Pidió una primera versión para enseñar al equipo y ajustarla sobre
+la marcha, sin pararse a aprobar un diseño escrito antes.
+
+**Cómo funciona.** El diseñador sube la imagen desde la ficha del diseño (es el
+único punto de subida). El equipo la ve en `/revision`, una tarjeta tras otra: a
+la derecha da el visto bueno y a la izquierda pide cambios, con tres motivos
+rápidos (dato erróneo, caras, colores) y una nota, todo opcional. Tocando la
+imagen se abre el original a tamaño real, para mirar las caras retocadas con IA.
+En el ordenador hay botones y flechas del teclado. Al opinar, el diseño sale de
+tu feed. La ficha enseña quién ha dicho qué, deja subir una versión nueva y
+descargar el original con nombre legible («Jugador - Título v2.jpg»).
+
+**Lo que decidió Mario:** el motivo de los cambios es opcional, y lo da por
+aprobado un responsable, no cualquiera.
+
+**Lo que decidí yo para esta versión, sin respuesta de Mario** (se cambia fácil):
+
+- Aprueba quien tenga el permiso nuevo `aprobar_disenos`, que lleva el rol
+  Gestor (Eva, Diego, José y Mario). Izan y Lluís, los diseñadores veteranos,
+  opinan como los demás: su visto bueno queda a la vista, pero no cierra. Si
+  Mario quiere que cierren, la vía prevista es rescatar el rol «Diseñador
+  senior», que la 055 iba a borrar, darle el permiso y ponerlos ahí.
+- Un «pedir cambios» de cualquiera, también de un diseñador, devuelve el diseño.
+- Una imagen por diseño (JPG, PNG o WebP, hasta 50 MB). Ni carruseles ni vídeo.
+- Subir cuenta como entregado: el plazo es del diseñador y lo que se tarde en
+  revisar no debe contar en su contra. Una versión con cambios no mueve la fecha
+  de la primera entrega. «Marcar como entregado» a mano sigue existiendo.
+- Nadie revisa lo suyo: ni el diseñador asignado ni quien subió la versión.
+- Avisos: al subir, a quien puede aprobar; al aprobarse o pedirse cambios, al
+  diseñador, con quién y por qué. Campanita y móvil, **nunca correo**: con
+  cuatro gestores, un correo por subida inundaría el buzón. Todos llevan a la
+  ficha del diseño y no a `/revision`, porque `main` no tiene esa página hasta el
+  merge y la app de producción daría un 404; en la ficha, a quien le toca revisar,
+  un botón «Revisar» le lleva al feed con ese diseño delante.
+- Sin Drive todavía: Jota descarga el original desde la ficha.
+
+**Cómo está hecho.** La migración `056_feed_de_revision.sql` añade las versiones
+(`design_versions`), las opiniones (`design_reviews`, una por persona y versión),
+el estado en el diseño (`review_status`, `approved_at`; `reviewed_by` pasa a ser
+quien lo aprobó), el cubo privado `revision`, dos disparadores de avisos y dos
+tipos de aviso nuevos, y hace que `notify_user_email` no mande correo de esos
+tipos. Solo añade: `main` no lee nada de ello. Como la RLS de `designs` deja a
+todo creativo escribir cualquier columna, un disparador (`guard_design_approval`)
+impide dar por aprobado sin el permiso, aprobar lo propio o firmar a nombre de
+otro; sin él, un diseñador podía aprobarse desde la consola del navegador. Las reglas (quién puede opinar,
+qué estado deja cada opinión, qué sale en el feed de cada cual) están en
+`lib/utils/review.ts`, con sus pruebas. El navegador sube el original y una vista
+previa ligera (1600 px, JPEG) directos al cubo, porque Vercel corta los cuerpos de
+más de 4,5 MB; el servidor solo comprueba las rutas y lo apunta.
+
+**Drive, en suspenso.** La idea acordada: mientras se revisa, la imagen vive en la
+app; al aprobarse, la app deja el original en la carpeta de Drive de siempre, con
+nombre normalizado, y borra su copia. Hace falta una cuenta de Google de PH. Mario
+intentó crearla con un correo de desarrollo de PH (el correo de PH está en Microsoft 365,
+no en Google) y Google se atascó en la verificación por QR y SMS, también probando
+desde Tor, que encima sacaba la conexión por Irán. **No crear esa cuenta desde Tor
+ni con VPN**: Google la marca como sospechosa. Mientras tanto, para construir y
+probar vale la cuenta de Mario; antes de estrenarlo con el equipo, una de PH, o la
+de Eva, dueña de la carpeta, como plan B.
+
+**Revisado con contexto limpio** antes de aplicar nada. Salieron cinco fallos y
+están corregidos: el de aprobarse uno mismo (arriba), el enlace de los avisos
+(arriba), que el cuadro de «pedir cambios» arrastraba motivo y nota al siguiente
+diseño y podía votar sobre otro si el feed se recargaba con él abierto, que una
+aprobación que llegaba tarde contestaba «aprobado» aunque otro ya hubiera pedido
+cambios, y que al borrar un diseño sus imágenes se quedaban en el cubo (ahora las
+borra la ruta de borrar). **Queda uno, aceptado:** si el diseñador sube una versión
+nueva en la misma fracción de segundo en que un gestor aprueba la anterior, puede
+quedar aprobada la nueva sin verla. Cerrarlo pide mover la decisión a una función
+de la base con bloqueo de fila; no compensa para la primera versión.
+
+**La 056 se aplicó el 2026-11-30** por MCP, registrada como `feed_de_revision`,
+con permiso de Mario.
+
+**Comprobado.** Tipos, lint, 284 pruebas (29 nuevas) y build. En la base: las
+políticas, los disparadores, el cubo y el permiso (lo tienen Eva, Diego, José y
+Mario). La guardia de aprobar, con sesiones simuladas dentro de una transacción
+deshecha: un diseñador no se aprueba lo suyo, un gestor no firma a nombre de otro, y
+un gestor sí aprueba; pedir cambios lo puede cualquiera. En el navegador, con el
+build de producción y la sesión de pruebas (que es la cuenta de desarrollador de
+Mario), sobre un diseño de prueba creado sin diseñador para no avisar a nadie de una
+asignación:
+- subir desde la ficha, en Chrome de escritorio y en WebKit con formato de iPhone
+  (el original y una vista previa de 28 KB frente a 560 KB);
+- que el diseño pasa a entregado y a «En revisión»;
+- que a quien sube no le sale en su feed ni el botón «Revisar»;
+- los avisos: a Eva, Diego y José, y a nadie por correo;
+- desde la ficha, el botón «Revisar» lleva al feed con ese diseño delante;
+- el zoom al original;
+- deslizar a la izquierda, pedir cambios con motivo y nota, y que quedan en la ficha;
+- la versión nueva;
+- deslizar a la derecha y aprobar, con «Aprobado por Mario»;
+- que soltar a medio camino no cuenta;
+- la descarga con nombre legible;
+- y borrar el diseño, que se lleva versiones, opiniones e imágenes.
+
+Para revisar con la misma cuenta que subía, se quitó a mano en la base quién subió
+cada versión de prueba. **Lo que dejó la prueba:** seis avisos al móvil de Eva, Diego
+y José, que no se pueden retirar (los de la campanita sí se borraron), y las
+entradas de la auditoría. Se avisó a Mario de que llegarían, y no bastó: «eso no
+puede volver a ocurrir». **La 057** (aplicada el mismo día) apaga los avisos de
+revisión para todos salvo la cuenta de desarrollador mientras el feed esté en
+pruebas, y la regla de no avisar a nadie al probar pasó al `CLAUDE.md`. **Sin comprobar:**
+- un iPhone de verdad;
+- una cuenta sin permiso de aprobar (el «Visto bueno» que no cierra);
+- que el aviso al diseñador llega, porque el diseño de prueba no tenía.
+
+Del navegador salieron dos retoques: reservar el hueco de la imagen para que la
+tarjeta no salte al cargar, y bajar su altura para que los botones quepan. En
+Safari del iPhone, sin instalar la app, los botones quedan bajo la barra de
+pestañas y hay que bajar un poco; instalada cabe todo.
+
 ---
 
 ## Qué queda pendiente
@@ -1894,6 +2015,8 @@ El orden, tal como quedó:
 4. **Antes de subir, una tanda más (2026-11-16, §7 de noviembre):** cuatro roles,
    la cuenta de desarrollador sin rol y con vista, y fuera el chat de IA. Hecha en
    código; falta aplicar la 055 con el permiso de Mario y que él lo pruebe.
+   **El feed de revisión** (2026-11-27, urgente para Mario) entra aquí: primera
+   versión en código el 2026-11-30 (§9 de noviembre, pendiente 18).
 5. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado. Con merge, no con fast-forward (ver «Dónde está cada cosa»).
 6. **Mochi, después de producción.** Mario asume el coste: el campograma se
@@ -1953,15 +2076,40 @@ de cada tarjeta, el «peso N» del total, el número junto a cada tipo y su «?�
 Equipo, «Sobrecarga» y el «4/8»; en Inicio, el aviso de diseñadores con
 sobrecarga; y el reparto automático deja de mirar el peso y cuenta diseños.
 
-**Espera al commit de la otra sesión**, que tiene sin commit cambios en los mismos
-archivos: la ventana de crear diseños, las tarjetas, `design-cards.ts` y los
-consejos.
+**Ya no espera a ningún commit:** el trabajo de la otra sesión que tocaba los mismos
+archivos (la ventana de crear diseños, las tarjetas, `design-cards.ts` y los
+consejos) se guardó el 2026-11-30, en `4148ffe`. Solo falta la decisión de los
+tipos.
 
 **Por aclarar antes de empezar:** Mario lo dijo así, «si también vamos a quitar las
 distintas piezas tipo: Matchday, MD Conjunto, Cumpleaños…». Si se quitan los
 tipos, el peso se va con ellos (sale del tipo), pero también lo que cuelga del
 tipo: solo Matchday lleva Local y Visitante, y el título automático lo usa. Hay
 que confirmar si se quitan los tipos, todos o solo los que no se usan.
+
+### 18. Feed de revisión: aplicarlo, probarlo y enseñarlo (2026-11-30)
+
+Primera versión en código (§9 de noviembre). Lo que falta, por orden:
+
+1. ~~Aplicar la 056.~~ HECHO el 2026-11-30, con permiso de Mario.
+2. ~~Probarlo en el navegador.~~ HECHO el 2026-11-30 (§9 de noviembre), salvo
+   con una cuenta que no pueda aprobar y en un iPhone de verdad.
+3. **Mario lo prueba en su iPhone** desde staging, con diseños de prueba que no
+   salen en las semanas del equipo. Los avisos de revisión están apagados para todos
+   salvo su cuenta (057).
+4. **Enseñárselo al equipo** y recoger qué cambiar. Preguntas abiertas: si Izan y
+   Lluís cierran revisiones, si hace falta carrusel o vídeo, y si subir debe contar
+   como entregado.
+5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de
+   permisos nuevo, que `main` no tiene.
+6. **Antes de estrenarlo:** encender los avisos para el equipo (una migración de
+   una línea, explicada en la cabecera de la 057); el fallo de los avisos al móvil, que pueden dejar de
+   llegar sin que nadie se entere (está descrito en `PENDIENTE-MAC.md`, que no
+   está versionado: hay que pasarlo aquí); y decidir cuándo se borran las imágenes,
+   porque el plan gratuito de Supabase da en torno a 1 GB.
+7. **Después, la segunda versión: Drive.** Al aprobarse, el original va a la
+   carpeta de siempre y la app borra su copia. Espera a la cuenta de Google de PH
+   (§9 de noviembre).
 
 ---
 

@@ -23,7 +23,7 @@ test.describe('Apartado Debug', () => {
   });
 
   test('ofrece el acceso total y los roles de la base', async ({ page }) => {
-    await page.getByRole('combobox', { name: 'Rol con el que trabajas' }).click();
+    await page.getByRole('combobox', { name: 'Probar como rol' }).click();
     await expect(page.getByRole('option', { name: 'Acceso total' })).toBeVisible();
     expect(await page.getByRole('option').count()).toBeGreaterThan(1);
     await page.keyboard.press('Escape');

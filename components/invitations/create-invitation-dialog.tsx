@@ -5,7 +5,7 @@ import { logger } from '@/lib/utils/logger';
 import { generateInviteToken, inviteExpiry, inviteUrl } from '@/lib/services/invitations/token';
 import { useRoles } from '@/lib/hooks/use-roles';
 import { useAuth } from '@/lib/auth/auth-context';
-import { defaultInviteRole, departmentsInvitableBy } from '@/lib/utils/access';
+import { defaultInviteRole, departmentsInvitableBy, roleSummary } from '@/lib/utils/access';
 import {
   Dialog,
   DialogContent,
@@ -42,13 +42,14 @@ export function CreateInvitationDialog({
   const { roles: allRoles } = useRoles();
   const { access } = useAuth();
   // Solo los roles de los departamentos a los que esta cuenta puede invitar:
-  // un director no invita a nadie como Gestor creativo (y la base tampoco le dejaría).
+  // un director no invita a nadie como Gestor (y la base tampoco le dejaría).
   const departments = useMemo(() => departmentsInvitableBy(access), [access]);
   const roles = useMemo(
     () => allRoles.filter((r) => departments.includes(r.department)),
     [allRoles, departments]
   );
   const [roleId, setRoleId] = useState<string>('');
+  const selectedRole = roles.find((r) => r.id === roleId);
   const [creating, setCreating] = useState(false);
 
   // Por defecto, el rol de menos permisos del primer departamento: «Diseñador»
@@ -194,6 +195,10 @@ export function CreateInvitationDialog({
                   ))}
                 </SelectContent>
               </Select>
+              {/* Lo que se da, antes de darlo. */}
+              {selectedRole && (
+                <p className="text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>
+              )}
             </div>
           </div>
         )}

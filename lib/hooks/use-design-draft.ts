@@ -2,14 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createEmptyCard, designToCard, type DesignCard } from '@/lib/utils/design-cards';
-import {
-  applyToolCalls,
-  serializeDraft,
-  deserializeDraft,
-  DRAFT_STORAGE_KEY,
-  type CardReceipt,
-} from '@/lib/utils/design-draft';
-import type { ToolCall } from '@/lib/services/designs/chat-agent';
+import { serializeDraft, deserializeDraft, DRAFT_STORAGE_KEY } from '@/lib/utils/design-draft';
 import type { Design } from '@/lib/types/design';
 
 const SAVE_DEBOUNCE_MS = 400;
@@ -19,23 +12,15 @@ const SAVE_DEBOUNCE_MS = 400;
  *
  * Solo persiste en modo creación: revivir el borrador de una edición no
  * tendría sentido (se edita un diseño concreto, que ya vive en la base).
- * El hilo del chat se guarda junto a las tarjetas porque el borrador es la
- * conversación Y su resultado: se pierden o sobreviven juntos.
  */
 export function useDesignDraft({ enabled, design }: { enabled: boolean; design?: Design | null }) {
   const [cards, setCards] = useState<DesignCard[]>(() => [createEmptyCard()]);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [storedMessages, setStoredMessages] = useState<unknown[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Lo último pendiente de escribir: si el diálogo se cierra antes de que
   // venza el debounce, se vuelca aquí mismo en vez de perderse.
   const pendingSave = useRef<string | null>(null);
-  // Espejo síncrono de las tarjetas: `applyCalls` necesita el estado actual
-  // para devolver los recibos en el mismo tick, sin esperar al re-render.
-  const cardsRef = useRef(cards);
-  cardsRef.current = cards;
-
   // Arranque: edición carga su diseño; creación rehidrata el borrador guardado.
   useEffect(() => {
     if (design) {
@@ -60,21 +45,15 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
       typeof window === 'undefined' ? null : window.localStorage.getItem(DRAFT_STORAGE_KEY)
     );
 
-    if (guardado && guardado.cards.length > 0) {
-      setCards(guardado.cards);
-      setStoredMessages(guardado.messages);
-    } else {
-      setCards([createEmptyCard()]);
-      setStoredMessages([]);
-    }
+    setCards(guardado && guardado.cards.length > 0 ? guardado.cards : [createEmptyCard()]);
     setOpenId(null);
     setHydrated(true);
   }, [design, enabled]);
 
   const persist = useCallback(
-    (nextCards: DesignCard[], nextMessages: unknown[]) => {
+    (nextCards: DesignCard[]) => {
       if (design || typeof window === 'undefined') return;
-      pendingSave.current = serializeDraft({ cards: nextCards, messages: nextMessages });
+      pendingSave.current = serializeDraft({ cards: nextCards });
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         if (pendingSave.current === null) return;
@@ -87,8 +66,8 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
 
   useEffect(() => {
     if (!hydrated) return;
-    persist(cards, storedMessages);
-  }, [cards, storedMessages, hydrated, persist]);
+    persist(cards);
+  }, [cards, hydrated, persist]);
 
   // Al desmontar, el debounce no se descarta: se vuelca. Cerrar el diálogo
   // justo después de teclear no puede costar el último cambio.
@@ -119,35 +98,20 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
     setOpenId((prev) => (prev === id ? null : prev));
   }, []);
 
-  /** Aplica lo que propone el agente y devuelve los ecos para el hilo. */
-  const applyCalls = useCallback((calls: ToolCall[]): CardReceipt[] => {
-    const { cards: next, receipts } = applyToolCalls(cardsRef.current, calls);
-    cardsRef.current = next;
-    setCards(next);
-    return receipts;
-  }, []);
-
   const reset = useCallback(() => {
-    const card = createEmptyCard();
-    cardsRef.current = [card];
-    setCards([card]);
+    setCards([createEmptyCard()]);
     setOpenId(null);
-    setStoredMessages([]);
     if (typeof window !== 'undefined') window.localStorage.removeItem(DRAFT_STORAGE_KEY);
   }, []);
 
   return {
     cards,
-    cardsRef,
     openId,
     setOpenId,
     addCard,
     updateCard,
     removeCard,
-    applyCalls,
     reset,
     hydrated,
-    storedMessages,
-    setStoredMessages,
   };
 }

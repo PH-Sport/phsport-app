@@ -9,6 +9,7 @@ import {
   membersVisibleTo,
   normalizeProfile,
   roleBadgeLabel,
+  roleSummary,
   toProfile,
   viewModeFor,
   type ProfileWithRoles,
@@ -26,7 +27,7 @@ const base = {
 
 const gestor = {
   id: 'r1',
-  name: 'Gestor creativo',
+  name: 'Gestor',
   department: 'creativo' as const,
   permissions: ['invitar_personal', 'gestionar_roles'] as const,
 };
@@ -98,7 +99,7 @@ describe('deriveAccess', () => {
     expect(a.can('gestionar_roles')).toBe(true);
     expect(a.can('recibir_asignaciones')).toBe(true);
     expect(a.inDepartment('creativo')).toBe(true);
-    expect(a.roleNames).toEqual(['Gestor creativo', 'Diseñador']);
+    expect(a.roleNames).toEqual(['Gestor', 'Diseñador']);
   });
 
   it('un futbolista no tiene permisos aunque tenga roles', () => {
@@ -154,9 +155,37 @@ describe('viewModeFor / homeFor', () => {
 
 describe('roleBadgeLabel', () => {
   it('junta los nombres de rol, o un guion si no hay', () => {
-    expect(roleBadgeLabel({ roles: [gestor, disenador] })).toBe('Gestor creativo · Diseñador');
+    expect(roleBadgeLabel({ roles: [gestor, disenador] })).toBe('Gestor · Diseñador');
     expect(roleBadgeLabel({ roles: [] })).toBe('—');
     expect(roleBadgeLabel(null)).toBe('—');
+  });
+  it('la cuenta de desarrollador no enseña roles: dice lo que es', () => {
+    expect(roleBadgeLabel({ roles: [], is_dev: true })).toBe('Desarrollador · acceso maestro');
+    expect(roleBadgeLabel({ roles: [gestor], is_dev: true })).toBe('Desarrollador · acceso maestro');
+  });
+});
+
+describe('roleSummary', () => {
+  it('Gestor: lo de todo creativo más invitar y gestionar', () => {
+    expect(roleSummary({ department: 'creativo', permissions: ['gestionar_roles', 'invitar_personal'] })).toBe(
+      'Crea y reparte diseños, invita a creativo y cambia roles y borra cuentas.'
+    );
+  });
+  it('Diseñador: crea, reparte y recibe', () => {
+    expect(roleSummary({ department: 'creativo', permissions: ['recibir_asignaciones'] })).toBe(
+      'Crea y reparte diseños y recibe diseños.'
+    );
+  });
+  it('Director: la cartera más sus tres poderes', () => {
+    expect(
+      roleSummary({
+        department: 'agentes',
+        permissions: ['dar_de_baja_jugadores', 'gestionar_agentes', 'invitar_agentes'],
+      })
+    ).toBe('Ve y edita la cartera, invita agentes, cambia sus roles y da de baja y recupera jugadores.');
+  });
+  it('Agente: solo la cartera', () => {
+    expect(roleSummary({ department: 'agentes', permissions: [] })).toBe('Ve y edita la cartera.');
   });
 });
 
@@ -325,7 +354,7 @@ describe('la cuenta de desarrollador', () => {
   });
 
   it('el distintivo enseña sus roles de verdad, no uno inventado', () => {
-    expect(deriveAccess(dev).roleNames).toEqual(['Gestor creativo']);
+    expect(deriveAccess(dev).roleNames).toEqual(['Gestor']);
   });
 
   it('la marca no vale en una cuenta de futbolista', () => {
@@ -367,7 +396,7 @@ describe('la cuenta de desarrollador probando un rol', () => {
     expect(viewModeFor(probando(disenador))).toBe('designer');
   });
 
-  it('como Gestor creativo no ve Agentes', () => {
+  it('como Gestor no ve Agentes', () => {
     const a = deriveAccess(probando(gestor));
     expect(a.inDepartment('agentes')).toBe(false);
     expect(viewModeFor(probando(gestor))).toBe('manager');

@@ -32,6 +32,7 @@ import { WEIGHT_COLORS } from './weight-chip';
 import { HelpHint } from '@/components/ui/help-hint';
 import { CardSummaryRow } from './card-summary-row';
 import { PlayerInput } from './player-input';
+import { TeamInput } from './team-input';
 
 export interface DesignCardItemProps {
   card: DesignCard;
@@ -155,21 +156,19 @@ export function DesignCardItem({
               <>
                 <div className="space-y-1.5">
                   <Label htmlFor={`local-${card.id}`} className="text-xs">Local</Label>
-                  <Input
+                  <TeamInput
                     id={`local-${card.id}`}
-                    className="h-10 md:h-9"
                     value={card.match_home}
-                    onChange={(e) => onChange({ match_home: e.target.value })}
+                    onChange={(match_home) => onChange({ match_home })}
                     placeholder="Equipo local"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={`away-${card.id}`} className="text-xs">Visitante</Label>
-                  <Input
+                  <TeamInput
                     id={`away-${card.id}`}
-                    className="h-10 md:h-9"
                     value={card.match_away}
-                    onChange={(e) => onChange({ match_away: e.target.value })}
+                    onChange={(match_away) => onChange({ match_away })}
                     placeholder="Equipo visitante"
                   />
                 </div>

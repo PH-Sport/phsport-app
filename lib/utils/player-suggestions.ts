@@ -6,7 +6,7 @@
  * `portfolio_names()`, que ya los da filtrados a los activos.
  */
 
-import { normalizeName } from '@/lib/services/designs/parse-message';
+import { normalizeName } from './normalize-name';
 
 export interface PortfolioName {
   name: string;

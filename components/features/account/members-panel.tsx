@@ -32,6 +32,7 @@ import {
   departmentsManagedBy,
   membersVisibleTo,
   roleBadgeLabel,
+  roleSummary,
   VIEW_MODE_ACCENT,
   viewModeFor,
   type Department,
@@ -355,6 +356,7 @@ export function MembersPanel() {
                           {managed.map((d) => {
                             const options = roles.filter((r) => r.department === d);
                             const draft = roleDrafts[d] ?? '';
+                            const draftRole = options.find((r) => r.id === draft);
                             return (
                               <div key={d} className="space-y-2">
                                 <p className="text-eyebrow text-muted-foreground">
@@ -375,6 +377,10 @@ export function MembersPanel() {
                                     ))}
                                   </SelectContent>
                                 </Select>
+                                {/* Lo que se da, antes de darlo. */}
+                                {draftRole && (
+                                  <p className="text-xs text-muted-foreground">{roleSummary(draftRole)}</p>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDept(d)}

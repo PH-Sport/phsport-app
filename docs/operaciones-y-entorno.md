@@ -27,7 +27,6 @@ Seis piezas, y ninguna se deduce del repositorio:
 | **Supabase** | Base de datos, auth, realtime, storage y edge functions | Proyecto «Dashboard - PHSPORT» |
 | **Cloudflare** | DNS de `phsport.app` (SPF, DKIM, DMARC) | Panel de Cloudflare |
 | **Resend** | Envío de correo, para los dos emisores | Panel de Resend |
-| **Anthropic** | El agente que interpreta el encargo al crear diseños | Consola de Anthropic |
 
 ### GitHub: el repositorio se movió, y luego se renombró
 
@@ -106,7 +105,6 @@ Cuatro sitios distintos, y confundirlos es la forma habitual de perder una tarde
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` y Vercel | Pública |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` y Vercel | Pública; la protección real es RLS |
 | `NEXT_PUBLIC_VAPID_KEY` | `.env.local` y Vercel | Solo la **pública** del par VAPID |
-| `ANTHROPIC_API_KEY` | `.env.local` y Vercel | **Secreta.** Sin ella el agente no responde |
 | `RESEND_API_KEY` | Supabase → Edge Functions → Secrets | **Secreta**, y hay una por consumidor |
 | `RESEND_FROM_EMAIL` | Supabase → Edge Functions → Secrets | |
 | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | Supabase → Edge Functions → Secrets | La privada, **secreta** |
@@ -115,11 +113,10 @@ Cuatro sitios distintos, y confundirlos es la forma habitual de perder una tarde
 `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` **los inyecta Supabase solo** en las
 edge functions: no hay que configurarlos.
 
-**La clave de Anthropic degrada en silencio.** Si falta, la ruta del chat
-responde `200` con un aviso de reserva y el taller de creación sigue funcionando
-a mano. Eso permitió publicar sin confirmarla, pero significa que **puede estar
-apagada en producción sin que salte ninguna alarma**. Está anotado como pendiente
-en `docs/estado-y-traspaso.md`.
+**Ya no hay clave de Anthropic.** El chat de IA para crear diseños se retiró
+el 2026-11-16 (ver `docs/estado-y-traspaso.md`, §7 de noviembre). Si
+`ANTHROPIC_API_KEY` sigue en Vercel o en un `.env.local`, no la lee nadie: se
+puede borrar, y anularla en la consola de Anthropic si no se usa para otra cosa.
 
 ### El `.env.local` de la máquina de Windows está incompleto
 
@@ -130,14 +127,14 @@ porque copiarlo tal cual arrastra el agujero:
 - **`NEXT_PUBLIC_APP_URL` no la lee nadie.** Está ahí de una etapa anterior, y de
   ahí venía la confusión: la documentación la declaraba obligatoria porque
   aparecía en el fichero real, no porque el código la usara. Se puede borrar.
-- **Faltan `ANTHROPIC_API_KEY` y `NEXT_PUBLIC_VAPID_KEY`.** Las dos degradan en
-  silencio, así que la app arranca igual y nadie se entera: en local **el agente
-  de creación de diseños no responde** y **las notificaciones push no se pueden
-  probar**. No es un fallo del código; es una configuración a medias.
+- **Falta `NEXT_PUBLIC_VAPID_KEY`.** Degrada en silencio, así que la app arranca
+  igual y nadie se entera: en local **las notificaciones push no se pueden
+  probar**. No es un fallo del código; es una configuración a medias. (También
+  faltaba la clave de Anthropic, que dejó de hacer falta al retirarse el chat
+  de IA el 2026-11-16.)
 
-Al montar el equipo nuevo, la ocasión es buena para dejarlo completo: la de
-Anthropic se saca de la consola de Anthropic (o se copia de Vercel, si ya está
-puesta allí), y la pública de VAPID tiene que ser **la misma** que la del par
+Al montar el equipo nuevo, la ocasión es buena para dejarlo completo: la
+pública de VAPID tiene que ser **la misma** que la del par
 guardado en los secretos de Supabase — si se genera un par nuevo, las
 suscripciones push existentes dejan de valer.
 
@@ -239,9 +236,8 @@ En orden, porque el orden importa:
    arquitectura.
 4. **Llevarte `.env.local` a mano.** No está en git y no se puede reconstruir
    desde el repositorio. **No lo copies tal cual**: el de la máquina de Windows
-   tiene tres variables, una de ellas inútil y dos que faltan (ver arriba). Lo
-   correcto son cuatro: las dos de Supabase, la de Anthropic y la pública de
-   VAPID. La de Anthropic es secreta — cópiala por un canal decente, no por chat.
+   tiene tres variables, una de ellas inútil y otra que falta (ver arriba). Lo
+   correcto son tres: las dos de Supabase y la pública de VAPID.
 5. **`npx playwright install`**, si vas a ejecutar tests de navegador: los motores
    no viajan con el repositorio.
 6. **`npm run dev`** y comprobar que entras. Si la app arranca pero no hay datos,

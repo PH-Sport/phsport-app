@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { deriveAccess, type ProfileRole } from './access';
-import { activeNavHref, canEnterRoute, navKeysFor, routeDepartment, showsCreative } from './navigation';
+import { deriveAccess, homeForProfile, type ProfileRole } from './access';
+import {
+  activeNavHref,
+  canEnterRoute,
+  devViewFor,
+  navKeysFor,
+  parseDevView,
+  routeDepartment,
+  showsCreative,
+} from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -109,5 +117,35 @@ describe('activeNavHref', () => {
   });
   it('sin coincidencia, nada', () => {
     expect(activeNavHref(hrefs, '/ajustes')).toBeUndefined();
+  });
+});
+
+describe('la vista de la cuenta de desarrollador', () => {
+  const dev = { kind: 'AGENCIA' as const, is_dev: true, roles: [] };
+  const devAccess = deriveAccess(dev);
+
+  it('en Creativo ve solo lo de creativo, y en Agentes solo el campograma', () => {
+    expect(navKeysFor(devAccess, 'creativo')).toEqual(['inicio', 'semana', 'disenos']);
+    expect(navKeysFor(devAccess, 'agentes')).toEqual(['campo', 'lista']);
+  });
+  it('sin vista, todo como antes', () => {
+    expect(navKeysFor(devAccess)).toEqual(['inicio', 'semana', 'disenos', 'campo', 'lista']);
+  });
+  it('la vista solo vale con acceso total: ni a otras cuentas ni probando un rol', () => {
+    expect(devViewFor(dev, 'agentes')).toBe('agentes');
+    expect(devViewFor({ ...dev, dev_role: role('creativo') }, 'agentes')).toBeNull();
+    expect(devViewFor({ kind: 'AGENCIA' }, 'agentes')).toBeNull();
+    expect(devViewFor(null, 'agentes')).toBeNull();
+  });
+  it('lo guardado se lee con cuidado: si no es una vista, Creativo', () => {
+    expect(parseDevView('agentes')).toBe('agentes');
+    expect(parseDevView('creativo')).toBe('creativo');
+    expect(parseDevView('otra cosa')).toBe('creativo');
+    expect(parseDevView(undefined)).toBe('creativo');
+  });
+  it('entra en la pantalla de su vista', () => {
+    expect(homeForProfile(dev, 'agentes')).toBe('/campograma');
+    expect(homeForProfile(dev, 'creativo')).toBe('/inicio');
+    expect(homeForProfile({ kind: 'AGENCIA', roles: [role('creativo')] }, 'agentes')).toBe('/inicio');
   });
 });

@@ -9,7 +9,8 @@ import { AuthHeading } from '@/components/features/auth/auth-heading';
 import { AuthError } from '@/components/features/auth/auth-error';
 import { AuthSubmitButton } from '@/components/features/auth/auth-submit-button';
 import { PasswordInput } from '@/components/features/auth/password-input';
-import { homeFor, toProfile, PROFILE_WITH_ROLES_SELECT, viewModeFor } from '@/lib/utils/access';
+import { homeForProfile, toProfile, PROFILE_WITH_ROLES_SELECT } from '@/lib/utils/access';
+import { DEV_VIEW_COOKIE, parseDevView } from '@/lib/utils/navigation';
 
 type Mode = 'login' | 'reset';
 
@@ -54,7 +55,14 @@ export default function LoginPage() {
         return;
       }
 
-      window.location.href = homeFor(viewModeFor(toProfile(profile)));
+      // La cuenta de desarrollador entra en la última vista que usó en este aparato.
+      const view = parseDevView(
+        document.cookie
+          .split('; ')
+          .find((c) => c.startsWith(`${DEV_VIEW_COOKIE}=`))
+          ?.split('=')[1]
+      );
+      window.location.href = homeForProfile(toProfile(profile), view);
     } catch {
       setError('Error al iniciar sesión. Intenta de nuevo.');
       setLoading(false);

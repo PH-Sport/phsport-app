@@ -11,7 +11,10 @@ paths:
 **Los permisos se definen en un solo sitio: `lib/utils/access.ts`.** La base
 guarda qué roles hay y qué permisos tiene cada uno, y eso solo lo cambia una
 migración (decisión de Mario: sin pantalla de roles); el código dice qué
-permisos existen, y Ajustes → Miembros solo elige el rol de cada persona. Para
+permisos existen, y Ajustes → Miembros solo elige el rol de cada persona. Hay
+cuatro roles, dos por departamento (Gestor y Diseñador; Director y Agente, desde la
+055); la frase que explica cada uno al elegirlo sale de sus permisos
+(`roleSummary`), así que un permiso nuevo necesita su frase en `PERMISSION_PHRASE`. Para
 preguntar «¿puede?»: en cliente `useAuth().access.can('…')`, en rutas de API
 `loadAccess(supabase, userId)`, y en la base `has_permission(uid, '…')` dentro
 de las políticas. Nunca comparar nombres de rol: un rol se puede renombrar.
@@ -32,6 +35,10 @@ todos los departamentos y todos los permisos que tenga algún rol, menos
 uno, cambia el otro. La marca solo se pone desde el panel de Supabase; no abras
 nunca una vía para escribirla desde el cliente (columna, función, ruta o una
 política de INSERT en `profiles`, que hoy no tiene), porque es la llave de todo.
+**No tiene rol real** (055): no le des uno, o volverá a salir en Miembros como un
+gestor más. Con acceso total trabaja por **vistas** (Creativo o Agentes, cookie
+`phsport-vista`, `devViewFor` en `navigation.ts`): la vista solo filtra la navegación
+y la pantalla de entrada, nunca permisos.
 
 **Esa cuenta puede estar probando un rol** (`profiles.dev_role_id`, migración 054,
 apartado Debug de Ajustes): mientras tanto cuenta ese rol y nada más, ni sus roles

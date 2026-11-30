@@ -39,7 +39,6 @@ leen seguidos en `/ayuda`.
 - **Frontend:** Next.js 15 (App Router), React 18, TypeScript
 - **Estilos:** Tailwind CSS, shadcn/ui, Framer Motion
 - **Backend:** Supabase — PostgreSQL con RLS, Auth, Realtime, Storage, Edge Functions
-- **IA:** Claude (Anthropic) para el agente de alta de diseños
 - **Tests:** Vitest (unidad) y Playwright (navegador)
 
 ## Puesta en marcha
@@ -90,7 +89,7 @@ lib/
   hooks/            datos vía SWR
   help/             catálogo de consejos (fuente única) + su lógica pura
   utils/            lógica pura — aquí viven los tests
-  services/designs/ reparto, agente de alta
+  services/designs/ reparto
   supabase/         clientes de navegador y servidor
 supabase/
   migrations/       SQL numerado

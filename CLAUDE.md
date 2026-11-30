@@ -71,7 +71,7 @@ diagnóstico resultó falso. Eso es justo lo que evita repetir el camino largo.
 
 Node 22.18 (`nvm use` lo coge de `.nvmrc`), `npm install`, `npx playwright
 install` y `npm run dev`. Hace falta un `.env.local` que **no está versionado**:
-son cuatro variables y la plantilla comentada está en `.env.example`. Sin él la
+son tres variables y la plantilla comentada está en `.env.example`. Sin él la
 app no arranca: pídeselas a Mario en vez de inventarlas. El guion paso a paso
 para mudarse de equipo, la versión de Node y de dónde sale cada valor están en
 `docs/operaciones-y-entorno.md`, apartado «Mudarse a otro equipo».

@@ -44,7 +44,9 @@ import {
 } from 'lucide-react';
 import { Hint } from '@/components/ui/tooltip';
 import { useAuth } from '@/lib/auth/auth-context';
-import { viewModeFor, type Access, type ViewMode } from '@/lib/utils/access';
+import { viewModeFor, type Access, type Department, type ViewMode } from '@/lib/utils/access';
+import { useViewAs } from '@/lib/auth/view-as-context';
+import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { activeNavHref, navKeysFor, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { cn } from '@/lib/utils';
@@ -161,9 +163,10 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
 /** Entradas de navegación por departamento. La tab bar se adapta al número. */
 export function buildNavItems(
   mode: ViewMode,
-  access: Pick<Access, 'inDepartment' | 'departments'>
+  access: Pick<Access, 'inDepartment' | 'departments'>,
+  devView?: Department | null
 ): NavItem[] {
-  return navKeysFor(access).map((key) => NAV_ITEMS[key](mode));
+  return navKeysFor(access, devView).map((key) => NAV_ITEMS[key](mode));
 }
 
 export function isItemActive(pathname: string, href: string): boolean {
@@ -175,8 +178,9 @@ export function isItemActive(pathname: string, href: string): boolean {
 export function AppSidebar() {
   const { expanded } = useSidebar();
   const { profile, access } = useAuth();
+  const { devView } = useViewAs();
   const pathname = usePathname() ?? '';
-  const items = buildNavItems(viewModeFor(profile), access);
+  const items = buildNavItems(viewModeFor(profile), access, devView);
 
   // Solo escritorio (hidden md:flex): en móvil la navegación es la MobileTabBar.
   return (
@@ -218,6 +222,9 @@ function SidebarBody({
   return (
     <div className="flex h-full flex-col p-3">
       <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
+
+      {/* La vista de la cuenta de desarrollador; plegada no cabe: se despliega para cambiar. */}
+      {expanded && <DevViewSwitch className="mt-4" />}
 
       <nav className="mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
         {items.map((item) => (

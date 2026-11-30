@@ -95,6 +95,10 @@ en una casilla fácil de comprobar.
 
 #### Con qué se arranca
 
+> **2026-11-16:** «Diseñador senior» desaparece e invitar queda solo para los
+> gestores; «Gestor creativo» pasa a llamarse «Gestor» (migración 055, §7 de
+> noviembre de `docs/estado-y-traspaso.md`). La tabla de abajo es la de partida.
+
 Cuatro permisos y tres roles. **Ni uno más hasta que aparezca la acción que lo
 necesite** — el modelo aguanta que crezca; lo que no aguanta bien es nacer
 inflado.

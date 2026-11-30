@@ -17,11 +17,9 @@ function makeCard(overrides: Partial<DesignCard> = {}): DesignCard {
 }
 
 describe('createEmptyCard', () => {
-  it('crea una tarjeta vacía manual, sin tipo y sin avisos', () => {
+  it('crea una tarjeta vacía, sin tipo', () => {
     const card = createEmptyCard();
     expect(card.type).toBeNull();
-    expect(card.source).toBe('manual');
-    expect(card.warnings).toEqual([]);
     expect(card.titleEdited).toBe(false);
     expect(card.designer_id).toBeNull();
   });

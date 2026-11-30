@@ -1,11 +1,21 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { AuthContext, useAuth, type Profile } from '@/lib/auth/auth-context';
 import type { Designer } from '@/lib/hooks/use-designers';
 import { createClient } from '@/lib/supabase/client';
 import { clearSwrCache } from '@/lib/swr/persistent-cache';
-import { deriveAccess, homeFor, viewModeFor, type ProfileRole, type ViewMode } from '@/lib/utils/access';
+import {
+  deriveAccess,
+  homeFor,
+  homeForProfile,
+  viewModeFor,
+  type Department,
+  type ProfileRole,
+  type ViewMode,
+} from '@/lib/utils/access';
+import { DEV_VIEW_COOKIE, devViewFor, parseDevView, routeDepartment } from '@/lib/utils/navigation';
 
 const STORAGE_KEY = 'phsport:view-as';
 
@@ -30,6 +40,13 @@ interface ViewAsContextValue {
   testRole: ProfileRole | null;
   /** Lo guarda en la base y recarga la app en la entrada de ese rol. */
   chooseTestRole: (role: ProfileRole | null) => Promise<void>;
+  /**
+   * Vista con la que trabaja la cuenta dev con acceso total: qué departamento
+   * tiene delante. Nula para cualquier otra cuenta y probando un rol.
+   */
+  devView: Department | null;
+  /** Cambia de vista y lleva a su pantalla de entrada. */
+  chooseDevView: (view: Department) => void;
   /** Identidad REAL (para el menú de cuenta y la píldora). */
   realName: string | null;
   /** Nombre corto real (display_name) para el día a día. */
@@ -49,6 +66,8 @@ const ViewAsContext = createContext<ViewAsContextValue>({
   exitToManager: () => {},
   testRole: null,
   chooseTestRole: async () => {},
+  devView: null,
+  chooseDevView: () => {},
   realName: null,
   realDisplayName: null,
   realEmail: null,
@@ -105,6 +124,42 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
 
   const testRole = isDev ? (realProfile?.dev_role ?? null) : null;
 
+  // Vista de trabajo (navigation.ts, `DEV_VIEW_COOKIE`). Sigue a la pantalla: en
+  // una de creativo es Creativo, en el campograma es Agentes, y eso se guarda. Solo
+  // en las comunes (Ajustes, Ayuda) se usa lo guardado. Derivarla de la ruta hace
+  // que el servidor y el navegador pinten lo mismo sin leer la cookie al pintar.
+  const pathname = usePathname() ?? '';
+  const router = useRouter();
+  const [storedView, setStoredView] = useState<Department>('creativo');
+  const routeView = routeDepartment(pathname);
+
+  const saveView = useCallback((view: Department) => {
+    setStoredView(view);
+    document.cookie = `${DEV_VIEW_COOKIE}=${view}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  useEffect(() => {
+    const raw = document.cookie
+      .split('; ')
+      .find((c) => c.startsWith(`${DEV_VIEW_COOKIE}=`))
+      ?.split('=')[1];
+    setStoredView(parseDevView(raw));
+  }, []);
+
+  const devView = devViewFor(realProfile, routeView ?? storedView);
+
+  useEffect(() => {
+    if (devView && routeView && routeView !== storedView) saveView(routeView);
+  }, [devView, routeView, storedView, saveView]);
+
+  const chooseDevView = useCallback(
+    (view: Department) => {
+      saveView(view);
+      router.push(homeForProfile(realProfile, view));
+    },
+    [saveView, router, realProfile]
+  );
+
   const chooseTestRole = useCallback(
     async (role: ProfileRole | null) => {
       const { error } = await createClient().rpc('set_dev_role', { p_role_id: role?.id ?? null });
@@ -157,6 +212,9 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
       exitToManager,
       testRole,
       chooseTestRole,
+      // Viendo la app como una persona, manda la cara de esa persona.
+      devView: simulating ? null : devView,
+      chooseDevView,
       realName: realProfile?.full_name ?? null,
       realDisplayName: realProfile?.display_name ?? null,
       realEmail: realUser?.email ?? null,
@@ -164,7 +222,7 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
       realViewMode: viewModeFor(realProfile),
       realAvatarUrl: realProfile?.avatar_url ?? null,
     }),
-    [isDev, simulating, state.designerId, state.designerName, enterDesignerView, exitToManager, testRole, chooseTestRole, realProfile, realUser?.email]
+    [isDev, simulating, state.designerId, state.designerName, enterDesignerView, exitToManager, testRole, chooseTestRole, devView, chooseDevView, realProfile, realUser?.email]
   );
 
   return (

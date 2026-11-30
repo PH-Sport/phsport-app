@@ -46,7 +46,7 @@ export const HELP_SECTIONS: readonly HelpSectionMeta[] = [
   {
     id: 'taller',
     label: 'Crear diseños',
-    hint: 'El taller de tarjetas y el asistente',
+    hint: 'El taller de tarjetas',
   },
   {
     id: 'cuenta',
@@ -183,22 +183,6 @@ export const HELP_TIPS: readonly HelpTip[] = [
   },
 
   // ─── Crear diseños ──────────────────────────────────────────
-  {
-    id: 'numero-de-tarjeta',
-    title: 'El número de tarjeta cuenta también las que están en blanco',
-    body: 'Por eso al asistente pueden llegarle «1, 2, 4»: la 3 está en blanco y no se le manda.',
-    section: 'taller',
-    audience: 'todos',
-    keywords: ['tarjeta', 'numeración', 'agente', 'chat', 'asistente'],
-  },
-  {
-    id: 'asistente-modifica',
-    title: 'El asistente también corrige lo que ya está puesto',
-    body: '«En la 3 cambia el diseñador a Izan» funciona igual que dictarle una pieza nueva.',
-    section: 'taller',
-    audience: 'todos',
-    keywords: ['agente', 'chat', 'ia', 'editar', 'corregir'],
-  },
   {
     id: 'crear-desde-cualquier-sitio',
     title: 'El «+» crea desde cualquier pantalla',

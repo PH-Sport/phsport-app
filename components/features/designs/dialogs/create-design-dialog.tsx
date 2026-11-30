@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { Plus, Edit, Save, Layers, Loader2, Info, RotateCcw } from 'lucide-react';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { cn } from '@/lib/utils';
@@ -18,13 +17,10 @@ import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
 import { isCardValid, isCardEmpty, cardsWeight } from '@/lib/utils/design-cards';
-import { toSnapshots } from '@/lib/utils/design-draft';
 import { DesignCardItem } from '@/components/features/designs/cards/design-card-item';
 import { CardsPanel } from '@/components/features/designs/cards/cards-panel';
-import { ChatPanel } from '@/components/features/designs/chat/chat-panel';
 import { useDesignSubmit } from '@/lib/hooks/use-design-submit';
 import { useDesignDraft } from '@/lib/hooks/use-design-draft';
-import { useDesignChat, type ChatMessage } from '@/lib/hooks/use-design-chat';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -52,103 +48,18 @@ export function CreateDesignDialog({
   const { designers, loading: loadingDesigners } = useDesigners();
   const isEditMode = !!design;
 
-  const {
-    cards,
-    cardsRef,
-    openId,
-    setOpenId,
-    addCard,
-    updateCard,
-    removeCard,
-    applyCalls,
-    reset,
-    storedMessages,
-    setStoredMessages,
-  } = useDesignDraft({ enabled: open, design });
-
-  const [tab, setTab] = useState<'cards' | 'chat'>('cards');
-  const [cardsFlash, setCardsFlash] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
-  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Se abre siempre en Tarjetas: el chat se ofrece, no se impone.
-  useEffect(() => {
-    if (!open) return;
-    setTab('cards');
-  }, [open]);
-
-  useEffect(
-    () => () => {
-      if (flashTimer.current) clearTimeout(flashTimer.current);
-    },
-    []
-  );
-
-  // El hilo se guarda dentro del borrador; aquí se lee con su tipo real.
-  const messages = storedMessages as ChatMessage[];
-  const setMessages = useCallback(
-    (updater: (prev: ChatMessage[]) => ChatMessage[]) => {
-      setStoredMessages((prev) => updater(prev as ChatMessage[]));
-    },
-    [setStoredMessages]
-  );
-
-  const designerNameById = useCallback(
-    (id: string | null) => {
-      if (!id) return 'Auto';
-      return designers.find((d) => d.id === id)?.displayName ?? 'Auto';
-    },
-    [designers]
-  );
-
-  const snapshots = useCallback(
-    () => toSnapshots(cardsRef.current, (id) => designers.find((d) => d.id === id)?.displayName ?? null),
-    [cardsRef, designers]
-  );
-
-  // Cuando el agente toca el taller y no lo estás mirando, la pestaña avisa.
-  const handleCalls = useCallback(
-    (calls: Parameters<typeof applyCalls>[0]) => {
-      const receipts = applyCalls(calls);
-      if (receipts.length > 0) {
-        setCardsFlash(true);
-        if (flashTimer.current) clearTimeout(flashTimer.current);
-        flashTimer.current = setTimeout(() => setCardsFlash(false), 900);
-      }
-      return receipts;
-    },
-    [applyCalls]
-  );
-
-  const { sending, send, answerAsk } = useDesignChat({
-    messages,
-    setMessages,
-    snapshots,
-    onCalls: handleCalls,
+  const { cards, openId, setOpenId, addCard, updateCard, removeCard, reset } = useDesignDraft({
+    enabled: open,
+    design,
   });
 
-  const cardsById = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const handleAddCard = () => {
     addCard();
     requestAnimationFrame(() => {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
     });
-  };
-
-  // Desde el eco del chat: saltar a la tarjeta, abierta y a la vista.
-  const handleOpenCard = (cardId: string) => {
-    setTab('cards');
-    setOpenId(cardId);
-    requestAnimationFrame(() => {
-      listRef.current
-        ?.querySelector(`[data-card-id="${cardId}"]`)
-        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
-  };
-
-  const handleTabChange = (value: string) => {
-    setTab(value === 'chat' ? 'chat' : 'cards');
   };
 
   const {
@@ -164,7 +75,6 @@ export function CreateDesignDialog({
     cards,
     onSuccess: () => {
       reset();
-      setStoredMessages([]);
       onDesignCreated();
       onOpenChange(false);
     },
@@ -172,7 +82,7 @@ export function CreateDesignDialog({
 
   const validCount = cards.filter(isCardValid).length;
   const incompleteCount = cards.filter((c) => !isCardValid(c) && !isCardEmpty(c)).length;
-  const hasDraft = cards.length > 1 || !isCardEmpty(cards[0]) || messages.length > 0;
+  const hasDraft = cards.length > 1 || !isCardEmpty(cards[0]);
 
   // Toda creación/edición pasa por una confirmación antes de impactar la base.
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -205,14 +115,13 @@ export function CreateDesignDialog({
     const ok = await confirm({
       title: 'Empezar de cero',
       description:
-        'Se borrarán las tarjetas y la conversación de este borrador. Los diseños ya creados no se tocan.',
+        'Se borrarán las tarjetas de este borrador. Los diseños ya creados no se tocan.',
       confirmText: 'Borrar borrador',
       cancelText: 'Cancelar',
       variant: 'danger',
     });
     if (!ok) return;
     reset();
-    setTab('cards');
   };
 
   const weekRangeLabel =
@@ -234,7 +143,7 @@ export function CreateDesignDialog({
         <DialogContent
           // Móvil: hoja a pantalla completa que sube desde abajo.
           fullscreenOnMobile={!isEditMode}
-          // Sin esto, «Tarjetas» abre con el anillo de foco puesto.
+          // Sin esto, el primer control abre con el anillo de foco puesto.
           focusPanelOnOpen
           className={cn(
             isEditMode
@@ -323,71 +232,29 @@ export function CreateDesignDialog({
                 />
               </div>
             ) : (
-              <Tabs
-                value={tab}
-                onValueChange={handleTabChange}
-                className="flex min-h-0 flex-1 flex-col"
+              <div
+                ref={listRef}
+                className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-gutter:stable]"
               >
-                <TabsList className="grid w-full shrink-0 grid-cols-2">
-                  <TabsTriggerSliding
-                    value="cards"
-                    active={tab === 'cards'}
-                    indicatorId="create-design-tab"
-                    className={cn(
-                      'transition-shadow',
-                      // Destello: el agente tocó el taller mientras mirabas el chat.
-                      cardsFlash && 'ring-2 ring-primary/40'
-                    )}
-                  >
-                    Tarjetas · {cards.length}
-                  </TabsTriggerSliding>
-                  <TabsTriggerSliding
-                    value="chat"
-                    active={tab === 'chat'}
-                    indicatorId="create-design-tab"
-                  >
-                    Chat
-                  </TabsTriggerSliding>
-                </TabsList>
-
-                <TabsContent
-                  value="cards"
-                  ref={listRef}
-                  className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-gutter:stable]"
-                >
-                  <CardsPanel
-                    cards={cards}
-                    openId={openId}
-                    designers={designers}
-                    loadingDesigners={loadingDesigners}
-                    activeWeekStart={activeWeekStart}
-                    activeWeekEnd={activeWeekEnd}
-                    onToggle={(id) => setOpenId(openId === id ? null : id)}
-                    onChange={updateCard}
-                    onRemove={removeCard}
-                    onAdd={handleAddCard}
-                  />
-                </TabsContent>
-
-                <TabsContent value="chat" className="min-h-0 flex-1">
-                  <ChatPanel
-                    messages={messages}
-                    cardsById={cardsById}
-                    designerName={designerNameById}
-                    sending={sending}
-                    disabled={loading}
-                    onSend={send}
-                    onAnswer={answerAsk}
-                    onOpenCard={handleOpenCard}
-                  />
-                </TabsContent>
-              </Tabs>
+                <CardsPanel
+                  cards={cards}
+                  openId={openId}
+                  designers={designers}
+                  loadingDesigners={loadingDesigners}
+                  activeWeekStart={activeWeekStart}
+                  activeWeekEnd={activeWeekEnd}
+                  onToggle={(id) => setOpenId(openId === id ? null : id)}
+                  onChange={updateCard}
+                  onRemove={removeCard}
+                  onAdd={handleAddCard}
+                />
+              </div>
             )}
 
             <DialogFooter
               className={cn(
                 'mt-4 shrink-0 md:mt-6',
-                // Creación: el pie no pertenece a ninguna pestaña — se crea desde donde estés.
+                // Creación: el pie queda fijo bajo la lista, que es la que se desplaza.
                 !isEditMode &&
                   'flex-col gap-2 border-t border-border bg-card pt-3 sm:space-x-0 md:flex-row md:items-center md:justify-between md:pt-4'
               )}

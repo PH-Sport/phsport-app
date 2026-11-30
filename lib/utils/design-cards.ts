@@ -24,11 +24,9 @@ export interface DesignCard {
   details: string;
   title: string; // solo relevante cuando titleEdited
   titleEdited: boolean;
-  source: 'manual' | 'ia'; // 'ia' lo usará la Fase 4
-  warnings: string[]; // avisos del agente (F4); [] en manual
 }
 
-/** Tarjeta en blanco lista para el taller: manual, sin tipo, sin avisos. */
+/** Tarjeta en blanco lista para el taller, sin tipo. */
 export function createEmptyCard(): DesignCard {
   return {
     id: generateId(),
@@ -42,8 +40,6 @@ export function createEmptyCard(): DesignCard {
     details: '',
     title: '',
     titleEdited: false,
-    source: 'manual',
-    warnings: [],
   };
 }
 
@@ -146,8 +142,6 @@ export function designToCard(design: Design): DesignCard {
     details: design.details ?? '',
     title: design.title ?? '',
     titleEdited: false,
-    source: 'manual',
-    warnings: [],
   };
 
   card.titleEdited = design.title !== autoTitleFor(card);

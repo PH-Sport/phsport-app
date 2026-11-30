@@ -6,7 +6,7 @@
  * calibró a ojo. Las once demarcaciones son las de la migración 051.
  */
 
-import { normalizeName } from '@/lib/services/designs/parse-message';
+import { normalizeName } from './normalize-name';
 
 export const POSITIONS = ['POR', 'DFCI', 'DFCD', 'LI', 'LD', 'MC', 'MCOI', 'MCOD', 'EI', 'ED', 'DEL'] as const;
 export type Position = (typeof POSITIONS)[number];

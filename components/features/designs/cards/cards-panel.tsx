@@ -9,10 +9,7 @@ import type { DesignCard } from '@/lib/utils/design-cards';
 import type { Designer } from '@/lib/hooks/use-designers';
 import { DesignCardItem } from './design-card-item';
 
-/**
- * La pestaña Tarjetas: el taller propiamente dicho. Cada tarjeta se abre y se
- * edita aquí — el chat solo deja ecos que apuntan a este panel.
- */
+/** El taller propiamente dicho: cada tarjeta se abre y se edita aquí. */
 export interface CardsPanelProps {
   cards: DesignCard[];
   openId: string | null;
@@ -44,13 +41,10 @@ export function CardsPanel({
         {cards.map((card, index) => (
           <motion.div
             key={card.id}
-            // data-card-id: el eco del chat busca por aquí para desplazarse.
-            data-card-id={card.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            // Escalonado: un lote del agente se lee naciendo, no apareciendo de golpe.
-            transition={{ ...SPRINGS.smooth, delay: card.source === 'ia' ? index * 0.08 : 0 }}
+            transition={SPRINGS.smooth}
           >
             <DesignCardItem
               card={card}

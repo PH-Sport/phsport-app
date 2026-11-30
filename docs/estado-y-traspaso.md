@@ -1,9 +1,17 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-11-10: el campograma ya se edita, y Campo y Lista pasan a
+> **Actualizado:** 2026-11-17: Local y Visitante sugieren los equipos ya
+> escritos, y queda escrito cómo se suben los diseños (§8 de noviembre). Quitar
+> la carga de toda la app está decidido y espera al commit de la otra sesión
+> (pendiente 17). Antes, 2026-11-16: quedan cuatro roles, la cuenta de desarrollador
+> pierde su rol y elige vista (Creativo o Agentes), y el chat de IA para crear
+> diseños sale de la app (§7 de noviembre). La migración 055 está escrita y
+> ensayada; se aplica con el permiso de Mario. Antes, 2026-11-10: el campograma ya se edita, y Campo y Lista pasan a
 > la navegación (§6 de noviembre). Antes, 2026-11-04 (noche): la cuenta de desarrollador ya elige con
 > qué rol trabaja, en el apartado Debug de Ajustes (§5 de noviembre), con la
-> migración 054 aplicada. Antes, 2026-11-04 (tarde): el campograma ya se consulta en la app
+> migración 054 aplicada. Antes, 2026-11-04: el autocompletado de jugadores sube solo a
+> producción, sin esperar al resto de `preview` (§1 de noviembre). Antes, ese
+> mismo día, por la tarde: el campograma ya se consulta en la app
 > (fase 3, §4 de noviembre). Sigue la fase 4, editar (pendiente 13). Antes, ese
 > mismo día: la cuenta de desarrollador ya es admin absoluto (§3 de noviembre),
 > con la migración 053 aplicada. Antes, el 2026-11-02 (noche): Mario cambia el orden: antes de
@@ -81,6 +89,12 @@ Mario lo haya probado en staging. Antes iban a la par desde el 2026-08-22, cuand
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
 arreglos del alta por invitación. Fue un fast-forward limpio, sin merge commit.
+
+**Desde el 2026-11-04 `main` lleva dos commits que `preview` no tiene**, `d411ba8`
+y `80da24a`: son copias del autocompletado (§1 de noviembre), cuyo contenido
+`preview` ya tiene. Por eso la próxima subida no podrá ser un fast-forward (avance
+directo de la rama, sin commit de unión): tendrá que ser un merge normal. Se
+ensayó ese día sin escribir nada: no choca y el resultado es idéntico a `preview`.
 
 **Lo que falta por mejorar en la interfaz vive fuera del repo**, en el planeta
 PHSPORT del sistema solar: https://claude.ai/artifact/69ZnDXDpMrrTELAbLNpdXg
@@ -331,6 +345,9 @@ probado por mucho que los tests pasen — aquí pasaban los 144.
 
 ### 11. «La tarjeta 8» no era la misma para el usuario y para el agente
 
+> **El chat salió de la app el 2026-11-16** (§7 de noviembre). Esto queda como
+> historia: el contrato de abajo ya no aplica a nada.
+
 El taller numera las tarjetas en pantalla sobre **todas**, incluidas las que
 están a medio rellenar. Al agente se le mandan solo las no vacías —son ruido, y
 además le invitarían a rellenarlas— pero se numeraban **después** de filtrar, así
@@ -458,9 +475,9 @@ spec. Aquí, lo que cambia el estado y lo que no se deduce del código.
   **impide dejar al equipo sin nadie que gestione roles**, tanto quitando el rol
   como borrando la cuenta.
 - Las ocho personas migradas: los cuatro admin son Gestor creativo, los cuatro
-  diseñadores son Diseñador. **Subir a Izan y Lluís a Diseñador senior lo hace
-  Mario** desde Ajustes → Miembros, que ahora tiene un selector de rol. Está por
-  hacer.
+  diseñadores son Diseñador. Subir a Izan y Lluís a Diseñador senior quedó para
+  Mario y nunca se hizo; **el rol desapareció el 2026-11-16** (§7 de noviembre):
+  invitar es solo de los gestores.
 - La app entera decide por «cara» (mánager, diseñador, jugador) y por permiso;
   ya no compara con `ADMIN` ni `DESIGNER`. Las invitaciones llevan el rol del
   catálogo. Repartir lo puede cualquiera de creativo. La función de borrar
@@ -1047,7 +1064,21 @@ sin coincidencias no hay lista; que el texto libre se queda; y que no hay
 errores de consola. **Sin comprobar:** un toque real en el iPhone con el teclado
 en pantalla (Playwright no lo simula) y un lector de pantalla.
 
-**A los diseñadores no les llega hasta subir a `main`** (pendiente 11).
+**En producción desde el 2026-11-04**, a petición de Mario y sin el resto de
+`preview`. Subieron dos commits: `d411ba8` (copia de `e4cae14`) y `80da24a`, que
+trae de `1194ae2` solo lo que impide guardar los nombres en el navegador. Sin ese
+segundo, los nombres de los 165 jugadores, menores incluidos, se habrían quedado
+en el `localStorage` de cada equipo. El resto de `1194ae2` es del campograma y no
+subió. No hubo que tocar la base: `portfolio_names()` está desde la 051 y los ocho
+perfiles de creativo ya pertenecen a su departamento.
+
+**Comprobado antes de publicar**, en una copia de `main` con los dos commits: tipos,
+lint, 157 pruebas y build. Y el recorrido de arriba contra ese build, en Chrome de
+escritorio y en WebKit con formato de iPhone 15, más que los nombres no quedan en
+la caché del navegador y que no se escribe ningún diseño. **Después de publicar**,
+el despliegue de `80da24a` salió bien y `phsport.app` sirve el código nuevo. Esto
+último se miró en los archivos que entrega, no entrando con sesión en producción.
+Sigue sin comprobar lo mismo: un toque real en el iPhone y un lector de pantalla.
 
 ### 2. Jugadores sale de la app (2026-11-02)
 
@@ -1361,20 +1392,142 @@ Ningún nombre de la cartera en lo escrito. La cartera, intacta.
 **Detalle menor que queda:** tras dar de baja en el ordenador, el panel se cierra en blanco
 durante la animación (unos 300 ms).
 
+### 7. Menos roles, la vista del desarrollador y fuera el chat de IA (2026-11-16)
+
+Tres decisiones de Mario del mismo día, hechas en una tanda.
+
+**Quedan cuatro roles, dos por departamento.** Había cinco y Mario veía demasiados.
+«Diseñador senior» solo se diferenciaba de «Diseñador» en que podía invitar, y no lo
+tenía nadie (a Izan y Lluís nunca se les subió). Fuera, e invitar a creativo queda
+solo para los gestores. «Gestor creativo» pasa a llamarse «Gestor». Quedan Gestor y
+Diseñador en creativo, Director y Agente en Agentes. El modelo no cambia: ya era el de
+Discord que Mario tenía en la cabeza (un rol es un nombre con permisos de sí o no) y
+sigue sin pantalla para crear roles ni marcar permisos, como se decidió en septiembre:
+con cuatro roles que cambian una vez al año, cada interruptor sería un sitio donde
+equivocarse sobre producción. **Al elegir un rol** en Miembros o al invitar, debajo
+del selector se lee en una frase qué puede hacer (`roleSummary`, que la saca de los
+permisos del rol en la base, no de su nombre). Lo propuesto era una línea bajo cada
+opción de la lista; el selector de shadcn pinta en el botón todo lo que lleve la
+opción, así que va bajo el selector, para la elegida.
+
+**La cuenta de desarrollador no tiene rol.** Su acceso ya venía de la marca `is_dev`
+(§3), y el rol de gestor solo servía para colarla en Miembros como uno más. Ahora
+dice «Desarrollador · acceso maestro» donde las demás dicen su rol, y no aparece en
+las listas de los demás. **Y trabaja por vistas:** con acceso total veía las cinco
+entradas juntas, y a Mario le resultaba incómodo. Ahora elige Creativo (Inicio,
+Semana, Diseños) o Agentes (Campo, Lista): arriba de la barra lateral en el
+ordenador, en la hoja del perfil en el móvil. No cambia permisos, solo lo que tiene
+delante. La vista sigue a la pantalla (abrir un diseño desde un aviso la pasa a
+Creativo) y se recuerda por aparato en una cookie, porque el servidor la necesita
+para saber a qué pantalla mandarle al entrar. Probando un rol, manda el rol y no hay
+vista; en Debug, el selector pasa a llamarse «Probar como rol» para que no se
+confunda con la vista.
+
+**La migración 055** (`055_menos_roles.sql`) borra el rol, renombra el otro y quita
+el rol a la cuenta de desarrollador. Ensayada dentro de una operación que se
+deshace: quedan Gestor (3), Diseñador (4), Director (1) y Agente (0), y la cuenta de
+desarrollador sin rol. `main` no lo nota: todavía lee `profiles.role`.
+
+**El chat de IA para crear diseños, fuera.** Jota, que es quien sube casi todos los
+diseños, dice que no le soluciona gran cosa. Se va entero: la pestaña «Chat» de la
+ventana de crear diseños (se queda solo con las tarjetas), la ruta
+`/api/designs/chat`, el agente, su esquema, los dos consejos de Ayuda que solo
+tenían sentido con él (`numero-de-tarjeta` y `asistente-modifica`; sus anclas
+`/ayuda#…` dejan de existir) y la clave `ANTHROPIC_API_KEY` de la plantilla y de la
+documentación. No arrastraba ninguna librería. Lo único que se queda es
+`normalizeName`, que usan el campograma y el autocompletado: pasa a
+`lib/utils/normalize-name.ts`. Un borrador de tarjetas guardado cuando había chat se
+sigue leyendo: la conversación y las marcas del agente se ignoran (la versión del
+borrador no cambia, para no tirar tarjetas a medias).
+
+**Comprobado.** Tipos, lint, 237 pruebas y build. En el navegador, con el build de
+producción: la ventana de crear diseños sin pestañas, en Chrome de escritorio y en
+WebKit con formato de iPhone, añadiendo tarjetas sin enviar nada; la vista en los
+dos (cambiar, que la siga a la pantalla, entrar por `/login` a la de la cookie, la
+hoja del perfil se cierra al elegir) sin ninguna escritura en la base; y la
+etiqueta en el menú y en Ajustes.
+
+### 8. Cómo se suben los diseños, y el autocompletado de equipos (2026-11-17)
+
+**El análisis.** Mario pidió mirar en la base cómo se suben los diseños, para
+ajustar la ventana pensando en Jota. Diez semanas (del 2026-09-07 al 2026-11-17,
+619 diseños), solo leyendo:
+
+- Jota sube 618 de 619. El 97 % son matchdays; aparte, 11 cumpleaños y 7 MD de
+  conjunto. Los otros 11 tipos no se usaron.
+- Se sube el lunes (83 %), entre las 11 y las 14, en tandas de 10 a 50 tarjetas:
+  los partidos del fin de semana (el 72 % se entrega sábado o domingo).
+- Los mismos jugadores cada semana: el 92 % de los diseños es de un jugador que ya
+  tenía alguno, y respecto a su diseño anterior repite club (84 %), diseñador
+  (84 %) y competición (75 %). Lo que cambia es el rival y la fecha.
+- El «Título» se usa para la competición: el automático se queda en el 0,2 % de
+  los matchdays; se escribe «PRIMERA RFEF», «SEGUNDA RFEF», «HYPERMOTION»… Seis
+  competiciones cubren tres de cada cuatro.
+- El diseñador va por jugador: Pau se lleva el 66 %, y el 84 % repite diseñador
+  con el mismo jugador. Es deducción, no dato (la base no guarda si se eligió a
+  mano): el reparto automático por carga apenas se usa.
+- Casi sin uso: carpeta 0 %, revisión 0 %, detalles 4,5 %, varios jugadores con
+  comas 0,6 %. El autocompletado de jugadores encuentra al 47 %: la otra mitad no
+  está en la cartera.
+- Después de subir casi no se corrige: 23 cambios de diseñador y 5 borrados en
+  diez semanas; el 99 % se entrega a tiempo.
+- Equipos: 376 distintos en esas semanas, 220 escritos una sola vez. Los 50 más
+  usados cubren el 51 % de lo escrito; cualquier equipo escrito antes, el 81 %. Y
+  hay 20 campos de equipo con un «.» de relleno.
+
+Las propuestas que salieron están en el pendiente 10: Mario prefiere ir viendo.
+
+**El autocompletado de equipos.** Local y Visitante sugieren los equipos ya
+escritos en cualquier matchday, igual que Jugador: desde dos letras, hasta seis,
+por principio de palabra, con flechas y Enter o con el dedo, y el texto libre
+sigue valiendo. Todo el historial y no los 50 más usados, por la cobertura (81 %
+frente a 51 %).
+
+Lo difícil es no sugerir dos veces el mismo equipo: el historial tiene 884 formas
+distintas para 645 equipos. `lib/utils/team-suggestions.ts` las junta por
+mayúsculas, tildes y signos; categorías («SUB 19» es «U19»); abreviaturas («ATL.»
+es «ATLÉTICO»); y siglas del club («CD LUGO» es «LUGO»), **salvo cuando el mismo
+nombre lleva siglas que no encajan**: UD y SD Logroñés, o Xerez CD y Xerez DFC,
+son clubes distintos y siguen separados. Lo que no se deduce del texto va en una
+lista a mano, `TEAM_ALIASES`: apodos, siglas propias y erratas conocidas («MADRID
+C» es «REAL MADRID C», «CULTU» es «CULTURAL LEONESA»). Si aparece una forma nueva
+del mismo equipo, se añade ahí. Se enseña la forma más escrita.
+
+**Un rodeo:** al principio también se juntaban solas las formas raras muy
+parecidas a otra más usada, para pillar erratas nuevas. Con los datos reales
+metía «Marsella» en Marbella y «UD ARENAL» en Arsenal, así que se quitó: una
+errata nueva sale como una opción más, que es mejor que mezclar dos clubes.
+
+Con «madrid c» sale antes REAL MADRID C que ATLETICO C (que alguna vez se
+escribió «ATLETICO MADRID C»): primero lo que encaja con el nombre que se ve. Los
+equipos se leen de `designs` desde el navegador, por páginas de mil, que es lo
+que da la API de una vez; no hubo que tocar la base. La lista se guarda en el
+navegador con el resto de la caché: son nombres de clubes, no de personas. La
+caja con sugerencias pasó a ser una pieza compartida (`suggestion-input.tsx`), que
+usan Jugador y los dos de equipo; Jugador se comporta igual que antes.
+
+**Comprobado.** Tipos, lint, 255 pruebas (18 nuevas) y build, en una copia
+idéntica a la carpeta de trabajo. La unificación, pasada por los 3.182 equipos
+escritos de verdad y revisada a ojo. En el navegador, con el build de producción,
+en Chrome de escritorio y en WebKit con formato de iPhone: Jugador igual que
+antes; la lista de equipos con dos letras y no con una, flechas y Enter, el dedo,
+Escape sin cerrar el diálogo, el texto libre, y que al pasar a Visitante se
+cierra la de Local; sin errores y sin escribir en la base. **Sin comprobar:** un
+iPhone de verdad con el teclado en pantalla. En el móvil la lista de Local tapa
+Visitante mientras está abierta, como la de Jugador tapa Local.
+
+Quitar la carga, que Mario pidió a la vez, es el pendiente 17.
+
 ---
 
 ## Qué queda pendiente
 
-### 1. Confirmar `ANTHROPIC_API_KEY` en Vercel (Production)
+### 1. Borrar `ANTHROPIC_API_KEY` de Vercel, tras el merge
 
-Sin ella el chat de creación de diseños **no falla, pero no funciona**: la ruta
-`/api/designs/chat` devuelve `200` con `{ fallback: true, reason: 'sin_api_key' }`
-y el agente no responde. Degrada limpio, que es lo que permitió publicar sin
-confirmarla, pero significa que puede estar apagada en producción sin que salte
-ninguna alarma. Es lo primero que hay que mirar del despliegue del 22 de agosto.
-
-No se puede comprobar desde aquí: el MCP de Vercel solo ve el proyecto del repo
-antiguo. Hay que entrar al panel.
+Antes decía «confirmarla»: era la clave del chat de creación de diseños, que salió
+de la app el 2026-11-16 (§7 de noviembre). Cuando producción tenga ese código, ya no
+la lee nadie: Mario la borra del panel de Vercel y, si no se usa para otra cosa, la
+anula en la consola de Anthropic, para no dejar una clave viva sin uso.
 
 ### 2. Una cuenta de pruebas
 
@@ -1399,9 +1552,8 @@ Si alguno es el fundido de la tab bar, recordar que la cantidad es un número
 —`6.5rem`— y que vive **en dos archivos acoplados**: cambiar uno sin el otro
 deja la última fila del scroll atenuada.
 
-Lo que sigue sin rodaje en el día a día: el aviso de semanas futuras y el chat
-de creación de diseños. El chat, además, no se puede usar en producción hasta
-confirmar su clave (pendiente 1).
+Lo que sigue sin rodaje en el día a día: el aviso de semanas futuras. (El chat
+de creación de diseños, el otro, salió de la app el 2026-11-16.)
 
 ### 4. Las otras 14 funciones con el `search_path` entrecomillado
 
@@ -1505,6 +1657,9 @@ migración con su permiso y revisión con contexto limpio.
 disfraz: el apartado Debug de Ajustes (§5 de noviembre) hace que la base trate a la
 cuenta como el rol elegido. Las herramientas de prueba irán en ese mismo apartado.
 
+**2026-11-16:** la cuenta pierde su rol real y trabaja por vistas, Creativo o Agentes
+(§7 de noviembre). El selector de Debug pasa a llamarse «Probar como rol».
+
 ### 7. Un sistema de ayuda para toda la app — HECHO el 2026-09-08
 
 Estuvo anotado y aparcado desde el 2026-07-02. **Ya no está pendiente:** se
@@ -1591,6 +1746,12 @@ una por MCP con el nombre sin prefijo, que es como están las últimas.
   esto es el borde *superior*, y sigue sin hacerse.
 - **Instalar Xcode** para probar iOS real (18 y 26) sin depender del móvil de
   Mario. No está instalado; se maneja con `xcrun simctl`, no con Playwright.
+- **Lo que salió del análisis de la subida de diseños** (§8 de noviembre), por
+  orden de lo que le ahorraría a Jota: al elegir un jugador, rellenar su club, su
+  competición y su diseñador como en su diseño anterior (acierta 3 o 4 de cada
+  5); cada tarjeta nueva empieza como Matchday; «Título» pasa a «Competición», con
+  sugerencias; y el autocompletado de jugadores suma los que ya tienen diseños, no
+  solo los de la cartera. Mario prefiere ir viendo (2026-11-17).
 
 ### 11. Aplicar la 049 tras el merge a `main` (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
 
@@ -1719,8 +1880,8 @@ merge (pendiente 13).
 
 El orden, tal como quedó:
 
-1. ~~Autocompletado de jugadores al crear diseños.~~ HECHO el 2026-11-02
-   (§1 de noviembre).
+1. ~~Autocompletado de jugadores al crear diseños.~~ HECHO el 2026-11-02 y en
+   producción desde el 2026-11-04 (§1 de noviembre).
 2. ~~Quitar Jugadores de la app.~~ HECHO el 2026-11-02 (§2 de noviembre):
    fuera el código y el permiso de invitar jugadores (052); el resto de la base
    espera a la limpieza tras el merge (pendiente 11). Falta que Mario abra en
@@ -1730,9 +1891,12 @@ El orden, tal como quedó:
    HECHOS el 2026-11-04 (§3, §4 y §5 de noviembre), y la fase 4 el 2026-11-10 (§6). De la fase 6, antes del merge solo se cuadra la cartera; la
    retirada del campograma suelto va después (pendiente 13.2). Las
    herramientas de prueba de la cabina esperan a Supabase Pro (pendiente 6).
-4. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
-   hecho y probado.
-5. **Mochi, después de producción.** Mario asume el coste: el campograma se
+4. **Antes de subir, una tanda más (2026-11-16, §7 de noviembre):** cuatro roles,
+   la cuenta de desarrollador sin rol y con vista, y fuera el chat de IA. Hecha en
+   código; falta aplicar la 055 con el permiso de Mario y que él lo pruebe.
+5. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
+   hecho y probado. Con merge, no con fast-forward (ver «Dónde está cada cosa»).
+6. **Mochi, después de producción.** Mario asume el coste: el campograma se
    hace con las piezas de hoy y pasa a Mochi con el resto de la app.
 
 **Supabase Pro, aparcado a propósito.** Lo frena dirección y Mario lo sabe.
@@ -1780,6 +1944,24 @@ anterior a ese cambio (`308d019`) da lo mismo.
 abrir Ajustes en el Safari del Mac: si carga, es cosa del motor de pruebas y aquí no hay
 nada que arreglar. Mientras tanto, `e2e/debug.spec.ts` está marcado como pendiente en
 ese motor.
+
+### 17. Quitar la carga de toda la app (decidido el 2026-11-17)
+
+Mario: el peso de cada diseño no le parece relevante a nadie, son piezas normales
+que se completan rápido. Lo quita **todo**: al subir diseños, la píldora de peso
+de cada tarjeta, el «peso N» del total, el número junto a cada tipo y su «?»; en
+Equipo, «Sobrecarga» y el «4/8»; en Inicio, el aviso de diseñadores con
+sobrecarga; y el reparto automático deja de mirar el peso y cuenta diseños.
+
+**Espera al commit de la otra sesión**, que tiene sin commit cambios en los mismos
+archivos: la ventana de crear diseños, las tarjetas, `design-cards.ts` y los
+consejos.
+
+**Por aclarar antes de empezar:** Mario lo dijo así, «si también vamos a quitar las
+distintas piezas tipo: Matchday, MD Conjunto, Cumpleaños…». Si se quitan los
+tipos, el peso se va con ellos (sale del tipo), pero también lo que cuelga del
+tipo: solo Matchday lleva Local y Visitante, y el título automático lo usa. Hay
+que confirmar si se quitan los tipos, todos o solo los que no se usan.
 
 ---
 

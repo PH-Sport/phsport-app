@@ -52,9 +52,9 @@ export function DebugSection() {
       <Section label="Debug" hint="Solo tu cuenta ve este apartado. Lo que hagas aquí va contra la base real.">
         <div className="space-y-6">
           <div className="space-y-3">
-            <Label>Rol con el que trabajas</Label>
+            <Label>Probar como rol</Label>
             <Select value={testRole?.id ?? FULL_ACCESS} onValueChange={changeRole} disabled={changing}>
-              <SelectTrigger className="w-full" aria-label="Rol con el que trabajas">
+              <SelectTrigger className="w-full" aria-label="Probar como rol">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -67,8 +67,10 @@ export function DebugSection() {
               </SelectContent>
             </Select>
             <p className="text-sm text-muted-foreground">
-              La base te trata de verdad como ese rol. Se guarda en tu cuenta: si te lo dejas puesto, en
-              producción verás lo que vea ese rol hasta que vuelvas a Acceso total.
+              Para comprobar qué ve y qué puede hacer cada rol: la base te trata de verdad como él. Para
+              trabajar a diario no hace falta, eso es la vista (Creativo o Agentes). Se guarda en tu
+              cuenta: si te lo dejas puesto, en producción verás lo que vea ese rol hasta que vuelvas a
+              Acceso total.
             </p>
           </div>
 

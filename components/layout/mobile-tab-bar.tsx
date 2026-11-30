@@ -26,6 +26,7 @@ import { useSWRConfig } from 'swr';
 import { Plus } from 'lucide-react';
 import { SPRINGS } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
+import { useViewAs } from '@/lib/auth/view-as-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { viewModeFor } from '@/lib/utils/access';
 import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
@@ -48,13 +49,16 @@ export function MobileTabBar() {
   const [createMounted, setCreateMounted] = useState(false);
 
   // Solo las secciones principales: Ajustes ya vive en el dropdown del perfil.
-  const items = buildNavItems(viewModeFor(profile), access);
+  const { devView } = useViewAs();
+  const items = buildNavItems(viewModeFor(profile), access, devView);
   // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
   // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
   // y eso es de Agentes.
   const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
   const createsPlayer = onCampograma && access.inDepartment('agentes');
-  const canCreateDesigns = !onCampograma && showsCreative(access);
+  // En la vista Agentes de la cuenta de desarrollador, fuera del campograma (Ajustes,
+  // Ayuda), el «+» de diseños no pinta nada: esa vista no tiene diseños delante.
+  const canCreateDesigns = !onCampograma && showsCreative(access) && devView !== 'agentes';
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
   const routeHref = activeNavHref(

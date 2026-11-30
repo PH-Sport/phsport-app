@@ -17,7 +17,7 @@ import { PasswordInput } from '@/components/features/auth/password-input';
 
 interface Invitation {
   id: string;
-  /** Nombre del rol que da la invitación («Diseñador senior»). */
+  /** Nombre del rol que da la invitación («Diseñador»). */
   roleName: string | null;
 }
 

@@ -7,7 +7,7 @@
  * nada de esto hacía falta (spec 2026-10-11, «Lo que hay que cambiar»).
  */
 
-import type { Access, Department } from './access';
+import type { Access, Department, ProfileWithRoles } from './access';
 
 const ROUTE_DEPARTMENTS: ReadonlyArray<readonly [string, Department]> = [
   ['/inicio', 'creativo'],
@@ -48,11 +48,45 @@ export function canEnterRoute(pathname: string, access: DepartmentAccess): boole
  */
 export type NavKey = 'inicio' | 'semana' | 'disenos' | 'campo' | 'lista';
 
-export function navKeysFor(access: DepartmentAccess): NavKey[] {
+const KEY_DEPARTMENT: Record<NavKey, Department> = {
+  inicio: 'creativo',
+  semana: 'creativo',
+  disenos: 'creativo',
+  campo: 'agentes',
+  lista: 'agentes',
+};
+
+/** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
+export function navKeysFor(access: DepartmentAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
   if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos');
   if (access.inDepartment('agentes')) keys.push('campo', 'lista');
-  return keys;
+  return view ? keys.filter((k) => KEY_DEPARTMENT[k] === view) : keys;
+}
+
+/**
+ * La vista de la cuenta de desarrollador (Mario, 2026-11-16): con acceso total lo
+ * ve todo, pero trabaja en un departamento cada vez, y ver las cinco entradas
+ * juntas era incómodo. Se guarda en una cookie por aparato, porque el servidor
+ * también la necesita para saber a qué pantalla mandarte al entrar.
+ */
+export const DEV_VIEW_COOKIE = 'phsport-vista';
+
+/** Lo guardado se lee con cuidado: si no es una vista, Creativo. */
+export function parseDevView(raw: string | null | undefined): Department {
+  return raw === 'agentes' ? 'agentes' : 'creativo';
+}
+
+/**
+ * La vista que cuenta para este perfil, o null si no le toca: solo la cuenta de
+ * desarrollador con acceso total. Probando un rol manda el rol, y cualquier otra
+ * cuenta ve lo de sus departamentos como siempre.
+ */
+export function devViewFor(
+  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev' | 'dev_role'> | null | undefined,
+  stored: Department
+): Department | null {
+  return profile?.is_dev && profile.kind === 'AGENCIA' && !profile.dev_role ? stored : null;
 }
 
 /**

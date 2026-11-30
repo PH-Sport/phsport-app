@@ -2,7 +2,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { config } from '@/lib/config'
 import { logger } from '@/lib/utils/logger'
-import { homeFor, toProfile, PROFILE_WITH_ROLES_SELECT, viewModeFor } from '@/lib/utils/access'
+import { homeForProfile, toProfile, PROFILE_WITH_ROLES_SELECT } from '@/lib/utils/access'
+import { DEV_VIEW_COOKIE, parseDevView } from '@/lib/utils/navigation'
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -79,7 +80,10 @@ export async function updateSession(request: NextRequest) {
       .eq('id', user.id)
       .maybeSingle()
     const url = request.nextUrl.clone()
-    url.pathname = homeFor(viewModeFor(raw ? toProfile(raw) : null))
+    url.pathname = homeForProfile(
+      raw ? toProfile(raw) : null,
+      parseDevView(request.cookies.get(DEV_VIEW_COOKIE)?.value)
+    )
     return NextResponse.redirect(url)
   }
 

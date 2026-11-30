@@ -220,6 +220,21 @@ export function homeFor(mode: ViewMode): string {
   }
 }
 
+/**
+ * Página de entrada contando con la vista de la cuenta de desarrollador: en
+ * Agentes entra en el campograma; en Creativo, como un gestor. Para el resto de
+ * cuentas la vista no cuenta. La regla de qué vista cuenta es `devViewFor`
+ * (navigation.ts); aquí se repite la condición para no importar en círculo.
+ */
+export function homeForProfile(
+  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined,
+  view: Department
+): string {
+  const usesView = !!profile?.is_dev && profile.kind === 'AGENCIA' && !profile.dev_role;
+  if (usesView && view === 'agentes') return homeFor('agent');
+  return homeFor(viewModeFor(profile));
+}
+
 /** Clases de color por cara — literales completos para que Tailwind las detecte. */
 export const VIEW_MODE_ACCENT: Record<ViewMode, string> = {
   manager: 'bg-primary/15 text-primary',
@@ -227,17 +242,54 @@ export const VIEW_MODE_ACCENT: Record<ViewMode, string> = {
   agent: 'bg-foreground/10 text-foreground',
 };
 
-/** Texto del distintivo bajo el nombre: los roles, o un guion si no hay. */
-export function roleBadgeLabel(profile: Pick<ProfileWithRoles, 'roles'> | null | undefined): string {
+/**
+ * Texto del distintivo bajo el nombre: los roles, o un guion si no hay. La cuenta
+ * de desarrollador no tiene rol (055): su acceso sale de la marca, y eso es lo que
+ * dice. El rol que esté probando ya lo anuncia su píldora.
+ */
+export function roleBadgeLabel(
+  profile: (Pick<ProfileWithRoles, 'roles'> & { is_dev?: boolean }) | null | undefined
+): string {
+  if (profile?.is_dev) return 'Desarrollador · acceso maestro';
   const names = profile?.roles.map((r) => r.name) ?? [];
   return names.length ? names.join(' · ') : '—';
+}
+
+/** Lo que da pertenecer al departamento, sin ningún permiso. */
+const DEPARTMENT_BASE: Record<Department, string> = {
+  creativo: 'Crea y reparte diseños',
+  agentes: 'Ve y edita la cartera',
+};
+
+/** Cada permiso dicho en llano, para la frase de `roleSummary`. */
+const PERMISSION_PHRASE: Record<Permission, string> = {
+  invitar_personal: 'invita a creativo',
+  gestionar_roles: 'cambia roles y borra cuentas',
+  recibir_asignaciones: 'recibe diseños',
+  invitar_agentes: 'invita agentes',
+  gestionar_agentes: 'cambia sus roles',
+  dar_de_baja_jugadores: 'da de baja y recupera jugadores',
+};
+
+/**
+ * Qué puede hacer quien tiene este rol, en una frase. Sale de los permisos que
+ * el rol tiene en la base, no de su nombre: si cambian sus permisos, cambia la
+ * frase. La enseñan los selectores de rol (Miembros e invitar) para que se vea
+ * lo que se da antes de darlo.
+ */
+export function roleSummary(role: { department: Department; permissions: readonly Permission[] }): string {
+  const parts = [
+    DEPARTMENT_BASE[role.department],
+    ...PERMISSIONS.filter((p) => role.permissions.includes(p)).map((p) => PERMISSION_PHRASE[p]),
+  ];
+  const sentence = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0];
+  return `${sentence}.`;
 }
 
 /**
  * Departamentos cuyos roles puede repartir esta cuenta en Miembros.
  * `gestionar_roles` es el de siempre y vale para todos; `gestionar_agentes`
- * solo para Agentes (spec 2026-10-11 §2: un director no hace a nadie Gestor
- * creativo).
+ * solo para Agentes (spec 2026-10-11 §2: un director no hace a nadie Gestor).
  */
 export function departmentsManagedBy(access: Pick<Access, 'can'>): Department[] {
   if (access.can('gestionar_roles')) return [...DEPARTMENTS];

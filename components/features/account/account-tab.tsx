@@ -16,7 +16,7 @@ interface AccountTabProps {
   alias: string;
   onAliasChange: (v: string) => void;
   email: string | undefined;
-  /** Nombres de los roles, ya escritos para enseñar («Gestor creativo»). */
+  /** Nombres de los roles, ya escritos para enseñar («Gestor»). */
   roleLabel: string;
   avatarUrl: string | null | undefined;
   uploading: boolean;

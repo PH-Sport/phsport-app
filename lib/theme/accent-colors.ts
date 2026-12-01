@@ -14,25 +14,32 @@
  * el pill de la sidebar) sobre charcoal, igual que el sólido lo mejora sobre cream.
  *
  * El dorado de PH (Champions) es el predeterminado de fábrica y un acento más.
+ * Desde el 2026-12-01 son cuatro (Mario): fuera Rojo y Rosa, que se confundían con
+ * los errores y con la etiqueta roja de «Pide cambios»; Naranja, pegado al dorado y
+ * al ámbar de los avisos; y Turquesa, a medio camino entre Verde y Azul. Nadie los
+ * usaba; una clave vieja guardada cae en el dorado (`isAccentKey`).
+ *
+ * Mochi pinta su acento con el mismo color: `accentThemeCss` le pasa el par
+ * acento/texto de cada clave, así que sus botones y etiquetas siguen la elección
+ * de cada persona sin perder legibilidad.
  * Persistencia: clave del acento (no el HSL) en `profiles.accent_color`, para
  * poder reafinar los tonos sin migrar datos.
  */
 
-export type AccentKey =
-  | 'gold'
-  | 'red'
-  | 'orange'
-  | 'green'
-  | 'blue'
-  | 'purple'
-  | 'pink'
-  | 'teal';
+export type AccentKey = 'gold' | 'green' | 'blue' | 'purple';
 
 interface AccentVariant {
   /** Triplete HSL "H S% L%" del acento (sin envolver en hsl()). */
   primary: string;
   /** Triplete HSL del texto/icono que va encima del acento. */
   foreground: string;
+  /**
+   * Tono para usar suelto sobre el fondo (un icono, un filo), cuando el acento no
+   * contrasta lo bastante. Solo lo necesita el dorado en claro: es tan claro que
+   * lleva texto oscuro encima y, solo sobre la crema, se queda en 2,2:1. Sin él,
+   * vale el propio acento.
+   */
+  strong?: string;
 }
 
 export interface AccentColor {
@@ -57,7 +64,7 @@ const FG_DARK_D = '220 16% 10%';
 const FG_LIGHT = '0 0% 100%';
 
 /**
- * Paleta curada: dorado (default) + 7. Claro = sólido + texto blanco (el dorado,
+ * Paleta curada: dorado (default) + 3. Claro = sólido + texto blanco (el dorado,
  * al ser claro, usa texto charcoal). Oscuro = pastel + texto charcoal. Todos
  * verificados a WCAG AA en ambos modos.
  */
@@ -65,20 +72,9 @@ export const ACCENT_COLORS: AccentColor[] = [
   {
     key: 'gold',
     label: 'Dorado',
-    light: { primary: '41 80% 48%', foreground: FG_DARK_L },
+    // El fuerte, a 4,9:1 sobre la crema.
+    light: { primary: '41 80% 48%', foreground: FG_DARK_L, strong: '38 80% 32%' },
     dark: { primary: '43 82% 64%', foreground: FG_DARK_D },
-  },
-  {
-    key: 'red',
-    label: 'Rojo',
-    light: { primary: '0 72% 48%', foreground: FG_LIGHT },
-    dark: { primary: '2 78% 70%', foreground: FG_DARK_D },
-  },
-  {
-    key: 'orange',
-    label: 'Naranja',
-    light: { primary: '24 95% 38%', foreground: FG_LIGHT },
-    dark: { primary: '28 88% 62%', foreground: FG_DARK_D },
   },
   {
     key: 'green',
@@ -97,18 +93,6 @@ export const ACCENT_COLORS: AccentColor[] = [
     label: 'Morado',
     light: { primary: '262 68% 54%', foreground: FG_LIGHT },
     dark: { primary: '262 72% 74%', foreground: FG_DARK_D },
-  },
-  {
-    key: 'pink',
-    label: 'Rosa',
-    light: { primary: '330 72% 47%', foreground: FG_LIGHT },
-    dark: { primary: '330 78% 74%', foreground: FG_DARK_D },
-  },
-  {
-    key: 'teal',
-    label: 'Turquesa',
-    light: { primary: '184 80% 30%', foreground: FG_LIGHT },
-    dark: { primary: '180 52% 60%', foreground: FG_DARK_D },
   },
 ];
 
@@ -137,8 +121,12 @@ export function accentSwatchForeground(color: AccentColor, isDark = false): stri
  */
 export function accentThemeCss(): string {
   return ACCENT_COLORS.map((c) => {
+    // Las de Mochi van aquí y no en globals.css: estas reglas pesan más que las
+    // suyas (`:root` y `[data-theme]`), así que ganan sin depender del orden.
     const vars = (v: AccentVariant) =>
-      `--primary:${v.primary};--primary-foreground:${v.foreground};--ring:${v.primary};`;
+      `--primary:${v.primary};--primary-foreground:${v.foreground};--ring:${v.primary};` +
+      `--mochi-accent:hsl(${v.primary});--mochi-on-accent:hsl(${v.foreground});` +
+      `--mochi-accent-strong:hsl(${v.strong ?? v.primary});`;
     return (
       `:root[data-accent="${c.key}"]{${vars(c.light)}}` +
       `.dark[data-accent="${c.key}"]{${vars(c.dark)}}`

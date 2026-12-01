@@ -55,12 +55,23 @@ mánager). Esas pantallas se valoraron por el código.
 
 ## Decisiones que son de Mario
 
-1. **El color de acento.** Hoy cada persona elige uno de 8 en Ajustes (azul en las
-   capturas); Mochi es negro, blanco y matcha, y el feed ya mezcla los dos.
-   - (a) La app pasa a matcha y se quita elegir acento. Coherente y con un ajuste
-     menos; se pierde una personalización. **Recomendada.**
-   - (b) Mochi toma el acento de cada persona. Con acentos oscuros, el texto oscuro
-     que Mochi pone encima no se lee, y un acento rojo se confunde con el de error.
+1. ~~**El color de acento.**~~ **Decidido y hecho el 2026-12-01.** Se queda el
+   dorado de PH por defecto y el selector, simplificado a cuatro colores (Dorado,
+   Verde, Azul, Morado). Mario: PHSPORT tiene sus colores de marca y elegir color
+   es una personalización que gusta.
+   - **Mochi sigue el color de cada persona.** Las reglas de acento de
+     `lib/theme/accent-colors.ts` le pasan el acento, el texto de encima y un tono
+     fuerte para usar suelto (más oscuro en el dorado claro). La prueba de ese
+     archivo comprueba que todo se lee.
+   - **Se retiraron Rojo y Rosa** (se confundían con los errores y con «Pide
+     cambios»), **Naranja** (pegado al dorado y al ámbar de los avisos) **y
+     Turquesa** (entre Verde y Azul). Nadie los usaba.
+   - **Descartado:** pasar la app al matcha de Mochi. La advertencia de que el
+     texto no se leería sobre acentos oscuros era falsa: Mochi deja cambiar
+     también el color del texto, y la app ya tenía un par legible para cada color.
+   - **Detalle pendiente:** el comentario de la columna `profiles.accent_color` en
+     la base aún lista los ocho. Se corrige en la próxima migración que toque
+     `profiles`.
 2. **Entregar y reasignar sin confirmación**, con «Deshacer» en el aviso
    (criterio 2). Crear diseños confirma a propósito (lo dice el código); eso se
    queda salvo que Mario diga otra cosa.
@@ -148,7 +159,7 @@ un solo «Ordenar». El panel lateral (~925 líneas) va el último.
 Por fases pequeñas, con tipos, pruebas, build y capturas entre una y otra:
 
 1. ~~**Arreglos sueltos**~~: la tabla de fallos de arriba. HECHO el 2026-12-01.
-2. **Armazón**, cuando esté decidido el acento.
+2. **Armazón.** El acento ya está decidido (decisión 1).
 3. **Ficha del diseño**, cuando llegue la 0.4.0 de Mochi (botón a todo el ancho,
    etiqueta, avatar).
 4. **Diseños · lista y crear.**

@@ -5,8 +5,9 @@
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
 > encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
 > tocar la base (pendiente 18). Hay propuesta para
-> reorganizar toda la app con Mochi (`mochi-reorganizacion-plan.md`), y sus ocho
-> arreglos sueltos ya están hechos. Antes,
+> reorganizar toda la app con Mochi (`mochi-reorganizacion-plan.md`): sus ocho
+> arreglos sueltos ya están hechos, y el color queda en el dorado de PH con cuatro
+> a elegir, que Mochi sigue. Antes,
 > 2026-11-30: primera versión del feed de revisión (§9 de
 > noviembre), para enseñarla al equipo. Las migraciones 056 y 057 están aplicadas,
 > con permiso de Mario, y el feed probado en el navegador; sus avisos, apagados para
@@ -2056,7 +2057,8 @@ El orden, tal como quedó:
      - **Reorganización de toda la app.** Propuesta del 2026-12-01, pendiente de
        Mario: [`mochi-reorganizacion-plan.md`](mochi-reorganizacion-plan.md).
        Recoge los fallos reales que salieron del repaso, las decisiones que son
-       suyas (la primera, el color de acento) y el orden por fases. Los ocho fallos
+       suyas y el orden por fases. La del color se tomó el mismo día: el dorado de
+       PH y el selector con cuatro colores, que Mochi sigue. Los ocho fallos
        sueltos (paso 1) quedaron arreglados ese mismo día; el detalle, en la tabla
        del plan.
      - **Fase 2, hecha el 2026-12-01 con la 0.4.0** (instalada desde GitHub,

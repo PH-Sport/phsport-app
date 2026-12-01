@@ -1,19 +1,18 @@
 'use client';
 
 import { useState, type RefObject } from 'react';
-import { Button, Dialog } from 'mochi-ui';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, Dialog, TextArea, ToggleGroup } from 'mochi-ui';
 import { REVIEW_REASONS, REVIEW_REASON_LABELS, type ReviewReason } from '@/lib/utils/review';
-import { cn } from '@/lib/utils';
+
+const REASON_OPTIONS = REVIEW_REASONS.map((r) => ({ value: r, label: REVIEW_REASON_LABELS[r] }));
 
 /**
  * Pedir cambios. El motivo es opcional (decisión de Mario): se puede mandar sin
  * marcar nada. Los tres botones son lo que tumba un diseño casi siempre, para no
  * tener que escribirlo cada vez.
  *
- * Es la ventana de Mochi: en el móvil sube como hoja y en el ordenador crece desde
- * el botón «Pedir cambios». Los motivos y la nota siguen siendo piezas de la app
- * hasta que Mochi traiga las suyas (su 0.4.0, pendiente 14 del estado).
+ * Todo es de Mochi: la ventana (en el móvil sube como hoja y en el ordenador crece
+ * desde el botón «Pedir cambios»), los motivos y la nota.
  */
 export function ChangesDialog({
   open,
@@ -47,9 +46,6 @@ export function ChangesDialog({
     setNote('');
   }
 
-  const toggle = (r: ReviewReason) =>
-    setReasons((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
-
   return (
     <Dialog
       open={open}
@@ -73,35 +69,19 @@ export function ChangesDialog({
         </>
       }
     >
-      <div className="flex flex-wrap gap-2">
-        {REVIEW_REASONS.map((r) => {
-          const on = reasons.includes(r);
-          return (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggle(r)}
-              className={cn(
-                'h-10 rounded-full border px-4 text-sm font-medium transition-colors md:h-9',
-                on
-                  ? 'border-status-warning/50 bg-status-warning/10 text-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {REVIEW_REASON_LABELS[r]}
-            </button>
-          );
-        })}
-      </div>
+      <ToggleGroup
+        aria-label="Motivos"
+        options={REASON_OPTIONS}
+        value={reasons}
+        onValueChange={(next) => setReasons(next as ReviewReason[])}
+      />
 
-      <Textarea
+      <TextArea
         className="mt-4"
-        rows={3}
+        label="Qué cambiarías (opcional)"
         maxLength={1000}
         value={note}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="Qué cambiarías (opcional)"
+        onValueChange={setNote}
       />
     </Dialog>
   );

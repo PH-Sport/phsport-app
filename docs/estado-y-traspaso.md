@@ -1,10 +1,10 @@
 # Estado del proyecto y traspaso
 
 > **Actualizado:** 2026-12-01: Mochi pasa delante de producción (pendiente 14,
-> punto 5). La 0.3.2 está instalada, el feed de revisión ya es la primera pantalla
-> con piezas de Mochi (fase 1), y las cuatro piezas genéricas que le faltan se
-> encargan a Mochi para su 0.4.0. El feed tiene una demostración en bucle para
-> enseñarlo al equipo sin tocar la base (pendiente 18). Hay propuesta para
+> punto 5). La app tiene Mochi 0.4.0 y el feed de revisión es la primera pantalla
+> hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
+> encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
+> tocar la base (pendiente 18). Hay propuesta para
 > reorganizar toda la app con Mochi (`mochi-reorganizacion-plan.md`), y sus ocho
 > arreglos sueltos ya están hechos. Antes,
 > 2026-11-30: primera versión del feed de revisión (§9 de
@@ -2030,8 +2030,8 @@ El orden, tal como quedó:
    merge. Mario cambió de idea al ver el feed: es la ocasión de reordenar la
    interfaz para que sea «más cómoda, pulida y profesional, sin necesidad de tener
    mil botones por doquier». El feed es la primera pantalla que pasa a Mochi.
-   - **Instalación.** La 0.3.2 está instalada desde GitHub
-     (`github:RodzCantCode/mochi#v0.3.2`, nunca por nombre: en npm hay otro
+   - **Instalación.** Desde GitHub por etiqueta: la 0.4.0 desde el 2026-12-01
+     (`github:RodzCantCode/mochi#v0.4.0`, nunca por nombre: en npm hay otro
      `mochi-ui` de otra persona). Sus estilos se cargan en toda la app y el tema va
      también en `data-theme`. Comprobado el 2026-11-30 que no cambia nada visible
      (estilos calculados idénticos en 24 vistas). En `preview` desde el 2026-12-01.
@@ -2059,8 +2059,20 @@ El orden, tal como quedó:
        suyas (la primera, el color de acento) y el orden por fases. Los ocho fallos
        sueltos (paso 1) quedaron arreglados ese mismo día; el detalle, en la tabla
        del plan.
-     - **Pendiente.** La fase 2 espera a la 0.4.0: motivos, nota, etiqueta, fotos y
-       botones a todo el ancho. La 3 es la parte de revisión de la ficha de
+     - **Fase 2, hecha el 2026-12-01 con la 0.4.0** (instalada desde GitHub,
+       `#v0.4.0`):
+       - **Ventana de cambios.** Los motivos (`ToggleGroup`) y la nota (`TextArea`,
+         que crece al escribir) son de Mochi.
+       - **Votos.** Llevan la foto de Mochi (`Avatar`) y sus etiquetas (`Badge`):
+         visto bueno en matcha, cambios en rojo y cada motivo en blanco con filo.
+         La lista de votos también sale así en la ficha de Diseños.
+       - **Botones.** «Pedir cambios» y «Aprobar» se reparten la fila a todo el
+         ancho.
+       - **Comprobado.** En la demostración, en Chromium y WebKit, claro y oscuro,
+         sin escrituras. Falta escribir la nota en un iPhone de verdad: ni la sesión
+         de Mochi pudo probarlo.
+     - **Pendiente.** La fase 3, la parte de revisión dentro de la ficha de
+       Diseños, va con el rediseño de la ficha (paso 3 de la propuesta). La 3 es la parte de revisión de la ficha de
        Diseños, cuyas ventanas siguen siendo las de antes mientras la ficha entera
        no pase a Mochi.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté

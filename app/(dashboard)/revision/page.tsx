@@ -33,9 +33,9 @@ function RevisionSkeleton() {
         className="max-h-[46dvh] md:max-h-[56vh]"
         style={{ aspectRatio: '4 / 5', borderRadius: 'var(--mochi-radius-lg)' }}
       />
-      <div className="flex justify-center gap-3">
-        <Skeleton shape="block" width={160} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-        <Skeleton shape="block" width={160} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+      <div className="flex gap-3">
+        <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+        <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
       </div>
     </div>
   );
@@ -242,20 +242,20 @@ function RevisionContent() {
             />
           </AnimatePresence>
 
-          {/* Centrados y no a dos columnas: el botón de Mochi aún no ocupa todo
-              el ancho (llega en su 0.4.0, pendiente 14 del estado).
+          {/* A todo el ancho y a partes iguales (Mochi 0.4.0).
               En el móvil se quedan pegados encima de la barra de abajo: con nota o
               votos la tarjeta crece y caían debajo de ella. El hueco de abajo es el
               de la barra (h-14 sobre su margen de 0,75rem) más un respiro, y el z-35
               los deja por encima de su fundido (z-30) y por debajo de ella (z-40). */}
-          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-[35] mt-4 flex justify-center gap-3 md:static md:z-auto">
-            <Button ref={changesButton} variant="surface" disabled={busy} onClick={() => handleSwipe('left')}>
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-[35] mt-4 flex gap-3 md:static md:z-auto">
+            <Button ref={changesButton} variant="surface" fullWidth disabled={busy} onClick={() => handleSwipe('left')}>
               Pedir cambios
             </Button>
             {/* Matcha y no el negro de Mochi: en oscuro, su negro es un gris casi igual
                 que el del botón de al lado, y aprobar dejaba de destacar. */}
             <Button
               variant="accent"
+              fullWidth
               status={approveStatus}
               disabled={busy && approveStatus === 'idle'}
               onClick={() => handleSwipe('right')}

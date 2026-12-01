@@ -328,12 +328,14 @@ export function DesignDetailSheet({
                   }}
                 />
 
-                {/* Acción principal de estado */}
+                {/* Entregar sin subir, en segundo plano: subir a revisión ya lo da por
+                    entregado, y dos botones principales seguidos que acaban igual
+                    confundían (repaso del 2026-12-01). */}
                 {design.status === 'BACKLOG' ? (
                   <button
                     onClick={() => handleStatusChange('DELIVERED')}
                     disabled={updating}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium text-foreground transition-colors hover:bg-muted/40 disabled:opacity-60"
                   >
                     {updating ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

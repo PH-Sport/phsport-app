@@ -26,6 +26,7 @@ import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { STATUS_LABELS, getDesignContext } from '@/lib/types/design';
 import type { Design } from '@/lib/types/design';
+import { DEFAULT_WEEKLY_CAPACITY, isOverloaded, loadPercent } from '@/lib/utils/workload';
 
 function parseWeekParam(value: string | null): Date {
   if (!value) return new Date();
@@ -83,8 +84,9 @@ function DesignerDetailPage() {
   const backlog = designs.filter((d) => d.status === 'BACKLOG');
   const delivered = designs.filter((d) => d.status === 'DELIVERED');
   const loadWeight = sumWeight(backlog);
-  const capacity = designer?.weekly_capacity ?? 10;
-  const loadPct = capacity > 0 ? Math.round((loadWeight / capacity) * 100) : 0;
+  const capacity = designer?.weekly_capacity ?? DEFAULT_WEEKLY_CAPACITY;
+  const loadPct = loadPercent(loadWeight, capacity);
+  const overloaded = isOverloaded(loadWeight, capacity);
 
   const showSkeleton = (isLoading && designers.length === 0) || authLoading;
 
@@ -221,7 +223,7 @@ function DesignerDetailPage() {
               <p
                 className={cn(
                   'font-mono tabular text-3xl font-semibold leading-tight',
-                  loadPct > 100 ? 'text-status-warning' : 'text-foreground'
+                  overloaded ? 'text-status-warning' : 'text-foreground'
                 )}
               >
                 {loadPct}%

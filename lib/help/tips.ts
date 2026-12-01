@@ -185,8 +185,9 @@ export const HELP_TIPS: readonly HelpTip[] = [
   // ─── Crear diseños ──────────────────────────────────────────
   {
     id: 'crear-desde-cualquier-sitio',
-    title: 'El «+» crea desde cualquier pantalla',
-    body: 'En móvil, el círculo dorado de la barra inferior; en escritorio, el botón de la cabecera.',
+    // El id se queda aunque ya no sea «desde cualquier sitio»: es un ancla pública.
+    title: 'Dónde se crean los diseños',
+    body: 'En el móvil, con el «+» de la barra de abajo. En el ordenador, con el botón «Crear Diseños» de Inicio y de Diseños.',
     section: 'taller',
     audience: 'todos',
     keywords: ['crear', 'nuevo', 'botón', 'móvil'],

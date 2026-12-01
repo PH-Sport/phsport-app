@@ -23,6 +23,7 @@ import { HelpHint } from '@/components/ui/help-hint';
 import { RowSeparator } from '@/components/ui/row';
 import { cn } from '@/lib/utils';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
+import { isOverloaded } from '@/lib/utils/workload';
 import type { Design } from '@/lib/types/design';
 
 const rise = {
@@ -53,8 +54,7 @@ function DesignerPlate({
   const backlog = designer.designs.filter((d) => d.status === 'BACKLOG');
   const loadWeight = sumWeight(backlog);
   const capacity = designer.weekly_capacity;
-  const loadPct = capacity > 0 ? Math.round((loadWeight / capacity) * 100) : 0;
-  const overloaded = loadPct > 100;
+  const overloaded = isOverloaded(loadWeight, capacity);
 
   return (
     <motion.section

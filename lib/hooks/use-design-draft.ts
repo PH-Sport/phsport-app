@@ -45,8 +45,11 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
       typeof window === 'undefined' ? null : window.localStorage.getItem(DRAFT_STORAGE_KEY)
     );
 
-    setCards(guardado && guardado.cards.length > 0 ? guardado.cards : [createEmptyCard()]);
-    setOpenId(null);
+    // Una sola tarjeta nace abierta, lista para escribir; con varias del borrador,
+    // plegadas, para verlas todas de un vistazo.
+    const initial = guardado && guardado.cards.length > 0 ? guardado.cards : [createEmptyCard()];
+    setCards(initial);
+    setOpenId(initial.length === 1 ? initial[0].id : null);
     setHydrated(true);
   }, [design, enabled]);
 
@@ -82,8 +85,11 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
     []
   );
 
+  // La nueva se abre (y la que estaba abierta se pliega): se añade para escribirla.
   const addCard = useCallback(() => {
-    setCards((prev) => [...prev, createEmptyCard()]);
+    const card = createEmptyCard();
+    setCards((prev) => [...prev, card]);
+    setOpenId(card.id);
   }, []);
 
   const updateCard = useCallback((id: string, patch: Partial<DesignCard>) => {
@@ -99,8 +105,9 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
   }, []);
 
   const reset = useCallback(() => {
-    setCards([createEmptyCard()]);
-    setOpenId(null);
+    const card = createEmptyCard();
+    setCards([card]);
+    setOpenId(card.id);
     if (typeof window !== 'undefined') window.localStorage.removeItem(DRAFT_STORAGE_KEY);
   }, []);
 

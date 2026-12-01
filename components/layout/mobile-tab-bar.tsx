@@ -65,13 +65,18 @@ export function MobileTabBar() {
     items.map(({ href }) => href),
     pathname
   );
-  const activeHref = routeHref ?? items[0]?.href;
-  const shownHref = pendingHref ?? activeHref;
-  // Posición de la pastilla, en celdas. Nunca -1: sin coincidencia, la primera.
-  const activeIndex = Math.max(
-    0,
-    items.findIndex(({ href }) => href === shownHref)
-  );
+  const shownHref = pendingHref ?? routeHref;
+  // Posición de la pastilla, en celdas. En una pantalla que no es ninguna pestaña
+  // (Ajustes, Ayuda) no se marca ninguna: antes caía en la primera y parecía que
+  // estabas en Inicio. La pastilla se apaga, pero recuerda dónde estaba para volver
+  // a salir desde ahí.
+  const foundIndex = items.findIndex(({ href }) => href === shownHref);
+  const lastIndex = useRef(0);
+  useEffect(() => {
+    if (foundIndex >= 0) lastIndex.current = foundIndex;
+  }, [foundIndex]);
+  const activeIndex = foundIndex >= 0 ? foundIndex : lastIndex.current;
+  const pillVisible = foundIndex >= 0;
 
   // Cualquier cambio de ruta suelta el optimismo y devuelve el mando a la
   // realidad — tanto si llegamos al destino tocado como si acabamos en otro.
@@ -132,7 +137,7 @@ export function MobileTabBar() {
             <motion.span
               aria-hidden
               initial={false}
-              animate={{ x: `${activeIndex * 100}%` }}
+              animate={{ x: `${activeIndex * 100}%`, opacity: pillVisible ? 1 : 0 }}
               transition={SPRINGS.smooth}
               // El ancho sale del número real de secciones, no de un w-1/3
               // fijo: si algún día son dos o cuatro, la pastilla sigue casando.

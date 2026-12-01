@@ -4,12 +4,14 @@ import useSWR from 'swr';
 import { createClient } from '@/lib/supabase/client';
 import { assignableProfiles } from '@/lib/services/profiles/assignable';
 import { normalizeProfile, PROFILE_ROLES_EMBED, type ProfileRole, type RawProfileRoles } from '@/lib/utils/access';
+import { DEFAULT_WEEKLY_CAPACITY } from '@/lib/utils/workload';
 
 type DesignerRow = {
   id: string;
   full_name: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  weekly_capacity: number | null;
 } & RawProfileRoles;
 
 export interface Designer {
@@ -21,6 +23,8 @@ export interface Designer {
   avatar_url?: string;
   /** Sus roles: «Ver como» los copia para simular su cara de la app. */
   roles: ProfileRole[];
+  /** Cuánto peso puede llevar en una semana; con él se decide la sobrecarga. */
+  weekly_capacity: number;
 }
 
 async function fetchDesigners(): Promise<Designer[]> {
@@ -28,7 +32,7 @@ async function fetchDesigners(): Promise<Designer[]> {
   // Quien tiene el permiso de recibir asignaciones, bajo la RLS del llamante.
   const { data, error } = await assignableProfiles<DesignerRow>(
     supabase,
-    `id, full_name, display_name, avatar_url, ${PROFILE_ROLES_EMBED}`
+    `id, full_name, display_name, avatar_url, weekly_capacity, ${PROFILE_ROLES_EMBED}`
   );
 
   if (error) throw error;
@@ -41,6 +45,7 @@ async function fetchDesigners(): Promise<Designer[]> {
       displayName: p.display_name || p.full_name || 'Sin nombre',
       avatar_url: p.avatar_url ?? undefined,
       roles: p.roles,
+      weekly_capacity: raw.weekly_capacity ?? DEFAULT_WEEKLY_CAPACITY,
     };
   });
 }

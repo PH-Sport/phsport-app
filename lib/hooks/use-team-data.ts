@@ -5,6 +5,7 @@ import { assignableProfiles } from '@/lib/services/profiles/assignable';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor } from '@/lib/utils/access';
 import type { Design } from '@/lib/types/design';
+import { DEFAULT_WEEKLY_CAPACITY } from '@/lib/utils/workload';
 
 export interface DesignerWithDesigns {
   id: string;
@@ -54,7 +55,7 @@ const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Prom
       full_name: d.full_name || 'Sin nombre',
       display_name: d.display_name || d.full_name || 'Sin nombre',
       avatar_url: d.avatar_url ?? undefined,
-      weekly_capacity: d.weekly_capacity ?? 10,
+      weekly_capacity: d.weekly_capacity ?? DEFAULT_WEEKLY_CAPACITY,
       designs: [],
     });
   });

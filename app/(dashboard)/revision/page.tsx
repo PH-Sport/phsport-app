@@ -243,8 +243,12 @@ function RevisionContent() {
           </AnimatePresence>
 
           {/* Centrados y no a dos columnas: el botón de Mochi aún no ocupa todo
-              el ancho (llega en su 0.4.0, pendiente 14 del estado). */}
-          <div className="mt-4 flex justify-center gap-3">
+              el ancho (llega en su 0.4.0, pendiente 14 del estado).
+              En el móvil se quedan pegados encima de la barra de abajo: con nota o
+              votos la tarjeta crece y caían debajo de ella. El hueco de abajo es el
+              de la barra (h-14 sobre su margen de 0,75rem) más un respiro, y el z-35
+              los deja por encima de su fundido (z-30) y por debajo de ella (z-40). */}
+          <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-[35] mt-4 flex justify-center gap-3 md:static md:z-auto">
             <Button ref={changesButton} variant="surface" disabled={busy} onClick={() => handleSwipe('left')}>
               Pedir cambios
             </Button>

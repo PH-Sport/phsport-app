@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
 import { useDesigners } from '@/lib/hooks/use-designers';
+import { sumWeight } from '@/lib/services/designs/weekly-load';
+import { isOverloaded, loadPercent } from '@/lib/utils/workload';
 
 interface AdminDashboardProps {
   items: Design[];
@@ -33,6 +35,9 @@ interface DesignerLoad {
   avatar_url?: string | null;
   active: number;
   delivered: number;
+  /** Carga de lo pendiente frente a su capacidad, en %: la regla de Semana. */
+  loadPct: number;
+  overloaded: boolean;
 }
 
 const UPCOMING_HOURS = 48;
@@ -96,6 +101,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
     return designers
       .map((designer) => {
         const designerDesigns = items.filter((d) => d.designer_id === designer.id);
+        const pendingWeight = sumWeight(designerDesigns.filter((d) => d.status === 'BACKLOG'));
         return {
           id: designer.id,
           name: designer.name,
@@ -103,12 +109,14 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
           avatar_url: designer.avatar_url,
           active: designerDesigns.filter((d) => d.status !== 'DELIVERED').length,
           delivered: designerDesigns.filter((d) => d.status === 'DELIVERED').length,
+          loadPct: loadPercent(pendingWeight, designer.weekly_capacity),
+          overloaded: isOverloaded(pendingWeight, designer.weekly_capacity),
         };
       })
       .sort((a, b) => b.active - a.active);
   }, [items, designers]);
 
-  const overloadedDesigners = designerLoads.filter((d) => d.active > 5);
+  const overloadedDesigners = designerLoads.filter((d) => d.overloaded);
   const inactiveDesigners = designerLoads.filter((d) => d.delivered === 0 && d.active === 0);
 
   const upcoming = useMemo(() => {
@@ -344,7 +352,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
           ) : (
             <ul className="mt-4 space-y-4">
               {visibleDesignerLoads.map((designer) => {
-                const overloaded = designer.active > 5;
+                const { overloaded } = designer;
                 return (
                   <li key={designer.id}>
                     <div className="mb-1.5 flex items-center justify-between">
@@ -365,7 +373,9 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                     <div className="h-1 w-full rounded-full bg-muted">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(100, (designer.active / 8) * 100)}%` }}
+                        // La barra es la carga sobre su capacidad, como en Semana: llena =
+                        // al límite. Antes medía activos sobre 8 y contaba otra historia.
+                        animate={{ width: `${Math.min(100, designer.loadPct)}%` }}
                         transition={SPRINGS.smooth}
                         className={cn(
                           'h-1 rounded-full',

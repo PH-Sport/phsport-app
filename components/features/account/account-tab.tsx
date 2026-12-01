@@ -15,6 +15,8 @@ interface AccountTabProps {
   onFamilyNameChange: (v: string) => void;
   alias: string;
   onAliasChange: (v: string) => void;
+  /** Al salir de un campo de nombre: se guarda solo, no hay botón de guardar. */
+  onNamesCommit: () => void;
   email: string | undefined;
   /** Nombres de los roles, ya escritos para enseñar («Gestor»). */
   roleLabel: string;
@@ -31,6 +33,7 @@ export function AccountTab({
   onFamilyNameChange,
   alias,
   onAliasChange,
+  onNamesCommit,
   email,
   roleLabel,
   avatarUrl,
@@ -67,6 +70,14 @@ export function AccountTab({
   };
 
   const displayName = alias.trim() || givenName.trim() || email?.split('@')[0];
+
+  // Intro cierra el campo, y al cerrarlo se guarda.
+  const commitProps = {
+    onBlur: onNamesCommit,
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') e.currentTarget.blur();
+    },
+  };
 
   return (
     <div className="space-y-6 py-2">
@@ -107,6 +118,7 @@ export function AccountTab({
               id="givenName"
               value={givenName}
               onChange={(e) => onGivenNameChange(e.target.value)}
+              {...commitProps}
               placeholder="Tu nombre"
               className="bg-background border-input"
             />
@@ -117,6 +129,7 @@ export function AccountTab({
               id="familyName"
               value={familyName}
               onChange={(e) => onFamilyNameChange(e.target.value)}
+              {...commitProps}
               placeholder="Tu apellido"
               className="bg-background border-input"
             />
@@ -128,6 +141,7 @@ export function AccountTab({
             id="alias"
             value={alias}
             onChange={(e) => onAliasChange(e.target.value)}
+              {...commitProps}
             placeholder={givenName || 'Cómo quieres que te muestren'}
             className="bg-background border-input"
           />

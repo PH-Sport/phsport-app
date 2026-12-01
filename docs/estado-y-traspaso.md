@@ -4,7 +4,9 @@
 > punto 5). La 0.3.2 está instalada, el feed de revisión ya es la primera pantalla
 > con piezas de Mochi (fase 1), y las cuatro piezas genéricas que le faltan se
 > encargan a Mochi para su 0.4.0. El feed tiene una demostración en bucle para
-> enseñarlo al equipo sin tocar la base (pendiente 18). Antes,
+> enseñarlo al equipo sin tocar la base (pendiente 18). Hay propuesta para
+> reorganizar toda la app con Mochi (`mochi-reorganizacion-plan.md`), y sus ocho
+> arreglos sueltos ya están hechos. Antes,
 > 2026-11-30: primera versión del feed de revisión (§9 de
 > noviembre), para enseñarla al equipo. Las migraciones 056 y 057 están aplicadas,
 > con permiso de Mario, y el feed probado en el navegador; sus avisos, apagados para
@@ -2051,6 +2053,12 @@ El orden, tal como quedó:
      - **Configuración.** Para que la comprobación de tipos vea Mochi,
        `tsconfig.json` pasó a `moduleResolution: "bundler"`, lo que traen los
        proyectos nuevos de Next. Con él, el proyecto entero pasa sin errores.
+     - **Reorganización de toda la app.** Propuesta del 2026-12-01, pendiente de
+       Mario: [`mochi-reorganizacion-plan.md`](mochi-reorganizacion-plan.md).
+       Recoge los fallos reales que salieron del repaso, las decisiones que son
+       suyas (la primera, el color de acento) y el orden por fases. Los ocho fallos
+       sueltos (paso 1) quedaron arreglados ese mismo día; el detalle, en la tabla
+       del plan.
      - **Pendiente.** La fase 2 espera a la 0.4.0: motivos, nota, etiqueta, fotos y
        botones a todo el ancho. La 3 es la parte de revisión de la ficha de
        Diseños, cuyas ventanas siguen siendo las de antes mientras la ficha entera

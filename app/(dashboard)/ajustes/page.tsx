@@ -3,10 +3,8 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Save, Loader2 } from 'lucide-react';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { Section } from '@/components/ui/section';
-import { Button } from '@/components/ui/button';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -53,10 +51,9 @@ function SettingsContent() {
     setDefaultView,
     preferences,
     togglePreference,
-    saving,
     uploading,
     loading,
-    save,
+    saveNames,
     uploadAvatar,
   } = useUserPreferences();
 
@@ -118,6 +115,7 @@ function SettingsContent() {
                     onFamilyNameChange={setFamilyName}
                     alias={alias}
                     onAliasChange={setAlias}
+                    onNamesCommit={() => void saveNames()}
                     email={user?.email}
                     roleLabel={roleBadgeLabel(profile)}
                     avatarUrl={profile?.avatar_url}
@@ -142,25 +140,10 @@ function SettingsContent() {
                   </Section>
                 )}
 
-                <div className="flex justify-end">
-                  <Button onClick={save} disabled={saving} className="min-w-[150px]">
-                    {saving ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Guardando
-                      </>
-                    ) : (
-                      <>
-                        <Save className="mr-2 h-4 w-4" />
-                        Guardar cambios
-                      </>
-                    )}
-                  </Button>
-                </div>
               </>
             )}
 
-            {/* Después de «Guardar»: esto se aplica al elegir, no al guardar. */}
+            {/* Como todo lo de arriba, se aplica al elegir. */}
             {isDev && <DebugSection />}
           </motion.div>
         ) : (

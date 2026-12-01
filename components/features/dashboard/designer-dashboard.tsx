@@ -26,7 +26,7 @@ const TEAMMATE_LIMIT = 4;
 const TONE_TEXT = {
   default: 'text-foreground',
   success: 'text-status-success',
-  primary: 'text-primary',
+  primary: 'text-primary-text',
 } as const;
 
 function KpiPlate({
@@ -43,7 +43,7 @@ function KpiPlate({
     // propios. El separador vertical lo pone `divide-x` del contenedor (spec §7.1).
     // Escritorio (md:): recupera su tarjeta propia, borde + fondo + sombra,
     // igual que antes de la migracion a movil.
-    <div className="flex-1 p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised">
+    <div className="flex-1 p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised">
       <p className="text-eyebrow text-muted-foreground">
         {label}
       </p>
@@ -99,7 +99,7 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
       {/* Hero de urgencia — la entrega más próxima manda cuando vence en <24 h */}
       <Collapse open={isUrgent}>
         {nextDeadline && (
-          <section className="flex flex-col gap-4 rounded-surface bg-destructive/[0.06] p-md sm:p-lg md:flex-row md:items-center md:justify-between md:rounded-2xl md:border md:border-destructive/30 md:shadow-raised">
+          <section className="flex flex-col gap-4 rounded-surface bg-destructive/[0.06] p-md sm:p-lg md:flex-row md:items-center md:justify-between md:rounded-surface md:border md:border-destructive/30 md:shadow-raised">
             <div className="flex items-center gap-5">
               <span className="font-mono tabular text-4xl sm:text-5xl font-semibold leading-none text-destructive">
                 {Math.floor(hoursUntilNext!)} h
@@ -132,7 +132,7 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
           NO se usa <Surface> aqui: Surface asume que el bloque es la superficie
           en ambos tamanos, y en los KPI la superficie cambia de sitio segun el
           ancho (contenedor en movil, cada tarjeta en escritorio). */}
-      <section className="flex rounded-surface bg-card divide-x divide-border md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
+      <section className="flex rounded-surface bg-card divide-x divide-border border border-border shadow-raised md:border-0 md:shadow-none md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
         <KpiPlate
           label="Pendientes"
           value={activeDesigns}
@@ -157,7 +157,7 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
             </div>
             <Link
               href="/mi-semana"
-              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary md:min-h-0"
+              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary-text md:min-h-0"
             >
               Ver mi semana →
             </Link>

@@ -4,8 +4,8 @@ import { useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
-import { Button, LinkButton } from 'mochi-ui';
+import { Download, Loader2, Maximize2 } from 'lucide-react';
+import { LinkButton } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useDesignReview } from '@/lib/hooks/use-design-review';
 import { uploadDesignVersion } from '@/lib/hooks/review-actions';
@@ -17,8 +17,9 @@ import { VoteList } from './vote-list';
 /**
  * La revisión de un diseño para su ficha: subir la imagen (o una versión nueva
  * tras pedir cambios), saber si te toca revisarla y cuál es la acción principal.
- * La ficha lo usa una vez y reparte: la acción principal va a su pie, junto al
- * «⋯», y el resto a `DesignReviewSection`. Es el único sitio desde el que se sube.
+ * La ficha lo usa una vez y reparte: la acción principal va a su pie, la imagen a
+ * `DesignReviewHero`, la versión y los votos a `DesignReviewSection`, y subir otra
+ * versión (cuando no es lo principal) a su «⋯». Es el único sitio desde el que se sube.
  */
 export function useDesignReviewActions({
   designId,
@@ -89,75 +90,72 @@ export function useDesignReviewActions({
 export type DesignReviewActions = ReturnType<typeof useDesignReviewActions>;
 
 /**
- * Lo que se ve de la revisión dentro de la ficha: la miniatura (abre el zoom), quién
- * aprobó, los votos y los botones secundarios («Nueva versión» cuando no es la
- * acción principal, y «Original»). Su estado ya no lleva pastilla propia: la ficha
- * enseña una sola etiqueta que junta la entrega y la revisión (`designStateBadge`).
+ * La imagen de la última versión, en grande: es lo que se revisa, así que manda en
+ * la ficha (fase C del plan de Mochi, 2026-12-01). Se toca para verla a tamaño
+ * completo. Sin versión todavía no se pinta nada: la acción de abajo ya dice «Subir».
  */
-export function DesignReviewSection({
-  designId,
-  designTitle,
-  actions,
-}: {
-  designId: string;
-  designTitle: string;
-  actions: DesignReviewActions;
-}) {
-  const { review, isLoading, status, latest, primary, uploading, pickFile, fileInput } = actions;
+export function DesignReviewHero({ designTitle, actions }: { designTitle: string; actions: DesignReviewActions }) {
+  const { latest } = actions;
   const [zoomOpen, setZoomOpen] = useState(false);
-  const showNewVersion = !!latest && primary !== 'new_version';
+  if (!latest) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setZoomOpen(true)}
+        aria-label="Ver el original a tamaño completo"
+        // Contenida y no recortada: en una revisión no puede faltar un trozo de la
+        // imagen. Lo que sobra a los lados queda en gris.
+        className="relative block aspect-[4/5] max-h-[46vh] w-full overflow-hidden rounded-[24px] bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        <ReviewImage src={latest.preview_url} alt={designTitle} className="h-full w-full object-contain" />
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0D0D0E] shadow-raised"
+        >
+          <Maximize2 className="h-4 w-4" />
+        </span>
+      </button>
+      <ReviewZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} src={latest.original_url} title={designTitle} />
+    </>
+  );
+}
+
+/**
+ * La revisión, en su tarjeta: qué versión es y cuándo se subió, el original para
+ * descargar, quién la aprobó y qué ha dicho cada uno. La etiqueta de estado no
+ * está aquí: la ficha enseña una sola, arriba, que junta la entrega y la revisión
+ * (`designStateBadge`). Subir otra versión, cuando no es la acción principal, va
+ * al «⋯» de la ficha: es raro y no merece un botón a la vista.
+ */
+export function DesignReviewSection({ designId, actions }: { designId: string; actions: DesignReviewActions }) {
+  const { review, isLoading, status, latest } = actions;
+
+  if (isLoading) {
+    return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Cargando la revisión" />;
+  }
+  if (!latest) return null;
 
   return (
-    <div className="space-y-3">
-      {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Cargando la revisión" />}
-
-      {latest && (
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => setZoomOpen(true)}
-            aria-label="Ver el original a tamaño completo"
-            className="h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted"
-          >
-            <ReviewImage src={latest.preview_url} alt={designTitle} className="h-full w-full object-cover" />
-          </button>
-          <div className="min-w-0 flex-1 space-y-2 text-sm">
-            <p className="text-muted-foreground">
-              Versión {latest.version} · subida{' '}
-              {formatDistanceToNow(new Date(latest.created_at), { addSuffix: true, locale: es })}
-            </p>
-            {status === 'approved' && review?.approved_by_name && (
-              <p className="text-muted-foreground">Aprobado por {review.approved_by_name}</p>
-            )}
-            <VoteList votes={review?.votes ?? []} />
-          </div>
-        </div>
+    <section aria-label="Revisión" className="space-y-3 rounded-[24px] border border-border p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-sm text-muted-foreground">
+          Versión {latest.version} · subida{' '}
+          {formatDistanceToNow(new Date(latest.created_at), { addSuffix: true, locale: es })}
+        </p>
+        <LinkButton
+          variant="surface"
+          size="sm"
+          href={`/api/designs/${designId}/versions/${latest.id}/download`}
+          icon={<Download className="h-4 w-4" />}
+        >
+          Original
+        </LinkButton>
+      </div>
+      {status === 'approved' && review?.approved_by_name && (
+        <p className="text-sm text-muted-foreground">Aprobado por {review.approved_by_name}</p>
       )}
-
-      {fileInput}
-      {latest && (
-        <div className="flex gap-2">
-          {showNewVersion && (
-            <Button
-              variant="surface"
-              size="sm"
-              fullWidth
-              status={uploading ? 'loading' : 'idle'}
-              loadingLabel="Subiendo"
-              onClick={pickFile}
-            >
-              Nueva versión
-            </Button>
-          )}
-          <LinkButton variant="surface" size="sm" fullWidth href={`/api/designs/${designId}/versions/${latest.id}/download`}>
-            Original
-          </LinkButton>
-        </div>
-      )}
-
-      {latest && (
-        <ReviewZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} src={latest.original_url} title={designTitle} />
-      )}
-    </div>
+      <VoteList votes={review?.votes ?? []} />
+    </section>
   );
 }

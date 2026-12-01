@@ -3,11 +3,17 @@
 /**
  * MobileTabBar — navegación inferior para móvil (<md) + acción de crear.
  *
- * Patrón iOS 26 (Liquid Glass): píldora de pestañas flotante y, separado a su
- * derecha (zona del pulgar), el círculo de acción — como Apple Music (buscar),
- * Fitness o Teléfono (teclado). La píldora es glass-sidebar (el material de
- * marca) con pill dorada que se desliza entre pestañas con muelle sin rebote;
- * el círculo es el CTA primario de la app (crear diseños) en dorado reservado.
+ * Píldora de pestañas flotante y, separado a su derecha (zona del pulgar), el
+ * círculo de acción — como Apple Music (buscar), Fitness o Teléfono (teclado).
+ *
+ * Desde el 2026-12-01 (fase B del plan de Mochi) es la «burbuja blanca» que eligió
+ * Mario en el lienzo: la píldora es blanca, con el filo y la sombra de las
+ * tarjetas, y la pestaña en la que estás es otra burbuja blanca que se levanta
+ * solo con sombra. Como blanco sobre blanco no se distingue por color, la marcan
+ * el icono en el acento hondo (3:1 sobre blanco) y la etiqueta en negro y negrita
+ * frente al gris de las demás. El «+» va en el mismo acento hondo: es lo único
+ * relleno de color en la barra. Mochi 0.5.0 traerá esta pieza; hasta entonces es
+ * de la app.
  *
  * Crear aquí es GLOBAL: abre el diálogo desde cualquier sección y revalida
  * las listas de diseños vivas vía SWR. En escritorio nada de esto existe:
@@ -119,13 +125,13 @@ export function MobileTabBar() {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(env(safe-area-inset-bottom)+6.5rem)] bg-gradient-to-t from-background via-background to-transparent md:hidden"
       />
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-3 md:hidden">
+      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 md:hidden">
         <nav
           aria-label="Navegación principal"
-          className="glass-sidebar min-w-0 flex-1 rounded-2xl shadow-overlay"
+          className="h-16 min-w-0 flex-1 rounded-full border border-border bg-card p-1.5 shadow-overlay"
         >
           <ul
-            className="relative grid"
+            className="relative grid h-full"
             style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
           >
             {/* La pastilla NO se monta y desmonta entre pestañas: es una sola,
@@ -142,9 +148,11 @@ export function MobileTabBar() {
               // El ancho sale del número real de secciones, no de un w-1/3
               // fijo: si algún día son dos o cuatro, la pastilla sigue casando.
               style={{ width: `${100 / items.length}%` }}
-              className="pointer-events-none absolute inset-y-1.5 left-0 px-1.5"
+              className="pointer-events-none absolute inset-y-0 left-0"
             >
-              <span className="block h-full w-full rounded-xl border border-primary/25 bg-primary/25 shadow-sm" />
+              {/* En oscuro la sombra no se ve sobre el carbón: la burbuja se aclara un
+                  punto para levantarse. */}
+              <span className="block h-full w-full rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none" />
             </motion.span>
 
             {items.map(({ href, label, icon: Icon }) => {
@@ -157,13 +165,23 @@ export function MobileTabBar() {
                     onClick={() => setPendingHref(href)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl outline-none transition-colors duration-200',
-                      'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset',
-                      shown ? 'text-primary' : 'text-sidebar-foreground/70'
+                      'relative flex h-full flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-colors duration-200',
+                      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                      shown ? 'text-foreground' : 'text-muted-foreground'
                     )}
                   >
-                    <Icon className="relative z-10 h-5 w-5" aria-hidden />
-                    <span className="relative z-10 text-[11px] font-medium">{label}</span>
+                    <Icon
+                      className={cn('relative z-10 h-5 w-5 transition-colors duration-200', shown && 'text-primary-deep')}
+                      aria-hidden
+                    />
+                    <span
+                      className={cn(
+                        'relative z-10 text-[11px]',
+                        shown ? 'font-semibold' : 'font-medium'
+                      )}
+                    >
+                      {label}
+                    </span>
                   </Link>
                 </li>
               );
@@ -171,15 +189,17 @@ export function MobileTabBar() {
           </ul>
         </nav>
 
-        {/* Acción separada (trailing) — el CTA primario de la app. Misma esquina
-            2xl que la píldora: pieza de la misma familia, no un círculo ajeno. */}
+        {/* Acción separada (trailing) — el CTA primario de la app. Redonda y de la
+            misma altura que la píldora: pieza de la misma familia, no un círculo
+            ajeno. En el acento hondo: el dorado de siempre se perdería contra el
+            blanco (2,3:1). */}
         {(canCreateDesigns || createsPlayer) && (
           <button
             type="button"
             onClick={createsPlayer ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
             aria-label={createsPlayer ? 'Nuevo jugador' : 'Crear diseños'}
             className={cn(
-              'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-overlay',
+              'flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-deep text-primary-foreground shadow-overlay',
               'outline-none transition-transform duration-200 ease-out-expo active:scale-95',
               'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
             )}

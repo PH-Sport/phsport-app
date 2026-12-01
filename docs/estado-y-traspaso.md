@@ -1,6 +1,9 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-01: Mochi pasa delante de producción (pendiente 14,
+> **Actualizado:** 2026-12-01 (noche): Mochi aplicado a toda la app en cinco fases
+> (base blanca, navegación, ficha desde cero, listas y el resto de pantallas). Está
+> sin commit, esperando el repaso de Mario (pendiente 14, punto 5). Antes, ese mismo
+> día: Mochi pasa delante de producción (pendiente 14,
 > punto 5). La app tiene Mochi 0.4.0 y el feed de revisión es la primera pantalla
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
 > encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
@@ -2073,14 +2076,30 @@ El orden, tal como quedó:
        - **Comprobado.** En la demostración, en Chromium y WebKit, claro y oscuro,
          sin escrituras. Falta escribir la nota en un iPhone de verdad: ni la sesión
          de Mochi pudo probarlo.
-     - **Pendiente.** La fase 3, la parte de revisión dentro de la ficha de
-       Diseños, va con el rediseño de la ficha (paso 3 de la propuesta). Ese
-       rediseño está hecho: sus tres pasos (ventanas de Mochi; el «⋯», una sola
-       etiqueta y diseñador con desplegable; una sola acción principal, y entregar
-       y reasignar con «Deshacer» en vez de preguntar) se terminaron el
-       2026-12-01. Hay dos rodeos para fallos de Mochi, avisados a su sesión. El detalle y el rodeo para un fallo de Mochi, en el plan. La 3 es la parte de revisión de la ficha de
-       Diseños, cuyas ventanas siguen siendo las de antes mientras la ficha entera
-       no pase a Mochi.
+     - **La ficha, pasos 1 a 3**, hechos y subidos el 2026-12-01 (`fa8ab37`).
+   - **Las cinco fases de la reorganización, hechas el 2026-12-01 (noche), SIN
+     COMMIT.** Mario pidió hacerlas seguidas y repasarlas juntas al final. Qué
+     cambia en cada una, las decisiones tomadas por el camino y los rodeos, en el
+     plan ([`mochi-reorganizacion-plan.md`](mochi-reorganizacion-plan.md), «Las
+     cinco fases»). En una línea:
+     - **A, base:** fondo y tarjetas blancas con filo y sombra de Mochi, radio de
+       32 px, el dorado como texto en su tono hondo y un solo anillo de foco.
+     - **B, navegación:** la píldora inferior y la barra lateral con la «burbuja
+       blanca». Hecha en la app: la 0.5.0 de Mochi, que la traería, no ha salido.
+     - **C, ficha:** desde cero, con el jugador como título y la imagen en grande.
+     - **D, listas:** una sola fila en Diseños, Semana, la página de cada diseñador
+       y Mi semana; entregados plegados; semanas con ◀ ▶; el buscador mira en
+       todas las fechas (la ruta de diseños acepta `q`); entregar en Mi semana sin
+       pregunta y con «Deshacer».
+     - **E, resto:** Inicio con dos cifras, Ajustes con controles segmentados,
+       Miembros en filas, el campograma sin «Jugadores», ceros ni leyenda.
+     - **Comprobado** con el build de producción en local, sin escribir en la base:
+       tipos, lint, 320 pruebas unitarias, las pruebas de navegador de arranque,
+       cabecera, títulos y campograma (Chrome de escritorio y Android), y ninguna
+       pantalla del móvil se sale de ancho en claro ni en oscuro. **Sin comprobar:**
+       Mi semana y el Inicio del diseñador en pantalla (la cuenta de desarrollador
+       entra como mánager), entregar, subir y reasignar de verdad (escriben en la
+       base y avisan al equipo), y nada en un iPhone real.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
    (ver «Dónde está cada cosa»).
@@ -2184,6 +2203,38 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    llegar sin que nadie se entere (está descrito en `PENDIENTE-MAC.md`, que no
    está versionado: hay que pasarlo aquí); y decidir cuándo se borran las imágenes,
    porque el plan gratuito de Supabase da en torno a 1 GB.
+
+   **Rehacer los avisos antes de encenderlos** (decidido con Mario el 2026-12-01;
+   se revisa antes de pasar a producción). Tal como están, al subir cada diseño o
+   versión avisan al móvil de cada persona que puede aprobar. Con unos 50 diseños a
+   la semana y 4 aprobadores, serían 50–70 avisos semanales por cabeza. Además se
+   saltan las preferencias de Ajustes: la función que manda al móvil solo conoce
+   asignación, cambio de estado y entrega. Lo acordado como punto de partida:
+   - **Pedir revisión: un aviso solo cuando alguien pasa de no tener nada que
+     revisar a tener algo.** Lo demás se acumula, sin sonar, en el número de la
+     pestaña Revisión y en la campana. Cuenta la cola de cada persona: si revisa las
+     tres que tenía, sale, y a los cinco minutos suben otra, vuelve a sonar, porque
+     vuelve a tener algo. Si sube otra mientras aún le queda una, no suena. Dos
+     subidas casi a la vez avisan una sola vez.
+   - **Recordatorio para lo que se queda esperando** (Mario está de acuerdo en
+     tenerlo; con la regla de arriba, a quien deja algo pendiente no le volvería a
+     sonar). Decidido por Mario el 2026-12-01:
+     - dos revisiones al día, a las **12:00 y a las 18:00** (cuatro horas después
+       de empezar la franja y cuatro antes de acabarla);
+     - en cada una, un solo aviso a quien tenga algo esperando más de dos horas y
+       no haya abierto el feed desde entonces;
+     - como mucho dos al día. Mario: será puntual, porque casi siempre se revisa
+       poco después de subir.
+   - **Franja de avisos: de 8:00 a 22:00, hora de Madrid**, para todos los avisos
+     del feed, también el primero. Lo que llegue fuera de la franja no suena: se
+     guarda y suena a las 8:00. Se entiende que vale todos los días, fines de
+     semana incluidos, porque hay entregas de partido en sábado y domingo.
+   - **Resultados al diseñador: al móvil solo «Te piden cambios»**, porque hay que
+     hacer algo. «Aprobado» solo en la campana.
+   - **Que se puedan apagar:** una línea «Revisión» en Ajustes, y que la función del
+     móvil la respete.
+   - **Probarlo solo con la cuenta de Mario** (la 057 ya lo deja así) antes de
+     encenderlo para nadie.
 7. **Después, la segunda versión: Drive.** Al aprobarse, el original va a la
    carpeta de siempre y la app borra su copia. Espera a la cuenta de Google de PH
    (§9 de noviembre).

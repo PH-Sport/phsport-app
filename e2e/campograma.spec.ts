@@ -349,7 +349,8 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     await page.getByRole('button', { name: 'Recuperar' }).click();
     await expect.poll(() => envios.length).toBe(2);
     expect(envios[1].cuerpo).toEqual({ deactivated_at: null, deactivation_reason: null });
-    await expect(deBaja).toContainText('0');
+    // Sin nadie de baja, el botón no sale: un cero no lleva a ninguna parte.
+    await expect(deBaja).toBeHidden();
   });
 
   test('la ficha cuenta los últimos cambios: qué, quién y de qué a qué', async ({ page }) => {

@@ -65,7 +65,7 @@ export function HelpHint({
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tip.body}</p>
         <Link
           href={`/ayuda#${tip.id}`}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary outline-none hover:underline focus-visible:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary-text outline-none hover:underline focus-visible:underline"
         >
           Ver más consejos
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />

@@ -15,14 +15,23 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
 
 const uuid = z.string().uuid({ message: 'UUID inválido' });
 
-/** GET /api/designs?weekStart=...&weekEnd=...&status=...&designerId=... */
-export const weekFiltersSchema = z.object({
-  weekStart: isoDate,
-  weekEnd: isoDate,
-  status: z.enum(DESIGN_STATUS_VALUES).optional(),
-  designerId: uuid.optional(),
-  formerDesignerId: uuid.optional(),
-});
+/**
+ * GET /api/designs?weekStart=...&weekEnd=...&status=...&designerId=...
+ * o GET /api/designs?q=...: el buscador de Diseños mira en todas las fechas
+ * (fase D del plan de Mochi, 2026-12-01), así que con `q` la semana sobra.
+ */
+export const weekFiltersSchema = z
+  .object({
+    weekStart: isoDate.optional(),
+    weekEnd: isoDate.optional(),
+    q: z.string().max(100).optional(),
+    status: z.enum(DESIGN_STATUS_VALUES).optional(),
+    designerId: uuid.optional(),
+    formerDesignerId: uuid.optional(),
+  })
+  .refine((v) => (v.weekStart && v.weekEnd) || v.q, {
+    message: 'Hace falta la semana (weekStart y weekEnd) o una búsqueda (q)',
+  });
 export type WeekFiltersInput = z.infer<typeof weekFiltersSchema>;
 
 /** POST /api/designs/bulk — input por diseño dentro del array */

@@ -38,18 +38,18 @@ export function Tip({ tipId, className }: TipProps) {
     <Collapse open={open}>
       <div
         className={cn(
-          'flex items-start gap-3 rounded-surface border border-primary/20 bg-primary/5 p-md md:rounded-2xl md:p-lg',
+          'flex items-start gap-3 rounded-surface border border-primary/20 bg-primary/5 p-md md:rounded-surface md:p-lg',
           className
         )}
       >
-        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden />
 
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">{tip.title}</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tip.body}</p>
           <Link
             href="/ayuda"
-            className="mt-2 inline-block text-sm font-medium text-primary outline-none hover:underline focus-visible:underline"
+            className="mt-2 inline-block text-sm font-medium text-primary-text outline-none hover:underline focus-visible:underline"
           >
             Ver todos los consejos
           </Link>

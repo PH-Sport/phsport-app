@@ -8,7 +8,6 @@ import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/camp
 import { Button } from '@/components/ui/button';
 import { Coaches } from '@/components/features/campograma/coaches';
 import { DetailPanel, type DetailView } from '@/components/features/campograma/detail-panel';
-import { Legend } from '@/components/features/campograma/legend';
 import type { PlayerSort } from '@/components/features/campograma/player-list';
 import { SearchElsewhere, Toolbar } from '@/components/features/campograma/toolbar';
 import { CampogramaSkeleton } from '@/components/skeletons/campograma-skeleton';
@@ -98,7 +97,6 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
             counts={counts}
             query={query}
             onQueryChange={setQuery}
-            total={matching.length}
             bySignal={{
               loaned: signalPlayers(matching, 'loaned').length,
               pending: signalPlayers(matching, 'pending').length,
@@ -134,7 +132,6 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
               {children}
             </CampogramaProvider>
           </motion.div>
-          <Legend />
           <Coaches
             categories={categories}
             onOpenCoach={(id) => setDetail({ kind: 'coach', categoryId: id })}

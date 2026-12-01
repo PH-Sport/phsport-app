@@ -19,7 +19,7 @@ export default function OfflinePage() {
         viewBox="0 0 259.8 206.1"
         role="img"
         aria-label="PHSPORT"
-        className="h-16 w-auto text-primary"
+        className="h-16 w-auto text-primary-text"
       >
         <polyline
           fill="currentColor"

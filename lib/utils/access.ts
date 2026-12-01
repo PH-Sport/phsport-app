@@ -240,7 +240,7 @@ export function homeForProfile(
 
 /** Clases de color por cara — literales completos para que Tailwind las detecte. */
 export const VIEW_MODE_ACCENT: Record<ViewMode, string> = {
-  manager: 'bg-primary/15 text-primary',
+  manager: 'bg-primary/15 text-primary-text',
   designer: 'bg-role-designer/15 text-role-designer',
   agent: 'bg-foreground/10 text-foreground',
 };

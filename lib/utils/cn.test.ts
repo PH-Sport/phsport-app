@@ -21,8 +21,8 @@ describe('cn — tokens propios del proyecto', () => {
     });
 
     it('deja que un color posterior gane sin llevarse el tamaño', () => {
-      expect(cn('text-eyebrow text-muted-foreground', 'text-primary')).toBe(
-        'text-eyebrow text-primary'
+      expect(cn('text-eyebrow text-muted-foreground', 'text-primary-text')).toBe(
+        'text-eyebrow text-primary-text'
       );
     });
 

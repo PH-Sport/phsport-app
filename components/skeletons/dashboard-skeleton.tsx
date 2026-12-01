@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Surface } from '@/components/ui/surface';
 
 interface DashboardSkeletonProps {
-  /** 'admin' → 4 KPIs + carga del equipo; 'designer' → 3 KPIs + compañeros. */
+  /** 'admin' → 2 KPIs + carga del equipo; 'designer' → 3 KPIs + compañeros. */
   variant?: 'admin' | 'designer';
 }
 
@@ -30,11 +30,11 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
           gap-px sobre bg-border), rejilla de tarjetas sueltas a partir de md —
           así el skeleton no da salto al cargar. */}
       {isAdmin ? (
-        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent xl:grid-cols-4">
-          {[...Array(4)].map((_, i) => (
+        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border border border-border shadow-raised md:border-0 md:shadow-none md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent">
+          {[...Array(2)].map((_, i) => (
             <div
               key={i}
-              className="bg-card p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised"
+              className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised"
             >
               <Skeleton className="h-4 w-16" />
               <Skeleton className="mt-2 h-9 w-14" />
@@ -42,11 +42,11 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
           ))}
         </section>
       ) : (
-        <section className="flex rounded-surface bg-card divide-x divide-border md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
+        <section className="flex rounded-surface bg-card divide-x divide-border border border-border shadow-raised md:border-0 md:shadow-none md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
           {[...Array(3)].map((_, i) => (
             <div
               key={i}
-              className="flex-1 p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised"
+              className="flex-1 p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised"
             >
               <Skeleton className="h-4 w-16" />
               <Skeleton className="mt-2 h-9 w-14" />

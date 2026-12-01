@@ -6,8 +6,13 @@
  * Movimiento estilo Apple: el ancho de la placa se anima con MUELLE
  * (SPRINGS.smooth), el contenido principal se desplaza con el mismo muelle
  * (ver MainArea en app-layout), y las etiquetas hacen FADE de opacidad —
- * nunca aparecen/desaparecen de golpe. La pill activa se desliza entre items
+ * nunca aparecen/desaparecen de golpe. La pestaña activa se desliza entre items
  * (layoutId compartido).
+ *
+ * Desde el 2026-12-01 (fase B del plan de Mochi) habla el mismo idioma que la
+ * píldora del móvil: placa blanca con el filo y la sombra de las tarjetas, y la
+ * sección en la que estás como una burbuja blanca levantada con sombra, con el
+ * icono en el acento hondo y la etiqueta en negro y negrita.
  *
  * Uso:
  *   <SidebarProvider>
@@ -194,8 +199,11 @@ export function AppSidebar() {
       data-state={expanded ? 'expanded' : 'collapsed'}
       aria-label="Navegación principal"
       className={cn(
-        'glass-sidebar fixed bottom-3 left-3 top-3 z-30 hidden flex-col overflow-hidden',
-        'rounded-2xl shadow-overlay md:flex'
+        'fixed bottom-3 left-3 top-3 z-30 hidden flex-col overflow-hidden',
+        'border border-border bg-card text-sidebar-foreground',
+        // 32 px: el radio de las tarjetas, y concéntrico con las filas redondas
+        // (20 px de radio + los 12 px de margen de la placa).
+        'rounded-surface shadow-raised md:flex'
       )}
     >
       <SidebarBody items={items} pathname={pathname} expanded={expanded} showToggle />
@@ -270,7 +278,7 @@ function SidebarBrand({ expanded, onLinkClick }: { expanded: boolean; onLinkClic
       href="/inicio"
       onClick={onLinkClick}
       aria-label="PHSPORT — Inicio"
-      className="flex h-10 items-center overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset"
+      className="flex h-10 items-center overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         <PhSportMark decorative className="h-6 text-sidebar-foreground" />
@@ -309,27 +317,31 @@ function NavRow({
       aria-current={active ? 'page' : undefined}
       className={cn(
         // h-11 en táctil (objetivo ≥44px); h-10 con puntero de escritorio
-        'relative flex h-11 items-center overflow-hidden rounded-xl px-[10px] outline-none transition-colors md:h-10',
-        'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset',
+        'relative flex h-11 items-center rounded-full px-[10px] outline-none transition-colors md:h-10',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         active
-          ? 'text-primary'
-          : 'text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground'
+          ? 'text-foreground'
+          : 'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground'
       )}
     >
       {active && (
+        // Sin overflow-hidden en la fila: recortaría la sombra de la burbuja.
         <motion.span
           layoutId="nav-active-pill"
           transition={SPRINGS.smooth}
-          className="absolute inset-0 rounded-xl bg-primary/15"
+          className="absolute inset-0 rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none"
           aria-hidden
         />
       )}
-      <Icon className="relative z-10 h-5 w-5 shrink-0" aria-hidden />
+      <Icon className={cn('relative z-10 h-5 w-5 shrink-0', active && 'text-primary-deep')} aria-hidden />
       <motion.span
         initial={false}
         animate={{ opacity: expanded ? 1 : 0 }}
         transition={TWEENS.fast}
-        className="relative z-10 ml-3 truncate whitespace-nowrap text-sm font-medium"
+        className={cn(
+          'relative z-10 ml-3 truncate whitespace-nowrap text-sm',
+          active ? 'font-semibold' : 'font-medium'
+        )}
       >
         {item.label}
       </motion.span>
@@ -351,9 +363,9 @@ function ToggleRow({ expanded }: { expanded: boolean }) {
       onClick={toggle}
       aria-label={`${label} barra lateral`}
       className={cn(
-        'flex h-10 items-center overflow-hidden rounded-xl px-[10px] outline-none transition-colors',
-        'text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground',
-        'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset'
+        'flex h-10 items-center overflow-hidden rounded-full px-[10px] outline-none transition-colors',
+        'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
       )}
     >
       <Icon className="h-5 w-5 shrink-0" aria-hidden />

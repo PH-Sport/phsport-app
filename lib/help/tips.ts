@@ -92,15 +92,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
   {
     id: 'rango-de-fechas',
     title: 'Si falta un diseño, mira las fechas antes que nada',
-    body: 'Inicio y Diseños solo enseñan la semana en curso. Si entrega más adelante, está asignado pero no se ve: amplía «Desde» y «Hasta».',
+    body: 'Inicio y Diseños enseñan una semana. Si entrega más adelante, está asignado pero no se ve: cambia de semana con las flechas o búscalo, que el buscador mira en todas las fechas.',
     section: 'buscar',
     audience: 'todos',
     keywords: ['desaparecido', 'no aparece', 'perdido', 'filtro', 'semana'],
   },
   {
     id: 'buscador-alcance',
-    title: 'El buscador solo mira lo que ya está en pantalla',
-    body: 'Busca dentro de la semana elegida, no en toda la base. Si no sale nada, amplía el rango antes de darlo por perdido.',
+    title: 'El buscador mira en todas las fechas, pero cuenta las tildes',
+    body: 'Busca por jugador, competición o equipo en toda la base, no solo en la semana. Escribe el nombre con sus tildes: «Jose» no encuentra «José».',
     section: 'buscar',
     audience: 'todos',
     keywords: ['buscar', 'búsqueda', 'no encuentro', 'resultados'],
@@ -168,7 +168,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
   {
     id: 'entregar-reversible',
     title: 'Entregar se puede deshacer',
-    body: '«Volver a pendiente» está en la misma fila: vuelve a tu cola y a contar como carga.',
+    body: 'Al entregar, el aviso trae «Deshacer». Más tarde, «Volver a pendiente» está en el «⋯» de la ficha y, en Mi semana, en la misma fila.',
     section: 'entregas',
     audience: 'todos',
     keywords: ['deshacer', 'error', 'revertir', 'pendiente'],

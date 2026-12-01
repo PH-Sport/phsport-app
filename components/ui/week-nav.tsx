@@ -17,15 +17,17 @@ interface WeekNavProps {
 }
 
 /**
- * Navegador de semanas — placa compacta con chevrons (lenguaje del concepto D).
- * La etiqueta, cuando no es la semana actual, es un botón que regresa a hoy.
+ * Navegador de semanas: píldora blanca con chevrons, como las piezas de Mochi en
+ * claro (fase D del plan de Mochi, 2026-12-01). La etiqueta, cuando no es la
+ * semana actual, es un botón que regresa a hoy. Sin dorado: el acento es para la
+ * acción principal de la pantalla, y la semana en curso no lo es.
  */
 export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className }: WeekNavProps) {
   const labelInteractive = !!onCurrent && !isCurrent;
   return (
     <div
       className={cn(
-        'flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-raised',
+        'flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-raised',
         className
       )}
     >
@@ -33,7 +35,7 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
         type="button"
         onClick={onPrev}
         aria-label="Semana anterior"
-        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-7 md:w-7"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8 md:w-8"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -43,24 +45,25 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
           onClick={labelInteractive ? onCurrent : undefined}
           disabled={!labelInteractive}
           className={cn(
-            'min-h-11 rounded-lg px-2.5 py-1 font-mono tabular text-xs transition-colors md:min-h-0',
+            'min-h-11 rounded-full px-3 py-1 text-sm tabular-nums outline-none transition-colors md:min-h-8',
+            'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             isCurrent
-              ? 'bg-primary/15 font-medium text-primary'
+              ? 'cursor-default font-medium text-foreground'
               : labelInteractive
-                ? 'text-foreground hover:bg-muted/60'
+                ? 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                 : 'cursor-default text-muted-foreground'
           )}
         >
-          {/* Ancho fijo: 21ch = etiqueta más larga ("22 de jun - 28 de jun"),
-              centrada, para que la placa no salte al cambiar de semana. */}
-          <span className="inline-block min-w-[21ch] text-center">{label}</span>
+          {/* Ancho fijo para la etiqueta más larga («22 de sept - 28 de sept»),
+              centrada, para que la píldora no salte al cambiar de semana. */}
+          <span className="inline-block min-w-[10.5rem] text-center">{label}</span>
         </button>
       </Hint>
       <button
         type="button"
         onClick={onNext}
         aria-label="Semana siguiente"
-        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-7 md:w-7"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8 md:w-8"
       >
         <ChevronRight className="h-4 w-4" />
       </button>

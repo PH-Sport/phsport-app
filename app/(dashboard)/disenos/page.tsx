@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, Suspense } from 'react';
+import { useEffect, useRef, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { List, CalendarDays } from 'lucide-react';
@@ -19,9 +19,9 @@ import { DesignDetailSheet } from '@/components/features/designs/design-detail-s
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
-import { useDesignsTable } from '@/lib/hooks/use-designs-table';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
-import { DesignsTable } from '@/components/features/designs/designs-table';
+import { DesignsList } from '@/components/features/designs/designs-list';
+import { designSearchTerm } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 
 // FullCalendar es pesado: solo se carga cuando se usa la vista calendario
@@ -42,8 +42,8 @@ export default function DesignsPage() {
 }
 
 function DesignsPageContent() {
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingDesign, setEditingDesign] = useState<Design | null>(null);
+  // Crear desde la lista vacía. Editar ya no sale de la lista: está en el «⋯» de la ficha.
+  const [createOpen, setCreateOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Estado para el panel de detalles
@@ -97,12 +97,14 @@ function DesignsPageContent() {
     router.replace(`/disenos${qs ? `?${qs}` : ''}`, { scroll: false });
   };
 
-  // SWR Hook for fetching designs
+  // La semana elegida o, si hay texto bastante en el buscador, todas las fechas.
+  const searching = designSearchTerm(filters.debouncedSearchQuery) !== null;
   const { items, isLoading, error, mutate } = useDesigns({
     weekStart: filters.weekStartFilter,
     weekEnd: filters.weekEndFilter,
     statusFilter: filters.statusFilter,
     designerFilter: filters.designerFilter,
+    search: filters.debouncedSearchQuery,
   });
 
   // Show toast when revalidation fails (even if we have cached data)
@@ -115,25 +117,6 @@ function DesignsPageContent() {
       });
     }
   }, [error]);
-
-  // Filtrar items localmente basado en searchQuery (usando debounced)
-  const filteredItems = useMemo(() => {
-    const query = filters.debouncedSearchQuery.toLowerCase();
-    if (!query) return items;
-    return items.filter((design) =>
-      design.title.toLowerCase().includes(query) ||
-      design.player.toLowerCase().includes(query) ||
-      (design.match_home?.toLowerCase().includes(query) ?? false) ||
-      (design.match_away?.toLowerCase().includes(query) ?? false)
-    );
-  }, [items, filters.debouncedSearchQuery]);
-
-  const table = useDesignsTable(filteredItems);
-
-  const handleEdit = (design: Design) => {
-    setEditingDesign(design);
-    setEditDialogOpen(true);
-  };
 
   const handleDelete = (design: Design) => {
     setDesignToDelete(design);
@@ -165,11 +148,6 @@ function DesignsPageContent() {
     }
   };
 
-  const handleEditDialogClose = () => {
-    setEditDialogOpen(false);
-    setEditingDesign(null);
-  };
-
   const handleOpenDetail = (designId: string) => {
     setSelectedDesignId(designId);
     setDetailSheetOpen(true);
@@ -191,7 +169,6 @@ function DesignsPageContent() {
 
   // Only show skeleton on initial load (no cached data yet)
   const showSkeleton = isLoading && items.length === 0;
-  const searchQueryActive = !!filters.debouncedSearchQuery;
 
   return (
     <DashboardPage
@@ -225,14 +202,16 @@ function DesignsPageContent() {
       <DesignsFilters
         searchQuery={filters.searchQuery}
         onSearchQueryChange={filters.setSearchQuery}
+        searching={searching}
         statusFilter={filters.statusFilter}
         onStatusFilterChange={filters.setStatusFilter}
         designerFilter={filters.designerFilter}
         onDesignerFilterChange={filters.setDesignerFilter}
-        weekStartFilter={filters.weekStartFilter}
-        onWeekStartChange={filters.setWeekStartFilter}
-        weekEndFilter={filters.weekEndFilter}
-        onWeekEndChange={filters.setWeekEndFilter}
+        weekLabel={filters.weekLabel}
+        isCurrentWeek={filters.isCurrentWeek}
+        onPrevWeek={filters.prevWeek}
+        onNextWeek={filters.nextWeek}
+        onCurrentWeek={filters.currentWeek}
         designers={designers}
         formerDesigners={formerDesigners}
         hasActiveFilters={filters.hasActiveFilters}
@@ -240,62 +219,41 @@ function DesignsPageContent() {
       />
 
       {view === 'calendar' ? (
-        <DesignCalendar
-          items={filteredItems}
-          onEventClick={(item) => handleOpenDetail(item.id)}
-        />
-      ) : filteredItems.length === 0 ? (
+        <DesignCalendar items={items} onEventClick={(item) => handleOpenDetail(item.id)} />
+      ) : items.length === 0 ? (
         <div className="flex flex-col gap-4">
-          {/* Una lista vacía casi nunca significa que no exista: significa que
-              cae fuera de la semana elegida. Es la confusión número uno de la
-              app, así que el consejo se pinta justo aquí y no en un manual. */}
-          <Tip tipId={searchQueryActive ? 'buscador-alcance' : 'rango-de-fechas'} />
+          {/* Sin buscar, una lista vacía casi nunca significa que no exista: cae en
+              otra semana. El consejo se pinta justo aquí y no en un manual. */}
+          <Tip tipId={searching ? 'buscador-alcance' : 'rango-de-fechas'} />
           <EmptyState
-            title={searchQueryActive ? 'No se encontraron resultados' : 'No hay diseños programados'}
-            description={searchQueryActive ? 'Intenta con otros términos de búsqueda' : 'Crea tu primer diseño para comenzar'}
-            actionLabel={searchQueryActive ? 'Limpiar búsqueda' : 'Crear Diseño'}
+            title={searching ? 'No se encontraron resultados' : 'No hay diseños esta semana'}
+            description={
+              searching ? 'Se ha buscado en todas las fechas. Prueba con otro nombre.' : 'Crea uno o mira otra semana.'
+            }
+            actionLabel={searching ? 'Limpiar búsqueda' : 'Crear diseño'}
             onAction={() => {
-              if (searchQueryActive) {
+              if (searching) {
                 filters.setSearchQuery('');
               } else {
-                setEditingDesign(null);
-                setEditDialogOpen(true);
+                setCreateOpen(true);
               }
             }}
           />
         </div>
       ) : (
-        <DesignsTable
-          paginatedItems={table.paginatedItems}
+        <DesignsList
+          items={items}
           designers={designers}
-          totalItems={table.totalItems}
-          totalUnfilteredCount={items.length}
-          searchQueryActive={searchQueryActive}
-          itemsPerPage={table.itemsPerPage}
-          currentPage={table.currentPage}
-          totalPages={table.totalPages}
-          startIndex={table.startIndex}
-          endIndex={table.endIndex}
-          sortColumn={table.sortColumn}
-          sortDirection={table.sortDirection}
-          onSort={table.handleSort}
-          onItemsPerPageChange={(n) => {
-            table.setItemsPerPage(n);
-            table.setCurrentPage(1);
-          }}
-          onPageChange={table.setCurrentPage}
+          searching={searching}
+          statusFilter={filters.statusFilter}
           onOpenDetail={handleOpenDetail}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          deletingId={deletingId}
         />
       )}
 
       <CreateDesignDialog
-        open={editDialogOpen}
-        onOpenChange={handleEditDialogClose}
+        open={createOpen}
+        onOpenChange={setCreateOpen}
         onDesignCreated={() => mutate()}
-        design={editingDesign}
         activeWeekStart={filters.weekStartFilter}
         activeWeekEnd={filters.weekEndFilter}
       />

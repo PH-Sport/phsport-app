@@ -151,7 +151,7 @@ export function CreateDesignDialog({
               : cn(
                   'flex h-[100dvh] max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0',
                   'p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]',
-                  'md:h-[80vh] md:max-h-[780px] md:w-[92vw] md:max-w-[920px] md:rounded-2xl md:border md:p-6'
+                  'md:h-[80vh] md:max-h-[780px] md:w-[92vw] md:max-w-[920px] md:rounded-surface md:border md:p-6'
                 )
           )}
         >
@@ -163,12 +163,12 @@ export function CreateDesignDialog({
                 <DialogTitle className="flex items-center gap-3 text-xl md:text-2xl">
                   {isEditMode ? (
                     <>
-                      <Edit className="h-5 w-5 text-primary md:h-6 md:w-6" />
+                      <Edit className="h-5 w-5 text-primary-text md:h-6 md:w-6" />
                       Editar Diseño
                     </>
                   ) : (
                     <>
-                      <Plus className="h-5 w-5 text-primary md:h-6 md:w-6" />
+                      <Plus className="h-5 w-5 text-primary-text md:h-6 md:w-6" />
                       Crear Diseños
                     </>
                   )}

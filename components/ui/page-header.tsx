@@ -67,7 +67,7 @@ export function PageHeader({
           ref={titleRef}
           className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-3"
         >
-          {Icon ? <Icon className="h-7 w-7 md:h-8 md:w-8 text-primary" aria-hidden /> : null}
+          {Icon ? <Icon className="h-7 w-7 md:h-8 md:w-8 text-primary-text" aria-hidden /> : null}
           <span className="truncate">{title}</span>
         </h1>
         {subtitle ? (

@@ -16,8 +16,8 @@ describe('concentricRadius', () => {
     expect(concentricRadius(12, 16, 2)).toBe(2);
   });
 
-  it('el radio interior por defecto del sistema es 6px', () => {
-    expect(concentricRadius(SURFACE_RADIUS_PX, SURFACE_PADDING_PX)).toBe(6);
+  it('el radio interior por defecto del sistema es 16px (tarjeta de Mochi, 32 − 16)', () => {
+    expect(concentricRadius(SURFACE_RADIUS_PX, SURFACE_PADDING_PX)).toBe(16);
   });
 
   it('no devuelve nunca un hijo mas redondo que su padre', () => {
@@ -30,18 +30,19 @@ describe('concentricRadius', () => {
 });
 
 describe('surfaceClasses', () => {
-  it('grouped agrupa por tono, sin borde, en movil', () => {
+  it('grouped lleva filo y sombra también en movil (fondo blanco, fase A de Mochi)', () => {
     const c = surfaceClasses('grouped');
     expect(c).toContain('bg-card');
     expect(c).toContain('rounded-surface');
-    expect(c).not.toMatch(/(^|\s)border(\s|$)/);
-    expect(c).not.toMatch(/(^|\s)shadow-raised(\s|$)/);
+    expect(c).toMatch(/(^|\s)border(\s|$)/);
+    expect(c).toMatch(/(^|\s)shadow-raised(\s|$)/);
   });
 
   it('plain no pinta superficie en movil', () => {
     const c = surfaceClasses('plain');
     expect(c).toContain('bg-transparent');
-    expect(c).not.toContain('rounded-surface');
+    // Solo el de escritorio (md:rounded-surface): en movil, sin radio.
+    expect(c).not.toMatch(/(^|\s)rounded-surface/);
   });
 
   it('ambas variantes restauran el escritorio actual bajo md:', () => {
@@ -50,7 +51,7 @@ describe('surfaceClasses', () => {
       expect(c).toContain('md:border');
       expect(c).toContain('md:border-border');
       expect(c).toContain('md:bg-card');
-      expect(c).toContain('md:rounded-2xl');
+      expect(c).toContain('md:rounded-surface');
       expect(c).toContain('md:shadow-raised');
     }
   });

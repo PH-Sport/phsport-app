@@ -40,6 +40,13 @@ interface AccentVariant {
    * vale el propio acento.
    */
   strong?: string;
+  /**
+   * Tono para un relleno o un icono que tiene que distinguirse del blanco (el «+»
+   * de la píldora, el icono de la pestaña activa): 3:1 como mínimo. Como `strong`,
+   * solo lo necesita el dorado en claro; es el dorado hondo que Mario eligió en el
+   * lienzo (#C08A12), más vivo que `strong`, que está pensado para texto.
+   */
+  deep?: string;
 }
 
 export interface AccentColor {
@@ -73,7 +80,7 @@ export const ACCENT_COLORS: AccentColor[] = [
     key: 'gold',
     label: 'Dorado',
     // El fuerte, a 4,9:1 sobre la crema.
-    light: { primary: '41 80% 48%', foreground: FG_DARK_L, strong: '38 80% 32%' },
+    light: { primary: '41 80% 48%', foreground: FG_DARK_L, strong: '38 80% 32%', deep: '41 83% 41%' },
     dark: { primary: '43 82% 64%', foreground: FG_DARK_D },
   },
   {
@@ -123,10 +130,17 @@ export function accentThemeCss(): string {
   return ACCENT_COLORS.map((c) => {
     // Las de Mochi van aquí y no en globals.css: estas reglas pesan más que las
     // suyas (`:root` y `[data-theme]`), así que ganan sin depender del orden.
-    const vars = (v: AccentVariant) =>
-      `--primary:${v.primary};--primary-foreground:${v.foreground};--ring:${v.primary};` +
-      `--mochi-accent:hsl(${v.primary});--mochi-on-accent:hsl(${v.foreground});` +
-      `--mochi-accent-strong:hsl(${v.strong ?? v.primary});`;
+    // `--primary-text` y el anillo de foco usan el tono fuerte: el acento como texto
+    // o como filo suelto sobre blanco tiene que leerse (en el dorado claro, 2:1).
+    const vars = (v: AccentVariant) => {
+      const strong = v.strong ?? v.primary;
+      return (
+        `--primary:${v.primary};--primary-foreground:${v.foreground};` +
+        `--primary-text:${strong};--primary-deep:${v.deep ?? v.primary};--ring:${strong};` +
+        `--mochi-accent:hsl(${v.primary});--mochi-on-accent:hsl(${v.foreground});` +
+        `--mochi-accent-strong:hsl(${strong});--mochi-focus-ring:hsl(${strong});`
+      );
+    };
     return (
       `:root[data-accent="${c.key}"]{${vars(c.light)}}` +
       `.dark[data-accent="${c.key}"]{${vars(c.dark)}}`

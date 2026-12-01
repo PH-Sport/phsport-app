@@ -224,7 +224,7 @@ function RevisionContent() {
             </p>
           )}
           <p className="pt-3 text-sm">
-            <Link href={`/revision?${DEMO_PARAM}=1`} className="font-medium text-primary underline-offset-2 hover:underline">
+            <Link href={`/revision?${DEMO_PARAM}=1`} className="font-medium text-primary-text underline-offset-2 hover:underline">
               Ver cómo funciona con diseños de ejemplo
             </Link>
           </p>

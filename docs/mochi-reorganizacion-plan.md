@@ -1,8 +1,8 @@
 # Reorganización de la app con Mochi
 
-> **Estado:** propuesta del 2026-12-01, pendiente de que Mario la apruebe. Nada de
-> lo que sigue está hecho salvo donde se dice. El mismo día se hicieron los
-> arreglos sueltos (paso 1 del orden), con su visto bueno. Sale de un repaso de todas las
+> **Estado:** propuesta del 2026-12-01, aprobada por Mario ese día. Esa noche se
+> aplicó en cinco fases, sin commit y a la espera de su repaso («Las cinco fases»).
+> Antes se hicieron los arreglos sueltos (paso 1 del orden), con su visto bueno. Sale de un repaso de todas las
 > pantallas (capturas en móvil y escritorio, solo lectura) contrastado con el
 > código. Contexto y orden general: pendiente 14 de
 > [`estado-y-traspaso.md`](estado-y-traspaso.md); el plan anterior, cuyas reglas
@@ -14,6 +14,148 @@ Mario, 2026-11-30: aprovechar Mochi para reorganizar «ligeramente la UX/UI […
 manera que a todos les parezca más cómodo, pulido y profesional, sin necesidad de
 tener mil botones por doquier». Hasta hoy solo el feed de revisión usa piezas de
 Mochi (fase 1, pendiente 14): el resto de la app está como estaba.
+
+## Replanteamiento tras la primera vuelta (2026-12-01, tarde)
+
+Mario, al ver en staging el feed, la ficha y los arreglos: no nota apenas diferencia.
+La ficha le parece «adaptada» a Mochi, no hecha desde cero, con los botones
+encajados donde ya estaban en vez de pensados. Y la píldora de navegación, ¿es de
+Mochi? Además, la migración no es solo estética: es para la accesibilidad, la
+legibilidad y la agilidad del día a día.
+
+**Por qué no se nota (diagnóstico):**
+
+1. **Se cambiaron piezas, no la base.** Siguen siendo los de la app el fondo de la
+   página (crema `#f9f8f5`; el lienzo de Mochi es `#EAE7E2`), las tarjetas, la
+   escala de letra, los espaciados y los radios. La sensación la da sobre todo la
+   base, y esa no se ha tocado.
+2. **Se respetó la estructura vieja.** Cada pantalla conserva su orden de antes, con
+   las piezas de Mochi en el hueco de las anteriores.
+3. **El color está repartido.** Mochi pone el acento en una sola cosa por pantalla
+   (su guía: «si todo es verde, nada lo es»). La app lo usa en la pestaña activa, el
+   «+», etiquetas, botones y enlaces, y así no destaca nada.
+4. **La navegación no es de Mochi.** La píldora de abajo y la barra lateral son las
+   de la app, con el color de acento. En Mochi, la barra lateral está diseñada y sin
+   construir (`docs/work/active/sidebar.md` en el repo de Mochi), y la píldora
+   inferior está fuera de alcance, pendiente de diseñar.
+
+**Qué se propone** (boceto, con datos inventados:
+https://claude.ai/artifact/SwGy56eWhJfQsdDyzQjGH8, privado de Mario):
+
+1. **La base de Mochi en toda la app, de una vez y en un solo sitio.** Lienzo y
+   superficies, escala de letra, radios (tarjetas de 32 px, todo lo pulsable en
+   píldora) y sombras. Se hace llevando las variables de la app a las de Mochi en
+   `app/globals.css`, así que cambian todas las pantallas a la vez. Es lo que más se
+   va a notar.
+2. **Una regla de color.** El dorado de cada persona marca la acción principal de
+   la pantalla, y solo esa. El resto va en negro y blanco, y el rojo solo para lo
+   que va mal: cambios pedidos, errores y borrar.
+3. **La ficha, desde cero, como pantalla propia.** Es como el proyecto en Studio, la
+   demostración de Mochi, y como ya pedía la regla de interacción del plan de junio
+   para lo que tiene identidad. De arriba abajo:
+   - la imagen en grande, porque es lo que se revisa;
+   - el título y el jugador;
+   - una tarjeta con lo que se cambia (diseñador, entrega);
+   - otra con la revisión;
+   - una sola acción fija abajo, en dorado;
+   - volver y «⋯» arriba.
+4. **La navegación, construida en Mochi.** La barra lateral ya diseñada, y una
+   píldora inferior con el lenguaje de su control segmentado: píldora negra con la
+   pestaña activa en blanco, que se desliza. El «+» va aparte, en dorado, porque es
+   la acción principal.
+5. **Orden.** Base, navegación, ficha y después el resto, pantalla por pantalla,
+   cada una repensada y no adaptada. La lista de qué arreglar en cada una es la
+   auditoría del mismo día (`auditoria-ux-mochi-2026-12-01.md`).
+
+**Dirección visual elegida por Mario** (2026-12-01, tras comparar en el boceto
+variantes de negro, carbón, grises, fondos y acento; la elegida es el tablero
+«Blancos · pestaña en burbuja blanca con sombra»). Sustituye al punto 1 en lo que
+toca al fondo: en vez del gris cálido de Mochi, blanco.
+- **Fondo blanco.** Las tarjetas, también blancas, se separan con un filo muy fino
+  y la sombra de Mochi. Los grises y el hueso le parecían «sucios».
+- **Lo que en Mochi es negro va en los mismos blancos:** la píldora de navegación,
+  el control segmentado y el avatar, con el mismo filo y la misma sombra. Su
+  negro sobre fondo claro le chirriaba.
+- **Lo marcado de un control segmentado, en carbón.** Blanco sobre blanco no
+  distinguiría cuál está elegido.
+- **La pestaña activa, una «burbuja» blanca** que se levanta de la barra solo
+  con sombra. Para que se sepa dónde estás sin depender de la sombra, lleva el
+  icono en dorado hondo y la etiqueta en negro y negrita.
+- **El «+» de crear, en dorado.**
+- **Regla del dorado:** sobre blanco, el más hondo (`#C08A12`, 3:1); como texto,
+  solo sobre carbón. El dorado claro de siempre sobre blanco se lee a 2:1, el
+  fallo 1.1 de la auditoría.
+
+Lo de abajo (criterios, fallos, pantalla por pantalla) sigue valiendo como
+inventario. Este replanteamiento cambia el cómo: primero la base y la navegación,
+después cada pantalla desde cero.
+
+## Las cinco fases (hechas el 2026-12-01, noche; sin commit)
+
+Mario pidió hacerlas seguidas y repasarlas juntas al final. Comprobadas con el build
+de producción en local y sin escribir en la base (qué se comprobó y qué no, en el
+pendiente 14 del estado).
+
+**A · Base.** Fondo, tarjetas y paneles blancos; las tarjetas, con el filo y la
+sombra de Mochi y su radio de 32 px (`app/globals.css`, `tailwind.config.ts`,
+`lib/ui/surface-variants.ts`). El dorado como texto pasa a su tono hondo
+(`text-primary-text`, 52 sitios) y el anillo de foco es uno solo, del acento. Lo que
+Mochi pinta en negro va en carbón, y su velo, en gris neutro.
+- **Rodeo:** con el lienzo de Mochi en blanco, dentro de una ventana sus botones
+  claros y sus campos quedaban blanco sobre blanco y sin borde («Cancelar», la nota
+  de «Pedir cambios»). Llevan el filo de Mochi (`globals.css`, al final).
+- **El control segmentado, al revés que en Mochi:** pista blanca y lo elegido en
+  carbón, como eligió Mario. Solo en claro.
+
+**B · Navegación.** La píldora inferior es la «burbuja blanca» del lienzo: blanca
+con filo y sombra; la pestaña activa, otra burbuja levantada con sombra, con el
+icono en el acento hondo (`--primary-deep`, #C08A12 en el dorado, 3:1 sobre blanco)
+y la etiqueta en negrita. El «+», redondo y en el acento hondo. La barra lateral
+habla igual. Hecho en la app: Mochi 0.5.0, que traería la pieza, no ha salido.
+
+**C · Ficha, desde cero.** El jugador es el título; debajo, la competición y el
+partido. Una línea con el estado y la entrega («Hoy, 18:00», `lib/utils/deadline.ts`).
+La imagen en grande, si hay versión, y se toca para verla entera. Una tarjeta con el
+diseñador (un solo desplegable) y los detalles; otra con la revisión («Original» y
+los votos). Una sola acción abajo. El «⋯» y cerrar, arriba a la derecha, colgados
+de la ventana porque la cabecera de Mochi no admite botones (pedido a Mochi). En el
+«⋯», lo raro: editar, Drive, subir otra versión, entregar o volver a pendiente, y
+eliminar.
+- **Dos decisiones que tomé yo, para que Mario las confirme:** sin nada subido, la
+  acción principal es «Subir a revisión» y «Entregar sin subir» va a su lado, a la
+  vista (no en el «⋯»); y en el ordenador se queda la ventana centrada, no un panel
+  lateral.
+- Al abrir, el foco va al contenido: antes «Cerrar» salía con su anillo cada vez.
+
+**D · Listas.** Una sola fila (`components/features/designs/design-row.tsx`) en
+Diseños, Semana, la página de cada diseñador y Mi semana: jugador como título, qué
+pieza es debajo, cuándo vence a la derecha y, si pasa algo con la revisión, qué, en
+texto. Toda la fila abre la ficha. Los entregados, plegados en una línea al pie.
+- **Diseños:** fuera la tabla con orden por columna, el «⋯» de cada fila, «Mostrar
+  10» y la paginación; la semana se mueve con ◀ ▶ y el estado es un control
+  segmentado. **El buscador mira en todas las fechas:** la ruta de diseños acepta
+  `q` y devuelve los 60 más recientes (`lib/utils/design-list.ts`). Ojo: respeta
+  las tildes (lo dice el consejo `buscador-alcance`).
+- **Mi semana:** entregar es un toque, sin pregunta, y el aviso trae «Deshacer».
+  Volver a pendiente sigue preguntando.
+- **Semana:** la flecha a la persona, siempre visible; las tarjetas, arriba.
+  **Rodeo:** con la columna implícita de la rejilla, el nombre más largo de una
+  tarjeta ensanchaba todas y se salían de la pantalla; ahora es `grid-cols-1`.
+- **Página de un diseñador:** tres cifras (fuera «Asignados», la suma de las otras).
+- El navegador de semanas, en píldora blanca y sin dorado.
+
+**E · Resto.** Inicio del mánager: dos cifras (Entregados y Atrasados), los avisos
+sin el «02» y en tarjeta blanca, con un solo botón («Repartir sin asignar») y la
+sobrecarga enlazada a Semana. Ajustes: tema y vista como control segmentado; correo y
+rol como texto. Miembros: filas en una tarjeta, con «Invitar» al pie. Campograma:
+fuera «Jugadores», los ceros y la leyenda; las señales con alguien, como botones
+debajo de categoría y buscador. Ayuda: los consejos de fechas, buscador y entregar,
+al día con lo nuevo.
+
+**Queda fuera, para después del repaso:** el Inicio del diseñador; Crear diseños
+(sigue en Radix, como estaba decidido); perfil y campana como `Popover` de Mochi; el
+panel lateral del campograma; consejos propios para Agentes en Ayuda; la lista de
+vencimientos de Inicio con la fila nueva.
 
 ## Criterios
 
@@ -73,8 +215,8 @@ mánager). Esas pantallas se valoraron por el código.
      la base aún lista los ocho. Se corrige en la próxima migración que toque
      `profiles`.
 2. **Entregar y reasignar sin confirmación**, con «Deshacer» en el aviso
-   (criterio 2). Aplicado en la ficha el 2026-12-01 al aprobar Mario su paso 3;
-   falta Mi semana. Crear diseños confirma a propósito (lo dice el código); eso se
+   (criterio 2). Aplicado en la ficha el 2026-12-01 al aprobar Mario su paso 3, y
+   en Mi semana esa noche (fase D). Crear diseños confirma a propósito (lo dice el código); eso se
    queda salvo que Mario diga otra cosa.
 3. ~~**Una sola regla de sobrecarga**~~: la de capacidad. Aplicada el 2026-12-01
    con los arreglos sueltos, que Mario aprobó con esta recomendación dentro.
@@ -152,8 +294,7 @@ el 2026-12-01, en tres pasos:
   secundarios en el cuerpo.
   - **Sin preguntar.** Entregar y reasignar se hacen al momento, y el aviso trae
     «Deshacer». A un exmiembro no se puede devolver. Volver a pendiente sigue
-    preguntando. Decisión 2 de abajo, aplicada solo a la ficha: Mi semana sigue
-    preguntando al entregar (paso 5).
+    preguntando. Decisión 2 de abajo; Mi semana la siguió esa misma noche (fase D).
   - **Segundo rodeo por el mismo fallo de Mochi.** Su bloqueo de scroll le ponía a
     `<html>` un `padding-right` calculado con la medida vieja (76 px en el móvil) y
     la página de detrás se estrechaba. `globals.css` lo anula: con

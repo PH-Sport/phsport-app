@@ -8,49 +8,46 @@ import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { SIGNALS, type PortfolioCategory, type Signal } from '@/lib/utils/campograma';
 
-function Tally({
-  total,
+/**
+ * Las señales de la categoría (en cesión, pendientes de movimiento, sin club y, para
+ * quien puede recuperar, las bajas) como botones que abren su lista. Solo las que
+ * tienen alguien: un cero no lleva a ninguna parte (fase E del plan de Mochi,
+ * 2026-12-01). Antes había además un «Jugadores» que repetía el número de la
+ * categoría, y las cifras sueltas no parecían botones.
+ */
+function Signals({
   bySignal,
   onOpenSignal,
   inactive,
 }: {
-  total: number;
   bySignal: Record<Signal, number>;
   onOpenSignal: (signal: Signal) => void;
   inactive?: { count: number; onOpen: () => void };
 }) {
-  const cell = (value: number, label: string) => (
-    <>
-      <b className="block text-xl font-semibold leading-tight tabular-nums">{value}</b>
-      <span className="block text-xs text-muted-foreground">{label}</span>
-    </>
-  );
-  const SHORT_LABEL: Record<Signal, string> = { loaned: 'En cesión', pending: 'Pte. mov.', noClub: 'Sin club' };
+  const LABEL: Record<Signal, string> = { loaned: 'En cesión', pending: 'Pendiente de movimiento', noClub: 'Sin club' };
+  const chip =
+    'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm shadow-raised outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring';
+  const shown = (Object.keys(SIGNALS) as Signal[]).filter((signal) => bySignal[signal] > 0);
+  if (shown.length === 0 && !(inactive && inactive.count > 0)) return null;
 
   return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
-      <div>{cell(total, 'Jugadores')}</div>
-      {(Object.keys(SIGNALS) as Signal[]).map((signal) => (
+    <div className="flex flex-wrap gap-2">
+      {shown.map((signal) => (
         <button
           key={signal}
           type="button"
           data-signal={signal}
-          disabled={bySignal[signal] === 0}
           onClick={() => onOpenSignal(signal)}
-          className="rounded-md text-left transition-opacity hover:opacity-70 disabled:pointer-events-none disabled:opacity-50"
+          className={chip}
         >
-          {cell(bySignal[signal], SHORT_LABEL[signal])}
+          <b className="font-semibold tabular-nums">{bySignal[signal]}</b>
+          <span className="text-muted-foreground">{LABEL[signal]}</span>
         </button>
       ))}
-      {inactive && (
-        <button
-          type="button"
-          data-signal="inactive"
-          disabled={inactive.count === 0}
-          onClick={inactive.onOpen}
-          className="rounded-md text-left transition-opacity hover:opacity-70 disabled:pointer-events-none disabled:opacity-50"
-        >
-          {cell(inactive.count, 'De baja')}
+      {inactive && inactive.count > 0 && (
+        <button type="button" data-signal="inactive" onClick={inactive.onOpen} className={chip}>
+          <b className="font-semibold tabular-nums">{inactive.count}</b>
+          <span className="text-muted-foreground">De baja</span>
         </button>
       )}
     </div>
@@ -65,7 +62,6 @@ interface ToolbarProps {
   counts: Record<string, number>;
   query: string;
   onQueryChange: (query: string) => void;
-  total: number;
   bySignal: Record<Signal, number>;
   onOpenSignal: (signal: Signal) => void;
   /** La lista de bajas: solo para quien puede recuperar. */
@@ -79,7 +75,6 @@ export function Toolbar({
   counts,
   query,
   onQueryChange,
-  total,
   bySignal,
   onOpenSignal,
   inactive,
@@ -95,9 +90,7 @@ export function Toolbar({
   };
 
   return (
-    <div className="space-y-4">
-      <Tally total={total} bySignal={bySignal} onOpenSignal={onOpenSignal} inactive={inactive} />
-
+    <div className="space-y-3">
       {/* flex-nowrap, y no es un detalle: mientras la fila podía envolver, a mitad de
           transición la suma de anchos se pasaba y los controles bajaban de línea y
           volvían a subir. */}
@@ -115,7 +108,7 @@ export function Toolbar({
                 <span
                   className={cn(
                     'ml-1.5 text-xs tabular-nums text-muted-foreground',
-                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-primary'
+                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-primary-text'
                   )}
                 >
                   {counts[c.id] ?? 0}
@@ -196,6 +189,9 @@ export function Toolbar({
         </div>
 
       </div>
+
+      {/* Debajo de categoría y buscador, que son lo primero que se toca. */}
+      <Signals bySignal={bySignal} onOpenSignal={onOpenSignal} inactive={inactive} />
     </div>
   );
 }
@@ -239,7 +235,7 @@ export function SearchElsewhere({
           onClick={() => onJump(c.id)}
           className="rounded-full border border-border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-accent"
         >
-          {c.shortName} <span className="tabular-nums text-primary">{counts[c.id]}</span>
+          {c.shortName} <span className="tabular-nums text-primary-text">{counts[c.id]}</span>
         </button>
       ))}
       {others.length === 0 && <span className="text-muted-foreground">Prueba con otro nombre o club.</span>}

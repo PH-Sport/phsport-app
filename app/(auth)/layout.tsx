@@ -20,7 +20,7 @@ export default function AuthLayout({
             Acento dorado al 8% — el "metal cepillado sutil" de la guía de marca. */}
         <PhSportMark
           decorative
-          className="pointer-events-none absolute -bottom-16 -right-20 h-[78%] w-auto text-primary/[0.07]"
+          className="pointer-events-none absolute -bottom-16 -right-20 h-[78%] w-auto text-primary-text/[0.07]"
         />
 
         <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">

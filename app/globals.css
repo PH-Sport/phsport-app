@@ -4,10 +4,12 @@
 
 @layer base {
   /*
-    PHSPORT — Charcoal Authority
-    Light: cream warm body, sidebar cream casi-blanco, item activo charcoal invertido.
-    Dark: charcoal warm body (no negro puro), sidebar más oscura que el body.
-    Acento dorado Champions reservado: CTAs, focus, item activo, badges premium.
+    PHSPORT con Mochi (2026-12-01, fase A de docs/mochi-reorganizacion-plan.md).
+    Claro: fondo blanco, tarjetas blancas separadas por un filo fino y la sombra
+    de Mochi, tinta casi negra y grises neutros (Mario: los cremas y grises
+    cálidos parecían «sucios»). Oscuro: el carbón de siempre, que ya pasaba el
+    contraste. El dorado (o el acento de cada persona) lo ponen las reglas de
+    lib/theme/accent-colors.ts; aquí solo el valor por defecto.
   */
   :root {
     /* Tipografía — Geist (display + body) + Azeret Mono (datos y textos técnicos).
@@ -15,16 +17,16 @@
     --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
     --font-mono: var(--font-mono-base), ui-monospace, SFMono-Regular, monospace;
 
-    /* Body — light cream (warm), charcoal text */
-    --background: 36 24% 97%;
-    --foreground: 220 14% 11%;
+    /* Fondo blanco y tinta de Mochi (#0D0D0E) */
+    --background: 0 0% 100%;
+    --foreground: 240 4% 5%;
 
-    /* Surfaces — card tintada hacia warm (no blanco puro) para coherencia con body */
-    --card: 36 30% 99%;
-    --card-foreground: 220 14% 11%;
+    /* Tarjetas también blancas: las separa el filo (--border) y la sombra */
+    --card: 0 0% 100%;
+    --card-foreground: 240 4% 5%;
 
-    --popover: 36 30% 99%;
-    --popover-foreground: 220 14% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 4% 5%;
 
     /* Panel flotante — superficies elevadas (sidebar, command palette, etc).
        Light: charcoal authority panel (decisión de marca: panel oscuro sobre
@@ -41,30 +43,37 @@
        se funde con el body (estilo sidebar macOS: vibrancy translúcida, no un
        bloque de alto contraste). Texto charcoal, hover gris sutil; el pill
        activo sigue siendo dorado (bg-primary/15 + text-primary en el componente). */
-    --sidebar: 36 30% 98%;
-    --sidebar-foreground: 220 14% 11%;
-    --sidebar-hover: 220 14% 91%;
-    --sidebar-border: 220 14% 88%;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 240 4% 5%;
+    --sidebar-hover: 240 5% 95%;
+    --sidebar-border: 240 4% 90%;
 
     /* Acento Champions — dorado más saturado y un punto más cálido */
     --primary: 41 70% 52%;
     --primary-foreground: 220 14% 11%;
+    /* El acento cuando es texto o un filo suelto sobre blanco: el dorado claro se
+       queda en 2:1 y no se lee. Lo redefine cada acento en accent-colors.ts. */
+    --primary-text: 38 80% 32%;
+    /* El acento como relleno o icono que tiene que destacar sobre blanco (3:1). */
+    --primary-deep: 41 83% 41%;
 
-    --secondary: 220 14% 95%;
-    --secondary-foreground: 220 14% 11%;
+    /* Grises neutros, sin tinte */
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 4% 5%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 2% 40%;
 
-    --accent: 220 14% 94%;
-    --accent-foreground: 220 14% 11%;
+    --accent: 240 5% 95%;
+    --accent-foreground: 240 4% 5%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 91%;
-    --input: 220 14% 91%;
-    --ring: 41 70% 52%;
+    /* El filo de Mochi (8–10 % de tinta sobre blanco), ya mezclado */
+    --border: 240 4% 90%;
+    --input: 240 4% 88%;
+    --ring: 38 80% 32%;
 
     --radius: 0.625rem;
 
@@ -121,6 +130,8 @@
     /* Acento dorado igual de visible en charcoal */
     --primary: 41 70% 56%;
     --primary-foreground: 220 14% 8%;
+    --primary-text: 41 70% 56%;
+    --primary-deep: 41 70% 56%;
 
     --secondary: 220 12% 15%;
     --secondary-foreground: 36 12% 96%;
@@ -511,4 +522,43 @@
   background: hsl(var(--muted) / 0.4);
   font-size: 0.875rem;
   color: hsl(var(--muted-foreground));
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Mochi en PHSPORT, modo claro (2026-12-01, fase A del plan de Mochi).
+   Fuera de capas y con `html:not(.dark)` para pesar más que las reglas de Mochi
+   (`:root` y `[data-theme]`), sin depender del orden de carga.
+   · Lienzo blanco, como la app.
+   · Lo que Mochi pinta en negro (`solid`: lo marcado, una casilla, la etiqueta
+     de «Entregado») pasa a carbón: a Mario el negro puro le chirría en claro.
+   · El velo de las ventanas, un gris neutro: el de Mochi es crema.
+   El acento y su anillo de foco los pone accent-colors.ts, por acento. */
+html:not(.dark) {
+  --mochi-canvas: #ffffff;
+  --mochi-solid: #2e2f35;
+  --mochi-scrim: rgba(13, 13, 14, 0.18);
+}
+
+/* Dentro de una ventana, un panel o un cajón, Mochi pinta los botones claros y los
+   campos con el color del lienzo y sin sombra, para que se distingan de la
+   superficie. Con el lienzo en blanco (bloque de arriba) quedarían blanco sobre
+   blanco y sin borde: «Cancelar» o la nota de «Pedir cambios» no se verían. Llevan
+   el filo de Mochi, como las tarjetas. `:where` deja el peso justo para ganar a esa
+   regla de Mochi y perder ante la suya de error (borde rojo de un campo inválido).
+   El foco no se toca: Mochi lo pinta con `outline` o con un anillo aparte. */
+html:not(.dark) :where(.mochi-dialog, .mochi-popover, .mochi-drawer) :is(.mochi-morph[data-tone="surface"], .mochi-field__box) {
+  box-shadow: inset 0 0 0 1px var(--mochi-surface-border-strong);
+}
+
+/* El control segmentado de Mochi es una pista negra con lo elegido en blanco. En
+   claro va al revés, como eligió Mario (plan de Mochi, «Dirección visual»): la
+   pista en los mismos blancos que las tarjetas, con su filo, y lo elegido en
+   carbón, porque blanco sobre blanco no diría cuál está marcado. Solo cambia aquí:
+   el resto de lo «sólido» de Mochi sigue en carbón. */
+html:not(.dark) .mochi-seg {
+  --mochi-solid: #ffffff;
+  --mochi-solid-border: rgba(13, 13, 14, 0.1);
+  --mochi-on-solid-muted: rgba(13, 13, 14, 0.58);
+  --mochi-thumb: #2e2f35;
+  --mochi-on-thumb: #ffffff;
 }

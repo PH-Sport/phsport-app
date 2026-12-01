@@ -1,56 +1,27 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
- * Skeleton del modal de detalle de diseño — espeja el Dialog centrado real:
- * cabecera (eyebrow + título + contexto) sobre línea, y cuerpo con las filas
- * Estado / Diseñador / Entrega más la acción principal y los botones.
- * Vive dentro de un DialogContent max-w-md, así que no lleva contenedor propio.
+ * Esqueleto del cuerpo de la ficha de un diseño mientras carga. Espeja la ficha de
+ * Mochi (fase C, 2026-12-01): la línea de estado y entrega, la imagen y la tarjeta
+ * del diseñador. El título y los botones los pone la propia ventana de Mochi.
  */
 export function DesignDetailSkeleton() {
   return (
-    <>
-      {/* Cabecera */}
-      <div className="border-b border-border/60 p-lg">
-        <Skeleton className="h-4 w-16" />
-        <Skeleton className="mt-1.5 h-6 w-48" />
-        <Skeleton className="mt-2 h-4 w-56" />
+    <div className="space-y-4">
+      {/* Estado y entrega */}
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-6 w-24 rounded-full" />
+        <Skeleton className="h-4 w-36" />
       </div>
 
-      {/* Cuerpo */}
-      <div className="space-y-5 p-lg">
-        {/* Estado */}
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-6 w-24 rounded-full" />
-        </div>
+      {/* Imagen */}
+      <Skeleton className="aspect-[4/5] max-h-[46vh] w-full rounded-[24px]" />
 
-        {/* Diseñador */}
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-20" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-6 w-6 rounded-full" />
-            <Skeleton className="h-4 w-24" />
-          </div>
-        </div>
-
-        {/* Entrega */}
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-16" />
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-2 w-2 rounded-full" />
-            <Skeleton className="h-4 w-36" />
-          </div>
-        </div>
-
-        {/* Acción principal */}
-        <Skeleton className="h-11 w-full rounded-xl" />
-
-        {/* Editar / Drive */}
-        <div className="grid grid-cols-2 gap-2">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-        </div>
+      {/* Diseñador */}
+      <div className="flex min-h-14 items-center justify-between rounded-[24px] border border-border px-4">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-9 w-32 rounded-full" />
       </div>
-    </>
+    </div>
   );
 }

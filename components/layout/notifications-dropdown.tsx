@@ -52,7 +52,7 @@ export function NotificationsDropdown() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'assignment': return <Calendar className="h-4 w-4 text-primary" />;
+      case 'assignment': return <Calendar className="h-4 w-4 text-primary-text" />;
       case 'deadline': return <AlertCircle className="h-4 w-4 text-status-warning" />;
       default: return <Info className="h-4 w-4 text-muted-foreground" />;
     }
@@ -129,7 +129,7 @@ export function NotificationsDropdown() {
       {unreadCount > 0 && (
         <button
           onClick={() => markAllAsRead()}
-          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary hover:bg-primary/10 hover:text-primary md:min-h-0 md:py-1"
+          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text md:min-h-0 md:py-1"
         >
           <Check className="h-3.5 w-3.5" /> Leído
         </button>
@@ -157,7 +157,7 @@ export function NotificationsDropdown() {
           className={cn(
             'rounded-md px-3 py-2.5 text-xs font-medium transition-colors md:px-2.5 md:py-1',
             filter === value
-              ? 'bg-primary/10 text-primary'
+              ? 'bg-primary/10 text-primary-text'
               : 'text-muted-foreground hover:text-foreground'
           )}
         >

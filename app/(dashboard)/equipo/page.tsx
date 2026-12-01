@@ -18,28 +18,16 @@ import { TeamSkeleton } from '@/components/skeletons/team-skeleton';
 import { useTeamData, type DesignerWithDesigns } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
+import { splitByDelivery } from '@/lib/utils/design-list';
 import { HelpHint } from '@/components/ui/help-hint';
-import { RowSeparator } from '@/components/ui/row';
-import { cn } from '@/lib/utils';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded } from '@/lib/utils/workload';
-import type { Design } from '@/lib/types/design';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
   show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
 };
-
-/** Ordena: pendientes por entrega ascendente, luego entregados. */
-function sortDesigns(designs: Design[]): Design[] {
-  return [...designs].sort((a, b) => {
-    const da = a.status === 'DELIVERED' ? 1 : 0;
-    const db = b.status === 'DELIVERED' ? 1 : 0;
-    if (da !== db) return da - db;
-    return new Date(a.deadline_at).getTime() - new Date(b.deadline_at).getTime();
-  });
-}
 
 function DesignerPlate({
   designer,
@@ -50,16 +38,15 @@ function DesignerPlate({
   onHeaderClick: () => void;
   onDesignClick: (id: string) => void;
 }) {
-  const designs = sortDesigns(designer.designs);
-  const backlog = designer.designs.filter((d) => d.status === 'BACKLOG');
-  const loadWeight = sumWeight(backlog);
+  const { pending, delivered } = splitByDelivery(designer.designs);
+  const loadWeight = sumWeight(pending);
   const capacity = designer.weekly_capacity;
   const overloaded = isOverloaded(loadWeight, capacity);
 
   return (
     <motion.section
       variants={rise}
-      className="rounded-surface bg-card p-md sm:p-lg md:border md:border-border md:rounded-2xl md:shadow-raised"
+      className="rounded-surface bg-card p-md sm:p-lg border border-border shadow-raised"
     >
       <div className="mb-3 flex items-center gap-3">
         <button
@@ -71,12 +58,14 @@ function DesignerPlate({
             name={designer.full_name}
             src={designer.avatar_url}
             className="h-9 w-9 shrink-0"
-            fallbackClassName="bg-primary/10 font-mono text-xs font-semibold text-primary"
+            fallbackClassName="bg-primary/10 font-mono text-xs font-semibold text-primary-text"
           />
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-1 truncate text-base font-semibold">
               {designer.display_name}
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground" />
+              {/* Visible siempre: antes solo salía al pasar el ratón y en el
+                  móvil no se sabía que la cabecera lleva a la persona. */}
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
             </h2>
             <p className="font-mono tabular text-xs text-muted-foreground">
               {loadWeight}/{capacity}
@@ -96,54 +85,31 @@ function DesignerPlate({
         )}
       </div>
 
-      {designs.length === 0 ? (
-        <p className="px-2 py-md text-sm text-muted-foreground">Sin asignaciones esta semana.</p>
+      {designer.designs.length === 0 ? (
+        <p className="px-3 py-md text-sm text-muted-foreground">Sin asignaciones esta semana.</p>
       ) : (
-        <ul className="-mx-2">
-          {designs.map((d, i) => {
-            const delivered = d.status === 'DELIVERED';
-            const urgency = getUrgency(d.deadline_at, delivered);
-            const overdue = urgency === 'overdue';
-            const short = format(new Date(d.deadline_at), "d MMM · HH:mm", { locale: es });
-            return (
-              <li key={d.id}>
-                <button
-                  type="button"
-                  onClick={() => onDesignClick(d.id)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
-                >
-                  {delivered ? (
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-success" />
-                  ) : urgency ? (
-                    <UrgencyDot level={urgency} className="!h-1.5 !w-1.5" />
-                  ) : (
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                  )}
-                  <span
-                    className={cn(
-                      'min-w-0 flex-1 truncate text-sm',
-                      delivered ? 'text-muted-foreground line-through' : 'font-medium text-foreground'
-                    )}
-                  >
-                    {d.title}
-                  </span>
-                  <span
-                    className={cn(
-                      'shrink-0 font-mono tabular text-xs',
-                      !delivered && (urgency === 'h24' || overdue)
-                        ? 'font-semibold text-destructive'
-                        : 'text-muted-foreground'
-                    )}
-                  >
-                    {delivered ? 'Entregado' : overdue ? `Atrasada · ${short}` : short}
-                  </span>
-                </button>
-                {/* 26px = px-2 (8) + punto (6) + gap-3 (12) */}
-                {i < designs.length - 1 && <RowSeparator inset={26} />}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="-mx-2">
+          {pending.length > 0 ? (
+            <ul>
+              {pending.map((d) => (
+                <li key={d.id}>
+                  <DesignRow design={d} onOpen={onDesignClick} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 py-3 text-sm text-muted-foreground">Todo entregado.</p>
+          )}
+          <DeliveredFold count={delivered.length}>
+            <ul>
+              {delivered.map((d) => (
+                <li key={d.id}>
+                  <DesignRow design={d} onOpen={onDesignClick} />
+                </li>
+              ))}
+            </ul>
+          </DeliveredFold>
+        </div>
       )}
     </motion.section>
   );
@@ -225,7 +191,10 @@ export default function TeamPage() {
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: STAGGER } } }}
-          className="grid gap-4 lg:grid-cols-2"
+          // Arriba y no estiradas: una tarjeta corta no se alarga para igualar a su
+          // vecina. `grid-cols-1` y no la columna implícita: esa crece con el nombre
+          // más largo de cualquier tarjeta y las sacaba de la pantalla en el móvil.
+          className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2"
         >
           {designers.map((designer) => (
             <DesignerPlate

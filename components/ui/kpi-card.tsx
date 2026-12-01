@@ -18,7 +18,7 @@ interface KpiCardProps {
 
 const VALUE_TONE: Record<NonNullable<KpiCardProps['variant']>, string> = {
   default: 'text-foreground',
-  primary: 'text-primary',
+  primary: 'text-primary-text',
   success: 'text-status-success',
   warning: 'text-status-warning',
   danger: 'text-destructive',

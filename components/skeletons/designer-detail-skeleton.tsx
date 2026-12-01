@@ -7,7 +7,7 @@ function DesignCardSkeleton() {
   return (
     <Card
       density="compact"
-      className="rounded-surface border-0 md:rounded-lg md:border md:border-border md:shadow-raised"
+      className="rounded-surface border border-border shadow-raised"
     >
       <CardContent className="pt-md">
         <div className="flex items-start justify-between gap-2">

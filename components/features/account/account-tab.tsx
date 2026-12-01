@@ -87,7 +87,7 @@ export function AccountTab({
             name={displayName}
             src={avatarUrl}
             className="h-24 w-24 border-2 border-border group-hover:border-primary transition-colors"
-            fallbackClassName="text-2xl font-bold bg-primary/10 text-primary"
+            fallbackClassName="text-2xl font-bold bg-primary/10 text-primary-text"
           />
           <div className="absolute inset-0 hidden rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 md:flex items-center justify-center">
             <Camera className="h-6 w-6 text-white" />
@@ -149,24 +149,18 @@ export function AccountTab({
             Si lo rellenas, se mostrará en vez de tu nombre.
           </p>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            value={email || ''}
-            disabled
-            className="bg-muted text-muted-foreground border-input"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="role">Rol</Label>
-          <Input
-            id="role"
-            value={roleLabel}
-            disabled
-            className="bg-muted text-muted-foreground border-input"
-          />
-        </div>
+        {/* Correo y rol, como texto y no como campos bloqueados: no se cambian
+            aquí, y un campo gris invita a intentarlo (fase E del plan de Mochi). */}
+        <dl className="space-y-3 text-sm">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">Correo</dt>
+            <dd className="min-w-0 truncate text-right">{email || '—'}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">Rol</dt>
+            <dd className="text-right">{roleLabel}</dd>
+          </div>
+        </dl>
       </div>
 
       <AvatarUploadDialog

@@ -103,7 +103,7 @@ export function UserMenu() {
         name={avatarName}
         src={realAvatarUrl}
         className="h-8 w-8"
-        fallbackClassName="bg-primary/15 text-xs font-semibold text-primary"
+        fallbackClassName="bg-primary/15 text-xs font-semibold text-primary-text"
       />
     </button>
   );
@@ -139,7 +139,7 @@ export function UserMenu() {
                 name={avatarName}
                 src={realAvatarUrl}
                 className="h-12 w-12 shrink-0"
-                fallbackClassName="bg-primary/15 text-sm font-semibold text-primary"
+                fallbackClassName="bg-primary/15 text-sm font-semibold text-primary-text"
               />
               <div className="min-w-0 flex-1">
                 <DialogTitle className="truncate text-base font-semibold">{label}</DialogTitle>

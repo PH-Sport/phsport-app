@@ -17,7 +17,7 @@ export function Section({
 }) {
   return (
     <section>
-      <p className="text-eyebrow text-primary">{label}</p>
+      <p className="text-eyebrow text-primary-text">{label}</p>
       {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
       <Surface variant="grouped" padded={padded} className="mt-3 overflow-hidden">
         {children}

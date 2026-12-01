@@ -19,7 +19,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Trash2, ChevronDown, ShieldAlert, Loader2 } from 'lucide-react';
+import { Plus, X, Trash2, ChevronDown, ChevronRight, ShieldAlert, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { SPRINGS, TWEENS, STAGGER } from '@/components/ui/animations';
@@ -197,44 +197,47 @@ export function MembersPanel() {
       variants={{ show: { transition: { staggerChildren: STAGGER } } }}
       className="space-y-4"
     >
-      <motion.div variants={rise} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {users.map((m) => {
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => openMember(m)}
-              className="rounded-2xl border border-border bg-card p-lg text-left shadow-raised outline-none transition-colors hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <UserAvatar
-                name={m.full_name}
-                src={m.avatar_url}
-                className="h-12 w-12"
-                fallbackClassName={cn('font-mono text-base font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
-              />
-              <p className="mt-3 truncate font-heading text-base font-semibold">
-                {m.full_name || 'Sin nombre'}
-              </p>
-              <span
-                className={cn(
-                  'mt-3 inline-block rounded-full px-2.5 py-1 text-[11px] md:text-[10px] font-semibold uppercase tracking-wider',
-                  VIEW_MODE_ACCENT[viewModeFor(m)]
-                )}
+      {/* Filas compactas en una tarjeta, y no una tarjeta grande por persona (fase E
+          del plan de Mochi, 2026-12-01): con el equipo entero se ve de un vistazo.
+          Cada fila abre la ventana de la persona; invitar va al pie. */}
+      <motion.div
+        variants={rise}
+        className="overflow-hidden rounded-surface border border-border bg-card p-2 shadow-raised"
+      >
+        <ul>
+          {users.map((m) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                onClick={() => openMember(m)}
+                className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                {roleBadgeLabel(m)}
-              </span>
-            </button>
-          );
-        })}
+                <UserAvatar
+                  name={m.full_name}
+                  src={m.avatar_url}
+                  className="h-9 w-9 shrink-0"
+                  fallbackClassName={cn('font-mono text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
+                />
+                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
+                  {m.full_name || 'Sin nombre'}
+                </span>
+                <span className="shrink-0 text-sm text-muted-foreground">{roleBadgeLabel(m)}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
 
         {departmentsInvitableBy(access).length > 0 && (
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="flex min-h-[160px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            <Plus className="h-6 w-6" />
-            <span className="text-sm font-medium">Invitar miembro</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
+              <Plus className="h-4 w-4" aria-hidden />
+            </span>
+            Invitar miembro
           </button>
         )}
       </motion.div>

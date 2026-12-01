@@ -57,11 +57,11 @@ export function NotificationsTab({ preferences, onToggle }: NotificationsTabProp
         <div className="grid grid-cols-[1.6fr_1fr_1fr] gap-2 pb-2 border-b border-border/50">
           <span className="text-sm font-medium text-muted-foreground">Evento</span>
           <div className="flex flex-col items-center justify-center">
-            <Mail className="h-4 w-4 mb-1 text-primary" />
+            <Mail className="h-4 w-4 mb-1 text-primary-text" />
             <span className="text-xs font-medium text-muted-foreground">Email</span>
           </div>
           <div className="flex flex-col items-center justify-center">
-            <Smartphone className="h-4 w-4 mb-1 text-primary" />
+            <Smartphone className="h-4 w-4 mb-1 text-primary-text" />
             <span className="text-xs font-medium text-muted-foreground">Dispositivo</span>
           </div>
         </div>

@@ -47,7 +47,6 @@ const TONE_TEXT = {
   default: 'text-foreground',
   success: 'text-status-success',
   warning: 'text-status-warning',
-  primary: 'text-primary',
 } as const;
 
 function getDeadlineLabel(deadline: Date): string {
@@ -69,7 +68,7 @@ function KpiPlate({
     // Columna de un bloque compartido en movil: su bg-card tapa el bg-border del
     // contenedor, y el hueco de 1px entre celdas ES el hairline. Escritorio (md:):
     // recupera su tarjeta propia, borde + fondo + sombra, como antes.
-    <div className="bg-card p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised">
+    <div className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised">
       <p className="text-eyebrow text-muted-foreground">{label}</p>
       <p className={cn('mt-2 font-mono tabular text-3xl sm:text-4xl font-semibold leading-none', TONE_TEXT[tone])}>
         {value}
@@ -94,7 +93,6 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
   ).length;
 
   const unassignedCount = items.filter((d) => !d.designer_id).length;
-  const activeCount = items.filter((d) => d.status === 'BACKLOG').length;
   const deliveredCount = items.filter((d) => d.status === 'DELIVERED').length;
 
   const designerLoads = useMemo<DesignerLoad[]>(() => {
@@ -135,7 +133,6 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
   const hasAlerts =
     atRisk > 5 || overloadedDesigners.length > 0 || criticalCount > 0 || unassignedCount > 0;
 
-  const activeDesignersCount = designerLoads.filter((d) => d.active > 0).length;
   const designerNameMap = useMemo(
     () => new Map(designers.map((d) => [d.id, d.displayName])),
     [designers]
@@ -145,94 +142,80 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
     [designers]
   );
 
-  const totalAlerts =
-    (criticalCount > 0 ? 1 : 0) +
-    (atRisk > 5 ? 1 : 0) +
-    (overloadedDesigners.length > 0 ? 1 : 0) +
-    (unassignedCount > 0 ? 1 : 0);
-
   // Extraido para no recortar dos veces: el map y el indice del separador
   // necesitan la misma lista visible.
   const visibleDesignerLoads = designerLoads.slice(0, 5);
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Triage — única superficie de acción: avisos + reparto */}
-      <Collapse open={hasAlerts}>
-        <section className="flex flex-col gap-4 rounded-surface bg-primary/[0.07] p-md sm:p-lg md:flex-row md:items-center md:justify-between md:rounded-2xl md:border md:border-primary/20 md:bg-card md:shadow-raised">
-          <div className="flex items-center gap-5">
-            <span className="font-mono tabular text-4xl sm:text-5xl font-semibold leading-none text-primary">
-              {String(totalAlerts).padStart(2, '0')}
-            </span>
-            <div>
-              <p className="text-eyebrow text-primary">Avisos</p>
-              <ul className="mt-0.5 space-y-0.5 text-sm text-muted-foreground">
-                {criticalCount > 0 && (
-                  <li>
-                    <span className="font-medium text-foreground">
-                      {criticalCount} diseño{criticalCount !== 1 ? 's' : ''}
-                    </span>{' '}
-                    {criticalCount !== 1 ? 'vencen' : 'vence'} en menos de 24 h.
-                  </li>
-                )}
-                {atRisk > 5 && (
-                  <li>
-                    <span className="font-medium text-foreground">{atRisk} diseños</span> en riesgo de
-                    no llegar a tiempo.
-                  </li>
-                )}
-                {overloadedDesigners.length > 0 && (
-                  <li>
+      {/* Avisos — la única superficie de acción. Sin el «02» grande, que contaba
+          tipos de aviso y no diseños (fase E del plan de Mochi, 2026-12-01), y en
+          tarjeta blanca: el acento queda para la única acción, «Repartir sin
+          asignar». La sobrecarga lleva a Semana, donde se reparte a mano. */}
+      {/* El plegado recorta lo que sobresale: el margen negativo con su relleno deja
+          sitio a la sombra de la tarjeta sin mover nada de su sitio. */}
+      <Collapse open={hasAlerts} className="-mx-3 -mb-6 px-3 pb-6">
+        <section className="flex flex-col gap-4 rounded-surface border border-border bg-card p-md shadow-raised sm:p-lg md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-eyebrow text-muted-foreground">Avisos</p>
+            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
+              {criticalCount > 0 && (
+                <li>
+                  <span className="font-medium text-destructive">
+                    {criticalCount} diseño{criticalCount !== 1 ? 's' : ''}
+                  </span>{' '}
+                  {criticalCount !== 1 ? 'vencen' : 'vence'} en menos de 24 h.
+                </li>
+              )}
+              {atRisk > 5 && (
+                <li>
+                  <span className="font-medium text-foreground">{atRisk} diseños</span> en riesgo de no
+                  llegar a tiempo.
+                </li>
+              )}
+              {overloadedDesigners.length > 0 && (
+                <li>
+                  <Link
+                    href="/equipo"
+                    className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  >
                     <span className="font-medium text-foreground">
                       {overloadedDesigners.length} diseñador
                       {overloadedDesigners.length !== 1 ? 'es' : ''}
                     </span>{' '}
-                    con sobrecarga ({overloadedDesigners.map((d) => d.displayName).join(', ')}).
-                  </li>
-                )}
-                {unassignedCount > 0 && (
-                  <li>
-                    <span className="font-medium text-foreground">
-                      {unassignedCount} diseño{unassignedCount !== 1 ? 's' : ''}
-                    </span>{' '}
-                    sin asignar.
-                  </li>
-                )}
-              </ul>
-            </div>
+                    con sobrecarga ({overloadedDesigners.map((d) => d.displayName).join(', ')})
+                    <ArrowRight className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+                  </Link>
+                </li>
+              )}
+              {unassignedCount > 0 && (
+                <li>
+                  <span className="font-medium text-foreground">
+                    {unassignedCount} diseño{unassignedCount !== 1 ? 's' : ''}
+                  </span>{' '}
+                  sin asignar.
+                </li>
+              )}
+            </ul>
           </div>
-          <div className="flex shrink-0 gap-2">
-            {unassignedCount > 0 && (
-              <button
-                onClick={onAssign}
-                disabled={assigning}
-                className="flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 md:h-9"
-              >
-                <Users className="h-3.5 w-3.5" />
-                {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
-              </button>
-            )}
-            <Link
-              href="/equipo"
-              className="flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-xs font-medium transition-colors hover:bg-muted/40 md:h-9"
+          {unassignedCount > 0 && (
+            <button
+              onClick={onAssign}
+              disabled={assigning}
+              className="flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60 md:h-10 md:self-auto"
             >
-              Ver equipo
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+              <Users className="h-4 w-4" />
+              {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
+            </button>
+          )}
         </section>
       </Collapse>
 
-      {/* Movil: un bloque, rejilla 2x2 separada por hairline interno. El hairline
-          es el gap-px dejando ver el bg-border del contenedor, NO divide-x/y:
-          con 4 hijos en 2 columnas, divide-* pinta borde a todos menos al primero,
-          asi que la celda 3 recibia borde izquierdo contra el borde del bloque y
-          la celda 2 borde superior. El gap no tiene ese caso.
-          Escritorio (md:): vuelven las tarjetas sueltas con su gap, y en xl las
-          cuatro columnas de hoy. La superficie cambia de sitio segun el ancho,
-          por eso aqui no se usa <Surface> (ver Task 5). */}
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent xl:grid-cols-4">
-        <KpiPlate label="Activos" value={activeCount} />
+      {/* Dos cifras y no cuatro (fase E del plan de Mochi): «Activos» y «Equipo»
+          repetían lo que ya dice la tarjeta de carga. Móvil: un bloque partido por
+          un filo (el hueco de 1 px deja ver el bg-border del contenedor);
+          escritorio: dos tarjetas sueltas. */}
+      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface border border-border bg-border shadow-raised md:gap-4 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none">
         <KpiPlate
           label="Entregados"
           value={deliveredCount}
@@ -242,11 +225,6 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
           label="Atrasados"
           value={overdueCount}
           tone={overdueCount > 0 ? 'warning' : 'default'}
-        />
-        <KpiPlate
-          label="Equipo"
-          value={`${activeDesignersCount}/${designers.length}`}
-          tone="primary"
         />
       </section>
 
@@ -264,7 +242,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
             </div>
             <Link
               href="/disenos"
-              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary md:min-h-0"
+              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary-text md:min-h-0"
             >
               Ver todos →
             </Link>
@@ -361,7 +339,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                           name={designer.name}
                           src={designer.avatar_url}
                           className="h-6 w-6"
-                          fallbackClassName="bg-primary/10 font-mono text-[10px] font-semibold text-primary"
+                          fallbackClassName="bg-primary/10 font-mono text-[10px] font-semibold text-primary-text"
                         />
                         {designer.displayName}
                       </span>

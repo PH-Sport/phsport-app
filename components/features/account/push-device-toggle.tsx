@@ -65,7 +65,7 @@ export function PushDeviceToggle() {
     <div className="rounded-lg border border-border/50 bg-muted/30 p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary-text">
             <Smartphone className="h-4 w-4" />
           </span>
           <div>

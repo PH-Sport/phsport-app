@@ -180,7 +180,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => switchMode('reset')}
-              className="text-sm text-primary transition-colors hover:text-primary/80"
+              className="text-sm text-primary-text transition-colors hover:text-primary-text/80"
             >
               ¿Olvidaste tu contraseña?
             </button>

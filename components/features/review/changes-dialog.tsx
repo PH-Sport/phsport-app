@@ -59,7 +59,10 @@ export function ChangesDialog({
           <Button variant="surface" disabled={submitting} onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
+          {/* La acción de la ventana, en el acento: el negro de Mochi aquí sería carbón
+              (fase A), y la acción principal va en dorado en toda la app. */}
           <Button
+            variant="accent"
             status={submitting ? 'loading' : 'idle'}
             loadingLabel="Enviando"
             onClick={() => onSubmit(reasons, note)}

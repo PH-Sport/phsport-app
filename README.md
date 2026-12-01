@@ -17,6 +17,8 @@ que interpreta el encargo en lenguaje natural y lo convierte en tarjetas.
 revisa en `/revision`, una tarjeta tras otra: a la derecha si vale, a la izquierda
 para pedir cambios, con motivo opcional. Lo da por aprobado un responsable; el
 original se descarga desde la ficha. Sustituye a las revisiones por WhatsApp.
+`/revision?demo=1` es una demostración con diseños inventados que no guarda nada
+ni avisa a nadie, para enseñar cómo funciona.
 
 **Reparto.** Asignación automática ponderada por la carga de cada diseñador en la
 semana a la que pertenece cada entrega, y reasignación manual desde el detalle.

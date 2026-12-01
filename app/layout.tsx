@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { Azeret_Mono } from 'next/font/google';
+// Mochi antes que los estilos propios: si alguna regla chocara, gana la app. Hoy
+// no chocan: Mochi solo define variables --mochi-* y clases .mochi-*. Su fuente
+// ya es la de la app (lee --font-geist-sans, que pone GeistSans en <html>).
+import 'mochi-ui/styles.css';
 import './globals.css';
 
 const fontMono = Azeret_Mono({
@@ -94,8 +98,11 @@ export default async function RootLayout({
       </head>
       <body className="font-sans antialiased">
         {/* Por defecto manda el dispositivo; quien quiera fijarlo lo elige en
-            el menú de perfil o en Ajustes → Apariencia. */}
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            el menú de perfil o en Ajustes → Apariencia.
+            Dos marcas en <html>: la clase `dark`, que lee Tailwind, y
+            `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
+            Quitar cualquiera de las dos deja media app en el tema equivocado. */}
+        <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
           <TooltipProvider delayDuration={200}>
             <MotionProvider>
               <AuthProvider initialUser={user} initialProfile={profile}>

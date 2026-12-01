@@ -5,7 +5,9 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
+import { springs } from 'mochi-ui/tokens';
 import { getDesignContext } from '@/lib/types/design';
+import { framerSpring } from '@/lib/utils/mochi-motion';
 import type { ReviewFeedItem } from '@/lib/types/review';
 import { ReviewImage } from './review-image';
 import { VoteList } from './vote-list';
@@ -16,6 +18,10 @@ const SWIPE_VELOCITY = 600;
 
 export type SwipeDirection = 'left' | 'right';
 
+/** Vuelta al centro al soltar sin decidir: el muelle `snappy` de Mochi. */
+const snappy = framerSpring(springs.snappy);
+const RELEASE = { bounceStiffness: snappy.stiffness, bounceDamping: snappy.damping };
+
 /**
  * La salida va en variantes con `custom` y no en `exit` a secas: al quitar la
  * tarjeta, AnimatePresence le pasa el `custom` de ese momento. Con `exit` fijo se
@@ -23,7 +29,10 @@ export type SwipeDirection = 'left' | 'right';
  */
 const cardVariants = {
   enter: { opacity: 0, scale: 0.96, y: 12 },
-  center: { opacity: 1, scale: 1, y: 0 },
+  // Los muelles son los de Mochi: la tarjeta entra como cambia una forma suya
+  // (`morph`) y, al soltarla sin decidir, vuelve como algo pequeño que se suelta
+  // (`snappy`, en `dragTransition`).
+  center: { opacity: 1, scale: 1, y: 0, transition: framerSpring(springs.morph) },
   exit: (direction: SwipeDirection | null) => ({
     x: direction === 'left' ? -520 : direction === 'right' ? 520 : 0,
     opacity: 0,
@@ -68,14 +77,17 @@ export const ReviewCard = forwardRef<
       drag={disabled ? false : 'x'}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.8}
+      dragTransition={RELEASE}
       onDragEnd={handleDragEnd}
-      style={{ x, rotate }}
+      // La sombra va aquí y no en una clase: Tailwind no sabe si una variable
+      // suelta es una sombra o un color, y la clase no pintaba nada.
+      style={{ x, rotate, boxShadow: 'var(--mochi-shadow-surface)' }}
       variants={cardVariants}
       custom={exitDirection}
       initial="enter"
       animate="center"
       exit="exit"
-      className="relative cursor-grab touch-pan-y overflow-hidden rounded-2xl border border-border bg-card shadow-sm active:cursor-grabbing"
+      className="relative cursor-grab touch-pan-y overflow-hidden rounded-[var(--mochi-radius-lg)] border border-border bg-card active:cursor-grabbing"
     >
       {/* El hueco se reserva con las medidas guardadas al subir: sin esto, la
           tarjeta nace sin imagen y pega un salto cuando llega. */}

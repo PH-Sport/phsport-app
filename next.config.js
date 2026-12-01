@@ -9,6 +9,10 @@ const nextConfig = {
       dynamic: 30,
       static: 180,
     },
+    // Mochi exporta todo desde un único punto de entrada; con webpack (el que usa
+    // `next build` aquí), esto hace que cada página cargue solo los componentes que
+    // importa. Lo recomienda su README.
+    optimizePackageImports: ['mochi-ui'],
   },
   // Transpile packages if needed
   transpilePackages: [],

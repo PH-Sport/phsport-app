@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { Check, Loader2, PenLine, ScanEye } from 'lucide-react';
+import { ScanEye } from 'lucide-react';
+import { Button, Skeleton, type ButtonStatus } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Surface } from '@/components/ui/surface';
 import { ReviewCard, type SwipeDirection } from '@/components/features/review/review-card';
 import { ChangesDialog } from '@/components/features/review/changes-dialog';
@@ -15,19 +16,33 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useReviewFeed } from '@/lib/hooks/use-review-feed';
 import { submitReview } from '@/lib/hooks/review-actions';
 import type { ReviewFeedItem, ReviewFeedResponse } from '@/lib/types/review';
-import type { ReviewReason, ReviewStatus, ReviewVerdict } from '@/lib/utils/review';
+import { decideReview, type ReviewReason, type ReviewStatus, type ReviewVerdict } from '@/lib/utils/review';
+import { buildDemoFeed, DEMO_PARAM, requeueDemo } from '@/lib/utils/review-demo';
 
+/** En la demostración no hay red: una pausa corta para que se vea el botón cargando. */
+const DEMO_DELAY_MS = 350;
+
+// Las medidas van en `style` y no en clases: las reglas de Mochi para el hueco
+// pesan más que una clase suelta y la taparían.
 function RevisionSkeleton() {
   return (
     <div className="mx-auto w-full max-w-xl space-y-4">
-      <Skeleton className="aspect-[4/5] w-full rounded-2xl" />
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-12 rounded-xl" />
-        <Skeleton className="h-12 rounded-xl" />
+      <Skeleton
+        shape="block"
+        height="auto"
+        className="max-h-[46dvh] md:max-h-[56vh]"
+        style={{ aspectRatio: '4 / 5', borderRadius: 'var(--mochi-radius-lg)' }}
+      />
+      <div className="flex justify-center gap-3">
+        <Skeleton shape="block" width={160} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+        <Skeleton shape="block" width={160} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
       </div>
     </div>
   );
 }
+
+/** Cuánto se ve el check del botón tras aprobar, antes de volver a su texto. */
+const APPROVED_CHECK_MS = 900;
 
 /** Qué se le dice a quien acaba de opinar, según cómo queda el diseño. */
 function resultMessage(status: ReviewStatus, item: ReviewFeedItem): string {
@@ -50,10 +65,26 @@ export default function RevisionPage() {
 function RevisionContent() {
   const { access } = useAuth();
   const canApprove = access.can('aprobar_disenos');
-  const { feed, waitingOnOthers, isLoading, error, mutate } = useReviewFeed();
+  const searchParams = useSearchParams();
+  const live = useReviewFeed();
+
+  // ?demo=1: la demostración para enseñar el feed (lib/utils/review-demo.ts). La
+  // fila se crea en el navegador y no en el servidor, porque las fechas de entrega
+  // salen de la hora de quien mira.
+  const demo = searchParams.get(DEMO_PARAM) === '1';
+  const [demoFeed, setDemoFeed] = useState<ReviewFeedItem[] | null>(null);
+  useEffect(() => {
+    setDemoFeed(demo ? buildDemoFeed(Date.now()) : null);
+  }, [demo]);
+
+  const feed = useMemo(() => (demo ? (demoFeed ?? []) : live.feed), [demo, demoFeed, live.feed]);
+  const waitingOnOthers = demo ? 0 : live.waitingOnOthers;
+  const isLoading = demo ? demoFeed === null : live.isLoading;
+  const error = demo ? null : live.error;
+  const mutate = live.mutate;
 
   // ?d=… viene del aviso: ese diseño va primero, aunque no sea el más antiguo.
-  const focusId = useSearchParams().get('d');
+  const focusId = searchParams.get('d');
   const ordered = useMemo(() => {
     const focused = feed.find((i) => i.design.id === focusId);
     return focused ? [focused, ...feed.filter((i) => i !== focused)] : feed;
@@ -61,17 +92,26 @@ function RevisionContent() {
   const current = ordered[0] ?? null;
 
   const [busy, setBusy] = useState(false);
+  const [approveStatus, setApproveStatus] = useState<ButtonStatus>('idle');
+  const approvedTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(approvedTimer.current), []);
   const [exitDirection, setExitDirection] = useState<SwipeDirection | null>(null);
   // El cuadro de cambios se ata al diseño sobre el que se abrió: si el feed se
   // recarga mientras está abierto (al volver a la pestaña) y ese diseño ya no está,
-  // el voto no debe caer en el siguiente.
+  // el voto no debe caer en el siguiente. Que esté abierto va aparte porque la
+  // ventana de Mochi necesita seguir montada mientras se cierra, para volver al
+  // botón; y cada apertura lleva su número para que empiece en blanco.
   const [changesItem, setChangesItem] = useState<ReviewFeedItem | null>(null);
-  const changesOpen = changesItem !== null;
+  const [changesOpen, setChangesOpen] = useState(false);
+  const [changesSession, setChangesSession] = useState(0);
+  const changesButton = useRef<HTMLButtonElement>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
 
   const send = useCallback(
     async (item: ReviewFeedItem, verdict: ReviewVerdict, extra?: { reasons: ReviewReason[]; note: string }) => {
       setBusy(true);
+      clearTimeout(approvedTimer.current);
+      if (verdict === 'approve') setApproveStatus('loading');
       setExitDirection(verdict === 'approve' ? 'right' : 'left');
       const without = (data?: ReviewFeedResponse): ReviewFeedResponse => ({
         feed: (data?.feed ?? []).filter((i) => i.design.id !== item.design.id),
@@ -79,36 +119,55 @@ function RevisionContent() {
       });
       let status: ReviewStatus | null = null;
       try {
-        // Sale de la pila al momento; si el servidor dice que no, vuelve.
-        await mutate(
-          async (data) => {
-            status = await submitReview(item.design.id, {
-              version_id: item.version.id,
-              verdict,
-              reasons: extra?.reasons,
-              note: extra?.note || null,
-            });
-            return without(data);
-          },
-          { optimisticData: (data) => without(data), rollbackOnError: true, revalidate: true }
-        );
-        setChangesItem(null);
-        if (status) toast.success(resultMessage(status, item));
+        if (demo) {
+          // Como el de verdad, pero sin red ni base: decide con la misma regla y el
+          // ejemplo vuelve al final de la fila.
+          await new Promise((resolve) => setTimeout(resolve, DEMO_DELAY_MS));
+          const decision = decideReview({ status: 'pending', verdict, canApprove, isAuthor: false, isLatestVersion: true });
+          status = 'status' in decision ? decision.status : null;
+          setDemoFeed((f) => (f ? requeueDemo(f, item.design.id, Date.now()) : f));
+        } else {
+          // Sale de la pila al momento; si el servidor dice que no, vuelve.
+          await mutate(
+            async (data) => {
+              status = await submitReview(item.design.id, {
+                version_id: item.version.id,
+                verdict,
+                reasons: extra?.reasons,
+                note: extra?.note || null,
+              });
+              return without(data);
+            },
+            { optimisticData: (data) => without(data), rollbackOnError: true, revalidate: true }
+          );
+        }
+        setChangesOpen(false);
+        if (verdict === 'approve') {
+          setApproveStatus('success');
+          approvedTimer.current = setTimeout(() => setApproveStatus('idle'), APPROVED_CHECK_MS);
+        }
+        if (status) toast.success(resultMessage(status, item) + (demo ? ' Es una demostración: no se ha guardado.' : ''));
       } catch (err: unknown) {
+        setApproveStatus('idle');
         setExitDirection(null);
         toast.error(err instanceof Error ? err.message : 'No se ha podido guardar tu revisión');
       } finally {
         setBusy(false);
       }
     },
-    [mutate]
+    [mutate, demo, canApprove]
   );
 
   const handleSwipe = useCallback(
     (direction: SwipeDirection) => {
       if (!current || busy) return;
-      if (direction === 'right') void send(current, 'approve');
-      else setChangesItem(current);
+      if (direction === 'right') {
+        void send(current, 'approve');
+      } else {
+        setChangesItem(current);
+        setChangesSession((n) => n + 1);
+        setChangesOpen(true);
+      }
     },
     [current, busy, send]
   );
@@ -126,9 +185,11 @@ function RevisionContent() {
 
   const subtitle = isLoading
     ? undefined
-    : ordered.length > 0
-      ? `${ordered.length} por revisar · desliza a la derecha si vale, a la izquierda para pedir cambios`
-      : undefined;
+    : demo
+      ? 'Demostración · desliza a la derecha si vale, a la izquierda para pedir cambios'
+      : ordered.length > 0
+        ? `${ordered.length} por revisar · desliza a la derecha si vale, a la izquierda para pedir cambios`
+        : undefined;
 
   return (
     <DashboardPage
@@ -139,6 +200,14 @@ function RevisionContent() {
       skeleton={<RevisionSkeleton />}
       maxWidth="2xl"
     >
+      {demo && (
+        <p className="mx-auto mb-4 max-w-xl rounded-2xl bg-muted px-4 py-2.5 text-center text-sm text-muted-foreground">
+          Demostración con diseños inventados: no se guarda nada ni se avisa a nadie.{' '}
+          <Link href="/revision" className="font-medium text-foreground underline underline-offset-2">
+            Salir
+          </Link>
+        </p>
+      )}
       {error ? (
         <Surface className="mx-auto max-w-xl text-center text-sm text-muted-foreground">
           No se ha podido cargar el feed. Comprueba la conexión y recarga.
@@ -154,6 +223,11 @@ function RevisionContent() {
                 : `${waitingOnOthers} que ya revisaste esperan a que los cierre un responsable.`}
             </p>
           )}
+          <p className="pt-3 text-sm">
+            <Link href={`/revision?${DEMO_PARAM}=1`} className="font-medium text-primary underline-offset-2 hover:underline">
+              Ver cómo funciona con diseños de ejemplo
+            </Link>
+          </p>
         </Surface>
       ) : (
         <div className="mx-auto w-full max-w-xl">
@@ -168,25 +242,24 @@ function RevisionContent() {
             />
           </AnimatePresence>
 
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => handleSwipe('left')}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl border border-status-warning/40 text-sm font-semibold text-status-warning transition-colors hover:bg-status-warning/10 disabled:opacity-60"
-            >
-              <PenLine className="h-4 w-4" />
+          {/* Centrados y no a dos columnas: el botón de Mochi aún no ocupa todo
+              el ancho (llega en su 0.4.0, pendiente 14 del estado). */}
+          <div className="mt-4 flex justify-center gap-3">
+            <Button ref={changesButton} variant="surface" disabled={busy} onClick={() => handleSwipe('left')}>
               Pedir cambios
-            </button>
-            <button
-              type="button"
-              disabled={busy}
+            </Button>
+            {/* Matcha y no el negro de Mochi: en oscuro, su negro es un gris casi igual
+                que el del botón de al lado, y aprobar dejaba de destacar. */}
+            <Button
+              variant="accent"
+              status={approveStatus}
+              disabled={busy && approveStatus === 'idle'}
               onClick={() => handleSwipe('right')}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-status-success text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              loadingLabel="Guardando"
+              successLabel={canApprove ? 'Aprobado' : 'Visto bueno apuntado'}
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {canApprove ? 'Aprobar' : 'Visto bueno'}
-            </button>
+            </Button>
           </div>
           {!canApprove && (
             <p className="mt-3 text-center text-xs text-muted-foreground">
@@ -194,19 +267,6 @@ function RevisionContent() {
             </p>
           )}
 
-          {changesItem && (
-            // La key lo monta de cero para cada diseño: no arrastra motivos ni nota.
-            <ChangesDialog
-              key={changesItem.design.id + changesItem.version.id}
-              open
-              onOpenChange={(open) => {
-                if (!open) setChangesItem(null);
-              }}
-              designTitle={changesItem.design.title}
-              submitting={busy}
-              onSubmit={(reasons, note) => void send(changesItem, 'changes', { reasons, note })}
-            />
-          )}
           <ReviewZoomDialog
             open={zoomOpen}
             onOpenChange={setZoomOpen}
@@ -214,6 +274,20 @@ function RevisionContent() {
             title={current.design.title}
           />
         </div>
+      )}
+
+      {/* Fuera de la tarjeta: si era el último diseño, la pila se vacía al enviar y
+          la ventana tiene que poder cerrarse con su animación igualmente. */}
+      {changesItem && (
+        <ChangesDialog
+          open={changesOpen}
+          session={changesSession}
+          onOpenChange={setChangesOpen}
+          origin={changesButton}
+          designTitle={changesItem.design.title}
+          submitting={busy}
+          onSubmit={(reasons, note) => void send(changesItem, 'changes', { reasons, note })}
+        />
       )}
     </DashboardPage>
   );

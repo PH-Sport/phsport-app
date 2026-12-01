@@ -1,6 +1,11 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-11-30: primera versión del feed de revisión (§9 de
+> **Actualizado:** 2026-12-01: Mochi pasa delante de producción (pendiente 14,
+> punto 5). La 0.3.2 está instalada, el feed de revisión ya es la primera pantalla
+> con piezas de Mochi (fase 1), y las cuatro piezas genéricas que le faltan se
+> encargan a Mochi para su 0.4.0. El feed tiene una demostración en bucle para
+> enseñarlo al equipo sin tocar la base (pendiente 18). Antes,
+> 2026-11-30: primera versión del feed de revisión (§9 de
 > noviembre), para enseñarla al equipo. Las migraciones 056 y 057 están aplicadas,
 > con permiso de Mario, y el feed probado en el navegador; sus avisos, apagados para
 > el equipo mientras se prueba. Falta enseñarlo (pendiente 18). El trabajo del 16
@@ -1994,7 +1999,9 @@ del todo (pendiente 11). Mario quiere que ese merge espere.
 
 Mario lo quiere todo «cuanto antes». **El mismo día por la noche cambió el
 orden:** antes de pasar a producción se termina todo lo pendiente, salvo Mochi,
-que va después: el campograma pasa delante del merge. El motivo de dejar Mochi fuera: cambia el aspecto de toda la app y, en el mismo
+que va después: el campograma pasa delante del merge. **El 2026-11-30 Mochi
+también pasa delante** (punto 5): lo que sigue es el razonamiento de entonces,
+que ya no manda. El motivo de dejar Mochi fuera: cambia el aspecto de toda la app y, en el mismo
 salto que los roles y el campograma, subiría a producción mucho sin validar
 mezclado. El precio de esperar: ningún agente real usa el campograma hasta el
 merge (pendiente 13).
@@ -2017,10 +2024,40 @@ El orden, tal como quedó:
    código; falta aplicar la 055 con el permiso de Mario y que él lo pruebe.
    **El feed de revisión** (2026-11-27, urgente para Mario) entra aquí: primera
    versión en código el 2026-11-30 (§9 de noviembre, pendiente 18).
-5. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
-   hecho y probado. Con merge, no con fast-forward (ver «Dónde está cada cosa»).
-6. **Mochi, después de producción.** Mario asume el coste: el campograma se
-   hace con las piezas de hoy y pasa a Mochi con el resto de la app.
+5. **Mochi, antes de producción** (cambio del 2026-11-30). Antes iba detrás del
+   merge. Mario cambió de idea al ver el feed: es la ocasión de reordenar la
+   interfaz para que sea «más cómoda, pulida y profesional, sin necesidad de tener
+   mil botones por doquier». El feed es la primera pantalla que pasa a Mochi.
+   - **Instalación.** La 0.3.2 está instalada desde GitHub
+     (`github:RodzCantCode/mochi#v0.3.2`, nunca por nombre: en npm hay otro
+     `mochi-ui` de otra persona). Sus estilos se cargan en toda la app y el tema va
+     también en `data-theme`. Comprobado el 2026-11-30 que no cambia nada visible
+     (estilos calculados idénticos en 24 vistas). En `preview` desde el 2026-12-01.
+   - **Reparto de piezas (Mario, 2026-12-01).** A Mochi va solo lo que sirve en
+     cualquier app: el campo de varias líneas, la etiqueta de estado, los botones
+     que se marcan y desmarcan, el avatar y el botón a todo el ancho. Se encargaron
+     a la sesión de Mochi para su 0.4.0. Se quedan en la app la tarjeta que se
+     desliza y la lista de votos. La subida de archivos se hace con botón y barra
+     de progreso, que Mochi ya tiene; la zona de arrastrar, otro día. Si una pieza
+     de la app aparece en otro proyecto, entonces se muda a Mochi.
+   - **Fase 1 del feed, hecha el 2026-12-01** con lo que trae la 0.3.2:
+     - **Botones y ventana.** Los botones del feed son los de Mochi: «Aprobar» en
+       matcha, porque en oscuro su negro casi no se distingue del botón de al lado.
+       La ventana de pedir cambios es la de Mochi: hoja en el móvil, y en el
+       ordenador crece desde el botón.
+     - **Carga y tarjeta.** El esqueleto de carga es el de Mochi. La tarjeta lleva
+       sus esquinas, su sombra y sus muelles, convertidos para framer-motion en
+       `lib/utils/mochi-motion.ts`.
+     - **Configuración.** Para que la comprobación de tipos vea Mochi,
+       `tsconfig.json` pasó a `moduleResolution: "bundler"`, lo que traen los
+       proyectos nuevos de Next. Con él, el proyecto entero pasa sin errores.
+     - **Pendiente.** La fase 2 espera a la 0.4.0: motivos, nota, etiqueta, fotos y
+       botones a todo el ancho. La 3 es la parte de revisión de la ficha de
+       Diseños, cuyas ventanas siguen siendo las de antes mientras la ficha entera
+       no pase a Mochi.
+6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
+   hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
+   (ver «Dónde está cada cosa»).
 
 **Supabase Pro, aparcado a propósito.** Lo frena dirección y Mario lo sabe.
 Cuando llegue, lo primero es el pendiente 9, y detrás, las herramientas de
@@ -2101,8 +2138,17 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    «PRUEBA feed 1» y «PRUEBA feed 2», con imagen y esperando revisión (se les quitó
    a mano quién la subió, para que la cuenta de Mario pueda revisarlos), y «PRUEBA
    subir», sin imagen. **Borrarlos al terminar** desde la ficha, con «Eliminar
-   diseño», que se lleva también las imágenes del cubo.
-4. **Enseñárselo al equipo** y recoger qué cambiar. Preguntas abiertas: si Izan y
+   diseño», que se lleva también las imágenes del cubo. A 2026-12-01, los dos
+   primeros ya están aprobados (el 30 a las 17:32, con la cuenta de Mario), así
+   que el feed real está vacío. Para volver a probarlo con la base hay que subir una
+   versión nueva desde su ficha.
+4. **Enseñárselo al equipo** y recoger qué cambiar. Para enseñarlo está la
+   **demostración** (`/revision?demo=1`, y un enlace en el feed vacío; 2026-12-01).
+   Son cinco diseños inventados que se dibujan en la propia app. Votarlos no guarda
+   nada ni avisa a nadie, y cada uno vuelve al final de la fila, así que la ronda no
+   se acaba. La pidió Mario porque los diseños de prueba, una vez votados,
+   desaparecían. Comprobado en el navegador: siete votos seguidos y ni una
+   escritura hacia la base. Preguntas abiertas: si Izan y
    Lluís cierran revisiones, si hace falta carrusel o vídeo, y si subir debe contar
    como entregado.
 5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de

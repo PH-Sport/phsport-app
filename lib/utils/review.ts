@@ -37,6 +37,67 @@ export function reviewStatusLabel(status: ReviewStatus | null | undefined): stri
   return status ? REVIEW_STATUS_LABELS[status] : 'Sin subir';
 }
 
+/**
+ * La etiqueta única de estado de la ficha de un diseño (2026-12-01): junta la
+ * entrega y la revisión, que antes eran dos pastillas. Los tonos son los de Mochi:
+ * aprobado en el color de cada persona y cambios en rojo, como en el feed.
+ */
+export type DesignStateVariant = 'surface' | 'solid' | 'accent' | 'danger';
+
+export function designStateBadge(
+  status: DesignStatus,
+  review: ReviewStatus | null | undefined
+): { label: string; variant: DesignStateVariant } {
+  // Pedir cambios manda siempre: es lo que el diseñador tiene que ver.
+  if (review === 'changes') return { label: REVIEW_STATUS_LABELS.changes, variant: 'danger' };
+  // Devuelto a pendiente a mano: cuenta el trabajo por hacer, aunque estuviera aprobado.
+  if (status === 'BACKLOG') return { label: 'Pendiente', variant: 'surface' };
+  if (review === 'approved') return { label: REVIEW_STATUS_LABELS.approved, variant: 'accent' };
+  if (review === 'pending') return { label: REVIEW_STATUS_LABELS.pending, variant: 'surface' };
+  return { label: 'Entregado', variant: 'solid' };
+}
+
+/**
+ * Si quien mira la ficha puede opinar sobre su última versión: está esperando
+ * revisión, no la diseñó ni la subió, y aún no ha votado. La ficha le lleva al feed.
+ */
+export function canReviewFromSheet(input: {
+  status: ReviewStatus | null | undefined;
+  hasVersion: boolean;
+  userId: string | null | undefined;
+  designerId: string | null | undefined;
+  uploadedBy: string | null | undefined;
+  voterIds: ReadonlyArray<string>;
+}): boolean {
+  const { status, hasVersion, userId, designerId, uploadedBy, voterIds } = input;
+  return (
+    status === 'pending' &&
+    hasVersion &&
+    !!userId &&
+    designerId !== userId &&
+    uploadedBy !== userId &&
+    !voterIds.includes(userId)
+  );
+}
+
+/**
+ * La única acción principal de la ficha según el momento (paso 3 de la ficha,
+ * 2026-12-01): subir si no hay nada, revisar si te toca, o subir una versión nueva
+ * si han pedido cambios. Si no toca nada de eso, no hay acción principal.
+ */
+export type PrimaryReviewAction = 'upload' | 'review' | 'new_version' | null;
+
+export function primaryReviewAction(input: {
+  hasVersion: boolean;
+  status: ReviewStatus | null | undefined;
+  canReview: boolean;
+}): PrimaryReviewAction {
+  if (!input.hasVersion) return 'upload';
+  if (input.canReview) return 'review';
+  if (input.status === 'changes') return 'new_version';
+  return null;
+}
+
 export type ReviewRefusal = 'not_pending' | 'stale_version' | 'own_design';
 
 export type ReviewDecision =

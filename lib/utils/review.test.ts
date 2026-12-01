@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  canReviewFromSheet,
+  primaryReviewAction,
+  designStateBadge,
   afterDecision,
   afterUpload,
   decideReview,
@@ -200,5 +203,66 @@ describe('rótulos y recuentos', () => {
       approvals: 2,
       changes: 1,
     });
+  });
+});
+
+describe('etiqueta de estado de la ficha', () => {
+  it('sin revisión: pendiente o entregado', () => {
+    expect(designStateBadge('BACKLOG', null)).toEqual({ label: 'Pendiente', variant: 'surface' });
+    expect(designStateBadge('DELIVERED', null)).toEqual({ label: 'Entregado', variant: 'solid' });
+  });
+
+  it('con revisión: en revisión, aprobado o cambios pedidos', () => {
+    expect(designStateBadge('DELIVERED', 'pending')).toEqual({ label: 'En revisión', variant: 'surface' });
+    expect(designStateBadge('DELIVERED', 'approved')).toEqual({ label: 'Aprobado', variant: 'accent' });
+    expect(designStateBadge('DELIVERED', 'changes')).toEqual({ label: 'Cambios pedidos', variant: 'danger' });
+  });
+
+  it('pedir cambios manda aunque esté pendiente', () => {
+    expect(designStateBadge('BACKLOG', 'changes').label).toBe('Cambios pedidos');
+  });
+
+  it('devuelto a pendiente a mano cuenta como pendiente aunque estuviera aprobado', () => {
+    expect(designStateBadge('BACKLOG', 'approved').label).toBe('Pendiente');
+    expect(designStateBadge('BACKLOG', 'pending').label).toBe('Pendiente');
+  });
+});
+
+describe('acción principal de la ficha', () => {
+  it('sin nada subido, subir', () => {
+    expect(primaryReviewAction({ hasVersion: false, status: null, canReview: false })).toBe('upload');
+  });
+
+  it('si te toca opinar, revisar', () => {
+    expect(primaryReviewAction({ hasVersion: true, status: 'pending', canReview: true })).toBe('review');
+  });
+
+  it('con cambios pedidos, una versión nueva', () => {
+    expect(primaryReviewAction({ hasVersion: true, status: 'changes', canReview: false })).toBe('new_version');
+  });
+
+  it('en revisión sin que te toque, o aprobado, ninguna', () => {
+    expect(primaryReviewAction({ hasVersion: true, status: 'pending', canReview: false })).toBeNull();
+    expect(primaryReviewAction({ hasVersion: true, status: 'approved', canReview: false })).toBeNull();
+  });
+});
+
+describe('quién puede revisar desde la ficha', () => {
+  const base = { status: 'pending' as const, hasVersion: true, userId: 'yo', designerId: 'otro', uploadedBy: 'otro', voterIds: [] };
+
+  it('alguien que no la hizo ni la subió y aún no ha votado', () => {
+    expect(canReviewFromSheet(base)).toBe(true);
+  });
+
+  it('ni quien la diseñó, ni quien la subió, ni quien ya votó', () => {
+    expect(canReviewFromSheet({ ...base, designerId: 'yo' })).toBe(false);
+    expect(canReviewFromSheet({ ...base, uploadedBy: 'yo' })).toBe(false);
+    expect(canReviewFromSheet({ ...base, voterIds: ['yo'] })).toBe(false);
+  });
+
+  it('solo mientras espera revisión y con algo subido', () => {
+    expect(canReviewFromSheet({ ...base, status: 'approved' })).toBe(false);
+    expect(canReviewFromSheet({ ...base, hasVersion: false })).toBe(false);
+    expect(canReviewFromSheet({ ...base, userId: null })).toBe(false);
   });
 });

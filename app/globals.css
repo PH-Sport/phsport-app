@@ -260,6 +260,13 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+    /* Las ventanas de Mochi, al bloquear el desplazamiento, le ponen a <html> un
+       padding-right del ancho de la barra para que la página no salte. Aquí sobra:
+       el hueco de la barra ya está reservado siempre (`scrollbar-gutter`), y además
+       Mochi 0.4.0 lo calcula con una medida vieja de la pantalla. En el móvil
+       llegaba a 76 px y la página de detrás se estrechaba (2026-12-01, avisado a
+       Mochi). El !important gana a su estilo en línea, que no lo lleva. */
+    padding-right: 0 !important;
   }
   /* Firefox — scrollbar-width/-color son propiedades estándar y HEREDABLES. En
      Chromium 121+ su mera presencia DESACTIVA ::-webkit-scrollbar en ese

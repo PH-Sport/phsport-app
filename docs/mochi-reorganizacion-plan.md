@@ -73,7 +73,8 @@ mánager). Esas pantallas se valoraron por el código.
      la base aún lista los ocho. Se corrige en la próxima migración que toque
      `profiles`.
 2. **Entregar y reasignar sin confirmación**, con «Deshacer» en el aviso
-   (criterio 2). Crear diseños confirma a propósito (lo dice el código); eso se
+   (criterio 2). Aplicado en la ficha el 2026-12-01 al aprobar Mario su paso 3;
+   falta Mi semana. Crear diseños confirma a propósito (lo dice el código); eso se
    queda salvo que Mario diga otra cosa.
 3. ~~**Una sola regla de sobrecarga**~~: la de capacidad. Aplicada el 2026-12-01
    con los arreglos sueltos, que Mario aprobó con esta recomendación dentro.
@@ -118,7 +119,47 @@ fechas sueltas en un panel; Estado como control segmentado; fuera la columna «�
 (repite lo que hay en la ficha; queda como clic derecho o pulsación larga) y
 «Mostrar 10»; la fila entera abre la ficha. De ~15 controles a 6.
 
-**Diseños · ficha** (la más usada: se abre desde cinco pantallas)
+**Diseños · ficha** (la más usada: se abre desde cinco pantallas). En marcha desde
+el 2026-12-01, en tres pasos:
+- **Paso 1, hecho.** La ficha, el zoom y la pregunta de «Volver a pendiente» son
+  ventanas de Mochi (Mochi admite una encima de otra), y Editar aparta la ficha y la
+  devuelve al terminar. El contenido es el de antes. La ventana de Mochi no trae X:
+  se cierra tocando fuera, con Esc o, en el móvil, arrastrando la hoja.
+  **Rodeo:** Mochi 0.4.0 mide la pantalla una sola vez, al montarse, y en el móvil
+  podía quedarse con un ancho viejo (450 px en 390). La ficha le pide medir otra vez
+  al abrirse. Avisado a Mochi; cuando lo arregle, el rodeo sobra.
+- **Paso 2, hecho.** Menos botones a la vista:
+  - **El «⋯».** Al pie de la ficha, porque la cabecera de Mochi no admite botones.
+    Lleva Editar, la carpeta de Drive si la hay, «Entregar sin subir» o «Volver a
+    pendiente», y Eliminar donde la pantalla lo permite (hoy, Diseños).
+  - **Estado.** Una sola etiqueta que junta entrega y revisión
+    (`designStateBadge`, con su prueba).
+  - **Diseñador.** Desplegable de Mochi con su foto; en el móvil abre el selector
+    del teléfono.
+  - **Fuera.** Los botones sueltos y «Sin Drive».
+
+  Ojo hasta que el equipo use el feed: entregar sin subir, que hoy es lo
+  habitual, pasa a estar en el «⋯». Desde Mi semana se sigue entregando en un
+  toque.
+- **Paso 3, hecho.** Una sola acción principal al pie, a la derecha del «⋯» y en
+  el color de cada persona (`primaryReviewAction`, con su prueba):
+  - **«Subir a revisión»** si no hay nada subido;
+  - **«Revisar»**, que lleva al feed, si te toca opinar (`canReviewFromSheet`);
+  - **«Nueva versión»** si han pedido cambios;
+  - **ninguna** si está en revisión sin que te toque, o aprobado.
+
+  «Original», y «Nueva versión» cuando no es la principal, van como botones
+  secundarios en el cuerpo.
+  - **Sin preguntar.** Entregar y reasignar se hacen al momento, y el aviso trae
+    «Deshacer». A un exmiembro no se puede devolver. Volver a pendiente sigue
+    preguntando. Decisión 2 de abajo, aplicada solo a la ficha: Mi semana sigue
+    preguntando al entregar (paso 5).
+  - **Segundo rodeo por el mismo fallo de Mochi.** Su bloqueo de scroll le ponía a
+    `<html>` un `padding-right` calculado con la medida vieja (76 px en el móvil) y
+    la página de detrás se estrechaba. `globals.css` lo anula: con
+    `scrollbar-gutter: stable` esa compensación nunca hace falta. Avisado a Mochi.
+
+Lo propuesto:
 - Cabecera: título, «⋯» y cerrar. El «⋯» lleva Editar, Drive, Entregar sin subir o
   Volver a pendiente, y Eliminar.
 - Una sola acción principal a todo el ancho según el momento: Subir a revisión →

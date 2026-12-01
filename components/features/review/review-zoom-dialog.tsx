@@ -1,14 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 import { ReviewImage } from './review-image';
 
 /**
- * El original a pantalla completa, para mirar de cerca lo que más se tumba: caras
+ * El original en grande, para mirar de cerca lo que más se tumba: caras
  * retocadas y datos. Un toque alterna entre «que quepa» y «tamaño real»; a tamaño
  * real se recorre arrastrando o con la rueda.
+ *
+ * Es la ventana de Mochi (2026-12-01): se abre también encima de la ficha de un
+ * diseño, que ya es de Mochi, y dos capas de sistemas distintos se pelearían por el
+ * foco. Mochi admite una ventana encima de otra.
  */
 export function ReviewZoomDialog({
   open,
@@ -30,28 +34,23 @@ export function ReviewZoomDialog({
         if (!next) setActualSize(false);
         onOpenChange(next);
       }}
+      title={title}
+      description={actualSize ? 'Toca la imagen para ajustarla a la ventana' : 'Toca la imagen para verla a tamaño real'}
+      width={1100}
     >
-      <DialogContent
-        fullscreenOnMobile
-        className="flex max-w-6xl flex-col gap-0 overflow-hidden border-0 bg-black p-0 md:h-[92vh]"
+      <div
+        className={cn(
+          'h-[62dvh] overscroll-contain rounded-[var(--mochi-radius-md)] bg-black md:h-[70vh]',
+          actualSize ? 'overflow-auto' : 'overflow-hidden'
+        )}
+        onClick={() => setActualSize((v) => !v)}
       >
-        <DialogTitle className="sr-only">{title}</DialogTitle>
-        <div
-          className={cn('min-h-0 flex-1 overscroll-contain', actualSize ? 'overflow-auto' : 'overflow-hidden')}
-          onClick={() => setActualSize((v) => !v)}
-        >
-          <ReviewImage
-            src={src}
-            alt={title}
-            className={cn(
-              actualSize ? 'max-w-none cursor-zoom-out' : 'h-full w-full cursor-zoom-in object-contain'
-            )}
-          />
-        </div>
-        <p className="shrink-0 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-center text-xs text-white/70">
-          {actualSize ? 'Toca para ajustar a la pantalla' : 'Toca para ver a tamaño real'}
-        </p>
-      </DialogContent>
+        <ReviewImage
+          src={src}
+          alt={title}
+          className={cn(actualSize ? 'max-w-none cursor-zoom-out' : 'h-full w-full cursor-zoom-in object-contain')}
+        />
+      </div>
     </Dialog>
   );
 }

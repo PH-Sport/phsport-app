@@ -2074,7 +2074,11 @@ El orden, tal como quedó:
          sin escrituras. Falta escribir la nota en un iPhone de verdad: ni la sesión
          de Mochi pudo probarlo.
      - **Pendiente.** La fase 3, la parte de revisión dentro de la ficha de
-       Diseños, va con el rediseño de la ficha (paso 3 de la propuesta). La 3 es la parte de revisión de la ficha de
+       Diseños, va con el rediseño de la ficha (paso 3 de la propuesta). Ese
+       rediseño está hecho: sus tres pasos (ventanas de Mochi; el «⋯», una sola
+       etiqueta y diseñador con desplegable; una sola acción principal, y entregar
+       y reasignar con «Deshacer» en vez de preguntar) se terminaron el
+       2026-12-01. Hay dos rodeos para fallos de Mochi, avisados a su sesión. El detalle y el rodeo para un fallo de Mochi, en el plan. La 3 es la parte de revisión de la ficha de
        Diseños, cuyas ventanas siguen siendo las de antes mientras la ficha entera
        no pase a Mochi.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté

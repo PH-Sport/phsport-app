@@ -152,6 +152,11 @@ fuera «Jugadores», los ceros y la leyenda; las señales con alguien, como boto
 debajo de categoría y buscador. Ayuda: los consejos de fechas, buscador y entregar,
 al día con lo nuevo.
 
+**Lo siguiente sale de la auditoría de cierre** (2026-12-02): lo que falta por
+pasar a Mochi, los fallos y el orden de trabajo están en su
+[resumen](auditoria-mochi-cierre-resumen.md), que sustituye como lista de trabajo
+a lo de abajo.
+
 **Queda fuera, para después del repaso:** el Inicio del diseñador; Crear diseños
 (sigue en Radix, como estaba decidido); perfil y campana como `Popover` de Mochi; el
 panel lateral del campograma; consejos propios para Agentes en Ayuda; la lista de

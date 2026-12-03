@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { logger } from '@/lib/utils/logger';
+import { toast } from 'sonner';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
 export interface Notification {
@@ -89,6 +90,24 @@ export function useNotifications() {
     };
   }, [user, fetchNotifications, supabase]);
 
+  // Las cuatro acciones cambian la lista antes de que conteste la base. Supabase
+  // no lanza cuando algo falla, devuelve el error; antes nadie lo miraba y un aviso
+  // borrado sin conexión desaparecía sin decir nada y volvía al recargar (F2.11 de
+  // la auditoría del 2026-12-02). Si falla, se avisa y la lista vuelve a lo que
+  // tiene la base.
+  const run = async (attempt: () => PromiseLike<{ error: unknown }>, failMessage: string) => {
+    let failure: unknown = null;
+    try {
+      ({ error: failure } = await attempt());
+    } catch (error) {
+      failure = error;
+    }
+    if (!failure) return;
+    logger.error(failMessage, failure);
+    toast.error(failMessage);
+    void fetchNotifications();
+  };
+
   const markAsRead = async (notificationId: string) => {
     // Optimistic update
     setNotifications(prev => 
@@ -96,15 +115,10 @@ export function useNotifications() {
     );
     setUnreadCount(prev => Math.max(0, prev - 1));
 
-    try {
-      await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('id', notificationId);
-    } catch (error) {
-      logger.error('Error marking as read:', error);
-      // Revert if error? (Simplification: keep optimistic state for UI responsiveness)
-    }
+    await run(
+      () => supabase.from('notifications').update({ read: true }).eq('id', notificationId),
+      'No se ha podido marcar el aviso como leído'
+    );
   };
 
   const markAllAsRead = async () => {
@@ -112,15 +126,10 @@ export function useNotifications() {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     setUnreadCount(0);
 
-    try {
-      await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('user_id', user!.id)
-        .eq('read', false);
-    } catch (error) {
-      logger.error('Error marking all as read:', error);
-    }
+    await run(
+      () => supabase.from('notifications').update({ read: true }).eq('user_id', user!.id).eq('read', false),
+      'No se han podido marcar los avisos como leídos'
+    );
   };
 
   const deleteNotification = async (notificationId: string) => {
@@ -131,14 +140,10 @@ export function useNotifications() {
       setUnreadCount(prev => Math.max(0, prev - 1));
     }
 
-    try {
-      await supabase
-        .from('notifications')
-        .delete()
-        .eq('id', notificationId);
-    } catch (error) {
-      logger.error('Error deleting notification:', error);
-    }
+    await run(
+      () => supabase.from('notifications').delete().eq('id', notificationId),
+      'No se ha podido borrar el aviso'
+    );
   };
 
   const deleteAllNotifications = async () => {
@@ -146,14 +151,10 @@ export function useNotifications() {
     setNotifications([]);
     setUnreadCount(0);
 
-    try {
-      await supabase
-        .from('notifications')
-        .delete()
-        .eq('user_id', user!.id);
-    } catch (error) {
-      logger.error('Error deleting all notifications:', error);
-    }
+    await run(
+      () => supabase.from('notifications').delete().eq('user_id', user!.id),
+      'No se han podido borrar los avisos'
+    );
   };
 
   return {

@@ -8,6 +8,7 @@ import { Maximize2 } from 'lucide-react';
 import { springs } from 'mochi-ui/tokens';
 import { getDesignContext } from '@/lib/types/design';
 import { framerSpring } from '@/lib/utils/mochi-motion';
+import { getDesignName } from '@/lib/utils/design-list';
 import type { ReviewFeedItem } from '@/lib/types/review';
 import { ReviewImage } from './review-image';
 import { VoteList } from './vote-list';
@@ -64,7 +65,9 @@ export const ReviewCard = forwardRef<
   const changesOpacity = useTransform(x, [-SWIPE_DISTANCE, -24], [1, 0]);
 
   const { design, version } = item;
-  const context = [design.player, getDesignContext(design)].filter(Boolean).join(' · ');
+  // Como en la ficha y en las filas: el jugador de título y la competición debajo.
+  const name = getDesignName(design);
+  const context = [design.player?.trim() ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ');
 
   const handleDragEnd = (_e: unknown, info: PanInfo) => {
     if (info.offset.x > SWIPE_DISTANCE || info.velocity.x > SWIPE_VELOCITY) onSwipe('right');
@@ -95,7 +98,7 @@ export const ReviewCard = forwardRef<
         className="relative max-h-[46dvh] w-full bg-muted md:max-h-[56vh]"
         style={{ aspectRatio: version.width && version.height ? `${version.width} / ${version.height}` : '4 / 5' }}
       >
-        <ReviewImage src={version.preview_url} alt={design.title} className="h-full w-full object-contain" />
+        <ReviewImage src={version.preview_url} alt={name} className="h-full w-full object-contain" />
 
         {/* Rótulos del gesto: aparecen según se arrastra. */}
         <motion.span
@@ -125,7 +128,7 @@ export const ReviewCard = forwardRef<
 
       <div className="space-y-3 p-md sm:p-lg">
         <div>
-          <p className="truncate font-heading text-lg font-semibold tracking-tight">{design.title}</p>
+          <p className="truncate font-heading text-lg font-semibold tracking-tight">{name}</p>
           {context && <p className="truncate text-sm text-muted-foreground">{context}</p>}
           <p className="mt-1 text-xs text-muted-foreground">
             {item.designer_name ?? 'Sin asignar'} · versión {version.version} · entrega{' '}

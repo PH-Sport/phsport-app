@@ -264,3 +264,31 @@ export function tallyVotes(reviews: ReadonlyArray<{ verdict: ReviewVerdict }>) {
     changes: reviews.filter((r) => r.verdict === 'changes').length,
   };
 }
+
+/** Lo que hace falta de una pulsación para decidir si es un atajo de Revisión. */
+export interface ReviewKeyPress {
+  key: string;
+  repeat: boolean;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  defaultPrevented: boolean;
+}
+
+/**
+ * Las flechas de Revisión: → aprueba y ← pide cambios, pero solo con una
+ * pulsación limpia y con nada abierto encima (`blocked`: un menú, una ventana,
+ * un campo de texto). Antes aprobaban desde cualquier sitio, también con la
+ * campana abierta o con Alt+→, que es «adelante» en el navegador; y dejando la
+ * tecla pulsada se aprobaban nueve en tres segundos, cada uno con su aviso al
+ * diseñador (F2.2 y F2.3 de la auditoría del 2026-12-02; Mario decidió el
+ * 2026-12-03 que se quedan, protegidas y a la vista).
+ */
+export function reviewKeyAction(press: ReviewKeyPress, blocked: boolean): ReviewVerdict | null {
+  if (blocked || press.defaultPrevented || press.repeat) return null;
+  if (press.altKey || press.ctrlKey || press.metaKey || press.shiftKey) return null;
+  if (press.key === 'ArrowRight') return 'approve';
+  if (press.key === 'ArrowLeft') return 'changes';
+  return null;
+}

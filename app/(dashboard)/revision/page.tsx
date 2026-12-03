@@ -16,8 +16,9 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useReviewFeed } from '@/lib/hooks/use-review-feed';
 import { submitReview } from '@/lib/hooks/review-actions';
 import type { ReviewFeedItem, ReviewFeedResponse } from '@/lib/types/review';
-import { decideReview, type ReviewReason, type ReviewStatus, type ReviewVerdict } from '@/lib/utils/review';
+import { decideReview, reviewKeyAction, type ReviewReason, type ReviewStatus, type ReviewVerdict } from '@/lib/utils/review';
 import { buildDemoFeed, DEMO_PARAM, requeueDemo } from '@/lib/utils/review-demo';
+import { getDesignName } from '@/lib/utils/design-list';
 
 /** En la demostración no hay red: una pausa corta para que se vea el botón cargando. */
 const DEMO_DELAY_MS = 350;
@@ -172,12 +173,20 @@ function RevisionContent() {
     [current, busy, send]
   );
 
-  // Flechas del teclado en el ordenador, salvo con un cuadro abierto.
+  // Flechas del teclado en el ordenador: solo una pulsación limpia y con nada
+  // abierto encima. Cualquier menú, ventana o desplegable de la app cuenta, no solo
+  // los de esta pantalla: con la campana abierta, → aprobaba (F2.2).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (changesOpen || zoomOpen || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
-      if (e.key === 'ArrowRight') handleSwipe('right');
-      if (e.key === 'ArrowLeft') handleSwipe('left');
+      const target = e.target as HTMLElement | null;
+      const typing = !!target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      const overlayOpen = !!document.querySelector(
+        '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [data-radix-popper-content-wrapper]'
+      );
+      const action = reviewKeyAction(e, changesOpen || zoomOpen || typing || overlayOpen);
+      if (!action) return;
+      e.preventDefault();
+      handleSwipe(action === 'approve' ? 'right' : 'left');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -265,6 +274,10 @@ function RevisionContent() {
               {canApprove ? 'Aprobar' : 'Visto bueno'}
             </Button>
           </div>
+          {/* Los atajos, a la vista: solo en el ordenador, que es donde hay teclado. */}
+          <p className="mt-3 hidden text-center text-xs text-muted-foreground md:block">
+            Con el teclado: ← pide cambios · → {canApprove ? 'aprueba' : 'da el visto bueno'}
+          </p>
           {!canApprove && (
             <p className="mt-3 text-center text-xs text-muted-foreground">
               Tu visto bueno queda apuntado; lo da por aprobado un responsable.
@@ -275,7 +288,7 @@ function RevisionContent() {
             open={zoomOpen}
             onOpenChange={setZoomOpen}
             src={current.version.original_url}
-            title={current.design.title}
+            title={getDesignName(current.design)}
           />
         </div>
       )}
@@ -288,7 +301,7 @@ function RevisionContent() {
           session={changesSession}
           onOpenChange={setChangesOpen}
           origin={changesButton}
-          designTitle={changesItem.design.title}
+          designTitle={getDesignName(changesItem.design)}
           submitting={busy}
           onSubmit={(reasons, note) => void send(changesItem, 'changes', { reasons, note })}
         />

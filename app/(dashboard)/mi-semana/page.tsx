@@ -23,7 +23,9 @@ import { viewModeFor } from '@/lib/utils/access';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { useMyWeek } from '@/lib/hooks/use-my-week';
 import { useMyWeekData } from '@/lib/hooks/use-my-week-data';
+import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import type { Design, DesignStatus } from '@/lib/types/design';
+import { getDesignName } from '@/lib/utils/design-list';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 
 const rise = {
@@ -36,6 +38,7 @@ export default function MyWeekPage() {
   const { profile, status } = useAuth();
   const { items, isLoading, mutate } = useMyWeek();
   const { inProgress, deliveredGroups, deliveredCount } = useMyWeekData(items);
+  const isMobile = useIsMobile();
 
   const [updating, setUpdating] = useState<string | null>(null);
   const { confirm, isOpen, options, handleConfirm, handleCancel } = useConfirm();
@@ -75,7 +78,7 @@ export default function MyWeekPage() {
     if (!toDelivered) {
       const confirmed = await confirm({
         title: '¿Volver a pendiente?',
-        description: `«${design.title}» dejará de contar como entregada y volverá a tu cola.`,
+        description: `«${getDesignName(design)}» dejará de contar como entregada y volverá a tu cola.`,
         confirmText: 'Volver atrás',
         cancelText: 'Cancelar',
         variant: 'warning',
@@ -182,15 +185,20 @@ export default function MyWeekPage() {
                             design={d}
                             onOpen={openDetail}
                             action={
+                              // En el móvil, solo el icono: con «Entregar» escrito, al
+                              // nombre del jugador le quedaban 57 px y no se leía de
+                              // quién era cada pieza (F1.7 de la auditoría del 2026-12-02).
                               <Button
                                 variant="surface"
-                                size="sm"
-                                icon={<Check className="h-4 w-4" />}
+                                size={isMobile ? 'md' : 'sm'}
+                                iconOnly={isMobile}
+                                aria-label={isMobile ? `Entregar: ${getDesignName(d)}` : undefined}
+                                icon={isMobile ? undefined : <Check className="h-4 w-4" />}
                                 status={busy ? 'loading' : 'idle'}
                                 loadingLabel="Entregando"
                                 onClick={() => void handleStatusChange(d, 'DELIVERED')}
                               >
-                                Entregar
+                                {isMobile ? <Check className="h-4 w-4" /> : 'Entregar'}
                               </Button>
                             }
                           />
@@ -264,7 +272,7 @@ export default function MyWeekPage() {
                                           type="button"
                                           onClick={() => void handleStatusChange(d, 'BACKLOG')}
                                           disabled={busy}
-                                          aria-label={`Volver a pendiente: ${d.player || d.title}`}
+                                          aria-label={`Volver a pendiente: ${getDesignName(d)}`}
                                           className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 md:h-9 md:w-9"
                                         >
                                           {busy ? (

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
+import { getDesignName } from '@/lib/utils/design-list';
 import { isCardValid, isCardEmpty, cardsWeight } from '@/lib/utils/design-cards';
 import { DesignCardItem } from '@/components/features/designs/cards/design-card-item';
 import { CardsPanel } from '@/components/features/designs/cards/cards-panel';
@@ -90,7 +91,7 @@ export function CreateDesignDialog({
     if (isEditMode) {
       const ok = await confirm({
         title: 'Guardar cambios',
-        description: `¿Guardar los cambios en «${design?.title ?? 'este diseño'}»?`,
+        description: `¿Guardar los cambios en «${design ? getDesignName(design) : 'este diseño'}»?`,
         confirmText: 'Guardar cambios',
         cancelText: 'Cancelar',
         variant: 'info',

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { ChevronLeft, Loader2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { Button } from '@/components/ui/button';
@@ -224,6 +224,7 @@ function PlayerCard({
   onEdit,
   onDeactivate,
   onReactivate,
+  reactivating = false,
   categories,
 }: {
   player: PortfolioPlayer | InactivePlayer;
@@ -236,6 +237,8 @@ function PlayerCard({
   onDeactivate?: () => void;
   /** Solo con permiso de baja, y solo si está de baja. */
   onReactivate?: () => void;
+  /** Mientras se recupera: el botón se bloquea y lo dice. */
+  reactivating?: boolean;
   categories: PortfolioCategory[];
 }) {
   const inactive = 'deactivatedAt' in player ? player : null;
@@ -301,9 +304,13 @@ function PlayerCard({
             </Button>
           )}
           {onReactivate && (
-            <Button type="button" variant="outline" size="sm" onClick={onReactivate}>
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Recuperar
+            <Button type="button" variant="outline" size="sm" onClick={onReactivate} disabled={reactivating}>
+              {reactivating ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              {reactivating ? 'Recuperando…' : 'Recuperar'}
             </Button>
           )}
           {onDeactivate && (
@@ -456,7 +463,17 @@ export function DetailPanel({
     onChange(back);
   };
 
+  // Un solo envío por jugador, y el botón lo enseña mientras espera, como el alta
+  // y la baja. Sin esto, dos toques con la red lenta enviaban dos veces y no se
+  // notaba que el primero había servido (F4.3 de la auditoría del 2026-12-02). La
+  // marca va en una referencia porque el estado no ha cambiado aún si el segundo
+  // toque llega antes de pintar.
+  const [reactivating, setReactivating] = useState<string | null>(null);
+  const reactivatingRef = useRef<string | null>(null);
   const reactivate = async (playerId: string) => {
+    if (reactivatingRef.current) return;
+    reactivatingRef.current = playerId;
+    setReactivating(playerId);
     try {
       await reactivatePlayer(playerId);
       await refreshAfterWrite(playerId);
@@ -465,6 +482,9 @@ export function DetailPanel({
       onChange({ kind: 'player', playerId, back: null });
     } catch (e) {
       toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo recuperar. Inténtalo de nuevo.');
+    } finally {
+      reactivatingRef.current = null;
+      setReactivating(null);
     }
   };
 
@@ -554,6 +574,7 @@ export function DetailPanel({
               : undefined
           }
           onReactivate={canDeactivate && isInactive ? () => void reactivate(player.id) : undefined}
+          reactivating={reactivating === player.id}
           categories={categories}
         />
       );

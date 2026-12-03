@@ -210,8 +210,17 @@ export function useUserPreferences(): UseUserPreferencesResult {
 
   const saveNames = async () => {
     if (!user) return;
+    // Vaciar el nombre no se guarda: vuelve el que había. Antes se guardaba en su
+    // lugar el principio del correo, y la persona pasaba a llamarse así para todo
+    // el equipo (F3.8 de la auditoría del 2026-12-02).
+    if (!givenName.trim()) {
+      const previous = profile?.given_name || '';
+      setGivenName(previous);
+      if (previous) toast.error('El nombre no puede quedar vacío');
+      return;
+    }
     const next = {
-      given_name: givenName.trim() || (user.email ? user.email.split('@')[0] : 'Usuario'),
+      given_name: givenName.trim(),
       family_name: familyName.trim() || null,
       alias: alias.trim() || null,
     };

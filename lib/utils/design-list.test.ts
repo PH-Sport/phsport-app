@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designSearchTerm, splitByDelivery } from './design-list';
+import { designSearchTerm, getDesignName, splitByDelivery } from './design-list';
 
 const d = (id: string, status: 'BACKLOG' | 'DELIVERED', deadline_at: string) => ({ id, status, deadline_at });
 
@@ -40,5 +40,18 @@ describe('designSearchTerm', () => {
     expect(designSearchTerm('9')).toBe('9');
     expect(designSearchTerm('   ')).toBeNull();
     expect(designSearchTerm(' % ')).toBeNull();
+  });
+});
+
+describe('getDesignName', () => {
+  it('nombra el diseño por el jugador', () => {
+    expect(getDesignName({ player: 'Jugador Ejemplo', title: 'COPA DEL REY' })).toBe('Jugador Ejemplo');
+  });
+
+  it('sin jugador, o con el jugador en blanco, usa el título', () => {
+    expect(getDesignName({ player: '', title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
+    expect(getDesignName({ player: '   ', title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
+    expect(getDesignName({ player: null, title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
+    expect(getDesignName({ title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
   });
 });

@@ -1,8 +1,13 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-01 (noche): Mochi aplicado a toda la app en cinco fases
-> (base blanca, navegación, ficha desde cero, listas y el resto de pantallas). Está
-> sin commit, esperando el repaso de Mario (pendiente 14, punto 5). Antes, ese mismo
+> **Actualizado:** 2026-12-03: fase 1 de la auditoría de cierre casi hecha, sin
+> commit: nueve fallos arreglados y comprobados en pantalla; quedan tres que esperan
+> a Mario, y las primeras decisiones suyas, anotadas (pendiente 14, punto 5).
+> Antes, 2026-12-02: auditoría de cierre de Mochi hecha, con resumen y
+> orden de trabajo ([`auditoria-mochi-cierre-resumen.md`](auditoria-mochi-cierre-resumen.md)):
+> 54 fallos reproducidos y 40 preguntas para Mario. Antes, 2026-12-01 (noche): Mochi aplicado a toda
+> la app en cinco fases (base blanca, navegación, ficha desde cero, listas y el
+> resto de pantallas), subido a `preview` en `da22a45`. Antes, ese mismo
 > día: Mochi pasa delante de producción (pendiente 14,
 > punto 5). La app tiene Mochi 0.4.0 y el feed de revisión es la primera pantalla
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
@@ -2077,8 +2082,8 @@ El orden, tal como quedó:
          sin escrituras. Falta escribir la nota en un iPhone de verdad: ni la sesión
          de Mochi pudo probarlo.
      - **La ficha, pasos 1 a 3**, hechos y subidos el 2026-12-01 (`fa8ab37`).
-   - **Las cinco fases de la reorganización, hechas el 2026-12-01 (noche), SIN
-     COMMIT.** Mario pidió hacerlas seguidas y repasarlas juntas al final. Qué
+   - **Las cinco fases de la reorganización, hechas el 2026-12-01 (noche)**, en
+     `preview` desde `da22a45`. Mario pidió hacerlas seguidas y repasarlas juntas al final. Qué
      cambia en cada una, las decisiones tomadas por el camino y los rodeos, en el
      plan ([`mochi-reorganizacion-plan.md`](mochi-reorganizacion-plan.md), «Las
      cinco fases»). En una línea:
@@ -2100,6 +2105,68 @@ El orden, tal como quedó:
        Mi semana y el Inicio del diseñador en pantalla (la cuenta de desarrollador
        entra como mánager), entregar, subir y reasignar de verdad (escriben en la
        base y avisan al equipo), y nada en un iPhone real.
+   - **Auditoría de cierre, hecha el 2026-12-02.** Para terminar de pasar a Mochi:
+     por dentro casi todo sigue siendo lo antiguo (solo 9 archivos usan Mochi). Por
+     capas, cada una en su sesión (la 0 con Opus; la 1 a la 4 con Fable), sobre el
+     código de `preview` y sin escribir en la base. Lo que hay que leer es el
+     [resumen](auditoria-mochi-cierre-resumen.md): lo más grave, lo común, el
+     orden de trabajo en seis fases y las 40 preguntas. El detalle, con cada fallo
+     y su línea, en [`auditoria-mochi-cierre-2026-12-02.md`](auditoria-mochi-cierre-2026-12-02.md).
+   - **Fase 1, 2026-12-03, sin commit.** Arreglados y comprobados en pantalla, con
+     el build de producción en local y cortando toda escritura antes de salir:
+     - F1.9 y F2.8: preguntas, feed de Revisión y filas nombran al jugador
+       (`getDesignName`, en `lib/utils/design-list.ts`).
+     - F1.11: «Entrega mañana» en minúscula (`formatDeadlineInPhrase`).
+     - F1.7: en Mi semana, en el móvil, «Entregar» es solo el icono. El nombre pasa
+       de 57 a 121 px; con 37 pendientes aún se cortan 3 nombres largos.
+     - F3.8: vaciar el nombre en Ajustes ya no guarda el principio del correo.
+     - F2.11: las cuatro acciones de la campana avisan si fallan y la lista vuelve
+       a lo que tiene la base.
+     - F4.3: «Recuperar» envía una sola vez y enseña que está esperando.
+     - F2.2 y F2.3: las flechas de Revisión solo actúan con una pulsación limpia
+       y nada abierto encima (`reviewKeyAction`), y en el ordenador se ven los
+       atajos bajo los botones.
+
+     Quedan de la fase 1 tres que esperan una respuesta: F3.2 (P3.2), F3.3 (P3.3)
+     y F1.2 (P1.1). F3.1 ya está decidido (P3.1: se arregla) y espera a aplicarse en la base. F1.4 a F1.6 y F2.5 pasan a la fase 2, que
+     los arregla de paso.
+   - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
+     publicada aparte; aquí quedan las que ya son firmes:
+     - P1.3: en Mi semana, el botón de cada fila será «Subir», no «Entregar».
+     - P1.5: Mi semana enseñará una semana con ◀ ▶.
+     - P1.7: borrar los tres diseños «PRUEBA». Hecho el 2026-12-03 (pendiente 18, punto 3).
+     - P2.1: las flechas se quedan, protegidas y a la vista (hecho).
+     - P2.2: lo deja a criterio. Propuesta: imagen a la izquierda y datos y botones
+       a la derecha; Mario la ve antes.
+     - P2.3: el aviso de instalar va a Ajustes y sale una sola vez en Inicio.
+     - P2.4: el «+» solo donde se crea, con el cambio de la barra suave.
+     - P2.5: sí a quitar la franja del ordenador, pero quiere verlo antes.
+     - P2.7: cerrar sesión sigue preguntando.
+     - P2.9: las barras de abajo y lateral esperan a Mochi 0.5.0.
+     - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio.
+     - P2.11: «Semana» en todas partes, también en la dirección; la vieja (`/equipo`)
+       llevará a la nueva.
+     - P3.1: el recordatorio de plazos se arregla (pendiente 18). Antes de tocar la
+       base se le enseña el cambio y lo confirma en el chat, y la prueba no avisa a
+       nadie. Para el equipo será un aviso nuevo cada mañana: conviene avisarles.
+     - P2.12: la página de cada diseñador (la de quien reparte) se queda, más
+       simple: su semana con ◀ ▶ y la lista de siempre, sin cifras de relleno.
+     - P3.5: cambiar la contraseña desde Ajustes, con el proceso habitual (actual y
+       nueva).
+     - P3.6: entrada, registro e invitación y nueva contraseña pasan a Mochi con su
+       rediseño; el panel carbón se va. Mario lo ve antes.
+     - P3.7: Debug sale de Ajustes a un sitio apartado que solo abre la cuenta de
+       desarrollador (por ejemplo, varios toques en el número de versión), con
+       todas las herramientas de prueba, también el selector Creativo / Agentes.
+       Fuera de ahí, la app es idéntica a la del equipo. Mario lo ve antes.
+     - P3.8: consejos nuevos, después de producción. Y repasar la Ayuda hacia lo
+       que Mario buscaba: avisos pequeños la primera vez que se ve algo o tras una
+       actualización. No es urgente.
+     - P1.9: se quedan los tipos que se han usado. En la base, a 2026-12-03, solo
+       hay tres: Matchday (1.736), MD conjunto (17) y Cumpleaños (14). Los otros
+       once no se han usado nunca. Falta su «sí» a esa lista.
+
+     Las demás esperan su respuesta.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
    (ver «Dónde está cada cosa»).
@@ -2176,17 +2243,13 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
 1. ~~Aplicar la 056.~~ HECHO el 2026-11-30, con permiso de Mario.
 2. ~~Probarlo en el navegador.~~ HECHO el 2026-11-30 (§9 de noviembre), salvo
    con una cuenta que no pueda aprobar y en un iPhone de verdad.
-3. **Mario lo prueba en su iPhone** desde staging, con diseños de prueba que no
-   salen en las semanas del equipo. Los avisos de revisión están apagados para todos
-   salvo su cuenta (057). Los diseños de prueba (2026-11-30) son tres, sin diseñador
-   y con entrega el 7 de junio de 2027 para que no salgan en las semanas de nadie:
-   «PRUEBA feed 1» y «PRUEBA feed 2», con imagen y esperando revisión (se les quitó
-   a mano quién la subió, para que la cuenta de Mario pueda revisarlos), y «PRUEBA
-   subir», sin imagen. **Borrarlos al terminar** desde la ficha, con «Eliminar
-   diseño», que se lleva también las imágenes del cubo. A 2026-12-01, los dos
-   primeros ya están aprobados (el 30 a las 17:32, con la cuenta de Mario), así
-   que el feed real está vacío. Para volver a probarlo con la base hay que subir una
-   versión nueva desde su ficha.
+3. **Mario lo prueba en su iPhone** desde staging. Los avisos de revisión están
+   apagados para todos salvo su cuenta (057). Los tres diseños de prueba del
+   2026-11-30 («PRUEBA feed 1», «PRUEBA feed 2» y «PRUEBA subir») **se borraron el
+   2026-12-03** con su permiso, por la misma ruta que «Eliminar diseño»: sin
+   diseños, sin versiones y sin sus cuatro imágenes en el cubo, y sin ningún aviso.
+   Para volver a probar el feed con la base hay que crear otros: sin diseñador y con
+   una entrega lejana, para que no salgan en las semanas de nadie.
 4. **Enseñárselo al equipo** y recoger qué cambiar. Para enseñarlo está la
    **demostración** (`/revision?demo=1`, y un enlace en el feed vacío; 2026-12-01).
    Son cinco diseños inventados que se dibujan en la propia app. Votarlos no guarda
@@ -2235,6 +2298,11 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
      móvil la respete.
    - **Probarlo solo con la cuenta de Mario** (la 057 ya lo deja así) antes de
      encenderlo para nadie.
+   - **Dos avisos rotos que salieron en la auditoría del 2026-12-02** y entran en
+     este mismo repaso: el recordatorio diario de plazos falla cada mañana desde
+     enero (F3.1; Mario decidió el 2026-12-03 arreglarlo, P3.1: la tarea pregunta
+     por el estado «cancelado», que ya no existe) y el interruptor «Cambios de Estado» de Ajustes controla un aviso
+     que no existe (F3.2).
 7. **Después, la segunda versión: Drive.** Al aprobarse, el original va a la
    carpeta de siempre y la app borra su copia. Espera a la cuenta de Google de PH
    (§9 de noviembre).

@@ -47,3 +47,14 @@ export function designSearchTerm(raw: string): string | null {
     .trim();
   return term.length >= MIN_SEARCH_LENGTH ? term : null;
 }
+
+/**
+ * El nombre por el que se reconoce un diseño: el jugador y, si no tiene (una
+ * pieza de club, un cartel), el título. Es lo que encabeza las filas y la ficha
+ * desde las fases C y D; las preguntas y el feed de Revisión dicen lo mismo,
+ * porque el título suele ser la competición y en una semana puede haber diecinueve
+ * «COPA DEL REY» (F1.9 y F2.8 de la auditoría del 2026-12-02).
+ */
+export function getDesignName(d: { player?: string | null; title: string }): string {
+  return d.player?.trim() || d.title;
+}

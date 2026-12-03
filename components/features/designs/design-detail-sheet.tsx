@@ -57,7 +57,8 @@ import { cn } from '@/lib/utils';
 import type { Design, DesignStatus } from '@/lib/types/design';
 import { STATUS_LABELS, getDesignContext } from '@/lib/types/design';
 import { designStateBadge } from '@/lib/utils/review';
-import { formatDeadline } from '@/lib/utils/deadline';
+import { formatDeadlineInPhrase } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
 import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import {
@@ -205,7 +206,7 @@ export function DesignDetailSheet({
     }
     const confirmed = await confirm({
       title: '¿Volver a pendiente?',
-      description: `¿Seguro que quieres cambiar «${target.title}» de ${STATUS_LABELS[target.status]} a ${STATUS_LABELS[newStatus]}?`,
+      description: `¿Seguro que quieres cambiar «${getDesignName(target)}» de ${STATUS_LABELS[target.status]} a ${STATUS_LABELS[newStatus]}?`,
       confirmText: 'Sí, cambiar',
       cancelText: 'Cancelar',
       variant: 'warning',
@@ -376,7 +377,7 @@ export function DesignDetailSheet({
 
   // El jugador es el título: es por lo que el equipo busca y nombra cada diseño.
   // Sin jugador (una pieza de club, un cartel), el título del diseño.
-  const heading = design ? design.player || design.title : null;
+  const heading = design ? getDesignName(design) : null;
   const subtitle = design
     ? [design.player ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ')
     : '';
@@ -484,7 +485,7 @@ export function DesignDetailSheet({
                     )}
                   >
                     {late ? 'Atrasado · ' : 'Entrega '}
-                    {formatDeadline(new Date(design.deadline_at))}
+                    {formatDeadlineInPhrase(new Date(design.deadline_at))}
                   </span>
                 </span>
               </div>

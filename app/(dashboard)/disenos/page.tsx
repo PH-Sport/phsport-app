@@ -21,7 +21,7 @@ import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
 import { DesignsList } from '@/components/features/designs/designs-list';
-import { designSearchTerm } from '@/lib/utils/design-list';
+import { designSearchTerm, getDesignName } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 
 // FullCalendar es pesado: solo se carga cuando se usa la vista calendario
@@ -274,7 +274,7 @@ function DesignsPageContent() {
         }}
         onConfirm={confirmDelete}
         title="Eliminar diseño"
-        description={designToDelete ? `¿Estás seguro de que quieres eliminar "${designToDelete.title}"? Esta acción no se puede deshacer.` : ''}
+        description={designToDelete ? `¿Estás seguro de que quieres eliminar «${getDesignName(designToDelete)}»? Esta acción no se puede deshacer.` : ''}
         confirmLabel="Eliminar"
         cancelLabel="Cancelar"
         variant="danger"

@@ -7,6 +7,7 @@ import { Collapse } from '@/components/ui/collapse';
 import { SPRINGS } from '@/components/ui/animations';
 import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
 import { formatDeadline } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
 import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 
@@ -32,7 +33,7 @@ export function DesignRow({
   const delivered = design.status === 'DELIVERED';
   const urgency = getUrgency(design.deadline_at, delivered);
   const pressing = urgency === 'h24' || urgency === 'overdue';
-  const heading = design.player || design.title;
+  const heading = getDesignName(design);
   const second = meta ?? (design.player ? design.title : '');
   const state = rowState(design);
 

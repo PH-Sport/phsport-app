@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  reviewKeyAction,
   canReviewFromSheet,
   primaryReviewAction,
   designStateBadge,
@@ -264,5 +265,43 @@ describe('quién puede revisar desde la ficha', () => {
     expect(canReviewFromSheet({ ...base, status: 'approved' })).toBe(false);
     expect(canReviewFromSheet({ ...base, hasVersion: false })).toBe(false);
     expect(canReviewFromSheet({ ...base, userId: null })).toBe(false);
+  });
+});
+
+describe('reviewKeyAction', () => {
+  const press = (key: string, extra: Partial<Parameters<typeof reviewKeyAction>[0]> = {}) => ({
+    key,
+    repeat: false,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    defaultPrevented: false,
+    ...extra,
+  });
+
+  it('→ aprueba y ← pide cambios', () => {
+    expect(reviewKeyAction(press('ArrowRight'), false)).toBe('approve');
+    expect(reviewKeyAction(press('ArrowLeft'), false)).toBe('changes');
+    expect(reviewKeyAction(press('ArrowUp'), false)).toBeNull();
+  });
+
+  it('con algo abierto encima no hace nada', () => {
+    expect(reviewKeyAction(press('ArrowRight'), true)).toBeNull();
+  });
+
+  it('mantener la tecla pulsada no aprueba en ráfaga', () => {
+    expect(reviewKeyAction(press('ArrowRight', { repeat: true }), false)).toBeNull();
+  });
+
+  it('con una tecla modificadora es del navegador o del sistema, no de Revisión', () => {
+    expect(reviewKeyAction(press('ArrowRight', { altKey: true }), false)).toBeNull();
+    expect(reviewKeyAction(press('ArrowLeft', { metaKey: true }), false)).toBeNull();
+    expect(reviewKeyAction(press('ArrowRight', { ctrlKey: true }), false)).toBeNull();
+    expect(reviewKeyAction(press('ArrowRight', { shiftKey: true }), false)).toBeNull();
+  });
+
+  it('si otra pieza ya ha usado la flecha, no se repite aquí', () => {
+    expect(reviewKeyAction(press('ArrowRight', { defaultPrevented: true }), false)).toBeNull();
   });
 });

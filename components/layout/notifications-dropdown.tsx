@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, Check, Calendar, AlertCircle, Info, Trash2 } from 'lucide-react';
+import { Bell, Check, Calendar, AlertCircle, Info, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -124,6 +125,11 @@ export function NotificationsDropdown() {
     </Button>
   );
 
+  // Como el plan de la campana (Mario, P2.8 de la auditoría de cierre, 2026-12-04):
+  // «Marcar leídas» a la vista, que es lo que se usa; «Borrar todas», que no se
+  // deshace, dentro de un «⋯» y no a un toque pegado al otro. Así lo hacen las apps
+  // de referencia (Linear, GitHub, Slack), que también mantienen el filtro de no
+  // leídas: por eso las pestañas de abajo se quedan.
   const headerActions = (
     <div className="flex items-center gap-1">
       {unreadCount > 0 && (
@@ -131,19 +137,31 @@ export function NotificationsDropdown() {
           onClick={() => markAllAsRead()}
           className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text md:min-h-0 md:py-1"
         >
-          <Check className="h-3.5 w-3.5" /> Leído
+          <Check className="h-3.5 w-3.5" /> Marcar leídas
         </button>
       )}
       {notifications.length > 0 && (
-        <button
-          onClick={() => {
-            setOpen(false);
-            setConfirmClearOpen(true);
-          }}
-          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive md:min-h-0 md:py-1"
-        >
-          <Trash2 className="h-3.5 w-3.5" /> Borrar
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Más acciones"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground md:h-7 md:w-7"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="z-[60]">
+            <DropdownMenuItem
+              onSelect={() => {
+                setOpen(false);
+                setConfirmClearOpen(true);
+              }}
+              className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Borrar todas
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
     </div>
   );
@@ -172,12 +190,10 @@ export function NotificationsDropdown() {
       <Loader />
     </div>
   ) : visible.length === 0 ? (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center text-muted-foreground">
-      <Bell className="h-8 w-8 mb-3 opacity-20" />
-      <p className="text-sm">
-        {filter === 'unread' ? 'No tienes notificaciones sin leer' : 'No tienes notificaciones'}
-      </p>
-    </div>
+    // Una línea y no un hueco grande con una campana gris (P2.8).
+    <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+      {filter === 'unread' ? 'No tienes notificaciones sin leer' : 'No tienes notificaciones'}
+    </p>
   ) : (
     <div className="py-1">
       {groups.map((group) => (

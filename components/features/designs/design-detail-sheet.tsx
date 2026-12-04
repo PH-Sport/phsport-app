@@ -78,9 +78,8 @@ interface DesignDetailSheetProps {
   designId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** También se llama al eliminar el diseño: la pantalla de debajo vuelve a cargar. */
   onDesignUpdated?: () => void;
-  /** Conecta con el flujo de borrado de la página (cierra el modal y confirma allí). */
-  onRequestDelete?: (design: Design) => void;
 }
 
 export function DesignDetailSheet({
@@ -88,7 +87,6 @@ export function DesignDetailSheet({
   open,
   onOpenChange,
   onDesignUpdated,
-  onRequestDelete,
 }: DesignDetailSheetProps) {
   const [editing, setEditing] = useState(false);
   // Al abrir, el foco va al contenido y no al primer botón: si no, «Cerrar» salía
@@ -213,6 +211,38 @@ export function DesignDetailSheet({
     });
     if (!confirmed) return;
     if (await writeStatus(target, newStatus)) toast.success('Vuelve a pendiente');
+  };
+
+  // Eliminar vive aquí, en el «⋯» de la ficha, y no en cada pantalla: así es igual
+  // la abras desde donde la abras (Mario, P1.6 de la auditoría de cierre,
+  // 2026-12-04). Hasta entonces solo se podía desde Diseños. Puede quien puede
+  // abrir la ficha: la base deja borrar a todo el departamento creativo.
+  const handleDelete = async () => {
+    if (!design) return;
+    const target = design;
+    const confirmed = await confirm({
+      title: '¿Eliminar este diseño?',
+      description: `«${getDesignName(target)}» se borra para todo el equipo. No se puede deshacer.`,
+      confirmText: 'Eliminar',
+      cancelText: 'Cancelar',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    setUpdating(true);
+    try {
+      const res = await fetch(`/api/designs/${target.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'No se ha podido eliminar el diseño');
+      }
+      toast.success('Diseño eliminado');
+      onOpenChange(false);
+      onDesignUpdated?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'No se ha podido eliminar el diseño');
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const handleAssign = async (designerId: string) => {
@@ -357,21 +387,15 @@ export function DesignDetailSheet({
               },
             ]
           : []),
-        ...(onRequestDelete
-          ? [
-              { type: 'separator' as const },
-              {
-                id: 'eliminar',
-                label: 'Eliminar diseño',
-                icon: <Trash2 className="h-4 w-4" />,
-                destructive: true,
-                onSelect: () => {
-                  onOpenChange(false);
-                  onRequestDelete(design);
-                },
-              },
-            ]
-          : []),
+        { type: 'separator' as const },
+        {
+          id: 'eliminar',
+          label: 'Eliminar diseño',
+          icon: <Trash2 className="h-4 w-4" />,
+          destructive: true,
+          disabled: updating,
+          onSelect: () => void handleDelete(),
+        },
       ]
     : [];
 
@@ -530,12 +554,13 @@ export function DesignDetailSheet({
         role="alertdialog"
         title={shownOptions?.title ?? ''}
         description={shownOptions?.description}
+        // Confirmar un borrado lleva el botón rojo; lo demás, el principal de siempre.
         actions={
           <>
             <Button variant="surface" onClick={handleCancel}>
               {shownOptions?.cancelText || 'Cancelar'}
             </Button>
-            <Button variant="accent" onClick={handleConfirm}>
+            <Button variant={shownOptions?.variant === 'danger' ? 'danger' : 'accent'} onClick={handleConfirm}>
               {shownOptions?.confirmText || 'Confirmar'}
             </Button>
           </>

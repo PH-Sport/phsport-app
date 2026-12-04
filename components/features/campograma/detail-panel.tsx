@@ -242,6 +242,10 @@ function PlayerCard({
   categories: PortfolioCategory[];
 }) {
   const inactive = 'deactivatedAt' in player ? player : null;
+  // A un jugador de baja primero se le recupera y luego se edita (Mario, P4.4 de la
+  // auditoría de cierre, 2026-12-04): lo que está de baja se queda tal como se dio
+  // de baja. La base no lo impide; es la ficha la que no lo ofrece.
+  const edit = inactive ? undefined : onEdit;
   const backLabel = back ? `Volver a ${listTitle(back)}` : undefined;
   return (
     <>
@@ -295,10 +299,10 @@ function PlayerCard({
           De baja desde el {dateLabel(inactive.deactivatedAt)}. Motivo: {inactive.deactivationReason}
         </p>
       )}
-      {(onEdit || onDeactivate || onReactivate) && (
+      {(edit || onDeactivate || onReactivate) && (
         <div className="mt-5 flex flex-wrap gap-2">
-          {onEdit && (
-            <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+          {edit && (
+            <Button type="button" variant="outline" size="sm" onClick={edit}>
               <Pencil className="mr-1.5 h-3.5 w-3.5" />
               Editar
             </Button>

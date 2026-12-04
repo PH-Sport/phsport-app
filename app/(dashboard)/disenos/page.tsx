@@ -9,15 +9,13 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DesignsSkeleton } from '@/components/skeletons/designs-skeleton';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { useFormerDesigners } from '@/lib/hooks/use-former-designers';
-import type { Design } from '@/lib/types/design';
 import { toast } from 'sonner';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
 import { DesignsList } from '@/components/features/designs/designs-list';
-import { designSearchTerm, getDesignName } from '@/lib/utils/design-list';
+import { designSearchTerm } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 
 // Sin calendario desde el 2026-12-04 (Mario, P1.1 de la auditoría de cierre): estaba
@@ -36,15 +34,10 @@ export default function DesignsPage() {
 function DesignsPageContent() {
   // Crear desde la lista vacía. Editar ya no sale de la lista: está en el «⋯» de la ficha.
   const [createOpen, setCreateOpen] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Estado para el panel de detalles
   const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
   const [detailSheetOpen, setDetailSheetOpen] = useState(false);
-
-  // Estado para el diálogo de confirmación de eliminación
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [designToDelete, setDesignToDelete] = useState<Design | null>(null);
 
   const { designers } = useDesigners();
   const { formerDesigners } = useFormerDesigners();
@@ -80,36 +73,6 @@ function DesignsPageContent() {
       });
     }
   }, [error]);
-
-  const handleDelete = (design: Design) => {
-    setDesignToDelete(design);
-    setDeleteConfirmOpen(true);
-  };
-
-  const confirmDelete = async () => {
-    if (!designToDelete) return;
-
-    setDeletingId(designToDelete.id);
-    try {
-      const response = await fetch(`/api/designs/${designToDelete.id}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Error al eliminar diseño');
-      }
-
-      toast.success('Diseño eliminado exitosamente');
-      setDeleteConfirmOpen(false);
-      setDesignToDelete(null);
-      mutate();
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al eliminar diseño');
-    } finally {
-      setDeletingId(null);
-    }
-  };
 
   const handleOpenDetail = (designId: string) => {
     setSelectedDesignId(designId);
@@ -210,22 +173,6 @@ function DesignsPageContent() {
         open={detailSheetOpen}
         onOpenChange={setDetailSheetOpen}
         onDesignUpdated={() => mutate()}
-        onRequestDelete={handleDelete}
-      />
-
-      <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={(open) => {
-          setDeleteConfirmOpen(open);
-          if (!open) setDesignToDelete(null);
-        }}
-        onConfirm={confirmDelete}
-        title="Eliminar diseño"
-        description={designToDelete ? `¿Estás seguro de que quieres eliminar «${getDesignName(designToDelete)}»? Esta acción no se puede deshacer.` : ''}
-        confirmLabel="Eliminar"
-        cancelLabel="Cancelar"
-        variant="danger"
-        loading={deletingId !== null}
       />
     </DashboardPage>
   );

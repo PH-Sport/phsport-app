@@ -2159,6 +2159,52 @@ El orden, tal como quedó:
        de escritorio y Android) y en pantalla con el build en local, con datos reales
        y con los inventados, en ordenador y en iPhone (WebKit), sin escrituras.
        **Sin comprobar:** asignar de verdad desde la tarjeta (escribe y avisa).
+   - **Segunda tanda, 2026-12-04, en el commit `feat(ajustes)`.** Ajustes y Miembros:
+     - P2.3: el aviso «Instala PHSPORT» ya no sale solo en cualquier pantalla (en el
+       móvil tapaba Revisión). Sale una sola vez, en Inicio, y se marca como visto al
+       enseñarlo (clave `phsport-install-dismissed`, la de antes: quien lo cerró no
+       lo vuelve a ver). El sitio fijo es Ajustes → Instalar. Chrome da su evento de
+       instalar una vez y pronto, así que se guarda desde el arranque
+       (`<InstallCapture />` en el layout raíz, `lib/hooks/use-install.ts`) y lo usan
+       las dos pantallas. La decisión de qué ofrecer, en `lib/utils/install-mode.ts`.
+     - P3.4: en Miembros, «Invitaciones pendientes» con «Anular» (rol, quién la creó,
+       cuánto le queda). Si sigue sirviendo lo dice `validate_invitation` y no el
+       recuento de usos: quien solo invita en Agentes no puede leer
+       `invitation_uses` y vería como pendiente una ya usada. Antes de borrar se
+       vuelve a validar, porque borrar se lleva en cascada su registro de uso. A
+       2026-12-04 no hay ninguna vigente: las nueve que hay caducaron.
+     - P3.2: «Revisión» sustituye a «Cambios de Estado». **Solo con interruptor de
+       móvil:** la base no manda por correo los avisos de revisión
+       (`notify_user_email` se salta `review_request` y `review_result`), así que un
+       interruptor de correo no haría nada. La función del push desplegada busca la
+       preferencia por el tipo del aviso (comprobado en la versión 6 desplegada).
+     - **Comprobado:** tipos, lint, 348 pruebas, build y en pantalla con el build en
+       local (Chrome de escritorio e iPhone con WebKit), sin escrituras: el aviso de
+       Inicio sale una vez y no en Revisión; Ajustes ofrece «Instalar» o el gesto del
+       iPhone; la fila «Revisión» guardaría `review_request` y `review_result`;
+       «Anular» con invitaciones inventadas y su borrado contestado en el navegador.
+       Que la base real deja leer el recuento del borrado (cabecera `Content-Range`)
+       se vio en una lectura. **Sin comprobar:** anular una invitación real (no hay
+       ninguna) e instalar de verdad.
+   - **Tercera tanda, 2026-12-04, en el commit `feat(ajustes)`.** Lo cerrado ese día que no esperaba
+     a nada:
+     - P2.8: la campana con «Marcar leídas» a la vista y «Borrar todas» dentro de
+       un ⋯ (un `DropdownMenu` dentro del desplegable o de la hoja; `z-[60]` para
+       quedar por encima de la hoja del móvil), con su confirmación de siempre. Sin
+       avisos, una línea. Las pestañas se quedan.
+     - P1.6: eliminar vive en la propia ficha (`design-detail-sheet.tsx`), con su
+       pregunta y el botón rojo, y sale en todas las fichas; Diseños pierde su
+       borrado propio. Puede quien abre la ficha: la RLS de `designs` deja borrar a
+       todo creativo (`designs_creativo_all`).
+     - P4.4: la ficha de un jugador de baja no ofrece «Editar» (la base no lo
+       impide; es la ficha la que no lo ofrece).
+     - **Comprobado:** tipos, lint, 348 pruebas, build y en pantalla con el build en
+       local (ordenador e iPhone con WebKit), con avisos, un diseño y un jugador de
+       baja inventados y sus respuestas contestadas en el navegador, sin escrituras:
+       el ⋯ de la campana y su confirmación, la línea sin avisos, «Eliminar diseño»
+       en la ficha abierta desde Diseños y desde Semana, su pregunta y el borrado
+       (inventado), y el jugador de baja sin «Editar» y con «Recuperar».
+       **Sin comprobar:** borrar de verdad un diseño o los avisos.
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
      - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
@@ -2169,7 +2215,8 @@ El orden, tal como quedó:
      - P2.1: las flechas se quedan, protegidas y a la vista (hecho).
      - P2.2: lo deja a criterio. Propuesta: imagen a la izquierda y datos y botones
        a la derecha; Mario la ve antes.
-     - P2.3: el aviso de instalar va a Ajustes y sale una sola vez en Inicio.
+     - P2.3: el aviso de instalar va a Ajustes y sale una sola vez en Inicio. Hecho el
+       2026-12-04.
      - P2.4: el «+» solo donde se crea, con el cambio de la barra suave.
      - P2.5: sí a quitar la franja del ordenador, pero quiere verlo antes.
      - P2.7: cerrar sesión sigue preguntando.
@@ -2208,7 +2255,7 @@ El orden, tal como quedó:
      - P3.4: en Miembros, las invitaciones pendientes con «Anular». La base ya lo
        permite (política `invitations_delete_inviters`); solo falta la pantalla.
        Una invitación no guarda a quién va, así que la lista enseña rol, quién la
-       creó y cuándo caduca, sin el nombre de la persona.
+       creó y cuándo caduca, sin el nombre de la persona. Hecho el 2026-12-04.
      - P3.9: fuera «Diseñador senior». Es la 055, decidida el 2026-11-16 y sin
        aplicar (ver el punto 4); se aplica con su «sí» en el chat.
      - P4.2: «Foto» y «División» se quedan en la ficha del jugador; se rellenarán
@@ -2218,25 +2265,32 @@ El orden, tal como quedó:
      - P1.6: eliminar un diseño desde cualquier ficha, en su ⋯, preguntando antes
        y solo quien hoy puede borrar. La ficha se sigue abriendo tocando un diseño
        en cualquier lista (hoy, cinco pantallas): es una sola regla, no se recorta.
+       Hecho el 2026-12-04.
      - P1.10: no se añade «dejar sin asignar» en la ficha.
      - P2.8: la campana con «Marcar leídas» a la vista, «Borrar todas» en un ⋯ y
        preguntando antes, y sin avisos una sola línea. Las pestañas «Todo / No
        leídas» se quedan: el plan las quitaba, pero las apps de referencia
-       mantienen ese filtro y Mario pidió hacerlo como ellas.
+       mantienen ese filtro y Mario pidió hacerlo como ellas. Hecho el 2026-12-04.
      - P3.2: fuera la fila «Cambios de Estado» de Ajustes → Avisos; en su sitio,
-       «Revisión», que controla por correo y móvil `review_request` y
-       `review_result`. Las funciones de envío ya buscan la preferencia por el tipo
-       del aviso, así que, leído el código, basta con que la fila guarde esas dos
-       claves: sin migración ni despliegue.
+       «Revisión», que controla `review_request` y `review_result` en el móvil (por
+       correo no se mandan). Sin migración ni despliegue. Hecho el 2026-12-04.
      - P4.4: a un jugador de baja primero se le recupera; su ficha no ofrece
-       «Editar» mientras está de baja.
+       «Editar» mientras está de baja. Hecho el 2026-12-04.
+     - P3.3: en Miembros, el rol a la vista solo como texto; cambiarlo es un
+       «Cambiar rol» aparte, con su ventana, lo que cambia y su confirmación;
+       «Eliminar usuario» en un ⋯. Arregla de paso el fallo de que «Guardar» no
+       guardaba el rol elegido sin avisar. Pendiente de hacer.
+     - P1.2, la estructura: un solo «Subir» con la casilla «Necesita revisión»
+       (marcada de serie; desmarcada, entregado y a Drive). Drive arranca con la
+       cuenta de Google de Mario. Mario quiere ver el componente en maqueta.
      - P4.6: al dar de alta o editar un jugador, tocar fuera no cierra y Esc
        pregunta si hay algo escrito. El cierre en el móvil espera a la P4.1.
 
-     En conversación (2026-12-04): P1.2 (Mario propone poder subir un diseño sin
-     pasar por revisión y que vaya directo a Drive; empezar con su cuenta de
-     Google), P3.3 (el rol, menos a mano y con confirmación) y P4.7 (enlace
-     propio por jugador). La P2.6 se junta con la P2.5: en el ordenador, sin
+     En conversación (2026-12-04): P3.10 (Mario propone borrar la cuenta de prueba
+     de Director; antes puede servir para probar el cambio de contraseña, P3.5, y
+     borrarla pide su «sí» en el chat), P4.7 (enlace propio por jugador, quiere
+     maqueta) y P4.8 (entrenadores con ficha propia: es un cambio en la base y
+     quiere ver maqueta y datos). La P2.6 se junta con la P2.5: en el ordenador, sin
      franja de arriba, y todo en la barra lateral (secciones, Ajustes, Miembros,
      Ayuda, campana y foto con «Cerrar sesión»); se ve en su maqueta. P4.1 espera
      una maqueta, como la P1.4 y la P2.5. Las demás esperan su respuesta.

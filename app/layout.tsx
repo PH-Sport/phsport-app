@@ -21,7 +21,7 @@ import { getServerAuth } from '@/lib/auth/get-server-auth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
-import { InstallPrompt } from '@/components/pwa/install-prompt';
+import { InstallCapture } from '@/components/pwa/install-prompt';
 import {
   accentThemeCss,
   accentInitScript,
@@ -111,7 +111,8 @@ export default async function RootLayout({
                 <SWRProvider>
                   {children}
                 </SWRProvider>
-                <InstallPrompt />
+                {/* Solo escucha el evento de instalar; lo que se ve está en Inicio y Ajustes. */}
+                <InstallCapture />
               </AuthProvider>
             </MotionProvider>
           </TooltipProvider>

@@ -15,6 +15,7 @@ import { viewModeFor } from '@/lib/utils/access';
 import { DesignerDashboard } from '@/components/features/dashboard/designer-dashboard';
 import { AdminDashboard } from '@/components/features/dashboard/admin-dashboard';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { InstallNotice } from '@/components/pwa/install-prompt';
 import { useDashboard } from '@/lib/hooks/use-dashboard';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { useUpcomingWork } from '@/lib/hooks/use-upcoming-work';
@@ -204,6 +205,9 @@ export default function Dashboard() {
         }}
         onDesignUpdated={() => mutate()}
       />
+
+      {/* «Instala PHSPORT», una sola vez y solo aquí (P2.3); el sitio fijo es Ajustes. */}
+      <InstallNotice />
     </DashboardPage>
   );
 }

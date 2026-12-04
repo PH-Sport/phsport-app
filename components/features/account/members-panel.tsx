@@ -2,7 +2,8 @@
 
 /**
  * Panel de Miembros (dentro de Ajustes) — lenguaje del concepto D.
- * Tarjetas del equipo (clic → popup) e invitar. Lo ve quien invita o reparte
+ * Tarjetas del equipo (clic → popup), las invitaciones sin usar (con «Anular»)
+ * e invitar. Lo ve quien invita o reparte
  * roles en algún departamento, y solo ve a la gente de esos departamentos
  * (`membersVisibleTo`): un director ve únicamente a Agentes.
  *
@@ -43,6 +44,8 @@ import { useUsersData, type Member } from '@/lib/hooks/use-users-data';
 import { useRoles } from '@/lib/hooks/use-roles';
 import { CreateInvitationDialog } from '@/components/invitations/create-invitation-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { usePendingInvitations } from '@/lib/hooks/use-pending-invitations';
+import { PendingInvitations } from './pending-invitations';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -56,6 +59,7 @@ export function MembersPanel() {
   const managed = departmentsManagedBy(access);
   const canRename = access.can('gestionar_roles');
   const { roles } = useRoles();
+  const { invitations, mutate: mutateInvitations } = usePendingInvitations();
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [member, setMember] = useState<Member | null>(null);
@@ -242,10 +246,20 @@ export function MembersPanel() {
         )}
       </motion.div>
 
+      <PendingInvitations
+        invitations={invitations}
+        roles={roles}
+        people={allUsers}
+        onChanged={() => void mutateInvitations()}
+      />
+
       <CreateInvitationDialog
         open={inviteOpen}
         onOpenChange={setInviteOpen}
-        onCreated={() => mutate()}
+        onCreated={() => {
+          mutate();
+          void mutateInvitations();
+        }}
       />
 
       {/* ───── Popup de acciones sobre un miembro ───── */}

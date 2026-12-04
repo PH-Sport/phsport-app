@@ -18,6 +18,8 @@ interface EventRow {
   type: NotificationEvent;
   label: string;
   description: string;
+  /** El aviso no se manda por correo: en esa columna no hay nada que encender. */
+  noEmail?: boolean;
 }
 
 const EVENT_ROWS: EventRow[] = [
@@ -26,10 +28,15 @@ const EVENT_ROWS: EventRow[] = [
     label: 'Nuevas Asignaciones',
     description: 'Cuando se te asigna un diseño',
   },
+  // Sustituye a «Cambios de Estado», que no controlaba ningún aviso (P3.2,
+  // 2026-12-04). Apaga o enciende los dos de revisión a la vez. Sin correo:
+  // la base no los manda por ahí (`notify_user_email` se salta `review_request`
+  // y `review_result`), y un interruptor que no hace nada es lo que se quitaba.
   {
-    type: 'statusChanges',
-    label: 'Cambios de Estado',
-    description: 'Cuando cambia el estado de tus diseños',
+    type: 'review',
+    label: 'Revisión',
+    description: 'Diseños que te toca revisar y el resultado de los tuyos',
+    noEmail: true,
   },
   {
     type: 'upcomingDeadlines',
@@ -73,10 +80,17 @@ export function NotificationsTab({ preferences, onToggle }: NotificationsTabProp
               <span className="text-xs text-muted-foreground">{row.description}</span>
             </div>
             <div className="flex justify-center">
-              <Switch
-                checked={preferences.email[row.type]}
-                onCheckedChange={() => onToggle('email', row.type)}
-              />
+              {row.noEmail ? (
+                <span className="text-sm text-muted-foreground" title="Este aviso no llega por correo">
+                  <span aria-hidden>—</span>
+                  <span className="sr-only">Este aviso no llega por correo</span>
+                </span>
+              ) : (
+                <Switch
+                  checked={preferences.email[row.type]}
+                  onCheckedChange={() => onToggle('email', row.type)}
+                />
+              )}
             </div>
             <div className="flex justify-center">
               <Switch

@@ -16,6 +16,7 @@ import { DebugSection } from '@/components/features/account/debug-section';
 import { AccountTab } from '@/components/features/account/account-tab';
 import { NotificationsTab } from '@/components/features/account/notifications-tab';
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
+import { InstallSettingsRow } from '@/components/pwa/install-prompt';
 import { MembersPanel } from '@/components/features/account/members-panel';
 import { PageTransition } from '@/components/ui/page-transition';
 import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
@@ -124,6 +125,12 @@ function SettingsContent() {
 
                 <Section label="Apariencia" hint="Cómo se ve la app en este dispositivo">
                   <AppearanceTab />
+                </Section>
+
+                {/* El sitio fijo para instalar (P2.3, 2026-12-04): el aviso de Inicio sale
+                    una sola vez y luego hay que poder encontrarlo. */}
+                <Section label="Instalar" hint="Tenerla en tu pantalla de inicio">
+                  <InstallSettingsRow />
                 </Section>
 
                 {/* Los tres avisos son de diseños y un agente hoy no recibe ninguno: si un día

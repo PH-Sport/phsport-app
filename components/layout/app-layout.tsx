@@ -10,6 +10,7 @@ import { AppSidebar, SidebarProvider, useSidebar } from './app-sidebar';
 import { MobileTabBar } from './mobile-tab-bar';
 import { PageTitleProvider } from './page-title-context';
 import { Header } from './header';
+import { ViewAsPill } from './view-as-pill';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -47,6 +48,15 @@ export function AppLayout({ children }: AppLayoutProps) {
           Saltar al contenido principal
         </a>
         <AppSidebar />
+        {/* Sin franja en el ordenador, el aviso de «ver como» o de rol de prueba (solo
+            la cuenta de desarrollador) flota arriba a la derecha. Va fuera de MainArea a
+            propósito: es un motion.div, y un ancestro animado puede hacer que `fixed`
+            deje de referirse a la pantalla (ver la regla de cabecera y PWA). */}
+        <div className="pointer-events-none fixed right-4 top-4 z-30 hidden md:block">
+          <div className="pointer-events-auto">
+            <ViewAsPill />
+          </div>
+        </div>
         {/* El shell se renderiza en SSR; el contenido de datos (SWR persistido,
             solo-cliente) se difiere a la hidratación para evitar mismatches. */}
         <MainArea>{hydrated ? children : null}</MainArea>

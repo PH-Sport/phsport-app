@@ -1,8 +1,9 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-04: primera tanda de decisiones ya firmes, sin commit:
-> fuera el calendario de Diseños, Semana en `/semana` y su tarjeta «Sin asignar»
-> (pendiente 14, punto 5). Antes, 2026-12-03: fase 1 de la auditoría de cierre
+> **Actualizado:** 2026-12-04 (tarde): tres tandas de decisiones ya firmes y el
+> rol en Miembros, en `47269c3`, `ef96809` y `b9aaaf9`, **subidas a staging** ese
+> día (despliegue de Vercel correcto); maquetas en un lienzo aparte y nuevas
+> respuestas de Mario anotadas abajo (pendiente 14, punto 5). Antes, 2026-12-03: fase 1 de la auditoría de cierre
 > (`6bbd150`): nueve fallos arreglados y comprobados en pantalla; quedan dos que
 > esperan a Mario, y las primeras decisiones suyas, anotadas.
 > Antes, 2026-12-02: auditoría de cierre de Mochi hecha, con resumen y
@@ -2205,6 +2206,32 @@ El orden, tal como quedó:
        en la ficha abierta desde Diseños y desde Semana, su pregunta y el borrado
        (inventado), y el jugador de baja sin «Editar» y con «Recuperar».
        **Sin comprobar:** borrar de verdad un diseño o los avisos.
+   - **Cuarta tanda, 2026-12-04, en el commit `feat(escritorio)`, subida a staging.**
+     - P2.5 y P2.6, primera versión sobre la maqueta: en el ordenador no hay franja
+       (la cabecera es `md:hidden`); la campana va junto al logo de la barra lateral
+       (debajo, con la barra plegada) y se abre hacia la derecha; tu foto y tu nombre,
+       al pie, con un menú que solo dice quién eres y «Cerrar sesión». El aviso de
+       «ver como» flota arriba a la derecha, fuera de `MainArea` (motion.div: un
+       `fixed` dentro podía dejar de referirse a la pantalla). Me aparté de la
+       maqueta en una cosa: Miembros sigue solo dentro de Ajustes, sin fila propia
+       en la barra, para que esté en un solo sitio; se añade si Mario la quiere. El
+       selector Creativo / Agentes sigue en la barra hasta que exista el Debug
+       apartado (P3.7). En el móvil no cambia nada.
+     - P4.1 ya era así (panel lateral en el ordenador, hoja desde abajo en el
+       móvil): no se tocó. P4.6: al dar de alta o editar un jugador, tocar fuera no
+       cierra el panel del ordenador, y cerrar con Esc, la X o arrastrando la hoja
+       pregunta «¿Descartar lo escrito?» si hay algo escrito
+       (`isPlayerFormDirty` en `lib/utils/campograma.ts`). En la hoja del móvil no
+       hace falta cortar el toque fuera: ya no la cierra (pendiente 15).
+     - P1.9: al crear solo se ofrecen los cuatro tipos en uso
+       (`CREATABLE_DESIGN_TYPES`); la API y la base siguen aceptando los catorce.
+     - **Comprobado:** tipos, lint, 351 pruebas, build, la prueba de títulos con la
+       sesión guardada (22 pasan; las 2 saltadas son de móvil en proyectos de
+       ordenador) y en pantalla en ordenador e iPhone, sin escrituras: sin franja,
+       campana y foto en la barra (desplegada y plegada), el menú corto, los cuatro
+       tipos, y el alta de un jugador que pregunta con algo escrito y no sin él.
+       **Sin comprobar:** arrastrar de verdad la hoja en un iPhone (se probó con
+       Esc, que pasa por el mismo cierre).
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
      - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
@@ -2218,7 +2245,9 @@ El orden, tal como quedó:
      - P2.3: el aviso de instalar va a Ajustes y sale una sola vez en Inicio. Hecho el
        2026-12-04.
      - P2.4: el «+» solo donde se crea, con el cambio de la barra suave.
-     - P2.5: sí a quitar la franja del ordenador, pero quiere verlo antes.
+     - P2.5: sí a quitar la franja del ordenador. Vista la maqueta (2026-12-04), es la
+       referencia: sin franja, campana y foto en la barra lateral; se pasa a la app
+       así y se itera con un par de ajustes que Mario dirá.
      - P2.7: cerrar sesión sigue preguntando.
      - P2.9: las barras de abajo y lateral esperan a Mochi 0.5.0.
      - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio. Hecho el
@@ -2246,12 +2275,16 @@ El orden, tal como quedó:
        bueno», las iniciales de los avatares y las cifras de Inicio y del buscador
        del campograma.
      - P1.4: una sola pantalla para el diseñador (lo urgente, su semana con ◀ ▶ y
-       lo devuelto con cambios); Mario quiere verla antes de cerrarla.
+       lo devuelto con cambios). Vista la maqueta (2026-12-04): le gusta lo sencillo,
+       pero se perdió el detalle que ayuda a priorizar. Versión 2 en preparación:
+       una línea con tres cifras tocables (pendientes de la semana, vencen en 48 h,
+       devueltos) y «Próximos vencimientos» de hoy y mañana.
      - P1.9: se quedan los tipos que se han usado. En la base, a 2026-12-04, son
        cuatro: Matchday (1.739), MD conjuntos (17, desde agosto), Cumpleaños (11,
        desde octubre) y Presentación para captación (el primero, creado el
-       2026-12-03). Los otros diez no se han usado nunca. Falta su «sí» a esa lista.
-       (El 2026-12-03 se le dijo que eran tres: el cuarto apareció después.)
+       2026-12-03). Los otros diez no se han usado nunca. Cerrada el 2026-12-04: se
+       quedan esos cuatro. (El 2026-12-03 se le dijo que eran tres: el cuarto
+       apareció después.) Pendiente de hacer.
      - P3.4: en Miembros, las invitaciones pendientes con «Anular». La base ya lo
        permite (política `invitations_delete_inviters`); solo falta la pantalla.
        Una invitación no guarda a quién va, así que la lista enseña rol, quién la
@@ -2288,18 +2321,27 @@ El orden, tal como quedó:
        cambió ningún rol ni se borró nadie.
      - P1.2, la estructura: un solo «Subir» con la casilla «Necesita revisión»
        (marcada de serie; desmarcada, entregado y a Drive). Drive arranca con la
-       cuenta de Google de Mario. Mario quiere ver el componente en maqueta.
+       cuenta de Google de Mario. Vista la maqueta del componente, cerrada así.
      - P4.6: al dar de alta o editar un jugador, tocar fuera no cierra y Esc
-       pregunta si hay algo escrito. El cierre en el móvil espera a la P4.1.
+       pregunta si hay algo escrito. En el móvil, arrastrar la hoja hacia abajo con
+       algo escrito también pregunta.
+     - P4.1: la ficha del jugador, en el ordenador como panel lateral con el campo
+       a la vista; en el móvil, hoja desde abajo (el panel a toda altura dejaba una
+       franja vacía a la izquierda que no le gusta).
+     - P2.6: va con la P2.5 y se itera con ella.
 
      En conversación (2026-12-04): P3.10 (Mario propone borrar la cuenta de prueba
      de Director; antes puede servir para probar el cambio de contraseña, P3.5, y
-     borrarla pide su «sí» en el chat), P4.7 (enlace propio por jugador, quiere
-     maqueta) y P4.8 (entrenadores con ficha propia: es un cambio en la base y
-     quiere ver maqueta y datos). La P2.6 se junta con la P2.5: en el ordenador, sin
-     franja de arriba, y todo en la barra lateral (secciones, Ajustes, Miembros,
-     Ayuda, campana y foto con «Cerrar sesión»); se ve en su maqueta. P4.1 espera
-     una maqueta, como la P1.4 y la P2.5. Las demás esperan su respuesta.
+     borrarla pide su «sí» en el chat) y P4.8 (entrenadores con ficha propia: es un
+     cambio en la base; vista la maqueta, quiere un solo campo que los englobe a
+     todos en vez de píldoras, y se dibuja la versión 2). P4.7, cerrada el
+     2026-12-04: enlace propio por jugador con código interno, «Copiar enlace» en la
+     ficha, y quien no es de Agentes ve «No tienes acceso» (la RLS de
+     `portfolio_players` solo deja leer a Agentes). Frente nuevo abierto por Mario en la P1.9:
+     rediseñar el panel de crear diseños para simplificarle el trabajo a Jota, que
+     sube el 99 % de los diseños; la propuesta es mirar antes en la base cómo
+     trabaja (cuántos sube de una vez, qué campos cambia) y preguntarle qué le
+     cuesta. Las demás esperan su respuesta.
 
      Las maquetas de P1.2, P1.4, P2.5 con P2.6, P4.1, P4.7 y P4.8 están en un lienzo
      de diseño publicado aparte (2026-12-04), dibujadas a mano con los valores de

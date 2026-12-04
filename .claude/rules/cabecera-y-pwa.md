@@ -10,6 +10,11 @@ paths:
 
 # Cabecera, tab bar y la app instalada en iOS
 
+**La cabecera solo existe en el móvil** desde el 2026-12-04 (P2.5 de la auditoría
+de cierre): en el ordenador (`md:hidden`) la campana y la foto viven en la barra
+lateral, y el aviso de «ver como» flota arriba a la derecha, fuera de `MainArea`.
+Todo lo de abajo sobre la cabecera habla, por tanto, del móvil.
+
 Nada de esto se reproduce con el WebKit de escritorio de Playwright: solo en un
 iPhone con iOS 26. Ante un fallo visual, mira la pantalla antes de teorizar.
 

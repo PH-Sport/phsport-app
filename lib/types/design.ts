@@ -33,6 +33,20 @@ export const DESIGN_TYPES = [
 export type DesignType = (typeof DESIGN_TYPES)[number];
 export const DEFAULT_DESIGN_TYPE: DesignType = 'matchday';
 
+/**
+ * Los que se ofrecen al crear un diseño (Mario, P1.9 de la auditoría de cierre,
+ * 2026-12-04): los cuatro que el equipo usa de verdad, por orden de uso. En la base,
+ * a esa fecha: Matchday 1.739, MD conjuntos 17, Cumpleaños 11 y Presentación para
+ * captación 1; los otros diez, ninguno. Siguen en `DESIGN_TYPES` porque la API y la
+ * base los aceptan: si uno vuelve a hacer falta, basta con añadirlo aquí.
+ */
+export const CREATABLE_DESIGN_TYPES = [
+  'matchday',
+  'md_conjunto',
+  'cumpleanos',
+  'presentacion_captacion',
+] as const satisfies readonly DesignType[];
+
 export const DESIGN_TYPE_LABELS: Record<DesignType, string> = {
   matchday: 'Matchday',
   cumpleanos: 'Cumpleaños',

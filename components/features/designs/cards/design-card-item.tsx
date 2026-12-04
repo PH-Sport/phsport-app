@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import {
-  DESIGN_TYPES,
+  CREATABLE_DESIGN_TYPES,
   DESIGN_TYPE_LABELS,
   DESIGN_TYPE_WEIGHT,
   getDesignWeightValue,
@@ -123,7 +123,12 @@ export function DesignCardItem({
                   <SelectValue placeholder="Elegir tipo" />
                 </SelectTrigger>
                 <SelectContent>
-                  {DESIGN_TYPES.map((t) => (
+                  {/* Solo los tipos que se usan (P1.9). Si la tarjeta trae otro (editar
+                      uno antiguo), se añade para que no se quede el campo en blanco. */}
+                  {(card.type && !(CREATABLE_DESIGN_TYPES as readonly DesignType[]).includes(card.type)
+                    ? [...CREATABLE_DESIGN_TYPES, card.type]
+                    : CREATABLE_DESIGN_TYPES
+                  ).map((t) => (
                     <SelectItem key={t} value={t}>
                       <span className="inline-flex items-center gap-2">
                         <span

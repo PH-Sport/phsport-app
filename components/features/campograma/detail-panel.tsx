@@ -8,6 +8,7 @@ import { useSWRConfig } from 'swr';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { deactivatePlayer, PortfolioWriteError, reactivatePlayer } from '@/lib/services/portfolio';
@@ -511,6 +512,25 @@ export function DetailPanel({
     onChange(null);
   }
 
+  // Dar de alta o editar no se pierde sin querer (Mario, P4.6 de la auditoría de
+  // cierre, 2026-12-04): tocar fuera no cierra el formulario, y cerrarlo con Esc, la X
+  // o arrastrando la hoja pregunta antes si hay algo escrito. «Cancelar» y «Volver
+  // sin guardar» no preguntan: ya dicen lo que hacen.
+  const inForm = shown?.kind === 'form';
+  const [formDirty, setFormDirty] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  function requestClose(open: boolean) {
+    if (open) return;
+    if (inForm && formDirty) {
+      setConfirmDiscard(true);
+      return;
+    }
+    close(false);
+  }
+  const keepOpenOnOutside = (e: Event) => {
+    if (inForm) e.preventDefault();
+  };
+
   let body: React.ReactNode = null;
   if (shown?.kind === 'position') {
     const all = inCategory.filter((p) => p.position === shown.position);
@@ -621,6 +641,7 @@ export function DetailPanel({
           categories={categories}
           defaultCategoryId={category?.id}
           onCancel={() => (back ? goBack(back) : close(false))}
+          onDirtyChange={setFormDirty}
           onSaved={async (id) => {
             await refreshAfterWrite(id);
             direction.current = 0;
@@ -643,37 +664,63 @@ export function DetailPanel({
     </motion.div>
   );
 
+  const discard = (
+    <ConfirmDialog
+      open={confirmDiscard}
+      onOpenChange={setConfirmDiscard}
+      onConfirm={() => {
+        setConfirmDiscard(false);
+        close(false);
+      }}
+      title="¿Descartar lo escrito?"
+      description="Lo que has escrito en este jugador no se ha guardado."
+      confirmLabel="Descartar"
+      cancelLabel="Seguir editando"
+      variant="warning"
+    />
+  );
+
   if (isMobile) {
     return (
-      <Dialog open={view !== null} onOpenChange={close}>
-        {/* Siempre mide lo mismo: así volver cae siempre en el mismo sitio y el dedo
-            lo encuentra sin mirar. */}
-        <DialogContent
-          mobileSheet
-          focusPanelOnOpen
-          // El formulario, más alto: con el teclado fuera, a la consulta le sobra y a él no.
-          className={cn('p-0', shown?.kind === 'form' ? 'h-[85dvh]' : 'h-[60dvh]')}
-        >
-          {content}
-        </DialogContent>
-      </Dialog>
+      <>
+        <Dialog open={view !== null} onOpenChange={requestClose}>
+          {/* Siempre mide lo mismo: así volver cae siempre en el mismo sitio y el dedo
+              lo encuentra sin mirar. */}
+          <DialogContent
+            mobileSheet
+            focusPanelOnOpen
+            // Sin `onInteractOutside`: esta hoja ya no se cierra al tocar fuera
+            // (pendiente 15) y la prop caería en un div, no en el diálogo. Arrastrarla
+            // pulsa su X, que pasa por `requestClose` y pregunta.
+            // El formulario, más alto: con el teclado fuera, a la consulta le sobra y a él no.
+            className={cn('p-0', shown?.kind === 'form' ? 'h-[85dvh]' : 'h-[60dvh]')}
+          >
+            {content}
+          </DialogContent>
+        </Dialog>
+        {discard}
+      </>
     );
   }
 
   return (
-    <Sheet open={view !== null} onOpenChange={close}>
-      <SheetContent
-        side="right"
-        className="w-[min(370px,92vw)] p-0 outline-none"
-        // El foco entra en el panel y no en la X, que estrenaría su anillo sin que
-        // nadie haya tocado el teclado.
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-          (e.currentTarget as HTMLElement | null)?.focus();
-        }}
-      >
-        {content}
-      </SheetContent>
-    </Sheet>
+    <>
+      <Sheet open={view !== null} onOpenChange={requestClose}>
+        <SheetContent
+          side="right"
+          className="w-[min(370px,92vw)] p-0 outline-none"
+          onInteractOutside={keepOpenOnOutside}
+          // El foco entra en el panel y no en la X, que estrenaría su anillo sin que
+          // nadie haya tocado el teclado.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement | null)?.focus();
+          }}
+        >
+          {content}
+        </SheetContent>
+      </Sheet>
+      {discard}
+    </>
   );
 }

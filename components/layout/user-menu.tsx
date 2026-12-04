@@ -24,7 +24,21 @@ import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/acc
 import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { cn } from '@/lib/utils';
 
-export function UserMenu() {
+/**
+ * `variant="sidebar"`: la foto al pie de la barra lateral del ordenador, en una fila
+ * con el nombre (P2.5 y P2.6 de la auditoría de cierre, 2026-12-04). En el ordenador
+ * el menú se queda con quién eres y «Cerrar sesión»: Ajustes y Ayuda ya están en la
+ * barra, y Miembros dentro de Ajustes. En el móvil, sin barra lateral, la hoja sigue
+ * siendo la puerta a todo.
+ */
+export function UserMenu({
+  variant = 'header',
+  expanded = true,
+}: {
+  variant?: 'header' | 'sidebar';
+  expanded?: boolean;
+}) {
+  const inSidebar = variant === 'sidebar';
   const router = useRouter();
   // status/logout/access (efectivo) de useAuth; identidad REAL de useViewAs.
   const { status, logout, access } = useAuth();
@@ -93,7 +107,29 @@ export function UserMenu() {
 
   // Táctil: el botón mide 44px aunque el avatar siga viéndose de 32px;
   // en escritorio vuelve a ceñirse al avatar. El ring abraza al avatar.
-  const trigger = (
+  const trigger = inSidebar ? (
+    // En la barra, una fila como las de navegación: la foto y, desplegada, el nombre.
+    <button
+      type="button"
+      aria-label={`Menú de usuario — ${label}`}
+      className="flex h-11 w-full items-center overflow-hidden rounded-full px-[6px] text-left outline-none transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=open]:bg-sidebar-hover"
+    >
+      <UserAvatar
+        name={avatarName}
+        src={realAvatarUrl}
+        className="h-8 w-8 shrink-0"
+        fallbackClassName="bg-primary/15 text-xs font-semibold text-primary-text"
+      />
+      <motion.span
+        initial={false}
+        animate={{ opacity: expanded ? 1 : 0 }}
+        transition={SPRINGS.smooth}
+        className="ml-2.5 truncate whitespace-nowrap text-sm font-medium text-foreground"
+      >
+        {label}
+      </motion.span>
+    </button>
+  ) : (
     <button
       type="button"
       aria-label={`Menú de usuario — ${label}`}
@@ -202,7 +238,13 @@ export function UserMenu() {
       <AnimatePresence>
         {menuOpen && (
           <DropdownMenuPrimitive.Portal forceMount>
-            <DropdownMenuPrimitive.Content asChild align="end" sideOffset={8} forceMount>
+            <DropdownMenuPrimitive.Content
+              asChild
+              side={inSidebar ? 'right' : 'bottom'}
+              align="end"
+              sideOffset={inSidebar ? 16 : 8}
+              forceMount
+            >
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: menuHeight }}
@@ -232,34 +274,6 @@ export function UserMenu() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-border" />
 
-                  <DropdownMenuItem
-                    onClick={() => router.push('/ajustes')}
-                    className="text-foreground hover:bg-accent cursor-pointer"
-                  >
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Ajustes</span>
-                  </DropdownMenuItem>
-                  {canMembers && (
-                    <DropdownMenuItem
-                      onClick={() => router.push('/ajustes?tab=miembros')}
-                      className="text-foreground hover:bg-accent cursor-pointer"
-                    >
-                      <Users className="mr-2 h-4 w-4" />
-                      <span>Miembros</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  {/* En móvil no hay barra lateral, así que esta es la única
-                    puerta a la ayuda: por eso está aquí y no solo allí. */}
-                  <DropdownMenuItem
-                    onClick={() => router.push('/ayuda')}
-                    className="text-foreground hover:bg-accent cursor-pointer"
-                  >
-                    <HelpCircle className="mr-2 h-4 w-4" />
-                    <span>Ayuda</span>
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator className="bg-border" />
                   <DropdownMenuItem
                     onClick={() => setLogoutDialogOpen(true)}
                     className="text-destructive hover:bg-destructive/10 focus:bg-destructive/10 cursor-pointer"

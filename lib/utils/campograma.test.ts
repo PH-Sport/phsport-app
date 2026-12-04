@@ -7,6 +7,7 @@ import {
   findDuplicates,
   formFromPlayer,
   hasPlayerChanges,
+  isPlayerFormDirty,
   isActiveRow,
   matchesSearch,
   portfolioErrorMessage,
@@ -401,5 +402,22 @@ describe('hasPlayerChanges', () => {
   });
   it('un dato distinto, sí', () => {
     expect(hasPlayerChanges(p, { ...formFromPlayer(p), ownerClub: 'Club Beta' })).toBe(true);
+  });
+});
+
+describe('isPlayerFormDirty', () => {
+  const initial = { ...EMPTY_PLAYER_FORM, categoryId: 'cat-1' };
+  it('un alta sin tocar, o con solo espacios, no tiene nada que perder', () => {
+    expect(isPlayerFormDirty(null, initial, initial)).toBe(false);
+    expect(isPlayerFormDirty(null, initial, { ...initial, name: '   ' })).toBe(false);
+  });
+  it('un alta con algo escrito, o con otra categoría, sí', () => {
+    expect(isPlayerFormDirty(null, initial, { ...initial, name: 'Prueba' })).toBe(true);
+    expect(isPlayerFormDirty(null, initial, { ...initial, categoryId: 'cat-2' })).toBe(true);
+  });
+  it('una edición, solo si cambiaría lo guardado', () => {
+    const p = player({ name: 'Prueba Uno', ownerClub: 'Club Alfa' });
+    expect(isPlayerFormDirty(p, formFromPlayer(p), formFromPlayer(p))).toBe(false);
+    expect(isPlayerFormDirty(p, formFromPlayer(p), { ...formFromPlayer(p), ownerClub: 'Club Beta' })).toBe(true);
   });
 });

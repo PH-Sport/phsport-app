@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import {
   findDuplicates,
   formFromPlayer,
   hasPlayerChanges,
+  isPlayerFormDirty,
   POSITION_LABEL,
   POSITIONS,
   toPlayerWrite,
@@ -58,16 +59,33 @@ interface PlayerFormProps {
   /** Lo que haya que hacer tras guardar (recargar y abrir la ficha). Se espera entero. */
   onSaved: (id: string) => Promise<void> | void;
   onCancel: () => void;
+  /** Avisa de si hay algo escrito sin guardar, para preguntar antes de cerrar (P4.6). */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /**
  * Alta y edición de un jugador (spec §5). Lo obligatorio es nombre, demarcación y
  * categoría; lo demás, vacío, se guarda como hueco y se enseña «sin confirmar».
  */
-export function PlayerFormView({ player, categories, defaultCategoryId, onSaved, onCancel }: PlayerFormProps) {
-  const [form, setForm] = useState<PlayerForm>(() =>
+export function PlayerFormView({
+  player,
+  categories,
+  defaultCategoryId,
+  onSaved,
+  onCancel,
+  onDirtyChange,
+}: PlayerFormProps) {
+  // Cómo se abrió: contra eso se mide si hay algo escrito que se perdería.
+  const [initialForm] = useState<PlayerForm>(() =>
     player ? formFromPlayer(player) : { ...EMPTY_PLAYER_FORM, categoryId: defaultCategoryId ?? '' }
   );
+  const [form, setForm] = useState<PlayerForm>(initialForm);
+  const dirty = isPlayerFormDirty(player, initialForm, form);
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+  // Al irse el formulario (guardado, cancelado o cerrado) ya no hay nada pendiente.
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
   const [errors, setErrors] = useState<PlayerFormErrors>({});
   const [saving, setSaving] = useState(false);
   /** Posibles duplicados encontrados al guardar; con ellos a la vista, se pregunta. */

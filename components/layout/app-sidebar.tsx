@@ -55,6 +55,8 @@ import { useViewAs } from '@/lib/auth/view-as-context';
 import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { activeNavHref, navKeysFor, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
+import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
+import { UserMenu } from '@/components/layout/user-menu';
 import { cn } from '@/lib/utils';
 
 // ─── Constantes (px, como el concepto D) ─────────────────────
@@ -232,7 +234,12 @@ function SidebarBody({
   );
   return (
     <div className="flex h-full flex-col p-3">
-      <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
+      {/* En el ordenador ya no hay franja arriba (P2.5, 2026-12-04): la campana vive
+          aquí, junto al logo; plegada la barra, debajo de él. */}
+      <div className={cn('flex', expanded ? 'items-center justify-between' : 'flex-col items-start gap-1.5')}>
+        <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
+        {showToggle && <NotificationsDropdown side="right" />}
+      </div>
 
       {/* La vista de la cuenta de desarrollador; plegada no cabe: se despliega para cambiar. */}
       {expanded && <DevViewSwitch className="mt-4" />}
@@ -265,6 +272,8 @@ function SidebarBody({
           onClick={onItemClick}
         />
         {showToggle && <ToggleRow expanded={expanded} />}
+        {/* Tu foto y tu nombre, al pie: su menú lleva quién eres y «Cerrar sesión». */}
+        {showToggle && <UserMenu variant="sidebar" expanded={expanded} />}
       </div>
     </div>
   );

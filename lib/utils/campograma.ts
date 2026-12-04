@@ -338,6 +338,17 @@ export function hasPlayerChanges(player: PortfolioPlayer, form: PlayerForm): boo
   return JSON.stringify(toPlayerWrite(formFromPlayer(player))) !== JSON.stringify(toPlayerWrite(form));
 }
 
+/**
+ * ¿Se perdería algo escrito al cerrar el alta o la edición? (Mario, P4.6 de la
+ * auditoría de cierre, 2026-12-04: tocar fuera no cierra, y Esc o arrastrar la hoja
+ * preguntan si lo hay). En la edición, lo que se guardaría distinto; en el alta,
+ * cualquier campo distinto de como se abrió, sin contar espacios.
+ */
+export function isPlayerFormDirty(player: PortfolioPlayer | null, initial: PlayerForm, form: PlayerForm): boolean {
+  if (player) return hasPlayerChanges(player, form);
+  return (Object.keys(initial) as (keyof PlayerForm)[]).some((k) => form[k].trim() !== initial[k].trim());
+}
+
 const sameName = (s: string) => normalizeName(s.trim().replace(/\s+/g, ' '));
 
 /**

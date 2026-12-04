@@ -35,7 +35,12 @@ export function Header() {
         // El -mb-14 se come los 56px de la fila de controles pero NO la
         // safe-area, que el propio header sigue reservando: así el contenido
         // sube hasta el borde de la barra sin meterse bajo el notch.
-        'sticky top-0 -mb-14 md:mb-0',
+        'sticky top-0 -mb-14',
+        // En el ordenador no hay franja (Mario, P2.5 de la auditoría de cierre,
+        // 2026-12-04): solo repetía el nombre de la sección. La campana y la foto
+        // viven en la barra lateral, y el aviso de «ver como» flota arriba a la
+        // derecha (`MainArea`, en app-layout.tsx).
+        'md:hidden',
         // Scroll edge effect: arriba del todo va desnuda del todo — sin fondo ni
         // línea — y al desplazar recoge ambos, que es lo que mantiene legible el
         // contenido cuando le pasa por debajo.

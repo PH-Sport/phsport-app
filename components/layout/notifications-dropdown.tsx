@@ -22,7 +22,11 @@ import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { Loader } from '@/components/ui/loader';
 
-export function NotificationsDropdown() {
+/**
+ * `side="right"`: abierta desde la barra lateral del ordenador (P2.5, 2026-12-04),
+ * hacia la derecha y no hacia abajo, que es como se abría desde la franja de arriba.
+ */
+export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | 'right' }) {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, deleteAllNotifications } = useNotifications();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
@@ -248,7 +252,9 @@ export function NotificationsDropdown() {
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
 
         <DropdownMenuContent
-          align="end"
+          side={side}
+          align={side === 'right' ? 'start' : 'end'}
+          sideOffset={side === 'right' ? 16 : 4}
           className="w-[min(20rem,calc(100vw-1.5rem))] sm:w-96 p-0 z-50"
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">

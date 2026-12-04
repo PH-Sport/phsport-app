@@ -9,7 +9,7 @@ instalable (PWA), en castellano.
 
 ## Qué hace
 
-**Diseños.** Lista con filtros y vista de calendario. Estado binario: pendiente →
+**Diseños.** Lista con filtros, semana a semana o buscando en todas las fechas. Estado binario: pendiente →
 entregado. Alta en lote desde un taller de tarjetas, con un agente conversacional
 que interpreta el encargo en lenguaje natural y lo convierte en tarjetas.
 
@@ -86,7 +86,7 @@ Medir rendimiento o pintado **siempre** sobre `build` + `start`, nunca sobre
 ```
 app/
   (auth)/           login, invitación, restablecer contraseña
-  (dashboard)/      inicio · mi-semana · disenos · revision · equipo · ajustes · ayuda
+  (dashboard)/      inicio · mi-semana · disenos · revision · semana · ajustes · ayuda
   api/designs/      rutas de servidor (validación zod en lib/api/schemas.ts)
 components/
   ui/               sistema de diseño propio (Surface, Row, PulseDot…) + shadcn

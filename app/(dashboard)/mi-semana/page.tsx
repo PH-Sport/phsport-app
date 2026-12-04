@@ -54,10 +54,10 @@ export default function MyWeekPage() {
     }
   }, [deliveredGroups]);
 
-  // Redireccionar admins a /equipo
+  // Redireccionar admins a /semana
   useEffect(() => {
     if (status === 'AUTHENTICATED' && profile && viewModeFor(profile) === 'manager') {
-      router.replace('/equipo');
+      router.replace('/semana');
     }
   }, [status, profile, router]);
 

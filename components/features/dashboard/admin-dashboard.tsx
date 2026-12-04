@@ -176,7 +176,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
               {overloadedDesigners.length > 0 && (
                 <li>
                   <Link
-                    href="/equipo"
+                    href="/semana"
                     className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="font-medium text-foreground">

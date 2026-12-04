@@ -6,8 +6,8 @@ import { parseDismissedIds, serializeDismissedIds } from './select';
 /**
  * Consejos que el usuario ya ha descartado, recordados EN ESTE DISPOSITIVO.
  *
- * localStorage y no la base de datos, a propósito: el precedente de la casa es
- * `defaultView`, no hay entorno de pruebas separado —la base de desarrollo es
+ * localStorage y no la base de datos, a propósito: el precedente de la casa era
+ * `defaultView` (la vista de Diseños, hasta que se quitó el calendario), no hay entorno de pruebas separado —la base de desarrollo es
  * la de producción— y lo peor que pasa por no viajar con la cuenta es que un
  * aviso ya visto vuelva a salir una vez al entrar desde otro aparato. Guardar
  * esto no valía una migración sobre la base real.

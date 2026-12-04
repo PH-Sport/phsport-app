@@ -24,8 +24,12 @@ const nextConfig = {
       { source: '/designs/:path*', destination: '/disenos/:path*', permanent: true },
       { source: '/my-week', destination: '/mi-semana', permanent: true },
       { source: '/my-week/:path*', destination: '/mi-semana/:path*', permanent: true },
-      { source: '/team', destination: '/equipo', permanent: true },
-      { source: '/team/:path*', destination: '/equipo/:path*', permanent: true },
+      // «Equipo» pasó a llamarse «Semana» también en la dirección (Mario, P2.11 de la
+      // auditoría de cierre, 2026-12-04). Los enlaces viejos siguen sirviendo.
+      { source: '/team', destination: '/semana', permanent: true },
+      { source: '/team/:path*', destination: '/semana/:path*', permanent: true },
+      { source: '/equipo', destination: '/semana', permanent: true },
+      { source: '/equipo/:path*', destination: '/semana/:path*', permanent: true },
       { source: '/settings', destination: '/ajustes', permanent: true },
       { source: '/settings/:path*', destination: '/ajustes/:path*', permanent: true },
       { source: '/communications', destination: '/inicio', permanent: true },

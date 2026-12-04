@@ -47,8 +47,6 @@ function SettingsContent() {
     setFamilyName,
     alias,
     setAlias,
-    defaultView,
-    setDefaultView,
     preferences,
     togglePreference,
     uploading,
@@ -125,11 +123,7 @@ function SettingsContent() {
                 </Section>
 
                 <Section label="Apariencia" hint="Cómo se ve la app en este dispositivo">
-                  <AppearanceTab
-                    defaultView={defaultView}
-                    onDefaultViewChange={setDefaultView}
-                    showDesignPreferences={showsDesign}
-                  />
+                  <AppearanceTab />
                 </Section>
 
                 {/* Los tres avisos son de diseños y un agente hoy no recibe ninguno: si un día

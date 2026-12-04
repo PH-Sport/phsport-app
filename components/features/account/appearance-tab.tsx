@@ -9,19 +9,12 @@ import { THEME_MODES } from '@/lib/theme/theme-modes';
 import { useAccentColor } from '@/lib/theme/use-accent-color';
 import { accentSwatch, accentSwatchForeground } from '@/lib/theme/accent-colors';
 import { SegmentedControl } from 'mochi-ui';
-import type { DefaultView } from '@/lib/hooks/use-user-preferences';
-
-interface AppearanceTabProps {
-  defaultView: DefaultView;
-  /** A quien solo es de Agentes no le dice nada cómo se abre Diseños: no lo ve. */
-  showDesignPreferences: boolean;
-  onDefaultViewChange: (v: DefaultView) => void;
-}
 
 // Los tres modos viven en lib/theme/theme-modes.ts: aquí y en el menú de
 // perfil se pintan los mismos, sin duplicar la lista.
+// La «Vista predeterminada de Diseños» se fue con el calendario (2026-12-04).
 
-export function AppearanceTab({ defaultView, onDefaultViewChange, showDesignPreferences }: AppearanceTabProps) {
+export function AppearanceTab() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const { accent, setAccent, options: accentOptions } = useAccentColor();
   // Evita mismatch de hidratación: ni el tema ni el acento se conocen en SSR
@@ -87,25 +80,6 @@ export function AppearanceTab({ defaultView, onDefaultViewChange, showDesignPref
           Tiñe botones, enlaces y elementos activos. Te sigue en todos tus dispositivos.
         </p>
       </div>
-
-      {showDesignPreferences && (
-        <div className="space-y-3">
-          <Label>Vista predeterminada de Diseños</Label>
-          <SegmentedControl
-            aria-label="Vista predeterminada de Diseños"
-            className="w-full md:w-auto"
-            options={[
-              { value: 'list', label: 'Lista' },
-              { value: 'calendar', label: 'Calendario' },
-            ]}
-            value={defaultView}
-            onValueChange={(value) => onDefaultViewChange(value as DefaultView)}
-          />
-          <p className="text-sm text-muted-foreground">
-            Cómo se abre la página de Diseños por defecto.
-          </p>
-        </div>
-      )}
     </div>
   );
 }

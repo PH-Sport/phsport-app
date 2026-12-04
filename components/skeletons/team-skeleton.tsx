@@ -6,7 +6,7 @@ import { Surface } from '@/components/ui/surface';
 const ROW_WIDTHS = ['w-40', 'w-28', 'w-44'];
 
 /**
- * Skeleton de /equipo — espeja el grid de placas de diseñador (2 columnas):
+ * Skeleton de /semana — espeja el grid de placas de diseñador (2 columnas):
  * cabecera con avatar + nombre + carga, y una lista de diseños debajo.
  * No es un grid de 4 columnas con stats; eso era de una versión anterior.
  */

@@ -203,14 +203,6 @@ export const HELP_TIPS: readonly HelpTip[] = [
     keywords: ['push', 'notificaciones', 'avisos', 'permiso', 'móvil'],
   },
   {
-    id: 'vista-por-defecto-local',
-    title: 'La vista por defecto se guarda aquí, no en tu cuenta',
-    body: 'Lista o calendario se guarda en este aparato, no en tu cuenta.',
-    section: 'cuenta',
-    audience: 'todos',
-    keywords: ['lista', 'calendario', 'preferencia', 'ajustes'],
-  },
-  {
     id: 'instalar-app',
     title: 'Se puede instalar como aplicación',
     body: '«Añadir a pantalla de inicio» en móvil, o el icono de instalar del navegador en escritorio.',

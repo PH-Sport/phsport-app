@@ -1,11 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import dynamic from 'next/dynamic';
-import { List, CalendarDays } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useEffect, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -24,13 +20,9 @@ import { DesignsList } from '@/components/features/designs/designs-list';
 import { designSearchTerm, getDesignName } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 
-// FullCalendar es pesado: solo se carga cuando se usa la vista calendario
-const DesignCalendar = dynamic(
-  () => import('@/components/features/designs/calendar/design-calendar'),
-  { ssr: false, loading: () => <Skeleton className="h-[560px] w-full rounded-lg" /> }
-);
-
-type DesignsView = 'list' | 'calendar';
+// Sin calendario desde el 2026-12-04 (Mario, P1.1 de la auditoría de cierre): estaba
+// mal resuelto y casi no aportaba. Si el equipo lo echa de menos, vuelve bien hecho.
+// Un enlace viejo con `?view=calendar` abre la lista sin más.
 
 // Wrapper component para Suspense boundary requerido por useSearchParams
 export default function DesignsPage() {
@@ -57,7 +49,6 @@ function DesignsPageContent() {
   const { designers } = useDesigners();
   const { formerDesigners } = useFormerDesigners();
   const filters = useDesignsFilters();
-  const router = useRouter();
 
   // Leer query param ?open para abrir diseño automáticamente
   const searchParams = useSearchParams();
@@ -68,34 +59,6 @@ function DesignsPageContent() {
       setDetailSheetOpen(true);
     }
   }, [searchParams]);
-
-  // Vista Lista/Calendario — ?view= manda; si no, la preferencia de Ajustes
-  const [view, setView] = useState<DesignsView>('list');
-  const viewInitialized = useRef(false);
-  useEffect(() => {
-    if (viewInitialized.current) return;
-    viewInitialized.current = true;
-    const param = searchParams.get('view');
-    if (param === 'calendar' || param === 'list') {
-      setView(param);
-      return;
-    }
-    if (localStorage.getItem('defaultView') === 'calendar') {
-      setView('calendar');
-    }
-  }, [searchParams]);
-
-  const setViewAndUrl = (next: DesignsView) => {
-    setView(next);
-    const params = new URLSearchParams(searchParams.toString());
-    if (next === 'list') {
-      params.delete('view');
-    } else {
-      params.set('view', 'calendar');
-    }
-    const qs = params.toString();
-    router.replace(`/disenos${qs ? `?${qs}` : ''}`, { scroll: false });
-  };
 
   // La semana elegida o, si hay texto bastante en el buscador, todas las fechas.
   const searching = designSearchTerm(filters.debouncedSearchQuery) !== null;
@@ -176,27 +139,13 @@ function DesignsPageContent() {
       loading={showSkeleton}
       skeleton={<DesignsSkeleton />}
       actions={
-        <>
-          <Tabs value={view} onValueChange={(v) => setViewAndUrl(v as DesignsView)}>
-            <TabsList>
-              <TabsTrigger value="list">
-                <List className="mr-1.5 h-4 w-4" />
-                Lista
-              </TabsTrigger>
-              <TabsTrigger value="calendar">
-                <CalendarDays className="mr-1.5 h-4 w-4" />
-                Calendario
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {/* En móvil crear vive en el «+» de la tab bar inferior. */}
-          <CreateDesignButton
-            onDesignCreated={() => mutate()}
-            activeWeekStart={filters.weekStartFilter}
-            activeWeekEnd={filters.weekEndFilter}
-            className="hidden md:inline-flex"
-          />
-        </>
+        // En móvil crear vive en el «+» de la tab bar inferior.
+        <CreateDesignButton
+          onDesignCreated={() => mutate()}
+          activeWeekStart={filters.weekStartFilter}
+          activeWeekEnd={filters.weekEndFilter}
+          className="hidden md:inline-flex"
+        />
       }
     >
       <DesignsFilters
@@ -218,9 +167,7 @@ function DesignsPageContent() {
         onReset={filters.resetFilters}
       />
 
-      {view === 'calendar' ? (
-        <DesignCalendar items={items} onEventClick={(item) => handleOpenDetail(item.id)} />
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <div className="flex flex-col gap-4">
           {/* Sin buscar, una lista vacía casi nunca significa que no exista: cae en
               otra semana. El consejo se pinta justo aquí y no en un manual. */}

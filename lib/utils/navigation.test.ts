@@ -20,7 +20,7 @@ const accessWith = (...roles: ProfileRole[]) => deriveAccess({ kind: 'AGENCIA', 
 
 describe('routeDepartment', () => {
   it('las pantallas de diseños son de creativo', () => {
-    for (const p of ['/inicio', '/mi-semana', '/equipo', '/equipo/abc', '/disenos']) {
+    for (const p of ['/inicio', '/mi-semana', '/semana', '/semana/abc', '/disenos']) {
       expect(routeDepartment(p)).toBe('creativo');
     }
   });
@@ -114,7 +114,7 @@ describe('activeNavHref', () => {
     expect(activeNavHref(hrefs, '/campograma')).toBe('/campograma');
   });
   it('una ruta de dentro enciende su sección', () => {
-    expect(activeNavHref(['/equipo'], '/equipo/abc')).toBe('/equipo');
+    expect(activeNavHref(['/semana'], '/semana/abc')).toBe('/semana');
   });
   it('sin coincidencia, nada', () => {
     expect(activeNavHref(hrefs, '/ajustes')).toBeUndefined();

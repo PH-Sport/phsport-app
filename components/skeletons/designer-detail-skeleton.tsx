@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** Tarjeta de diseño compacta (espeja renderDesignItem de /equipo/[id]). */
+/** Tarjeta de diseño compacta (espeja renderDesignItem de /semana/[id]). */
 function DesignCardSkeleton() {
   return (
     <Card
@@ -28,7 +28,7 @@ function DesignCardSkeleton() {
 }
 
 /**
- * Skeleton de /equipo/[id] — detalle de UN diseñador (maxWidth 4xl):
+ * Skeleton de /semana/[id] — detalle de UN diseñador (maxWidth 4xl):
  * cabecera con avatar + nombre + WeekNav, resumen de 3 cifras y secciones
  * de tarjetas compactas. Antes reutilizaba TeamSkeleton, que no encajaba.
  */

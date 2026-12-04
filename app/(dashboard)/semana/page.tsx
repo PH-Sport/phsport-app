@@ -23,6 +23,7 @@ import { splitByDelivery } from '@/lib/utils/design-list';
 import { HelpHint } from '@/components/ui/help-hint';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded } from '@/lib/utils/workload';
+import type { Design } from '@/lib/types/design';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -115,6 +116,49 @@ function DesignerPlate({
   );
 }
 
+/**
+ * Lo que queda por repartir esa semana, delante de las placas (Mario, P2.10 de la
+ * auditoría de cierre, 2026-12-04). Solo lo pendiente: un diseño ya entregado sin
+ * diseñador no pide nada a quien reparte. Sin pendientes, la tarjeta no sale.
+ * Se asigna desde la ficha, como en el resto de la app.
+ */
+function UnassignedPlate({
+  designs,
+  onDesignClick,
+}: {
+  designs: Design[];
+  onDesignClick: (id: string) => void;
+}) {
+  const { pending } = splitByDelivery(designs);
+  if (pending.length === 0) return null;
+
+  return (
+    <motion.section
+      variants={rise}
+      className="rounded-surface bg-card p-md sm:p-lg border border-border shadow-raised"
+    >
+      <div className="mb-3 flex items-center gap-3">
+        {/* El hueco de la foto, vacío: se lee como «aquí falta alguien» y alinea el
+            título con el de las placas de al lado. */}
+        <span aria-hidden className="h-9 w-9 shrink-0 rounded-full border border-dashed border-muted-foreground/50" />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-semibold">Sin asignar</h2>
+          <p className="text-xs text-muted-foreground">
+            {pending.length === 1 ? '1 diseño' : `${pending.length} diseños`}
+          </p>
+        </div>
+      </div>
+      <ul className="-mx-2">
+        {pending.map((d) => (
+          <li key={d.id}>
+            <DesignRow design={d} onOpen={onDesignClick} />
+          </li>
+        ))}
+      </ul>
+    </motion.section>
+  );
+}
+
 export default function TeamPage() {
   const router = useRouter();
   const { profile, status } = useAuth();
@@ -127,7 +171,7 @@ export default function TeamPage() {
   const weekStart = useMemo(() => startOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
   const weekEnd = useMemo(() => endOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
 
-  const { designers, isLoading, mutate } = useTeamData(weekStart, weekEnd);
+  const { designers, unassigned, isLoading, mutate } = useTeamData(weekStart, weekEnd);
 
   // Solo admins; los diseñadores van a su propia semana.
   useEffect(() => {
@@ -138,7 +182,7 @@ export default function TeamPage() {
 
   const handleDesignerClick = (designerId: string) => {
     const param = format(weekStart, 'yyyy-MM-dd');
-    router.push(`/equipo/${designerId}?semana=${param}`);
+    router.push(`/semana/${designerId}?semana=${param}`);
   };
 
   const handleDesignClick = (id: string) => {
@@ -196,6 +240,7 @@ export default function TeamPage() {
           // más largo de cualquier tarjeta y las sacaba de la pantalla en el móvil.
           className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2"
         >
+          <UnassignedPlate designs={unassigned} onDesignClick={handleDesignClick} />
           {designers.map((designer) => (
             <DesignerPlate
               key={designer.id}

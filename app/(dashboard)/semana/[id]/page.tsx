@@ -59,7 +59,7 @@ function DesignerDetailPage() {
   const changeWeek = (next: Date) => {
     setSelectedWeek(next);
     const param = format(startOfWeek(next, { weekStartsOn: 1 }), 'yyyy-MM-dd');
-    router.replace(`/equipo/${id}?semana=${param}`, { scroll: false });
+    router.replace(`/semana/${id}?semana=${param}`, { scroll: false });
   };
 
   const handleSelectDesign = (designId: string) => {
@@ -105,9 +105,9 @@ function DesignerDetailPage() {
       actions={
         <>
           <Button variant="ghost" asChild>
-            <Link href="/equipo">
+            <Link href="/semana">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Equipo
+              Semana
             </Link>
           </Button>
           <WeekNav
@@ -128,9 +128,9 @@ function DesignerDetailPage() {
                 No se encontró este diseñador. Puede que ya no forme parte del equipo.
               </p>
               <Button asChild variant="outline">
-                <Link href="/equipo">
+                <Link href="/semana">
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Volver al equipo
+                  Volver a Semana
                 </Link>
               </Button>
             </div>

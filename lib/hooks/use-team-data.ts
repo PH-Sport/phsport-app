@@ -16,14 +16,21 @@ export interface DesignerWithDesigns {
   designs: Design[];
 }
 
+interface TeamWeek {
+  designers: DesignerWithDesigns[];
+  /** Los de la semana sin diseñador (nunca lo tuvieron o se fue). */
+  unassigned: Design[];
+}
+
 interface UseTeamDataReturn {
   designers: DesignerWithDesigns[];
+  unassigned: Design[];
   isLoading: boolean;
   error: Error | null;
   mutate: () => void;
 }
 
-const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Promise<DesignerWithDesigns[]> => {
+const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Promise<TeamWeek> => {
   const supabase = createClient();
 
   // 1. Quien recibe diseños en el reparto
@@ -60,27 +67,31 @@ const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Prom
     });
   });
 
+  const unassigned: Design[] = [];
   (designsData || []).forEach((design) => {
-    if (design.designer_id && designerMap.has(design.designer_id)) {
+    if (!design.designer_id) {
+      unassigned.push(design);
+    } else if (designerMap.has(design.designer_id)) {
       designerMap.get(design.designer_id)!.designs.push(design);
     }
   });
 
-  return Array.from(designerMap.values());
+  return { designers: Array.from(designerMap.values()), unassigned };
 };
 
 export function useTeamData(weekStart: Date, weekEnd: Date): UseTeamDataReturn {
   const { profile, status } = useAuth();
   const isManager = status === 'AUTHENTICATED' && viewModeFor(profile) === 'manager';
 
-  const { data, error, isLoading, mutate } = useSWR<DesignerWithDesigns[]>(
+  const { data, error, isLoading, mutate } = useSWR<TeamWeek>(
     // Solo la cara de gestión pide la semana del equipo.
     isManager ? ['team-data', weekStart, weekEnd] : null,
     fetchTeamData
   );
 
   return {
-    designers: data ?? [],
+    designers: data?.designers ?? [],
+    unassigned: data?.unassigned ?? [],
     isLoading,
     error: error ?? null,
     mutate,

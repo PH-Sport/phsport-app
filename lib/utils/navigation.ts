@@ -12,7 +12,7 @@ import type { Access, Department, ProfileWithRoles } from './access';
 const ROUTE_DEPARTMENTS: ReadonlyArray<readonly [string, Department]> = [
   ['/inicio', 'creativo'],
   ['/mi-semana', 'creativo'],
-  ['/equipo', 'creativo'],
+  ['/semana', 'creativo'],
   ['/disenos', 'creativo'],
   ['/revision', 'creativo'],
   ['/campograma', 'agentes'],

@@ -159,7 +159,7 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
   // Vista semanal de trabajo: el equipo (gestión) o la cola propia (quien recibe diseños).
   semana: (mode) =>
     mode === 'manager'
-      ? { href: '/equipo', label: 'Semana', icon: CalendarRange }
+      ? { href: '/semana', label: 'Semana', icon: CalendarRange }
       : { href: '/mi-semana', label: 'Semana', icon: CalendarRange },
   disenos: () => ({ href: '/disenos', label: 'Diseños', icon: Palette }),
   // Feed de revisión (migración 056): lo que el equipo tiene pendiente de mirar.

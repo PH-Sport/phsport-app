@@ -18,7 +18,7 @@ const PAGINAS = [
   { ruta: '/inicio', seccion: 'Inicio' },
   { ruta: '/mi-semana', seccion: 'Mi semana' },
   { ruta: '/disenos', seccion: 'Diseños' },
-  { ruta: '/equipo', seccion: 'Equipo' },
+  { ruta: '/semana', seccion: 'Semana' },
   { ruta: '/ajustes', seccion: 'Ajustes' },
 ];
 

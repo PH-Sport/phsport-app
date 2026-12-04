@@ -15,8 +15,6 @@ import {
   uiToDb,
 } from '@/lib/utils/notification-preferences';
 
-export type DefaultView = 'list' | 'calendar';
-
 interface UseUserPreferencesResult {
   givenName: string;
   setGivenName: (v: string) => void;
@@ -24,8 +22,6 @@ interface UseUserPreferencesResult {
   setFamilyName: (v: string) => void;
   alias: string;
   setAlias: (v: string) => void;
-  defaultView: DefaultView;
-  setDefaultView: (v: DefaultView) => void;
   preferences: NotificationPreferences;
   /** Cambia un aviso y lo guarda en el momento; si falla, vuelve atrás y lo dice. */
   togglePreference: (channel: NotificationChannel, type: NotificationEvent) => void;
@@ -79,7 +75,6 @@ export function useUserPreferences(): UseUserPreferencesResult {
   const [givenName, setGivenName] = useState('');
   const [familyName, setFamilyName] = useState('');
   const [alias, setAlias] = useState('');
-  const [defaultView, setDefaultView] = useState<DefaultView>('list');
   const [preferences, setPreferences] = useState<NotificationPreferences>(
     DEFAULT_NOTIFICATION_PREFERENCES
   );
@@ -114,9 +109,6 @@ export function useUserPreferences(): UseUserPreferencesResult {
     };
 
     loadPreferences();
-
-    const storedView = localStorage.getItem('defaultView');
-    if (storedView) setDefaultView(storedView as DefaultView);
   }, [profile, user, supabase]);
 
   // Ajustes guarda cada cosa al tocarla (2026-12-01). Antes los avisos esperaban a
@@ -150,16 +142,6 @@ export function useUserPreferences(): UseUserPreferencesResult {
         toast.error('No se ha podido guardar el cambio del aviso');
       }
     })();
-  };
-
-  // La vista de Diseños vive en este dispositivo: se apunta al elegirla.
-  const chooseDefaultView = (view: DefaultView) => {
-    setDefaultView(view);
-    try {
-      localStorage.setItem('defaultView', view);
-    } catch {
-      // Sin almacenamiento (ventana privada): la elección vale hasta recargar.
-    }
   };
 
   const uploadAvatar = async (blob: Blob): Promise<boolean> => {
@@ -260,8 +242,6 @@ export function useUserPreferences(): UseUserPreferencesResult {
     setFamilyName,
     alias,
     setAlias,
-    defaultView,
-    setDefaultView: chooseDefaultView,
     preferences,
     togglePreference,
     saving,

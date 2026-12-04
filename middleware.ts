@@ -14,7 +14,7 @@ export const config = {
     '/disenos/:path*',
     '/mi-semana/:path*',
     '/ajustes/:path*',
-    '/equipo/:path*',
+    '/semana/:path*',
     '/ayuda/:path*',
     '/campograma/:path*',
   ],

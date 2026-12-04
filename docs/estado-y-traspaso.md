@@ -1,8 +1,10 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-03: fase 1 de la auditoría de cierre casi hecha, sin
-> commit: nueve fallos arreglados y comprobados en pantalla; quedan tres que esperan
-> a Mario, y las primeras decisiones suyas, anotadas (pendiente 14, punto 5).
+> **Actualizado:** 2026-12-04: primera tanda de decisiones ya firmes, sin commit:
+> fuera el calendario de Diseños, Semana en `/semana` y su tarjeta «Sin asignar»
+> (pendiente 14, punto 5). Antes, 2026-12-03: fase 1 de la auditoría de cierre
+> (`6bbd150`): nueve fallos arreglados y comprobados en pantalla; quedan dos que
+> esperan a Mario, y las primeras decisiones suyas, anotadas.
 > Antes, 2026-12-02: auditoría de cierre de Mochi hecha, con resumen y
 > orden de trabajo ([`auditoria-mochi-cierre-resumen.md`](auditoria-mochi-cierre-resumen.md)):
 > 54 fallos reproducidos y 40 preguntas para Mario. Antes, 2026-12-01 (noche): Mochi aplicado a toda
@@ -2033,6 +2035,15 @@ El orden, tal como quedó:
 4. **Antes de subir, una tanda más (2026-11-16, §7 de noviembre):** cuatro roles,
    la cuenta de desarrollador sin rol y con vista, y fuera el chat de IA. Hecha en
    código; falta aplicar la 055 con el permiso de Mario y que él lo pruebe.
+   **Antes de aplicarla, un arreglo (hallado el 2026-12-03):** `main` crea las
+   invitaciones solo con la columna antigua `role` (`ADMIN` o `DESIGNER`), sin
+   `role_id`, y para esas `use_invitation` busca el rol por nombre: `ADMIN` →
+   «Gestor creativo». Con el rol renombrado a «Gestor», la búsqueda da vacío, el
+   alta choca con el `not null` de `profile_roles.role_id` y falla. Hay que
+   cambiar esa rama para que busque el rol de creativo con `gestionar_roles`, no
+   por nombre (regla de `.claude/rules/permisos.md`), en la misma migración. Las
+   invitaciones de diseñador no se ven afectadas. Ninguna invitación vigente a
+   2026-12-03.
    **El feed de revisión** (2026-11-27, urgente para Mario) entra aquí: primera
    versión en código el 2026-11-30 (§9 de noviembre, pendiente 18).
 5. **Mochi, antes de producción** (cambio del 2026-11-30). Antes iba detrás del
@@ -2112,7 +2123,7 @@ El orden, tal como quedó:
      [resumen](auditoria-mochi-cierre-resumen.md): lo más grave, lo común, el
      orden de trabajo en seis fases y las 40 preguntas. El detalle, con cada fallo
      y su línea, en [`auditoria-mochi-cierre-2026-12-02.md`](auditoria-mochi-cierre-2026-12-02.md).
-   - **Fase 1, 2026-12-03, sin commit.** Arreglados y comprobados en pantalla, con
+   - **Fase 1, 2026-12-03, en `6bbd150`.** Arreglados y comprobados en pantalla, con
      el build de producción en local y cortando toda escritura antes de salir:
      - F1.9 y F2.8: preguntas, feed de Revisión y filas nombran al jugador
        (`getDesignName`, en `lib/utils/design-list.ts`).
@@ -2127,11 +2138,31 @@ El orden, tal como quedó:
        y nada abierto encima (`reviewKeyAction`), y en el ordenador se ven los
        atajos bajo los botones.
 
-     Quedan de la fase 1 tres que esperan una respuesta: F3.2 (P3.2), F3.3 (P3.3)
-     y F1.2 (P1.1). F3.1 ya está decidido (P3.1: se arregla) y espera a aplicarse en la base. F1.4 a F1.6 y F2.5 pasan a la fase 2, que
+     Queda de la fase 1 una que espera respuesta: F3.3 (P3.3). F3.2 ya está decidida
+     (P3.2, 2026-12-04: la fila «Revisión»).
+     F1.2 desaparece con el calendario (P1.1: se quita). F3.1 ya está decidido (P3.1: se arregla) y espera a aplicarse en la base. F1.4 a F1.6 y F2.5 pasan a la fase 2, que
      los arregla de paso.
+   - **Decisiones ya firmes, primera tanda, 2026-12-04, en el commit `feat(semana)`.** Mario pidió
+     ir haciendo lo cerrado mientras él contesta lo abierto. Se eligió lo pequeño,
+     sin escribir en la base ni avisar a nadie:
+     - P1.1: fuera el calendario de Diseños, con su opción en Ajustes, su consejo
+       en Ayuda y sus estilos. Un enlace viejo con `?view=calendar` abre la lista.
+       Las seis dependencias de FullCalendar siguen en `package.json` sin uso: se
+       quitan en la limpieza (fase 6), para no tocar el lockfile ahora.
+     - P2.11: Semana vive en `/semana`; `/equipo` y `/team` llevan allí
+       (`next.config.js`), y el botón de volver de cada diseñador dice «Semana».
+     - P2.10: tarjeta «Sin asignar» delante de las placas, con los pendientes de esa
+       semana sin diseñador. Sin pendientes no sale; lo entregado sin diseñador no
+       entra, porque no pide nada a quien reparte. A 2026-12-04 no hay ninguno en
+       ±8 semanas, así que se comprobó con diseños inventados servidos a la página.
+     - **Comprobado:** tipos, lint, 330 pruebas, build, la prueba de títulos (Chrome
+       de escritorio y Android) y en pantalla con el build en local, con datos reales
+       y con los inventados, en ordenador y en iPhone (WebKit), sin escrituras.
+       **Sin comprobar:** asignar de verdad desde la tarjeta (escribe y avisa).
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
+     - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
+       bien hecho. Hecho el 2026-12-04.
      - P1.3: en Mi semana, el botón de cada fila será «Subir», no «Entregar».
      - P1.5: Mi semana enseñará una semana con ◀ ▶.
      - P1.7: borrar los tres diseños «PRUEBA». Hecho el 2026-12-03 (pendiente 18, punto 3).
@@ -2143,9 +2174,10 @@ El orden, tal como quedó:
      - P2.5: sí a quitar la franja del ordenador, pero quiere verlo antes.
      - P2.7: cerrar sesión sigue preguntando.
      - P2.9: las barras de abajo y lateral esperan a Mochi 0.5.0.
-     - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio.
+     - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio. Hecho el
+       2026-12-04.
      - P2.11: «Semana» en todas partes, también en la dirección; la vieja (`/equipo`)
-       llevará a la nueva.
+       llevará a la nueva. Hecho el 2026-12-04.
      - P3.1: el recordatorio de plazos se arregla (pendiente 18). Antes de tocar la
        base se le enseña el cambio y lo confirma en el chat, y la prueba no avisa a
        nadie. Para el equipo será un aviso nuevo cada mañana: conviene avisarles.
@@ -2162,11 +2194,52 @@ El orden, tal como quedó:
      - P3.8: consejos nuevos, después de producción. Y repasar la Ayuda hacia lo
        que Mario buscaba: avisos pequeños la primera vez que se ve algo o tras una
        actualización. No es urgente.
-     - P1.9: se quedan los tipos que se han usado. En la base, a 2026-12-03, solo
-       hay tres: Matchday (1.736), MD conjunto (17) y Cumpleaños (14). Los otros
-       once no se han usado nunca. Falta su «sí» a esa lista.
+     - P1.8: el acento, solo en el botón principal y en lo que pide hacer algo
+       ahora (el punto de avisos sin leer). Pasan a neutro «Aprobado», «Visto
+       bueno», las iniciales de los avatares y las cifras de Inicio y del buscador
+       del campograma.
+     - P1.4: una sola pantalla para el diseñador (lo urgente, su semana con ◀ ▶ y
+       lo devuelto con cambios); Mario quiere verla antes de cerrarla.
+     - P1.9: se quedan los tipos que se han usado. En la base, a 2026-12-04, son
+       cuatro: Matchday (1.739), MD conjuntos (17, desde agosto), Cumpleaños (11,
+       desde octubre) y Presentación para captación (el primero, creado el
+       2026-12-03). Los otros diez no se han usado nunca. Falta su «sí» a esa lista.
+       (El 2026-12-03 se le dijo que eran tres: el cuarto apareció después.)
+     - P3.4: en Miembros, las invitaciones pendientes con «Anular». La base ya lo
+       permite (política `invitations_delete_inviters`); solo falta la pantalla.
+       Una invitación no guarda a quién va, así que la lista enseña rol, quién la
+       creó y cuándo caduca, sin el nombre de la persona.
+     - P3.9: fuera «Diseñador senior». Es la 055, decidida el 2026-11-16 y sin
+       aplicar (ver el punto 4); se aplica con su «sí» en el chat.
+     - P4.2: «Foto» y «División» se quedan en la ficha del jugador; se rellenarán
+       más adelante y Mario avisará.
 
-     Las demás esperan su respuesta.
+     Firmes desde el 2026-12-04:
+     - P1.6: eliminar un diseño desde cualquier ficha, en su ⋯, preguntando antes
+       y solo quien hoy puede borrar. La ficha se sigue abriendo tocando un diseño
+       en cualquier lista (hoy, cinco pantallas): es una sola regla, no se recorta.
+     - P1.10: no se añade «dejar sin asignar» en la ficha.
+     - P2.8: la campana con «Marcar leídas» a la vista, «Borrar todas» en un ⋯ y
+       preguntando antes, y sin avisos una sola línea. Las pestañas «Todo / No
+       leídas» se quedan: el plan las quitaba, pero las apps de referencia
+       mantienen ese filtro y Mario pidió hacerlo como ellas.
+     - P3.2: fuera la fila «Cambios de Estado» de Ajustes → Avisos; en su sitio,
+       «Revisión», que controla por correo y móvil `review_request` y
+       `review_result`. Las funciones de envío ya buscan la preferencia por el tipo
+       del aviso, así que, leído el código, basta con que la fila guarde esas dos
+       claves: sin migración ni despliegue.
+     - P4.4: a un jugador de baja primero se le recupera; su ficha no ofrece
+       «Editar» mientras está de baja.
+     - P4.6: al dar de alta o editar un jugador, tocar fuera no cierra y Esc
+       pregunta si hay algo escrito. El cierre en el móvil espera a la P4.1.
+
+     En conversación (2026-12-04): P1.2 (Mario propone poder subir un diseño sin
+     pasar por revisión y que vaya directo a Drive; empezar con su cuenta de
+     Google), P3.3 (el rol, menos a mano y con confirmación) y P4.7 (enlace
+     propio por jugador). La P2.6 se junta con la P2.5: en el ordenador, sin
+     franja de arriba, y todo en la barra lateral (secciones, Ajustes, Miembros,
+     Ayuda, campana y foto con «Cerrar sesión»); se ve en su maqueta. P4.1 espera
+     una maqueta, como la P1.4 y la P2.5. Las demás esperan su respuesta.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
    (ver «Dónde está cada cosa»).

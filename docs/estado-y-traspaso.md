@@ -2279,7 +2279,13 @@ El orden, tal como quedó:
      - P3.3: en Miembros, el rol a la vista solo como texto; cambiarlo es un
        «Cambiar rol» aparte, con su ventana, lo que cambia y su confirmación;
        «Eliminar usuario» en un ⋯. Arregla de paso el fallo de que «Guardar» no
-       guardaba el rol elegido sin avisar. Pendiente de hacer.
+       guardaba el rol elegido sin avisar. Hecho el 2026-12-04, en el commit `feat(miembros)`: la
+       «Zona avanzada» desaparece; «Cambiar» abre una ventana propia (encima de la de
+       la persona) con el selector, lo que da el rol, lo que cambia y su botón; el
+       antiguo `ConfirmDialog` del rol se quitó porque esa ventana ya es la
+       confirmación. Comprobado en pantalla (ordenador e iPhone) con el cambio de
+       rol contestado en el navegador y las funciones del servidor cortadas: no se
+       cambió ningún rol ni se borró nadie.
      - P1.2, la estructura: un solo «Subir» con la casilla «Necesita revisión»
        (marcada de serie; desmarcada, entregado y a Drive). Drive arranca con la
        cuenta de Google de Mario. Mario quiere ver el componente en maqueta.
@@ -2294,6 +2300,11 @@ El orden, tal como quedó:
      franja de arriba, y todo en la barra lateral (secciones, Ajustes, Miembros,
      Ayuda, campana y foto con «Cerrar sesión»); se ve en su maqueta. P4.1 espera
      una maqueta, como la P1.4 y la P2.5. Las demás esperan su respuesta.
+
+     Las maquetas de P1.2, P1.4, P2.5 con P2.6, P4.1, P4.7 y P4.8 están en un lienzo
+     de diseño publicado aparte (2026-12-04), dibujadas a mano con los valores de
+     Mochi y datos inventados; Mario las está revisando. Lo que se decida ahí vuelve
+     a esta lista.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
    (ver «Dónde está cada cosa»).

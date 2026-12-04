@@ -10,25 +10,34 @@
  * Acciones sobre un miembro:
  * - Renombrar: a la vista (acción normal), solo con `gestionar_roles`; sin él
  *   los campos quedan de solo lectura.
- * - Cambiar rol / Eliminar: en "Zona avanzada" (plegada) — acciones extraordinarias,
- *   siempre con confirmación. El rol se elige POR DEPARTAMENTO (un rol por
- *   persona y departamento) y solo en los que esta cuenta puede repartir
- *   (`departmentsManagedBy`): quien solo reparte en Agentes no ve el selector
- *   de creativo. Eliminar conserva los diseños del usuario y sigue siendo solo
- *   de quien gestiona roles.
+ * - Cambiar rol: el rol se ve como texto y se cambia aparte, con «Cambiar», en
+ *   su propia ventana que dice qué cambia y se confirma ahí (Mario, P3.3 de la
+ *   auditoría de cierre, 2026-12-04: es delicado y casi nunca se hace). Hasta
+ *   entonces el selector estaba junto al nombre, en una «Zona avanzada», y elegir
+ *   otro rol y pulsar «Guardar» no lo guardaba ni avisaba. Se elige POR
+ *   DEPARTAMENTO (un rol por persona y departamento) y solo en los que esta
+ *   cuenta puede repartir (`departmentsManagedBy`).
+ * - Eliminar: en el «⋯» de arriba, con su pregunta. Conserva los diseños del
+ *   usuario y sigue siendo solo de quien gestiona roles.
  */
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Trash2, ChevronDown, ChevronRight, ShieldAlert, Loader2 } from 'lucide-react';
+import { Plus, X, Trash2, ChevronRight, Loader2, MoreHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { SPRINGS, TWEENS, STAGGER } from '@/components/ui/animations';
-import { Collapse } from '@/components/ui/collapse';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import {
+  DEPARTMENTS,
   departmentsInvitableBy,
   departmentsManagedBy,
   membersVisibleTo,
@@ -69,16 +78,22 @@ export function MembersPanel() {
   // Un borrador de rol por departamento: Mario puede tener uno de creativo y
   // otro de Agentes, y cambiar uno no toca el otro.
   const [roleDrafts, setRoleDrafts] = useState<Partial<Record<Department, string>>>({});
-  const [confirmDept, setConfirmDept] = useState<Department | null>(null);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  // El departamento cuyo rol se está cambiando: abre la ventana de cambiar rol.
+  const [roleDept, setRoleDept] = useState<Department | null>(null);
   const [busy, setBusy] = useState<null | 'save' | 'roles' | 'delete'>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isSelf = member?.id === profile?.id;
   const currentRoleIn = (m: Member | null, d: Department) => m?.roles.find((r) => r.department === d)?.id ?? '';
-  const draftRoleName = confirmDept
-    ? roles.find((r) => r.id === roleDrafts[confirmDept])?.name ?? ''
-    : '';
+  const draftRole = roleDept ? roles.find((r) => r.id === roleDrafts[roleDept]) : undefined;
+  const roleChanged = Boolean(roleDept && draftRole && draftRole.id !== currentRoleIn(member, roleDept));
+  // Lo que se ve de cada persona: los departamentos en los que tiene rol y, si se
+  // le puede cambiar, también los que esta cuenta reparte (para darle uno).
+  const roleDepartments = member
+    ? DEPARTMENTS.filter(
+        (d) => member.roles.some((r) => r.department === d) || (!isSelf && managed.includes(d))
+      )
+    : [];
 
   const openMember = (m: Member) => {
     setMember(m);
@@ -86,12 +101,17 @@ export function MembersPanel() {
     setFamilyDraft(m.family_name || '');
     setAliasDraft(m.alias || '');
     setRoleDrafts(Object.fromEntries(managed.map((d) => [d, currentRoleIn(m, d)])));
-    setAdvancedOpen(false);
+    setRoleDept(null);
   };
 
   const closeMember = () => {
     setMember(null);
-    setAdvancedOpen(false);
+    setRoleDept(null);
+  };
+
+  const openRoleWindow = (d: Department) => {
+    setRoleDrafts((prev) => ({ ...prev, [d]: currentRoleIn(member, d) }));
+    setRoleDept(d);
   };
 
   const patchUser = async (payload: {
@@ -144,18 +164,17 @@ export function MembersPanel() {
   };
 
   const handleSaveRole = async () => {
-    const roleId = confirmDept ? roleDrafts[confirmDept] : undefined;
-    if (!member || !confirmDept || !roleId) return;
+    const roleId = roleDept ? roleDrafts[roleDept] : undefined;
+    if (!member || !roleDept || !roleId) return;
     setBusy('roles');
     try {
-      await patchUser({ department_role: { department: confirmDept, role_id: roleId } });
+      await patchUser({ department_role: { department: roleDept, role_id: roleId } });
       toast.success('Rol actualizado');
       mutate();
-      setConfirmDept(null);
       closeMember();
     } catch (e) {
+      // La ventana se queda abierta con lo elegido, para poder reintentar.
       toast.error(e instanceof Error ? e.message : 'No se pudo cambiar el rol');
-      setConfirmDept(null);
     } finally {
       setBusy(null);
     }
@@ -289,13 +308,38 @@ export function MembersPanel() {
                     className="h-12 w-12"
                     fallbackClassName={cn('font-mono text-base font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
                   />
-                  <button
-                    type="button"
-                    onClick={closeMember}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-8 md:w-8"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    {/* Eliminar es lo que casi nunca se hace: dentro de un «⋯», con su pregunta. */}
+                    {!isSelf && access.can('gestionar_roles') && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label="Más acciones"
+                            className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-8 md:w-8"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="z-[60]">
+                          <DropdownMenuItem
+                            onSelect={() => setConfirmDelete(true)}
+                            className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" /> Eliminar usuario
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                    <button
+                      type="button"
+                      onClick={closeMember}
+                      aria-label="Cerrar"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-8 md:w-8"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-4 p-lg">
@@ -338,91 +382,36 @@ export function MembersPanel() {
                       Si lo rellenas, se mostrará en vez del nombre.
                     </p>
                   </div>
-                  <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span
-                      className={cn(
-                        'rounded-full px-2 py-0.5 text-[11px] md:text-[10px] font-semibold uppercase tracking-wider',
-                        VIEW_MODE_ACCENT[viewModeFor(member)]
-                      )}
-                    >
-                      {roleBadgeLabel(member)}
-                    </span>
-                    Se unió el {format(new Date(member.created_at), 'dd/MM/yyyy')}
-                  </p>
-
-                  {/* Zona avanzada: rol + eliminar (extraordinario). Oculta para uno mismo y para quien no reparte roles en ningún departamento. */}
-                  {!isSelf && managed.length > 0 && (
-                    <div className="rounded-xl border border-border/60">
-                      <button
-                        type="button"
-                        onClick={() => setAdvancedOpen((v) => !v)}
-                        className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 md:min-h-0"
-                      >
-                        <ShieldAlert className="h-3.5 w-3.5" />
-                        <span className="flex-1">Zona avanzada</span>
-                        <motion.span
-                          initial={false}
-                          animate={{ rotate: advancedOpen ? 0 : -90 }}
-                          transition={SPRINGS.snappy}
-                        >
-                          <ChevronDown className="h-4 w-4" />
-                        </motion.span>
-                      </button>
-                      <Collapse open={advancedOpen}>
-                        <div className="space-y-3 px-3 pb-3 pt-1">
-                          {managed.map((d) => {
-                            const options = roles.filter((r) => r.department === d);
-                            const draft = roleDrafts[d] ?? '';
-                            const draftRole = options.find((r) => r.id === draft);
-                            return (
-                              <div key={d} className="space-y-2">
-                                <p className="text-eyebrow text-muted-foreground">
-                                  {d === 'creativo' ? 'Rol en creativo' : 'Rol en Agentes'}
-                                </p>
-                                <Select
-                                  value={draft}
-                                  onValueChange={(v) => setRoleDrafts((prev) => ({ ...prev, [d]: v }))}
-                                >
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Sin rol" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {options.map((r) => (
-                                      <SelectItem key={r.id} value={r.id}>
-                                        {r.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                                {/* Lo que se da, antes de darlo. */}
-                                {draftRole && (
-                                  <p className="text-xs text-muted-foreground">{roleSummary(draftRole)}</p>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDept(d)}
-                                  disabled={!draft || draft === currentRoleIn(member, d)}
-                                  className="flex h-11 w-full items-center justify-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-50 md:h-9"
-                                >
-                                  Cambiar rol
-                                </button>
-                              </div>
-                            );
-                          })}
-                          {access.can('gestionar_roles') && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDelete(true)}
-                              className="flex h-11 w-full items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 md:h-9"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Eliminar usuario
-                            </button>
-                          )}
-                        </div>
-                      </Collapse>
-                    </div>
-                  )}
+                  {/* El rol, a la vista pero como texto: se cambia aparte, con «Cambiar». */}
+                  <div className="space-y-1.5">
+                    {roleDepartments.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">Sin rol</p>
+                    ) : (
+                      roleDepartments.map((d) => {
+                        const current = member.roles.find((r) => r.department === d);
+                        return (
+                          <div key={d} className="flex min-h-8 items-center gap-2 text-sm">
+                            <span className="text-muted-foreground">
+                              {d === 'creativo' ? 'Rol en creativo' : 'Rol en Agentes'}
+                            </span>
+                            <span className="font-medium">{current?.name ?? 'Sin rol'}</span>
+                            {!isSelf && managed.includes(d) && (
+                              <button
+                                type="button"
+                                onClick={() => openRoleWindow(d)}
+                                className="ml-auto flex h-11 items-center rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground md:h-8"
+                              >
+                                Cambiar
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Se unió el {format(new Date(member.created_at), 'dd/MM/yyyy')}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 border-t border-border/60 p-lg pt-md">
@@ -452,22 +441,93 @@ export function MembersPanel() {
         )}
       </AnimatePresence>
 
-      {/* Con dos departamentos, «dejará de tener los del actual» solo es cierto si
-          ya tenía rol en ESE departamento; si no, conserva el del otro y suma este. */}
-      <ConfirmDialog
-        open={confirmDept !== null}
-        onOpenChange={(o) => !o && setConfirmDept(null)}
-        onConfirm={handleSaveRole}
-        title={`¿Cambiar el rol a ${draftRoleName}?`}
-        description={`${member?.full_name || 'Este usuario'} ${
-          confirmDept && !currentRoleIn(member, confirmDept)
-            ? 'conservará lo que ya tiene y sumará los permisos de ese rol.'
-            : 'pasará a tener los permisos de ese rol y dejará de tener los de su rol actual en ese departamento.'
-        }`}
-        confirmLabel="Cambiar rol"
-        variant="warning"
-        loading={busy === 'roles'}
-      />
+      {/* La ventana de cambiar rol, encima de la de la persona. Elegir aquí no guarda
+          nada: el cambio se hace con su propio botón. Con dos departamentos, «dejará
+          de tener los del actual» solo es cierto si ya tenía rol en ESE departamento;
+          si no, conserva el del otro y suma este. */}
+      <AnimatePresence>
+        {member && roleDept && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={TWEENS.base}
+              onClick={() => setRoleDept(null)}
+              className="glass-scrim fixed inset-0 z-[60]"
+            />
+            <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center p-4">
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="role-window-title"
+                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                transition={SPRINGS.smooth}
+                className="pointer-events-auto max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-overlay"
+              >
+                <div className="space-y-4 p-lg">
+                  <div>
+                    <h3 id="role-window-title" className="text-base font-semibold">
+                      Cambiar el rol de {member.full_name || 'esta persona'}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {roleDept === 'creativo' ? 'En creativo.' : 'En Agentes.'} Cambia lo que puede hacer
+                      en la app.
+                    </p>
+                  </div>
+                  <Select
+                    value={roleDrafts[roleDept] ?? ''}
+                    onValueChange={(v) => setRoleDrafts((prev) => ({ ...prev, [roleDept]: v }))}
+                  >
+                    <SelectTrigger aria-label="Rol">
+                      <SelectValue placeholder="Sin rol" />
+                    </SelectTrigger>
+                    <SelectContent className="z-[70]">
+                      {roles
+                        .filter((r) => r.department === roleDept)
+                        .map((r) => (
+                          <SelectItem key={r.id} value={r.id}>
+                            {r.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  {/* Lo que se da, antes de darlo. */}
+                  {draftRole && <p className="text-xs text-muted-foreground">{roleSummary(draftRole)}</p>}
+                  {roleChanged && (
+                    <p className="text-xs text-muted-foreground">
+                      {member.full_name || 'Esta persona'}{' '}
+                      {currentRoleIn(member, roleDept)
+                        ? 'pasará a tener los permisos de ese rol y dejará de tener los de su rol actual en este departamento.'
+                        : 'conservará lo que ya tiene y sumará los permisos de ese rol.'}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center justify-end gap-2 border-t border-border/60 p-lg pt-md">
+                  <button
+                    type="button"
+                    onClick={() => setRoleDept(null)}
+                    className="flex h-11 items-center rounded-xl px-4 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground md:h-9"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveRole}
+                    disabled={!roleChanged || busy === 'roles'}
+                    className="flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 md:h-9"
+                  >
+                    {busy === 'roles' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    Cambiar rol
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          </>
+        )}
+      </AnimatePresence>
 
       <ConfirmDialog
         open={confirmDelete}

@@ -59,7 +59,7 @@ function DesignerPlate({
             name={designer.full_name}
             src={designer.avatar_url}
             className="h-9 w-9 shrink-0"
-            fallbackClassName="bg-primary/10 font-mono text-xs font-semibold text-primary-text"
+            fallbackClassName="bg-muted font-mono text-xs font-semibold text-foreground"
           />
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-1 truncate text-base font-semibold">

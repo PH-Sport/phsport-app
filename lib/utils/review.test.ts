@@ -215,7 +215,7 @@ describe('etiqueta de estado de la ficha', () => {
 
   it('con revisión: en revisión, aprobado o cambios pedidos', () => {
     expect(designStateBadge('DELIVERED', 'pending')).toEqual({ label: 'En revisión', variant: 'surface' });
-    expect(designStateBadge('DELIVERED', 'approved')).toEqual({ label: 'Aprobado', variant: 'accent' });
+    expect(designStateBadge('DELIVERED', 'approved')).toEqual({ label: 'Aprobado', variant: 'solid' });
     expect(designStateBadge('DELIVERED', 'changes')).toEqual({ label: 'Cambios pedidos', variant: 'danger' });
   });
 

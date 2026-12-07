@@ -43,6 +43,23 @@ export function canEnterRoute(pathname: string, access: DepartmentAccess): boole
 }
 
 /**
+ * El enlace propio de un jugador de la cartera (P4.7 de la auditoría de cierre,
+ * 2026-12-04). Lleva su identificador y no su nombre: el enlace se reenvía por
+ * WhatsApp o por correo y no debe decir de quién es, que en la cartera hay menores.
+ */
+export function playerLinkPath(playerId: string): string {
+  return `/campograma/j/${encodeURIComponent(playerId)}`;
+}
+
+/**
+ * Si la ruta es el enlace de un jugador. A quien no es de Agentes, la puerta del
+ * panel no lo manda a su casa sin más: le dice que no tiene acceso a esa ficha.
+ */
+export function isPlayerLink(pathname: string): boolean {
+  return /^\/campograma\/j\/[^/]+\/?$/.test(pathname);
+}
+
+/**
  * Campo y Lista son dos entradas, como Semana y Diseños en creativo (Mario,
  * 2026-11-10): son dos maneras de ver la cartera, y así la pantalla no lleva su
  * propio selector.

@@ -19,6 +19,8 @@ export interface CampogramaState {
   sort: PlayerSort;
   setSort: (sort: PlayerSort) => void;
   openDetail: (view: DetailView) => void;
+  /** Llegar por el enlace de un jugador: elige su categoría y abre su ficha. */
+  openPlayerLink: (playerId: string) => void;
 }
 
 /**

@@ -87,7 +87,7 @@ export function AccountTab({
             name={displayName}
             src={avatarUrl}
             className="h-24 w-24 border-2 border-border group-hover:border-primary transition-colors"
-            fallbackClassName="text-2xl font-bold bg-primary/10 text-primary-text"
+            fallbackClassName="text-2xl font-bold bg-muted text-foreground"
           />
           <div className="absolute inset-0 hidden rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 md:flex items-center justify-center">
             <Camera className="h-6 w-6 text-white" />

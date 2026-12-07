@@ -108,7 +108,7 @@ export function Toolbar({
                 <span
                   className={cn(
                     'ml-1.5 text-xs tabular-nums text-muted-foreground',
-                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-primary-text'
+                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-foreground'
                   )}
                 >
                   {counts[c.id] ?? 0}
@@ -235,7 +235,7 @@ export function SearchElsewhere({
           onClick={() => onJump(c.id)}
           className="rounded-full border border-border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-accent"
         >
-          {c.shortName} <span className="tabular-nums text-primary-text">{counts[c.id]}</span>
+          {c.shortName} <span className="font-semibold tabular-nums">{counts[c.id]}</span>
         </button>
       ))}
       {others.length === 0 && <span className="text-muted-foreground">Prueba con otro nombre o club.</span>}

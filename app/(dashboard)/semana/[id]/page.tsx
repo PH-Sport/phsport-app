@@ -9,20 +9,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DashboardPage } from '@/components/ui/dashboard-page';
-import { Eyebrow } from '@/components/ui/eyebrow';
 import { DesignerDetailSkeleton } from '@/components/skeletons/designer-detail-skeleton';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { useTeamData } from '@/lib/hooks/use-team-data';
-import { sumWeight } from '@/lib/services/designs/weekly-load';
-import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { Surface } from '@/components/ui/surface';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { splitByDelivery } from '@/lib/utils/design-list';
-import { DEFAULT_WEEKLY_CAPACITY, isOverloaded, loadPercent } from '@/lib/utils/workload';
 
 function parseWeekParam(value: string | null): Date {
   if (!value) return new Date();
@@ -78,27 +74,32 @@ function DesignerDetailPage() {
 
   const designs = designer?.designs ?? [];
   const { pending: backlog, delivered } = splitByDelivery(designs);
-  const loadWeight = sumWeight(backlog);
-  const capacity = designer?.weekly_capacity ?? DEFAULT_WEEKLY_CAPACITY;
-  const loadPct = loadPercent(loadWeight, capacity);
-  const overloaded = isOverloaded(loadWeight, capacity);
 
   const showSkeleton = (isLoading && designers.length === 0) || authLoading;
 
+  // Más sencilla desde la P2.12 de la auditoría de cierre (2026-12-03): su semana con
+  // ◀ ▶ y la lista de siempre. Sin las tres cifras de arriba (pendientes, entregados
+  // y carga), que repetían lo que la lista ya cuenta, y sin subtítulo: la semana ya
+  // la dice el navegador, y en el móvil la cabecera ocupaba cuatro filas.
   return (
     <DashboardPage
       title={
         <span className="flex items-center gap-3">
-          <UserAvatar
-            name={designer?.full_name}
-            src={designer?.avatar_url}
-            className="h-10 w-10"
-            fallbackClassName="bg-primary/10 text-primary-text font-semibold"
-          />
+          {/* Decorativa y con su letra fija (F2.7): va dentro del <h1>, y sin esto
+              las iniciales heredaban el tamaño del título y el lector de pantalla
+              las leía como parte del nombre. */}
+          <span aria-hidden className="shrink-0">
+            <UserAvatar
+              name={designer?.full_name}
+              src={designer?.avatar_url}
+              alt=""
+              className="h-10 w-10"
+              fallbackClassName="bg-muted text-sm font-semibold text-foreground"
+            />
+          </span>
           {designer?.display_name ?? 'Diseñador'}
         </span>
       }
-      subtitle={`Diseños asignados · ${weekLabel}`}
       maxWidth="4xl"
       loading={showSkeleton}
       skeleton={<DesignerDetailSkeleton />}
@@ -123,52 +124,14 @@ function DesignerDetailPage() {
       {!designer ? (
         <Card>
           <CardContent className="flex h-64 items-center justify-center">
-            <div className="space-y-3 text-center">
-              <p className="text-muted-foreground">
-                No se encontró este diseñador. Puede que ya no forme parte del equipo.
-              </p>
-              <Button asChild variant="outline">
-                <Link href="/semana">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Volver a Semana
-                </Link>
-              </Button>
-            </div>
+            {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
+            <p className="text-center text-muted-foreground">
+              No se encontró este diseñador. Puede que ya no forme parte del equipo.
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-xl">
-          {/* Resumen de la semana */}
-          <div className="flex flex-wrap gap-xl">
-            {/* Tres cifras: «Asignados» era la suma de las otras dos. */}
-            <div>
-              <Eyebrow>Pendientes</Eyebrow>
-              <p className="font-mono tabular text-3xl font-semibold leading-tight text-foreground">
-                {backlog.length}
-              </p>
-            </div>
-            <div>
-              <Eyebrow>Entregados</Eyebrow>
-              <p className="font-mono tabular text-3xl font-semibold leading-tight text-status-success">
-                {delivered.length}
-              </p>
-            </div>
-            <div>
-              <Eyebrow>Carga</Eyebrow>
-              <p
-                className={cn(
-                  'font-mono tabular text-3xl font-semibold leading-tight',
-                  overloaded ? 'text-status-warning' : 'text-foreground'
-                )}
-              >
-                {loadPct}%
-              </p>
-              <p className="font-mono tabular text-xs text-muted-foreground">
-                {loadWeight}/{capacity}
-              </p>
-            </div>
-          </div>
-
+        <>
           {designs.length === 0 ? (
             <Card>
               <CardContent className="flex h-40 items-center justify-center">
@@ -202,7 +165,7 @@ function DesignerDetailPage() {
               </DeliveredFold>
             </Surface>
           )}
-        </div>
+        </>
       )}
 
       <DesignDetailSheet

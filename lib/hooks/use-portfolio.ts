@@ -68,6 +68,7 @@ async function fetchInactive(): Promise<InactivePlayer[]> {
 /** Los de baja, solo para quien puede recuperarlos: a nadie más le sirve la lista. */
 export function useInactivePlayers(enabled: boolean) {
   const { data, error } = useSWR<InactivePlayer[]>(enabled ? 'portfolio-inactive' : null, fetchInactive);
-  return { inactive: data ?? [], error };
+  // El enlace de un jugador de baja espera a que lleguen antes de decir que no existe.
+  return { inactive: data ?? [], error, isLoading: enabled && data === undefined && !error };
 }
 

@@ -4,8 +4,10 @@ import {
   activeNavHref,
   canEnterRoute,
   devViewFor,
+  isPlayerLink,
   navKeysFor,
   parseDevView,
+  playerLinkPath,
   routeDepartment,
   showsCreative,
 } from './navigation';
@@ -52,6 +54,27 @@ describe('canEnterRoute', () => {
   });
   it('una cuenta sin roles no se queda en blanco: pasa como hasta ahora', () => {
     expect(canEnterRoute('/inicio', accessWith())).toBe(true);
+  });
+  it('el enlace de un jugador es del campograma: creativo no entra', () => {
+    expect(canEnterRoute(playerLinkPath('abc'), accessWith(role('creativo')))).toBe(false);
+    expect(canEnterRoute(playerLinkPath('abc'), accessWith(role('agentes')))).toBe(true);
+  });
+});
+
+describe('el enlace de un jugador', () => {
+  it('lleva el identificador, no el nombre', () => {
+    expect(playerLinkPath('7f3a2c-0000')).toBe('/campograma/j/7f3a2c-0000');
+  });
+  it('se reconoce, con o sin barra final', () => {
+    expect(isPlayerLink('/campograma/j/7f3a2c')).toBe(true);
+    expect(isPlayerLink('/campograma/j/7f3a2c/')).toBe(true);
+  });
+  it('no confunde otras rutas del campograma', () => {
+    expect(isPlayerLink('/campograma')).toBe(false);
+    expect(isPlayerLink('/campograma/lista')).toBe(false);
+    expect(isPlayerLink('/campograma/j')).toBe(false);
+    expect(isPlayerLink('/campograma/j/')).toBe(false);
+    expect(isPlayerLink('/campograma/j/a/b')).toBe(false);
   });
 });
 

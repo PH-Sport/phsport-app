@@ -23,10 +23,12 @@ interface DesignerDashboardProps {
 const UPCOMING_LIMIT = 5;
 const TEAMMATE_LIMIT = 4;
 
+// Sin tono de acento a propósito (P1.8 de la auditoría de cierre, 2026-12-03): el
+// acento queda para el botón principal y lo que pide actuar ya; una cifra se lee
+// en negro.
 const TONE_TEXT = {
   default: 'text-foreground',
   success: 'text-status-success',
-  primary: 'text-primary-text',
 } as const;
 
 function KpiPlate({
@@ -133,17 +135,13 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
           en ambos tamanos, y en los KPI la superficie cambia de sitio segun el
           ancho (contenedor en movil, cada tarjeta en escritorio). */}
       <section className="flex rounded-surface bg-card divide-x divide-border border border-border shadow-raised md:border-0 md:shadow-none md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
-        <KpiPlate
-          label="Pendientes"
-          value={activeDesigns}
-          tone={activeDesigns > 0 ? 'primary' : 'default'}
-        />
+        <KpiPlate label="Pendientes" value={activeDesigns} />
         <KpiPlate
           label="Entregados"
           value={completedThisWeek}
           tone={completedThisWeek > 0 ? 'success' : 'default'}
         />
-        <KpiPlate label="Completado" value={`${completionPct}%`} tone="primary" />
+        <KpiPlate label="Completado" value={`${completionPct}%`} />
       </section>
 
       {/* Dos columnas: tu cola + compañeros (secundario a propósito) */}

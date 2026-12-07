@@ -1,48 +1,21 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
-
-/** Tarjeta de diseño compacta (espeja renderDesignItem de /semana/[id]). */
-function DesignCardSkeleton() {
-  return (
-    <Card
-      density="compact"
-      className="rounded-surface border border-border shadow-raised"
-    >
-      <CardContent className="pt-md">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1 space-y-2">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-3 w-32" />
-          </div>
-          <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
-        </div>
-        <div className="mt-3 flex items-center justify-between">
-          <Skeleton className="h-5 w-20 rounded-full" />
-          <Skeleton className="h-3 w-24" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+import { Surface } from '@/components/ui/surface';
 
 /**
- * Skeleton de /semana/[id] — detalle de UN diseñador (maxWidth 4xl):
- * cabecera con avatar + nombre + WeekNav, resumen de 3 cifras y secciones
- * de tarjetas compactas. Antes reutilizaba TeamSkeleton, que no encajaba.
+ * Skeleton de /semana/[id] — la página de UN diseñador (maxWidth 4xl), tal como
+ * queda desde la P2.12 de la auditoría de cierre (2026-12-03): cabecera con foto y
+ * nombre, «← Semana» y el navegador de semanas; debajo, una sola superficie con
+ * las filas de sus diseños. Sin subtítulo ni cifras, que la página ya no tiene.
  */
 export function DesignerDetailSkeleton() {
   return (
     <PageContainer maxWidth="4xl">
-      {/* Header: avatar + nombre + subtítulo · volver + WeekNav */}
+      {/* Cabecera: foto + nombre · volver + navegador de semanas */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-            <Skeleton className="h-8 w-44" />
-          </div>
-          <Skeleton className="mt-2 h-5 w-56" />
+        <div className="flex min-w-0 items-center gap-3">
+          <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+          <Skeleton className="h-8 w-44" />
         </div>
         <div className="flex items-center gap-2">
           <Skeleton className="h-9 w-24 rounded-lg" />
@@ -54,37 +27,21 @@ export function DesignerDetailSkeleton() {
         </div>
       </div>
 
-      <div className="space-y-xl">
-        {/* Resumen: Asignados · Pendientes · Entregados */}
-        <div className="flex flex-wrap gap-xl">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="space-y-1.5">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-9 w-12" />
-            </div>
+      {/* La lista: las mismas filas que en Semana (punto, jugador y pieza, fecha). */}
+      <Surface padded={false} className="px-2 py-2 md:p-md">
+        <ul>
+          {[...Array(5)].map((_, i) => (
+            <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
+              <Skeleton className="h-2 w-2 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="h-3 w-16 shrink-0" />
+            </li>
           ))}
-        </div>
-
-        {/* Sección Pendientes */}
-        <section className="space-y-2">
-          <Skeleton className="h-5 w-32" />
-          <div className="space-y-2">
-            {[...Array(3)].map((_, i) => (
-              <DesignCardSkeleton key={i} />
-            ))}
-          </div>
-        </section>
-
-        {/* Sección Entregados */}
-        <section className="space-y-2">
-          <Skeleton className="h-5 w-28" />
-          <div className="space-y-2">
-            {[...Array(2)].map((_, i) => (
-              <DesignCardSkeleton key={i} />
-            ))}
-          </div>
-        </section>
-      </div>
+        </ul>
+      </Surface>
     </PageContainer>
   );
 }

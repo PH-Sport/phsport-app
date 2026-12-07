@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { Button } from '@/components/ui/button';
 import { Coaches } from '@/components/features/campograma/coaches';
@@ -34,18 +35,35 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const canEdit = access.inDepartment('agentes');
   // Dar de baja y recuperar es de Director (y de la cuenta de desarrollador): 051.
   const canDeactivate = access.can('dar_de_baja_jugadores');
-  const { inactive } = useInactivePlayers(canDeactivate);
+  const { inactive, isLoading: inactiveLoading } = useInactivePlayers(canDeactivate);
   const { players, categories, isLoading, error, retry } = usePortfolio();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<PlayerSort>({ key: 'name', dir: 1 });
   const [detail, setDetail] = useState<DetailView | null>(null);
+  // El jugador de un enlace (P4.7), hasta que se sepa si está: uno de baja llega
+  // aparte y algo después que la cartera.
+  const [linkedId, setLinkedId] = useState<string | null>(null);
 
   useEffect(() => {
     const openNewPlayer = () => setDetail({ kind: 'form', playerId: null, back: null });
     window.addEventListener(NEW_PLAYER_EVENT, openNewPlayer);
     return () => window.removeEventListener(NEW_PLAYER_EVENT, openNewPlayer);
   }, []);
+
+  useEffect(() => {
+    if (!linkedId || players.length === 0) return;
+    const player = players.find((p) => p.id === linkedId) ?? inactive.find((p) => p.id === linkedId);
+    if (!player && inactiveLoading) return;
+    setLinkedId(null);
+    if (!player) {
+      // Sin decir de quién era: puede que lo hayan sacado de la cartera.
+      toast.error('Ese enlace no lleva a ningún jugador de la cartera.');
+      return;
+    }
+    setCategoryId(player.categoryId);
+    setDetail({ kind: 'player', playerId: player.id, back: null });
+  }, [linkedId, players, inactive, inactiveLoading]);
 
   const category = categories.find((c) => c.id === categoryId) ?? categories[0];
   const inCategory = useMemo(
@@ -127,7 +145,15 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
             transition={{ duration: 0.2 }}
           >
             <CampogramaProvider
-              value={{ inCategory, matching, query, sort, setSort, openDetail: setDetail }}
+              value={{
+                inCategory,
+                matching,
+                query,
+                sort,
+                setSort,
+                openDetail: setDetail,
+                openPlayerLink: setLinkedId,
+              }}
             >
               {children}
             </CampogramaProvider>

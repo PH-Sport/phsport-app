@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, Loader2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { Check, ChevronLeft, Link2, Loader2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { deactivatePlayer, PortfolioWriteError, reactivatePlayer } from '@/lib/services/portfolio';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
+import { playerLinkPath } from '@/lib/utils/navigation';
 import {
   clubLabel,
   describeChange,
@@ -69,11 +70,14 @@ function Header({
   title,
   onBack,
   backLabel,
+  action,
 }: {
   eyebrow: string;
   title: string;
   onBack?: () => void;
   backLabel?: string;
+  /** Un botón de icono a la derecha, pegado a la X. */
+  action?: React.ReactNode;
 }) {
   return (
     // pr-10: la X del panel lateral cae encima de esta esquina.
@@ -89,11 +93,48 @@ function Header({
           <ChevronLeft className="h-5 w-5" />
         </button>
       )}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-eyebrow text-muted-foreground">{eyebrow}</p>
         <DialogTitle className="text-xl font-semibold tracking-tight">{title}</DialogTitle>
       </div>
+      {action}
     </div>
+  );
+}
+
+/**
+ * Copia el enlace propio del jugador (P4.7 de la auditoría de cierre, 2026-12-04).
+ * A la vista junto a la X y no dentro de un ⋯: sería su única opción, un toque más
+ * para nada. Al copiar se vuelve un ✓ un momento y lo dice.
+ */
+function CopyLinkButton({ playerId }: { playerId: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + playerLinkPath(playerId));
+      setCopied(true);
+      toast.success('Enlace copiado');
+    } catch {
+      toast.error('No se pudo copiar el enlace.');
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label="Copiar enlace"
+      title="Copiar enlace"
+      className="-mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    >
+      {copied ? <Check className="h-4 w-4 text-status-success" /> : <Link2 className="h-4 w-4" />}
+    </button>
   );
 }
 
@@ -255,6 +296,7 @@ function PlayerCard({
         title={player.name}
         onBack={back ? onBack : undefined}
         backLabel={backLabel}
+        action={<CopyLinkButton playerId={player.id} />}
       />
       {player.photoUrl && (
         // <img> y no next/image: la foto puede venir de cualquier sitio y next/image

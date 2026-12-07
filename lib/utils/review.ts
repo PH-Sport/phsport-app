@@ -40,7 +40,9 @@ export function reviewStatusLabel(status: ReviewStatus | null | undefined): stri
 /**
  * La etiqueta única de estado de la ficha de un diseño (2026-12-01): junta la
  * entrega y la revisión, que antes eran dos pastillas. Los tonos son los de Mochi:
- * aprobado en el color de cada persona y cambios en rojo, como en el feed.
+ * cambios en rojo, como en el feed, y aprobado en oscuro como lo entregado. Aprobado
+ * iba en el acento hasta la P1.8 de la auditoría de cierre (2026-12-03): el acento
+ * queda para el botón principal y lo que pide actuar ya.
  */
 export type DesignStateVariant = 'surface' | 'solid' | 'accent' | 'danger';
 
@@ -52,7 +54,7 @@ export function designStateBadge(
   if (review === 'changes') return { label: REVIEW_STATUS_LABELS.changes, variant: 'danger' };
   // Devuelto a pendiente a mano: cuenta el trabajo por hacer, aunque estuviera aprobado.
   if (status === 'BACKLOG') return { label: 'Pendiente', variant: 'surface' };
-  if (review === 'approved') return { label: REVIEW_STATUS_LABELS.approved, variant: 'accent' };
+  if (review === 'approved') return { label: REVIEW_STATUS_LABELS.approved, variant: 'solid' };
   if (review === 'pending') return { label: REVIEW_STATUS_LABELS.pending, variant: 'surface' };
   return { label: 'Entregado', variant: 'solid' };
 }

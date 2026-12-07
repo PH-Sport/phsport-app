@@ -339,7 +339,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                           name={designer.name}
                           src={designer.avatar_url}
                           className="h-6 w-6"
-                          fallbackClassName="bg-primary/10 font-mono text-[10px] font-semibold text-primary-text"
+                          fallbackClassName="bg-muted font-mono text-[10px] font-semibold text-foreground"
                         />
                         {designer.displayName}
                       </span>

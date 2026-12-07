@@ -91,7 +91,7 @@ function rowState(design: Design): { label: string; tone: string } | null {
   if (design.review_status === 'changes') return { label: 'Cambios pedidos', tone: 'text-destructive' };
   if (design.status === 'BACKLOG') return null;
   if (design.review_status === 'pending') return { label: 'En revisión', tone: 'text-muted-foreground' };
-  if (design.review_status === 'approved') return { label: 'Aprobado', tone: 'text-primary-text' };
+  if (design.review_status === 'approved') return { label: 'Aprobado', tone: 'text-foreground' };
   return { label: 'Entregado', tone: 'text-status-success' };
 }
 

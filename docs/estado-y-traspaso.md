@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-04 (tarde): tres tandas de decisiones ya firmes y el
+> **Actualizado:** 2026-12-07: quinta tanda de la auditoría de cierre (P1.8,
+> P2.12 y P4.7), hecha y comprobada, en el commit `feat(auditoria)`, **subida a staging** ese día. Antes, 2026-12-04 (tarde): tres tandas de decisiones ya firmes y el
 > rol en Miembros, en `47269c3`, `ef96809` y `b9aaaf9`, **subidas a staging** ese
 > día (despliegue de Vercel correcto); maquetas en un lienzo aparte y nuevas
 > respuestas de Mario anotadas abajo (pendiente 14, punto 5). Antes, 2026-12-03: fase 1 de la auditoría de cierre
@@ -2232,6 +2233,40 @@ El orden, tal como quedó:
        tipos, y el alta de un jugador que pregunta con algo escrito y no sin él.
        **Sin comprobar:** arrastrar de verdad la hoja en un iPhone (se probó con
        Esc, que pasa por el mismo cierre).
+   - **Quinta tanda, 2026-12-07, en el commit `feat(auditoria)`, subida a staging.**
+     - P1.8: el acento queda en los botones principales y el punto de avisos sin
+       leer. Pasan a neutro «Aprobado» (texto negro en las filas; en la ficha, la
+       etiqueta oscura de lo entregado, `designStateBadge`), «Visto bueno» (gris; los
+       cambios siguen en rojo), las iniciales de todos los avatares (negro sobre
+       gris), las cifras de Inicio del diseñador y los recuentos del buscador del
+       campograma. **Se quedan en el acento a propósito:** el color de cada rol en
+       Miembros (distingue roles, no llama a actuar), el punto que late de la barra
+       del móvil, el enlace «Ver cómo funciona con diseños de ejemplo» de Revisión y
+       las barras de carga de Semana, que se van cuando se quite el peso.
+     - P2.12: la página de cada diseñador pierde las tres cifras (pendientes,
+       entregados, carga) y el subtítulo; queda su nombre, «← Semana», la semana con
+       ◀ ▶, la lista y lo entregado plegado. El esqueleto de carga se rehízo a juego.
+       No se pasó a piezas de Mochi: solo se quitó lo que sobraba. De paso, F2.7: las
+       iniciales del avatar ya no se leen como parte del título.
+     - P4.7: enlace propio por jugador, `/campograma/j/<id>`. **El código es el id
+       interno entero**, no uno corto: uno corto pediría una columna nueva en la base.
+       Lleva el id y no el nombre porque en la cartera hay menores. El enlace es una
+       puerta: abre la categoría del jugador con su ficha encima y la dirección
+       vuelve a `/campograma`, para que cerrar la ficha no deje en la barra el enlace
+       de alguien que ya no se mira. Sirve también para jugadores de baja (si quien lo
+       abre puede verlos); si el jugador no existe, un aviso y nada más. «Copiar
+       enlace» es un icono junto al título de la ficha. Quien no es de Agentes ve «No
+       tienes acceso a esta ficha» con «Volver al inicio»; el resto del campograma le
+       sigue mandando a Inicio sin explicar, como antes.
+     - **Comprobado:** tipos, lint, 355 pruebas, build y en pantalla con el build en
+       local (Chrome de escritorio y tamaño iPhone), sin escrituras: la página del
+       diseñador sin cifras, las iniciales neutras, los recuentos del buscador en
+       negro, copiar el enlace y abrirlo, el enlace roto y una cuenta de Creativo
+       simulada que ve «No tienes acceso». **Sin comprobar:** el color de «Aprobado»
+       y «Visto bueno» en pantalla (no había ninguno a la vista con los datos de
+       hoy; sí lo cubren las pruebas), un iPhone de verdad y el modo oscuro. La
+       cuenta simulada no se pudo probar en WebKit (el truco de las pruebas no
+       funciona ahí; en Chrome a tamaño móvil sí).
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
      - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
@@ -2259,6 +2294,7 @@ El orden, tal como quedó:
        nadie. Para el equipo será un aviso nuevo cada mañana: conviene avisarles.
      - P2.12: la página de cada diseñador (la de quien reparte) se queda, más
        simple: su semana con ◀ ▶ y la lista de siempre, sin cifras de relleno.
+       Hecho el 2026-12-07.
      - P3.5: cambiar la contraseña desde Ajustes, con el proceso habitual (actual y
        nueva).
      - P3.6: entrada, registro e invitación y nueva contraseña pasan a Mochi con su
@@ -2273,12 +2309,13 @@ El orden, tal como quedó:
      - P1.8: el acento, solo en el botón principal y en lo que pide hacer algo
        ahora (el punto de avisos sin leer). Pasan a neutro «Aprobado», «Visto
        bueno», las iniciales de los avatares y las cifras de Inicio y del buscador
-       del campograma.
+       del campograma. Hecho el 2026-12-07.
      - P1.4: una sola pantalla para el diseñador (lo urgente, su semana con ◀ ▶ y
        lo devuelto con cambios). Vista la maqueta (2026-12-04): le gusta lo sencillo,
-       pero se perdió el detalle que ayuda a priorizar. Versión 2 en preparación:
-       una línea con tres cifras tocables (pendientes de la semana, vencen en 48 h,
-       devueltos) y «Próximos vencimientos» de hoy y mañana.
+       pero se perdió el detalle que ayuda a priorizar. Cerrada con la versión 2 de
+       la maqueta como base, a iterar: una línea con tres cifras tocables (pendientes
+       de la semana, vencen en 48 h, devueltos), «Próximos vencimientos» con lo
+       atrasado arriba, «Te han pedido cambios» y «Tu semana». Pendiente de hacer.
      - P1.9: se quedan los tipos que se han usado. En la base, a 2026-12-04, son
        cuatro: Matchday (1.739), MD conjuntos (17, desde agosto), Cumpleaños (11,
        desde octubre) y Presentación para captación (el primero, creado el
@@ -2332,12 +2369,15 @@ El orden, tal como quedó:
 
      En conversación (2026-12-04): P3.10 (Mario propone borrar la cuenta de prueba
      de Director; antes puede servir para probar el cambio de contraseña, P3.5, y
-     borrarla pide su «sí» en el chat) y P4.8 (entrenadores con ficha propia: es un
-     cambio en la base; vista la maqueta, quiere un solo campo que los englobe a
-     todos en vez de píldoras, y se dibuja la versión 2). P4.7, cerrada el
+     borrarla pide su «sí» en el chat) y P4.3 (filtros en la vista Lista: Mario pidió
+     verlos en maqueta). P4.8, cerrada el 2026-12-04 con la versión 2 de la maqueta
+     como base, sujeta a cambios: todos los entrenadores en un solo campo de altura
+     fija que abre la lista; guardarlos como fichas es un cambio en la base y pide
+     su «sí» en el chat antes de aplicarlo. P4.7, cerrada el
      2026-12-04: enlace propio por jugador con código interno, «Copiar enlace» en la
      ficha, y quien no es de Agentes ve «No tienes acceso» (la RLS de
-     `portfolio_players` solo deja leer a Agentes). Frente nuevo abierto por Mario en la P1.9:
+     `portfolio_players` solo deja leer a Agentes). Hecho el 2026-12-07, con el id
+     interno entero como código (ver la quinta tanda). Frente nuevo abierto por Mario en la P1.9:
      rediseñar el panel de crear diseños para simplificarle el trabajo a Jota, que
      sube el 99 % de los diseños; la propuesta es mirar antes en la base cómo
      trabaja (cuántos sube de una vez, qué campos cambia) y preguntarle qué le

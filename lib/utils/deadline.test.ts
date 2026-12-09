@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDeadline, formatDeadlineInPhrase } from './deadline';
+import { formatDeadline, formatDeadlineInPhrase, getUrgency } from './deadline';
 
 // Fechas en hora local: la función formatea en la zona de quien mira.
 const now = new Date(2026, 11, 3, 10, 0); // jueves 3 de diciembre de 2026, 10:00
@@ -33,5 +33,29 @@ describe('formatDeadlineInPhrase', () => {
 
   it('las fechas lejanas quedan igual', () => {
     expect(formatDeadlineInPhrase(new Date(2026, 11, 5, 18, 0), now)).toBe('sáb 5 dic, 18:00');
+  });
+});
+
+describe('getUrgency', () => {
+  const iso = (hoursFromNow: number) => new Date(now.getTime() + hoursFromNow * 3_600_000).toISOString();
+
+  it('atrasado en cuanto pasa la hora de entrega', () => {
+    expect(getUrgency(iso(-0.1), false, now)).toBe('overdue');
+  });
+
+  it('rojo por debajo de 24 h y ámbar por debajo de 48 h', () => {
+    expect(getUrgency(iso(0), false, now)).toBe('h24');
+    expect(getUrgency(iso(23.9), false, now)).toBe('h24');
+    expect(getUrgency(iso(24), false, now)).toBe('h48');
+    expect(getUrgency(iso(47.9), false, now)).toBe('h48');
+  });
+
+  it('sin prisa a partir de 48 h', () => {
+    expect(getUrgency(iso(48), false, now)).toBeNull();
+  });
+
+  it('un diseño entregado nunca tiene prisa, aunque su fecha ya pasara', () => {
+    expect(getUrgency(iso(-5), true, now)).toBeNull();
+    expect(getUrgency(iso(3), true, now)).toBeNull();
   });
 });

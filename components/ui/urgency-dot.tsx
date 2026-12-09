@@ -3,21 +3,8 @@
 import { motion } from 'framer-motion';
 import { Hint } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import type { UrgencyLevel } from '@/lib/utils/deadline';
 
-export type UrgencyLevel = 'overdue' | 'h24' | 'h48' | null;
-
-/**
- * Nivel de urgencia derivado del deadline ISO y el estado.
- * Un diseño entregado nunca es urgente.
- */
-export function getUrgency(deadlineAt: string, delivered: boolean): UrgencyLevel {
-  if (delivered) return null;
-  const hoursLeft = (new Date(deadlineAt).getTime() - Date.now()) / 3_600_000;
-  if (hoursLeft < 0) return 'overdue';
-  if (hoursLeft < 24) return 'h24';
-  if (hoursLeft < 48) return 'h48';
-  return null;
-}
 
 const META: Record<Exclude<UrgencyLevel, null>, { color: string; label: string; pulse: boolean }> = {
   h48: { color: 'bg-status-warning', label: 'Vence en menos de 48 h', pulse: true },

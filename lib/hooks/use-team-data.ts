@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor } from '@/lib/utils/access';
 import type { Design } from '@/lib/types/design';
 import { DEFAULT_WEEKLY_CAPACITY } from '@/lib/utils/workload';
+import { endOfDayInTeamZone, startOfDayInTeamZone } from '@/lib/utils/week';
 
 export interface DesignerWithDesigns {
   id: string;
@@ -48,8 +49,10 @@ const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Prom
   const { data: designsData, error: designsError } = await supabase
     .from('designs')
     .select('*')
-    .gte('deadline_at', format(weekStart, 'yyyy-MM-dd'))
-    .lte('deadline_at', format(weekEnd, "yyyy-MM-dd'T'23:59:59"));
+    // Una fecha sin hora la lee la base en hora universal: se le pasan los instantes
+    // en que empieza y acaba la semana en España (F2.5).
+    .gte('deadline_at', startOfDayInTeamZone(format(weekStart, 'yyyy-MM-dd')).toISOString())
+    .lte('deadline_at', endOfDayInTeamZone(format(weekEnd, 'yyyy-MM-dd')).toISOString());
 
   if (designsError) throw designsError;
 

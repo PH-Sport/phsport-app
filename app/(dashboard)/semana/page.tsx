@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { Suspense, useEffect, useState, useMemo } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,12 +18,14 @@ import { TeamSkeleton } from '@/components/skeletons/team-skeleton';
 import { useTeamData, type DesignerWithDesigns } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { splitByDelivery } from '@/lib/utils/design-list';
 import { HelpHint } from '@/components/ui/help-hint';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded } from '@/lib/utils/workload';
 import type { Design } from '@/lib/types/design';
+import { parseWeekParam, weekParam } from '@/lib/utils/week';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -159,14 +161,23 @@ function UnassignedPlate({
   );
 }
 
-export default function TeamPage() {
+function TeamPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { profile, status } = useAuth();
   const authLoading = status === 'INITIALIZING';
-  const [selectedWeek, setSelectedWeek] = useState(new Date());
+  // La semana viaja en la dirección: al volver de la página de un diseñador se
+  // sigue en la que se miraba, no en la actual (F2.6).
+  const weekFromUrl = searchParams.get('semana');
+  const [selectedWeek, setSelectedWeek] = useState(() => parseWeekParam(weekFromUrl));
+  // Si la dirección cambia desde fuera (tocar «Semana» en la barra estando aquí), se
+  // sigue a la dirección; los cambios propios ya la dejan igual que el estado.
+  useEffect(() => {
+    const fromUrl = parseWeekParam(weekFromUrl);
+    setSelectedWeek((prev) => (weekParam(prev) === weekParam(fromUrl) ? prev : fromUrl));
+  }, [weekFromUrl]);
 
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailOpen, setDetailOpen] = useState(false);
+  const sheet = useDesignSheet();
 
   const weekStart = useMemo(() => startOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
   const weekEnd = useMemo(() => endOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
@@ -180,15 +191,16 @@ export default function TeamPage() {
     }
   }, [authLoading, profile, router]);
 
-  const handleDesignerClick = (designerId: string) => {
-    const param = format(weekStart, 'yyyy-MM-dd');
-    router.push(`/semana/${designerId}?semana=${param}`);
+  const changeWeek = (next: Date) => {
+    setSelectedWeek(next);
+    router.replace(`/semana?semana=${weekParam(next)}`, { scroll: false });
   };
 
-  const handleDesignClick = (id: string) => {
-    setSelectedDesignId(id);
-    setDetailOpen(true);
+  const handleDesignerClick = (designerId: string) => {
+    router.push(`/semana/${designerId}?semana=${weekParam(weekStart)}`);
   };
+
+  const handleDesignClick = sheet.openDesign;
 
   if (!authLoading && profile && viewModeFor(profile) !== 'manager') {
     return null;
@@ -210,9 +222,9 @@ export default function TeamPage() {
         <WeekNav
           label={weekLabel}
           isCurrent={isCurrentWeek}
-          onPrev={() => setSelectedWeek((p) => subWeeks(p, 1))}
-          onNext={() => setSelectedWeek((p) => addWeeks(p, 1))}
-          onCurrent={() => setSelectedWeek(new Date())}
+          onPrev={() => changeWeek(subWeeks(selectedWeek, 1))}
+          onNext={() => changeWeek(addWeeks(selectedWeek, 1))}
+          onCurrent={() => changeWeek(new Date())}
         />
       }
     >
@@ -253,14 +265,19 @@ export default function TeamPage() {
       )}
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailOpen}
-        onOpenChange={(open) => {
-          setDetailOpen(open);
-          if (!open) setTimeout(() => setSelectedDesignId(null), 300);
-        }}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
     </DashboardPage>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <TeamPage />
+    </Suspense>
   );
 }

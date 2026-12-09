@@ -1,9 +1,7 @@
 'use client';
 
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
-
 import { cn } from '@/lib/utils';
+import { formatDeadline } from '@/lib/utils/deadline';
 import { effectiveTitle, type DesignCard } from '@/lib/utils/design-cards';
 import { WeightChip } from './weight-chip';
 
@@ -34,9 +32,7 @@ export function CardSummaryRow({
   outsideWeek = false,
 }: CardSummaryRowProps) {
   const title = effectiveTitle(card);
-  const dateLabel = card.deadline_at
-    ? format(card.deadline_at, 'dd MMM HH:mm', { locale: es })
-    : 'sin fecha';
+  const dateLabel = card.deadline_at ? formatDeadline(card.deadline_at) : 'sin fecha';
 
   return (
     <>

@@ -1,14 +1,13 @@
 'use client';
 
 import { forwardRef } from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
 import { springs } from 'mochi-ui/tokens';
 import { getDesignContext } from '@/lib/types/design';
 import { framerSpring } from '@/lib/utils/mochi-motion';
 import { getDesignName } from '@/lib/utils/design-list';
+import { formatDeadlineInPhrase } from '@/lib/utils/deadline';
 import type { ReviewFeedItem } from '@/lib/types/review';
 import { ReviewImage } from './review-image';
 import { VoteList } from './vote-list';
@@ -132,7 +131,7 @@ export const ReviewCard = forwardRef<
           {context && <p className="truncate text-sm text-muted-foreground">{context}</p>}
           <p className="mt-1 text-xs text-muted-foreground">
             {item.designer_name ?? 'Sin asignar'} · versión {version.version} · entrega{' '}
-            {format(new Date(design.deadline_at), "d MMM, HH:mm", { locale: es })}
+            {formatDeadlineInPhrase(new Date(design.deadline_at))}
           </p>
         </div>
         {design.details && <p className="whitespace-pre-wrap text-sm">{design.details}</p>}

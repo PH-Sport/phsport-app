@@ -4,6 +4,7 @@ paths:
   - "components/ui/page-container.tsx"
   - "components/ui/page-header.tsx"
   - "app/layout.tsx"
+  - "app/(dashboard)/layout.tsx"
   - "app/globals.css"
   - "app/manifest.ts"
 ---
@@ -17,6 +18,14 @@ Todo lo de abajo sobre la cabecera habla, por tanto, del móvil.
 
 Nada de esto se reproduce con el WebKit de escritorio de Playwright: solo en un
 iPhone con iOS 26. Ante un fallo visual, mira la pantalla antes de teorizar.
+
+**El primer fotograma lo decide el servidor, no un efecto.** El hueco que el
+contenido deja a la barra lateral lo anima framer-motion en línea, y el cliente solo
+sabe que es un móvil, o que la barra estaba plegada, después de arrancar. Hasta el
+2026-12-08 eso pintaba la barra abierta y la plegaba (F2.9), y en el móvil el
+contenido entraba deslizándose desde 248 px (F2.16). Por eso abierta o plegada se lee
+de la cookie `phsp-sb` en el layout del panel, y `MainArea` lleva `max-md:!pl-0`. No
+vuelvas a leer la cookie en un efecto ni a quitar el `!`.
 
 **La cabecera móvil es `sticky` con margen inferior negativo, no `fixed`.**
 `fixed` fue el primer intento y se portó mal en iPhone: la barra cuelga de un

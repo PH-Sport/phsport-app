@@ -36,6 +36,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   DEPARTMENTS,
   departmentsInvitableBy,
@@ -63,7 +64,7 @@ const rise = {
 
 export function MembersPanel() {
   const { profile, access } = useAuth();
-  const { users: allUsers, mutate } = useUsersData();
+  const { users: allUsers, isLoading: usersLoading, error: usersError, mutate } = useUsersData();
   const users = membersVisibleTo(allUsers, access);
   const managed = departmentsManagedBy(access);
   const canRename = access.can('gestionar_roles');
@@ -121,10 +122,14 @@ export function MembersPanel() {
     department_role?: { department: Department; role_id: string };
   }) => {
     if (!member) return false;
+    // Sin red, `fetch` falla con «Failed to fetch», en inglés, y eso es lo que salía
+    // en el aviso (F3.7 de la auditoría del 2026-12-02).
     const res = await fetch(`/api/users/${member.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+    }).catch(() => {
+      throw new Error('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.');
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
@@ -227,6 +232,31 @@ export function MembersPanel() {
         variants={rise}
         className="overflow-hidden rounded-surface border border-border bg-card p-2 shadow-raised"
       >
+        {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
+            «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
+            auditoría del 2026-12-02). */}
+        {users.length === 0 && usersLoading && (
+          <ul aria-label="Cargando el equipo">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
+                <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                <Skeleton className="h-4 w-40" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {users.length === 0 && !usersLoading && usersError && (
+          <p className="px-3 py-3 text-sm text-muted-foreground">
+            No se ha podido cargar el equipo.{' '}
+            <button
+              type="button"
+              onClick={() => mutate()}
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              Reintentar
+            </button>
+          </p>
+        )}
         <ul>
           {users.map((m) => (
             <li key={m.id}>

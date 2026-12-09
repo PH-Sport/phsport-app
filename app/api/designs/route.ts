@@ -3,6 +3,7 @@ import { logger } from '@/lib/utils/logger';
 import { createClient } from '@/lib/supabase/server';
 import { weekFiltersSchema } from '@/lib/api/schemas';
 import { designSearchTerm, SEARCH_LIMIT } from '@/lib/utils/design-list';
+import { endOfDayInTeamZone, startOfDayInTeamZone } from '@/lib/utils/week';
 import {
   validationErrorResponse,
   internalErrorResponse,
@@ -43,13 +44,10 @@ export async function GET(request: Request) {
       .order('deadline_at', { ascending: false })
       .limit(SEARCH_LIMIT);
   } else if (filters.weekStart && filters.weekEnd) {
-    const weekStartDate = new Date(filters.weekStart);
-    weekStartDate.setHours(0, 0, 0, 0);
-    const weekEndDate = new Date(filters.weekEnd);
-    weekEndDate.setHours(23, 59, 59, 999);
+    // Los días se cortan con la hora de España, no con la del servidor (F2.5).
     query = query
-      .gte('deadline_at', weekStartDate.toISOString())
-      .lte('deadline_at', weekEndDate.toISOString());
+      .gte('deadline_at', startOfDayInTeamZone(filters.weekStart).toISOString())
+      .lte('deadline_at', endOfDayInTeamZone(filters.weekEnd).toISOString());
   }
 
   if (filters.status) query = query.eq('status', filters.status);

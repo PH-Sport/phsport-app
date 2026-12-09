@@ -1,0 +1,162 @@
+# Fallos fichados
+
+> **Actualizado:** 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
+> viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
+> veces y para ver qué queda. Sale de la
+> [auditoría de cierre](auditoria-mochi-cierre-2026-12-02.md) (2026-12-02), cruzada
+> el 2026-12-07 con el código de `preview` (`981db90`). De sus 54 fallos, a
+> 2026-12-08 siguen abiertos 23, hay 29 arreglados y 2 se fueron con el calendario. Aparte, al
+> medir los saltos al navegar (2026-12-08) entraron tres nuevos: F1.13, abierto, y F2.16 y
+> F3.15, arreglados ese día. La auditoría es
+> una foto y no se toca; el estado de cada fallo se lleva aquí. Cada código tiene
+> en ella su entrada, lo esperado, lo real y la línea que lo causa.
+>
+> **Al arreglar uno:** pásalo a «Arreglados» con fecha y commit, y actualiza la
+> página de capturas (abajo, «Capturas») con su «después». Uno nuevo entra con el siguiente
+> número de su capa (F1.14, F2.17…) o, si no se ha podido reproducir, como V17,
+> V18…
+
+**Fase** es la del orden de trabajo del
+[resumen de la auditoría](auditoria-mochi-cierre-resumen.md): 2, lo común; 3,
+Mochi por piezas; 5, con Mochi 0.5.0; 6, limpieza. «P1.4» y similares: lo
+resuelve esa decisión de Mario (ver el estado, pendiente 14). «—»: suelto.
+
+## Abiertos
+
+### Inicio y Mi semana
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F1.6 | Inicio del diseñador: el bloque rojo «Entrega más próxima» desaparece si hay algo atrasado, y su sombra sale cortada | P1.4 |
+| F1.12 | «Pendientes» da números distintos en Inicio y en Mi semana | P1.4 |
+| F1.13 | Mi semana vacía: el consejo de arriba se despliega con animación y empuja la tarjeta «Semana despejada» unos 135 px hacia abajo | — |
+
+### Diseños y crear
+
+Nada abierto (F1.1, F1.8 y F1.10, arreglados el 2026-12-08).
+
+### Semana
+
+Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
+
+### Revisión, entrada y contraseña
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F3.11 | Un enlace de recuperar contraseña caducado lleva a la entrada sin decir por qué | P3.6 |
+| F3.13 | El ojo de «ver contraseña» es diminuto y el tabulador se lo salta | 3 |
+
+### Barra lateral, campana y avisos
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F2.10 | En el ordenador, con el teclado no se entra en el panel de la campana | 3 |
+| F2.12 | En el móvil, un aviso emergente tapa 5 s el título, la campana y la foto | 3 |
+| F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
+| F2.15 | El cuadrito del aviso «Instala PHSPORT» no tiene fondo | 6 |
+
+### Ajustes y Miembros
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F3.1 | El recordatorio diario de plazos no llega nunca (arreglo decidido, P3.1, espera el «sí» de Mario) | — |
+| F3.4 | La ventana de Miembros: el fondo oscuro empieza 16 px más abajo y, en el móvil, la campana se pulsa a través | 3 |
+| F3.5 | La ventana de Miembros: Esc no la cierra, el foco se queda detrás y los campos no tienen nombre | 3 |
+| F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
+
+### Campograma
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F4.1 | La ficha se queda abierta y en blanco si el jugador desaparece | — |
+| F4.2 | Al dar de baja, la ficha se queda en blanco y después se cierra | — |
+| F4.4 | Una categoría vacía en Lista no enseña nada, ni un mensaje | — |
+| F4.5 | Después de editar desaparece la flecha «Volver a…» | — |
+| F4.7 | Una foto con el enlace roto sale como imagen rota | — |
+| F4.8 | El lector de pantalla dice «1 jugadores», y la cuenta no atiende a la búsqueda | — |
+| F4.9 | El botón dice «Sin club» y el panel que abre, «Sin club confirmado» | P4.3 |
+| F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
+| F4.11 | Al cerrar la ficha con Esc, el foco del teclado se pierde | — |
+| F4.12 | El lector de pantalla dice «Close» en la ficha y en las ventanas | 3 |
+| F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
+
+### Vistos en el código, sin reproducir
+
+No cuentan como fallo hasta verlos, pero su causa sigue en el código. Al
+capturarlos (2026-12-07) se vieron V2, V6, V8, V12 y V14 en la app tal cual, y V15
+y V16 fingiendo los datos: ya no son solo sospechas. Conservan su código.
+
+| Código | Qué pasaría | Fase |
+|---|---|---|
+| V2 | La hora de entrega solo deja elegir cuartos; editar un diseño con otros minutos los redondearía sin avisar | — |
+| V3 | Mi semana: el grupo más antiguo de «Entregadas» es media semana | P1.5 |
+| V5 | En Android, la barra del navegador sale crema sobre la página blanca | — |
+| V6 | Semana no enseña los diseños de quien ya no reparte | — |
+| V7 | La lista de la campana parpadea «cargando» con cada cambio | — |
+| V8 | La barra lateral anuncia «⌘B» también en Windows | — |
+| V10 | Al invitar dice «copiado» aunque no se haya podido copiar | — |
+| V11 | Darse de alta por invitación son tres pasos hechos desde el navegador | — |
+| V12 | Algunos errores de la entrada salen en inglés | — |
+| V13 | El apartado de avisos al móvil se queda callado si el servicio de avisos no arranca | — |
+| V14 | En Ayuda, alguien de Agentes ve el consejo de los avisos al móvil, que no puede usar | — |
+| V15 | Si todos los jugadores estuvieran de baja: «cartera vacía» y sin camino a De baja | — |
+| V16 | Si falla la carga de los jugadores de baja, no se dice nada | — |
+
+Sin saber todavía: el texto y el enlace del recordatorio de plazos (viven en una
+función de la base que no está en el repo) y, en un iPhone de verdad, el teclado
+tapando «Guardar» y los desplegables dentro de la hoja.
+
+## Arreglados
+
+- **2026-12-03, `6bbd150`:** F1.7, F1.9, F1.11, F2.2, F2.3, F2.8, F2.11, F3.8, F4.3.
+- **2026-12-04:** F2.4 (el aviso de instalar sale una vez, en Inicio), F3.2,
+  F3.3 y F4.6.
+- **2026-12-07:** F2.7 y el esqueleto de la página de un diseñador.
+- **2026-12-08, fase 2 entera (subida a staging el 2026-12-09):** F1.4 y F1.5 (paso 1), F2.5,
+  F2.6 y V1 (paso 2), F1.1 (paso 3), F2.1, F3.14 y V4 (paso 5). Sueltos, el mismo
+  día: F1.8, F1.10, F2.14, F3.6, F3.7, F3.9 y F3.12. Y F3.15, nuevo: en el móvil,
+  mientras carga Revisión, la barra de abajo desaparecía casi un segundo (el
+  esqueleto ponía dos píldoras de ancho completo en fila, la página medía el doble
+  y el móvil se alejaba). Y, con el sí de Mario, F2.9 y F2.16, nuevo, juntos: la
+  barra plegada ya no se abre al recargar, y en el móvil el contenido ya no entra
+  deslizándose desde la derecha. Al hacer el commit, apunta aquí su identificador.
+- **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
+- **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
+  forma buena desde junio; lo que decía la auditoría valía para la página de un
+  diseñador, arreglada ese mismo día.
+
+## Capturas
+
+Cada fallo con su foto de hoy, en una página aparte (privada de Mario, que es
+quien la comparte): https://claude.ai/artifact/3vDa6VrJKJtxtFCB1KJqyR. Arriba, un
+tablero con una casilla por fallo, por pantallas y del color de su estado; debajo, las
+fichas. Se filtra por pantalla, fase y estado, y un enlace como `#F1-4` abre esa ficha.
+
+Se hicieron el 2026-12-07 sobre `preview` (`981db90`) servida en local con
+`npm run build && npm start`, en Chromium. Los nombres de personas y jugadores, los
+correos y las fotos se cambian por inventados antes de que lleguen a la pantalla, y
+nada se escribe en la base: cada guardado se corta o se contesta antes de salir del
+navegador. Donde hizo falta tocar los datos para provocar un fallo (una categoría
+vacía, una foto rota, bajas fingidas), lo dice el pie de la foto. Lo que no se ve en
+una foto (un aviso que no llega, lo que dice el lector de pantalla) lleva el motivo
+en su ficha.
+
+Al capturarlos salió esto, que corrige la auditoría:
+
+- **F4.13 no se reproduce:** en Chrome y en Safari, de 1024 a 1440 px de ancho, la
+  columna Año se ensancha y «sin confirmar» cabe en una línea. Sigue en su tabla
+  hasta que se vea partido en alguna pantalla o se descarte.
+- **F3.4, en el ordenador, ya solo es el velo corto:** desde que la campana está en
+  la barra lateral (`21233a3`) queda por debajo de la franja sin cubrir. En el móvil
+  sí se pulsa a través, como decía la auditoría.
+- **V9, descartado** (arriba, en «Arreglados»).
+
+**Para el «después»:** la misma pantalla con los mismos datos inventados, y se
+republica la página con la foto nueva en su ficha. Ya lo tienen los arreglados el
+2026-12-08, menos tres que no se ven en una foto: V1 (las capturas fingen la
+respuesta del servidor; lo cubre su prueba), y F2.1, F3.14 y V4 (los cubre
+`middleware.test.ts`, y se comprobaron pidiendo las páginas sin sesión). F1.13, F2.16 y
+el «después» de F2.9 están en la página sin foto: son movimiento, no se ven en una foto fija; cómo se
+midieron está en el estado (pendiente 14, «Saltos al navegar»). F3.15 solo tiene la del
+«después»: la del antes la pisó la comprobación del arreglo. Las herramientas con las que se
+hicieron no están en el repo: vivían en una carpeta temporal de la sesión.

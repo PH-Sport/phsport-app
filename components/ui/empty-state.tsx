@@ -28,7 +28,17 @@ export function EmptyState({
     <Card className={cn('border-border', className)}>
       <CardContent className="flex h-64 items-center justify-center">
         <div className="text-center space-y-3">
-          <p className="text-muted-foreground">{description || title}</p>
+          {/* Con frase, el título va encima, como en los vacíos de Mi semana y Semana.
+              Antes solo se pintaba la frase y el título se perdía (F1.8 de la
+              auditoría del 2026-12-02), también el de «Error al cargar». */}
+          {description ? (
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">{title}</p>
+              <p className="text-sm text-muted-foreground">{description}</p>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">{title}</p>
+          )}
           {(actionLabel && onAction) || actionHref ? (
             <div>
               {onAction ? (

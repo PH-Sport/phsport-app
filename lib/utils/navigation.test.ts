@@ -1,16 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveAccess, homeForProfile, type ProfileRole } from './access';
-import {
-  activeNavHref,
-  canEnterRoute,
-  devViewFor,
-  isPlayerLink,
-  navKeysFor,
-  parseDevView,
-  playerLinkPath,
-  routeDepartment,
-  showsCreative,
-} from './navigation';
+import { activeNavHref, canEnterRoute, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout } from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -171,5 +161,35 @@ describe('la vista de la cuenta de desarrollador', () => {
     expect(homeForProfile(dev, 'agentes')).toBe('/campograma');
     expect(homeForProfile(dev, 'creativo')).toBe('/inicio');
     expect(homeForProfile({ kind: 'AGENCIA', roles: [role('creativo')] }, 'agentes')).toBe('/inicio');
+  });
+});
+
+// F1.1 de la auditoría del 2026-12-02: el `?open=` de los avisos se quedaba en la
+// dirección y la ficha se volvía a abrir al recargar.
+describe('searchWithout', () => {
+  it('quita la clave y deja el resto', () => {
+    expect(searchWithout('open=abc&q=copa', 'open')).toBe('?q=copa');
+    expect(searchWithout('?q=copa&open=abc', 'open')).toBe('?q=copa');
+  });
+
+  it('sin nada más, se queda vacía', () => {
+    expect(searchWithout('open=abc', 'open')).toBe('');
+    expect(searchWithout('', 'open')).toBe('');
+  });
+
+  it('si la clave no está, no cambia nada', () => {
+    expect(searchWithout('q=copa', 'open')).toBe('?q=copa');
+  });
+});
+
+// F2.9 y F2.16 de la auditoría del 2026-12-02: la barra se pintaba abierta y se plegaba
+// después. Ahora el servidor lee lo guardado antes de pintar.
+describe('parseSidebarExpanded', () => {
+  it('sin nada guardado, la barra va abierta', () => {
+    expect(parseSidebarExpanded(undefined)).toBe(true);
+  });
+  it('lo guardado manda: 1 abierta, 0 plegada', () => {
+    expect(parseSidebarExpanded('1')).toBe(true);
+    expect(parseSidebarExpanded('0')).toBe(false);
   });
 });

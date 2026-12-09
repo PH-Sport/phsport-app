@@ -27,7 +27,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -53,7 +52,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Access, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { DevViewSwitch } from '@/components/layout/dev-view-switch';
-import { activeNavHref, navKeysFor, type NavKey } from '@/lib/utils/navigation';
+import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -65,7 +64,6 @@ const W_COLLAPSED = 64;   // placa colapsada (solo iconos)
 const SIDE_INSET = 12;    // margen de la placa a los bordes (left/top/bottom-3)
 const GAP = 12;           // hueco entre placa y contenido
 const MOBILE_MAX = 767;   // breakpoint móvil
-const COOKIE_KEY = 'phsp-sb';
 
 // ─── Context API ──────────────────────────────────────────────
 
@@ -92,17 +90,11 @@ export function SidebarProvider({
   children: ReactNode;
   defaultExpanded?: boolean;
 }) {
+  // Abierta o plegada llega ya leída de la cookie por el servidor (el layout del
+  // panel): leerla aquí, en un efecto, pintaba la barra abierta y la plegaba
+  // después, y el contenido la seguía (F2.9).
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [isMobile, setIsMobile] = useState(false);
-  const restored = useRef(false);
-
-  // Restaurar de cookie una sola vez
-  useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
-    const m = document.cookie.match(new RegExp(`${COOKIE_KEY}=([^;]+)`));
-    if (m) setExpanded(m[1] === '1');
-  }, []);
 
   // Track viewport
   useEffect(() => {
@@ -118,7 +110,7 @@ export function SidebarProvider({
     if (isMobile) return;
     setExpanded((prev) => {
       const next = !prev;
-      document.cookie = `${COOKIE_KEY}=${next ? '1' : '0'}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+      document.cookie = `${SIDEBAR_COOKIE}=${next ? '1' : '0'}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
       return next;
     });
   }, [isMobile]);

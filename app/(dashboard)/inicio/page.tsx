@@ -15,6 +15,7 @@ import { viewModeFor } from '@/lib/utils/access';
 import { DesignerDashboard } from '@/components/features/dashboard/designer-dashboard';
 import { AdminDashboard } from '@/components/features/dashboard/admin-dashboard';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { InstallNotice } from '@/components/pwa/install-prompt';
 import { useDashboard } from '@/lib/hooks/use-dashboard';
 import { useDesigners } from '@/lib/hooks/use-designers';
@@ -48,12 +49,8 @@ export default function Dashboard() {
   const [assigning, setAssigning] = useState(false);
 
   // Detalle de diseño al tocar una fila del dashboard (mismo patrón que Equipo).
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const openDetail = (id: string) => {
-    setSelectedDesignId(id);
-    setDetailOpen(true);
-  };
+  const sheet = useDesignSheet();
+  const openDetail = sheet.openDesign;
 
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
@@ -197,12 +194,9 @@ export default function Dashboard() {
       ) : null}
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailOpen}
-        onOpenChange={(open) => {
-          setDetailOpen(open);
-          if (!open) setTimeout(() => setSelectedDesignId(null), 300);
-        }}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
 

@@ -16,3 +16,10 @@ servidor necesite saber en cada petición debe viajar en la sesión
 (`app_metadata`, que escribe la base; nunca `user_metadata`, que lo edita el
 usuario). Para comprobar dónde corre, mirar la cabecera `x-vercel-id` de una
 respuesta: `cdg1::dub1` es «entró por París, se ejecutó en Dublín».
+
+**La lista de rutas del middleware se escribe a mano** (`config.matcher`: Next.js la
+exige literal). Una pantalla del panel que no esté en ella se sirve sin sesión, se
+asoma antes de saltar a la entrada y no renueva la sesión caducada; pasó con el
+campograma y con Revisión (F2.1). `middleware.test.ts` falla si falta una carpeta de
+`app/(dashboard)` o `/reset-password`: si añades una pantalla fuera de ese grupo
+que también exija sesión, añádela a la lista y a la prueba.

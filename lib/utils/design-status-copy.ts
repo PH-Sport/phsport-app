@@ -1,0 +1,24 @@
+/**
+ * Lo que dice la app al entregar un diseño, deshacerlo o devolverlo a pendiente.
+ * Un solo sitio para la ficha y Mi semana, que lo decían con palabras distintas
+ * (punto 2 de «Lo común» en la auditoría del 2026-12-02). El diseño va en
+ * masculino: «entregado».
+ */
+export const DESIGN_STATUS_COPY = {
+  delivered: 'Entregado',
+  undo: 'Deshacer',
+  backToPending: 'Vuelve a pendiente',
+  failed: 'No se ha podido cambiar el estado',
+  undoFailed: 'No se ha podido deshacer',
+} as const;
+
+/** La pregunta antes de devolver un entregado a pendiente, que no tiene «Deshacer». */
+export function backToPendingQuestion(designName: string) {
+  return {
+    title: '¿Volver a pendiente?',
+    description: `«${designName}» dejará de contar como entregado y volverá a pendientes.`,
+    confirmText: 'Volver a pendiente',
+    cancelText: 'Cancelar',
+    variant: 'warning' as const,
+  };
+}

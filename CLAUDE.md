@@ -117,7 +117,7 @@ sobre una de estas zonas sin abrir sus archivos, léela antes.
 
 | Zona | Regla | De qué avisa |
 |---|---|---|
-| `components/layout/`, `app/layout.tsx`, `app/globals.css`, `app/manifest.ts` | `cabecera-y-pwa.md` | Safari 26, iOS 26, el fundido de la tab bar, `sticky` y no `fixed` |
+| `components/layout/`, `app/layout.tsx`, `app/(dashboard)/layout.tsx`, `app/globals.css`, `app/manifest.ts` | `cabecera-y-pwa.md` | Safari 26, iOS 26, el fundido de la tab bar, `sticky` y no `fixed`, el primer fotograma de la barra lateral |
 | `supabase/` | `migraciones.md` | El historial diverge, la base viva manda, «añadir» y «quitar», políticas del cubo |
 | `lib/utils/access.ts`, `lib/auth/`, `app/api/`, `supabase/migrations/` | `permisos.md` | Un solo sitio para los permisos; nunca comparar nombres de rol; Agentes va aparte |
 | `lib/help/`, `<Tip>`, `<HelpHint>`, `/ayuda` | `consejos.md` | Los ids son públicos, qué consejo entra, tooltip frente a popover |

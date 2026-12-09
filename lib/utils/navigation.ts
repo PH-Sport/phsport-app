@@ -97,6 +97,17 @@ export function parseDevView(raw: string | null | undefined): Department {
 }
 
 /**
+ * Barra lateral del ordenador abierta o plegada: la escribe el navegador al
+ * plegarla y la lee el servidor, para pintarla ya como estaba (F2.9).
+ */
+export const SIDEBAR_COOKIE = 'phsp-sb';
+
+/** Sin nada guardado, abierta; con algo, solo «1» es abierta. */
+export function parseSidebarExpanded(raw: string | null | undefined): boolean {
+  return raw == null ? true : raw === '1';
+}
+
+/**
  * La vista que cuenta para este perfil, o null si no le toca: solo la cuenta de
  * desarrollador con acceso total. Probando un rol manda el rol, y cualquier otra
  * cuenta ve lo de sus departamentos como siempre.
@@ -116,4 +127,16 @@ export function activeNavHref(hrefs: readonly string[], pathname: string): strin
   return hrefs
     .filter((href) => pathname === href || pathname.startsWith(href + '/'))
     .sort((a, b) => b.length - a.length)[0];
+}
+
+/**
+ * La parte `?…` de una dirección sin una de sus claves, lista para pegar detrás de
+ * la ruta: `?q=copa`, o vacía si no queda nada. La usa la ficha para quitar el
+ * `?open=` de los avisos al cerrarse (F1.1 de la auditoría del 2026-12-02).
+ */
+export function searchWithout(search: string, key: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(key);
+  const rest = params.toString();
+  return rest ? `?${rest}` : '';
 }

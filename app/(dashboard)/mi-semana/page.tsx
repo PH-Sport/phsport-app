@@ -17,16 +17,16 @@ import { Hint } from '@/components/ui/tooltip';
 import { Surface } from '@/components/ui/surface';
 import { Tip } from '@/components/ui/tip';
 import { SPRINGS, STAGGER, TWEENS } from '@/components/ui/animations';
-import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor } from '@/lib/utils/access';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { useMyWeek } from '@/lib/hooks/use-my-week';
 import { useMyWeekData } from '@/lib/hooks/use-my-week-data';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
-import type { Design, DesignStatus } from '@/lib/types/design';
 import { getDesignName } from '@/lib/utils/design-list';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
+import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -43,8 +43,7 @@ export default function MyWeekPage() {
   const [updating, setUpdating] = useState<string | null>(null);
   const { confirm, isOpen, options, handleConfirm, handleCancel } = useConfirm();
 
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailOpen, setDetailOpen] = useState(false);
+  const sheet = useDesignSheet();
 
   // Semanas de entregados abiertas (la más reciente, por defecto).
   const [openWeeks, setOpenWeeks] = useState<string[]>([]);
@@ -61,65 +60,22 @@ export default function MyWeekPage() {
     }
   }, [status, profile, router]);
 
-  const patchStatus = async (id: string, next: DesignStatus) => {
-    const response = await fetch(`/api/designs/${id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: next }),
-    });
-    if (!response.ok) throw new Error('Error al actualizar estado');
-  };
-
-  // Entregar es un toque, sin pregunta: el aviso trae «Deshacer» (criterio 2 del
-  // plan de Mochi, 2026-12-01). Volver a pendiente sí pregunta: deshace trabajo
-  // dado por hecho y no tiene un «Deshacer» a mano.
-  const handleStatusChange = async (design: Design, newStatus: DesignStatus) => {
-    const toDelivered = newStatus === 'DELIVERED';
-    if (!toDelivered) {
-      const confirmed = await confirm({
-        title: '¿Volver a pendiente?',
-        description: `«${getDesignName(design)}» dejará de contar como entregada y volverá a tu cola.`,
-        confirmText: 'Volver atrás',
-        cancelText: 'Cancelar',
-        variant: 'warning',
-      });
-      if (!confirmed) return;
-    }
-
-    setUpdating(design.id);
-    try {
-      await patchStatus(design.id, newStatus);
-      mutate();
-      if (toDelivered) {
-        toast.success('Entregada', {
-          action: {
-            label: 'Deshacer',
-            onClick: () => {
-              patchStatus(design.id, 'BACKLOG')
-                .then(() => {
-                  mutate();
-                  toast.success('Vuelve a pendientes');
-                })
-                .catch((err: unknown) =>
-                  toast.error(err instanceof Error ? err.message : 'No se ha podido deshacer')
-                );
-            },
-          },
-        });
-      } else {
-        toast.success('Devuelta a pendientes');
+  // Entregar, deshacer y volver a pendiente: lo mismo que en la ficha.
+  const statusActions = useDesignStatusChange({
+    confirm,
+    write: async (design, next) => {
+      setUpdating(design.id);
+      try {
+        await patchDesignStatus(design.id, next);
+        mutate();
+      } finally {
+        setUpdating(null);
       }
-    } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Error al actualizar estado');
-    } finally {
-      setUpdating(null);
-    }
-  };
+    },
+    onUndone: () => mutate(),
+  });
 
-  const openDetail = (id: string) => {
-    setSelectedDesignId(id);
-    setDetailOpen(true);
-  };
+  const openDetail = sheet.openDesign;
 
   const hasAnyItems = inProgress.length > 0 || deliveredCount > 0;
   const showSkeleton = (isLoading && items.length === 0) || status === 'INITIALIZING';
@@ -196,7 +152,7 @@ export default function MyWeekPage() {
                                 icon={isMobile ? undefined : <Check className="h-4 w-4" />}
                                 status={busy ? 'loading' : 'idle'}
                                 loadingLabel="Entregando"
-                                onClick={() => void handleStatusChange(d, 'DELIVERED')}
+                                onClick={() => void statusActions.deliver(d)}
                               >
                                 {isMobile ? <Check className="h-4 w-4" /> : 'Entregar'}
                               </Button>
@@ -270,7 +226,7 @@ export default function MyWeekPage() {
                                       <Hint label="Volver a pendiente">
                                         <button
                                           type="button"
-                                          onClick={() => void handleStatusChange(d, 'BACKLOG')}
+                                          onClick={() => void statusActions.backToPending(d)}
                                           disabled={busy}
                                           aria-label={`Volver a pendiente: ${getDesignName(d)}`}
                                           className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 md:h-9 md:w-9"
@@ -313,12 +269,9 @@ export default function MyWeekPage() {
       )}
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailOpen}
-        onOpenChange={(open) => {
-          setDetailOpen(open);
-          if (!open) setTimeout(() => setSelectedDesignId(null), 300);
-        }}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
     </DashboardPage>

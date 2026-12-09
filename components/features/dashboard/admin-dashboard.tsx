@@ -1,8 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import { format, isToday, isTomorrow, formatDistanceToNowStrict } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { Users, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -10,13 +8,16 @@ import { SPRINGS } from '@/components/ui/animations';
 import { Collapse } from '@/components/ui/collapse';
 import { Surface } from '@/components/ui/surface';
 import { RowSeparator } from '@/components/ui/row';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded, loadPercent } from '@/lib/utils/workload';
+import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
+import { getManagerAlerts } from '@/lib/utils/manager-alerts';
 
 interface AdminDashboardProps {
   items: Design[];
@@ -49,12 +50,6 @@ const TONE_TEXT = {
   warning: 'text-status-warning',
 } as const;
 
-function getDeadlineLabel(deadline: Date): string {
-  if (isToday(deadline)) return `Hoy, ${format(deadline, 'HH:mm')}`;
-  if (isTomorrow(deadline)) return `Mañana, ${format(deadline, 'HH:mm')}`;
-  return format(deadline, "d MMM 'a las' HH:mm", { locale: es });
-}
-
 function KpiPlate({
   label,
   value,
@@ -80,20 +75,18 @@ function KpiPlate({
 export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: AdminDashboardProps) {
   const { designers } = useDesigners();
 
-  const nowMs = Date.now();
-  const next48hMs = nowMs + 48 * 60 * 60 * 1000;
+  const now = new Date();
+  const nowMs = now.getTime();
 
-  const atRisk = items.filter(
-    (d) => new Date(d.deadline_at).getTime() < next48hMs && d.status !== 'DELIVERED'
-  ).length;
-
-  // Atrasados: vencidos sin entregar (métrica con lógica real, sustituye al antiguo "Bloqueados").
-  const overdueCount = items.filter(
-    (d) => d.status !== 'DELIVERED' && new Date(d.deadline_at).getTime() < nowMs
-  ).length;
-
-  const unassignedCount = items.filter((d) => !d.designer_id).length;
-  const deliveredCount = items.filter((d) => d.status === 'DELIVERED').length;
+  // Las cifras salen de todos los diseños de la semana, no de la lista recortada
+  // de abajo (F1.4), y «sin asignar» son los pendientes que reparte el botón (F1.5).
+  const {
+    dueWithin24h: criticalCount,
+    atRisk,
+    overdue: overdueCount,
+    unassigned: unassignedCount,
+    delivered: deliveredCount,
+  } = getManagerAlerts(items, now);
 
   const designerLoads = useMemo<DesignerLoad[]>(() => {
     return designers
@@ -124,11 +117,6 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
       .sort((a, b) => new Date(a.deadline_at).getTime() - new Date(b.deadline_at).getTime())
       .slice(0, UPCOMING_LIMIT);
   }, [items, nowMs]);
-
-  const criticalCount = upcoming.filter((d) => {
-    const hoursLeft = (new Date(d.deadline_at).getTime() - nowMs) / (1000 * 60 * 60);
-    return hoursLeft >= 0 && hoursLeft < 24;
-  }).length;
 
   const hasAlerts =
     atRisk > 5 || overloadedDesigners.length > 0 || criticalCount > 0 || unassignedCount > 0;
@@ -256,7 +244,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
             <ul className="-mx-2">
               {upcoming.map((design, i) => {
                 const deadline = new Date(design.deadline_at);
-                const urgency = getUrgency(design.deadline_at, false);
+                const urgency = getUrgency(design.deadline_at, false, now);
                 const isOverdue = urgency === 'overdue';
                 const designerName = design.designer_id
                   ? designerNameMap.get(design.designer_id)
@@ -286,9 +274,11 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{design.title}</p>
+                      {/* El jugador primero, como en las filas de Diseños y en la ficha;
+                          debajo, la competición (si el jugador ya da el nombre) y quién. */}
+                      <p className="truncate text-sm font-medium">{getDesignName(design)}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {design.player} ·{' '}
+                        {design.player?.trim() && `${design.title} · `}
                         {designerName ? (
                           designerName
                         ) : (
@@ -306,9 +296,9 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                             : 'text-muted-foreground'
                         )}
                       >
-                        {isOverdue
-                          ? `Vencido · ${formatDistanceToNowStrict(deadline, { locale: es })}`
-                          : getDeadlineLabel(deadline)}
+                        {/* «Atrasado» a secas, como las filas de Diseños y Semana: con la
+                            fecha detrás, en el móvil el nombre se quedaba en 80 px. */}
+                        {isOverdue ? 'Atrasado' : formatDeadline(deadline, now)}
                       </span>
                     </span>
                   </button>

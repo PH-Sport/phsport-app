@@ -34,9 +34,13 @@ function RevisionSkeleton() {
         className="max-h-[46dvh] md:max-h-[56vh]"
         style={{ aspectRatio: '4 / 5', borderRadius: 'var(--mochi-radius-lg)' }}
       />
+      {/* `flex: 1 1 0` a mano: el hueco de Mochi trae `flex: none` y ancho del
+          100 %, así que dos en fila no se reparten la línea: la segunda se sale
+          por la derecha, el móvil ve una página el doble de ancha, se aleja para
+          que quepa y la barra de abajo desaparece hasta que llega el feed. */}
       <div className="flex gap-3">
-        <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-        <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+        <Skeleton shape="block" height={44} style={{ flex: '1 1 0', borderRadius: 'var(--mochi-radius-full)' }} />
+        <Skeleton shape="block" height={44} style={{ flex: '1 1 0', borderRadius: 'var(--mochi-radius-full)' }} />
       </div>
     </div>
   );

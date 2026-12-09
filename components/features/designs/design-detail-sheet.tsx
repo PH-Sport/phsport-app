@@ -52,14 +52,16 @@ import { useDesigners } from '@/lib/hooks/use-designers';
 import { resolveDesigner } from '@/lib/utils/designer-display';
 import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
+import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
+import { DESIGN_STATUS_COPY } from '@/lib/utils/design-status-copy';
 import { ApiError } from '@/lib/utils/api-fetcher';
 import { cn } from '@/lib/utils';
-import type { Design, DesignStatus } from '@/lib/types/design';
-import { STATUS_LABELS, getDesignContext } from '@/lib/types/design';
+import type { Design } from '@/lib/types/design';
+import { getDesignContext } from '@/lib/types/design';
 import { designStateBadge } from '@/lib/utils/review';
-import { formatDeadlineInPhrase } from '@/lib/utils/deadline';
+import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import {
   DesignReviewHero,
@@ -136,82 +138,60 @@ export function DesignDetailSheet({
   };
 
   // Criterio 2 del plan (paso 3 de la ficha, 2026-12-01): solo se pregunta lo que no
-  // se deshace en un toque. Entregar y reasignar se hacen al momento y el aviso trae
-  // «Deshacer»; volver a pendiente sigue preguntando.
-  const patchDesign = async (id: string, path: 'status' | 'assignee', body: object) => {
-    const response = await fetch(`/api/designs/${id}/${path}`, {
+  // se deshace en un toque. Reasignar se hace al momento y el aviso trae «Deshacer».
+  const patchAssignee = async (id: string, designerId: string | null) => {
+    const response = await fetch(`/api/designs/${id}/assignee`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ designer_id: designerId }),
     });
-    if (!response.ok)
-      throw new Error(path === 'status' ? 'Error al actualizar estado' : 'Error al asignar');
+    if (!response.ok) throw new Error('Error al asignar');
+  };
+
+  const refreshAll = () => {
+    mutate();
+    onDesignUpdated?.();
   };
 
   // «Deshacer» va contra el diseño de entonces, no contra el que esté abierto al
   // pulsarlo: por eso escribe directamente y después refresca ficha y listas.
   const undoAction = (done: string, run: () => Promise<void>) => ({
-    label: 'Deshacer',
+    label: DESIGN_STATUS_COPY.undo,
     onClick: () => {
       run()
         .then(() => {
-          mutate();
-          onDesignUpdated?.();
+          refreshAll();
           toast.success(done);
         })
-        .catch((err: unknown) =>
-          toast.error(err instanceof Error ? err.message : 'No se ha podido deshacer')
-        );
+        .catch(() => toast.error(DESIGN_STATUS_COPY.undoFailed));
     },
   });
 
-  const writeStatus = async (target: Design, newStatus: DesignStatus) => {
-    setUpdating(true);
-    try {
-      await mutate(
-        async () => {
-          await patchDesign(target.id, 'status', { status: newStatus });
-          return { ...target, status: newStatus };
-        },
-        {
-          optimisticData: { ...target, status: newStatus },
-          rollbackOnError: true,
-          revalidate: true,
-        }
-      );
-      onDesignUpdated?.();
-      return true;
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al actualizar estado');
-      return false;
-    } finally {
-      setUpdating(false);
-    }
-  };
-
-  const handleStatusChange = async (newStatus: DesignStatus) => {
-    if (!design) return;
-    const target = design;
-    if (newStatus === 'DELIVERED') {
-      if (await writeStatus(target, 'DELIVERED')) {
-        toast.success('Entregado', {
-          action: undoAction('Vuelve a pendiente', () =>
-            patchDesign(target.id, 'status', { status: 'BACKLOG' })
-          ),
-        });
+  // Entregar y volver a pendiente: lo mismo que en Mi semana. Aquí la escritura es
+  // optimista: la ficha cambia al momento y vuelve atrás si falla.
+  const statusActions = useDesignStatusChange({
+    confirm,
+    write: async (target, newStatus) => {
+      setUpdating(true);
+      try {
+        await mutate(
+          async () => {
+            await patchDesignStatus(target.id, newStatus);
+            return { ...target, status: newStatus };
+          },
+          {
+            optimisticData: { ...target, status: newStatus },
+            rollbackOnError: true,
+            revalidate: true,
+          }
+        );
+        onDesignUpdated?.();
+      } finally {
+        setUpdating(false);
       }
-      return;
-    }
-    const confirmed = await confirm({
-      title: '¿Volver a pendiente?',
-      description: `¿Seguro que quieres cambiar «${getDesignName(target)}» de ${STATUS_LABELS[target.status]} a ${STATUS_LABELS[newStatus]}?`,
-      confirmText: 'Sí, cambiar',
-      cancelText: 'Cancelar',
-      variant: 'warning',
-    });
-    if (!confirmed) return;
-    if (await writeStatus(target, newStatus)) toast.success('Vuelve a pendiente');
-  };
+    },
+    onUndone: refreshAll,
+  });
 
   // Eliminar vive aquí, en el «⋯» de la ficha, y no en cada pantalla: así es igual
   // la abras desde donde la abras (Mario, P1.6 de la auditoría de cierre,
@@ -253,7 +233,7 @@ export function DesignDetailSheet({
     try {
       await mutate(
         async () => {
-          await patchDesign(target.id, 'assignee', { designer_id: designerId });
+          await patchAssignee(target.id, designerId);
           return { ...target, designer_id: designerId };
         },
         {
@@ -271,7 +251,7 @@ export function DesignDetailSheet({
         canUndo
           ? {
               action: undoAction('Vuelve a quien lo tenía', () =>
-                patchDesign(target.id, 'assignee', { designer_id: previous })
+                patchAssignee(target.id, previous)
               ),
             }
           : undefined
@@ -371,7 +351,7 @@ export function DesignDetailSheet({
                 label: 'Entregar sin subir',
                 icon: <CheckCircle2 className="h-4 w-4" />,
                 disabled: updating,
-                onSelect: () => void handleStatusChange('DELIVERED'),
+                onSelect: () => void statusActions.deliver(design),
               },
             ]
           : []),
@@ -383,7 +363,7 @@ export function DesignDetailSheet({
                 label: 'Volver a pendiente',
                 icon: <Undo2 className="h-4 w-4" />,
                 disabled: updating,
-                onSelect: () => void handleStatusChange('BACKLOG'),
+                onSelect: () => void statusActions.backToPending(design),
               },
             ]
           : []),
@@ -413,7 +393,7 @@ export function DesignDetailSheet({
           <Button
             variant="surface"
             disabled={updating}
-            onClick={() => void handleStatusChange('DELIVERED')}
+            onClick={() => void statusActions.deliver(design)}
           >
             Entregar sin subir
           </Button>

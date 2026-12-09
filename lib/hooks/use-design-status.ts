@@ -1,0 +1,78 @@
+'use client';
+
+/**
+ * Entregar, deshacer y volver a pendiente, igual desde cualquier pantalla. Antes
+ * Mi semana y la ficha lo hacían cada una a su manera y con palabras distintas
+ * («Entregada» / «Entregado», «Volver atrás» / «Sí, cambiar»): punto 2 de «Lo
+ * común» en la auditoría del 2026-12-02.
+ *
+ * Criterio 2 del plan de Mochi (2026-12-01): entregar es un toque, sin pregunta, y
+ * el aviso trae «Deshacer»; volver a pendiente sí pregunta, porque deshace trabajo
+ * dado por hecho y no tiene un «Deshacer» a mano.
+ *
+ * Cómo se escribe y qué se refresca lo pone cada pantalla (`write`): la ficha lo
+ * hace optimista y Mi semana marca la fila que está esperando.
+ */
+
+import { toast } from 'sonner';
+import type { Design, DesignStatus } from '@/lib/types/design';
+import { getDesignName } from '@/lib/utils/design-list';
+import {
+  DESIGN_STATUS_COPY as COPY,
+  backToPendingQuestion,
+} from '@/lib/utils/design-status-copy';
+
+export async function patchDesignStatus(id: string, status: DesignStatus): Promise<void> {
+  const response = await fetch(`/api/designs/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) throw new Error(COPY.failed);
+}
+
+interface DesignStatusChangeOptions {
+  confirm: (question: ReturnType<typeof backToPendingQuestion>) => Promise<boolean>;
+  /** Escribe el estado y refresca lo que enseñe la pantalla. Si falla, lanza. */
+  write: (design: Design, status: DesignStatus) => Promise<void>;
+  /** Después de «Deshacer», para refrescar la pantalla. */
+  onUndone: () => void;
+}
+
+export function useDesignStatusChange({ confirm, write, onUndone }: DesignStatusChangeOptions) {
+  const tryWrite = async (design: Design, status: DesignStatus) => {
+    try {
+      await write(design, status);
+      return true;
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : COPY.failed);
+      return false;
+    }
+  };
+
+  // «Deshacer» va contra el diseño de entonces, no contra el que esté abierto al
+  // pulsarlo: por eso escribe directamente y después pide refrescar.
+  const deliver = async (design: Design) => {
+    if (!(await tryWrite(design, 'DELIVERED'))) return;
+    toast.success(COPY.delivered, {
+      action: {
+        label: COPY.undo,
+        onClick: () => {
+          patchDesignStatus(design.id, 'BACKLOG')
+            .then(() => {
+              onUndone();
+              toast.success(COPY.backToPending);
+            })
+            .catch(() => toast.error(COPY.undoFailed));
+        },
+      },
+    });
+  };
+
+  const backToPending = async (design: Design) => {
+    if (!(await confirm(backToPendingQuestion(getDesignName(design))))) return;
+    if (await tryWrite(design, 'BACKLOG')) toast.success(COPY.backToPending);
+  };
+
+  return { deliver, backToPending };
+}

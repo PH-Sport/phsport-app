@@ -14,9 +14,11 @@ import { ViewAsPill } from './view-as-pill';
 
 interface AppLayoutProps {
   children: React.ReactNode;
+  /** Barra lateral abierta o plegada, leída de la cookie en el servidor. */
+  sidebarExpanded?: boolean;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, sidebarExpanded }: AppLayoutProps) {
   const { status } = useAuth();
   const router = useRouter();
   const hydrated = useHydrated();
@@ -37,7 +39,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultExpanded={sidebarExpanded}>
       {/* Abarca Header y contenido: el <h1> de la página publica aquí si ha
           pasado bajo la barra, y el Header lo lee. */}
       <PageTitleProvider>
@@ -74,7 +76,11 @@ function MainArea({ children }: { children: React.ReactNode }) {
       initial={false}
       animate={{ paddingLeft: contentPadLeft }}
       transition={SPRINGS.smooth}
-      className="min-h-svh"
+      // El `!` no sobra: el hueco de la barra lo pone framer-motion en línea, y
+      // en el móvil hay que ganarle desde el primer fotograma. La app solo sabe
+      // que es un móvil tras arrancar, y hasta entonces el contenido salía 248 px
+      // a la derecha y entraba deslizándose (F2.16).
+      className="min-h-svh max-md:!pl-0"
     >
       <Header />
       <main id="main-content" className="animate-page-enter">

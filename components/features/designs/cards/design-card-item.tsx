@@ -110,8 +110,12 @@ export function DesignCardItem({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
               {/* El desplegable ya enseña un número por tipo (el peso). Aquí se
-                  explica de dónde sale y por qué decide a quién le toca. */}
-              <div className="flex items-center gap-1.5">
+                  explica de dónde sale y por qué decide a quién le toca.
+                  `inline-flex` y no `flex`: las demás etiquetas van en línea y ocupan
+                  la altura de una línea de texto; con `flex` esta fila medía 8 px
+                  menos y el desplegable quedaba más arriba que Jugador y Entrega
+                  (F1.10 de la auditoría del 2026-12-02). */}
+              <div className="inline-flex items-center gap-1.5">
                 <Label className="text-xs">Tipo</Label>
                 <HelpHint tipId="peso-por-tipo" align="start" />
               </div>

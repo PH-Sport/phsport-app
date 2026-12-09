@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -13,10 +12,12 @@ import { toast } from 'sonner';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
+import { useDesignSheetWithUrl } from '@/lib/hooks/use-design-sheet';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
 import { DesignsList } from '@/components/features/designs/designs-list';
 import { designSearchTerm } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
+import { ApiError } from '@/lib/utils/api-fetcher';
 
 // Sin calendario desde el 2026-12-04 (Mario, P1.1 de la auditoría de cierre): estaba
 // mal resuelto y casi no aportaba. Si el equipo lo echa de menos, vuelve bien hecho.
@@ -35,23 +36,12 @@ function DesignsPageContent() {
   // Crear desde la lista vacía. Editar ya no sale de la lista: está en el «⋯» de la ficha.
   const [createOpen, setCreateOpen] = useState(false);
 
-  // Estado para el panel de detalles
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
+  // La ficha; los avisos la abren con `?open=<id>`, que se quita al cerrarla (F1.1).
+  const sheet = useDesignSheetWithUrl();
 
   const { designers } = useDesigners();
   const { formerDesigners } = useFormerDesigners();
   const filters = useDesignsFilters();
-
-  // Leer query param ?open para abrir diseño automáticamente
-  const searchParams = useSearchParams();
-  useEffect(() => {
-    const openId = searchParams.get('open');
-    if (openId) {
-      setSelectedDesignId(openId);
-      setDetailSheetOpen(true);
-    }
-  }, [searchParams]);
 
   // La semana elegida o, si hay texto bastante en el buscador, todas las fechas.
   const searching = designSearchTerm(filters.debouncedSearchQuery) !== null;
@@ -74,10 +64,7 @@ function DesignsPageContent() {
     }
   }, [error]);
 
-  const handleOpenDetail = (designId: string) => {
-    setSelectedDesignId(designId);
-    setDetailSheetOpen(true);
-  };
+  const handleOpenDetail = sheet.openDesign;
 
   // Error state se maneja fuera del PageTransition cuando no hay datos cacheados
   if (error && items.length === 0) {
@@ -85,7 +72,11 @@ function DesignsPageContent() {
       <div className="p-6">
         <EmptyState
           title="Error al cargar diseños"
-          description={error.message}
+          // El motivo solo si lo da el servidor, que lo escribe en castellano. Sin
+          // red, el navegador dice «Failed to fetch», y eso no se enseña.
+          description={
+            error instanceof ApiError ? error.message : 'Comprueba tu conexión e inténtalo de nuevo.'
+          }
           actionLabel="Reintentar"
           onAction={() => mutate()}
         />
@@ -169,9 +160,9 @@ function DesignsPageContent() {
       />
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailSheetOpen}
-        onOpenChange={setDetailSheetOpen}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
     </DashboardPage>

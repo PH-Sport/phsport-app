@@ -82,7 +82,16 @@ export function AccountTab({
   return (
     <div className="space-y-6 py-2">
       <div className="flex flex-col items-center gap-4 py-4">
-        <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
+        {/* Un botón y no un `div` con clic: el tabulador se saltaba la foto y no
+            había forma de cambiarla con el teclado (F3.9 de la auditoría del
+            2026-12-02). El campo de archivo va fuera: dentro de un botón no vale. */}
+        <button
+          type="button"
+          onClick={handleAvatarClick}
+          disabled={uploading}
+          aria-label="Cambiar tu foto"
+          className="relative group cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait"
+        >
           <UserAvatar
             name={displayName}
             src={avatarUrl}
@@ -96,17 +105,21 @@ export function AccountTab({
           <span className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground md:hidden">
             <Camera className="h-4 w-4" />
           </span>
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            accept="image/*"
-            onChange={handleFileChange}
-            disabled={uploading}
-          />
-        </div>
+        </button>
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={handleFileChange}
+          disabled={uploading}
+        />
         <div className="text-center">
-          <p className="text-sm font-medium text-muted-foreground">Haz clic para cambiar tu foto</p>
+          {/* En el móvil no se hace clic. */}
+          <p className="text-sm font-medium text-muted-foreground">
+            <span className="md:hidden">Toca para cambiar tu foto</span>
+            <span className="hidden md:inline">Haz clic para cambiar tu foto</span>
+          </p>
         </div>
       </div>
 

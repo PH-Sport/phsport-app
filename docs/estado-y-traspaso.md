@@ -1,6 +1,12 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-07: quinta tanda de la auditoría de cierre (P1.8,
+> **Actualizado:** 2026-12-09: lo del 2026-12-08, en un commit `fix(auditoria)`
+> **subido a staging** el 2026-12-09. Ese día, 2026-12-08: fase 2 de la auditoría de cierre entera (fechas y
+> urgencia, la semana, la ficha, entregar en un solo sitio y quién entra) y siete
+> fallos sueltos, hechos y comprobados; la lista de lo que arreglan
+> está en `docs/fallos-fichados.md`. Ese mismo día, medidos los saltos al navegar:
+> arreglados el de Revisión en el móvil y, con el sí de Mario, el del armazón (F2.9 y
+> F2.16); queda uno de diseño en Mi semana (F1.13). Antes, 2026-12-07: quinta tanda de la auditoría de cierre (P1.8,
 > P2.12 y P4.7), hecha y comprobada, en el commit `feat(auditoria)`, **subida a staging** ese día. Antes, 2026-12-04 (tarde): tres tandas de decisiones ya firmes y el
 > rol en Miembros, en `47269c3`, `ef96809` y `b9aaaf9`, **subidas a staging** ese
 > día (despliegue de Vercel correcto); maquetas en un lienzo aparte y nuevas
@@ -126,6 +132,11 @@ PHSPORT del sistema solar: https://claude.ai/artifact/69ZnDXDpMrrTELAbLNpdXg
 (privado de Mario). Son las 76 paradas de la auditoría UX/UI del 2026-09-21, con
 su ruta y lo que ya está hecho. Allí cada parada tiene un código, como `PH-T1`,
 que sirve para citarla en commits y en este documento.
+
+**Los fallos conocidos que siguen abiertos están en
+[`fallos-fichados.md`](fallos-fichados.md)** (desde el 2026-12-07), cada uno con su
+código, su fase y, en una página aparte, su foto de cómo se ve hoy. Antes de apuntar
+un fallo nuevo, mira si ya está ahí.
 
 **El flujo de ramas ya está por escrito** en `CLAUDE.md`, apartado «Ramas»: se
 implementa en `preview` y `main` solo recibe lo probado. Hasta ahora era un
@@ -2140,8 +2151,7 @@ El orden, tal como quedó:
        y nada abierto encima (`reviewKeyAction`), y en el ordenador se ven los
        atajos bajo los botones.
 
-     Queda de la fase 1 una que espera respuesta: F3.3 (P3.3). F3.2 ya está decidida
-     (P3.2, 2026-12-04: la fila «Revisión»).
+     F3.3 quedó resuelta con la P3.3 y F3.2 con la P3.2 (las dos, 2026-12-04).
      F1.2 desaparece con el calendario (P1.1: se quita). F3.1 ya está decidido (P3.1: se arregla) y espera a aplicarse en la base. F1.4 a F1.6 y F2.5 pasan a la fase 2, que
      los arregla de paso.
    - **Decisiones ya firmes, primera tanda, 2026-12-04, en el commit `feat(semana)`.** Mario pidió
@@ -2267,6 +2277,129 @@ El orden, tal como quedó:
        hoy; sí lo cubren las pruebas), un iPhone de verdad y el modo oscuro. La
        cuenta simulada no se pudo probar en WebKit (el truco de las pruebas no
        funciona ahí; en Chrome a tamaño móvil sí).
+   - **Fase 2 de la auditoría, paso 1 (fechas, urgencia y nombre), 2026-12-08, sin
+     commit.** Mario dio el orden de la fase 2 el 2026-12-08: 1) fechas, urgencia y
+     nombre; 2) la semana con la hora de España y que se conserve al volver (F2.5,
+     F2.6); 3) abrir la ficha en un solo sitio (F1.1); 4) entregar, volver a
+     pendiente y «Deshacer» en un solo sitio; 5) quién entra en cada pantalla (F2.1,
+     F3.14), con revisión de otra sesión. F1.6 y F1.12 esperan a la pantalla única
+     del diseñador (P1.4). Lo hecho en el paso 1:
+     - Una sola forma de escribir la entrega, `formatDeadline` («Hoy, 17:00»,
+       «vie 5 dic, 18:00»), también en los dos Inicios, en la tarjeta plegada de
+       Crear y en Revisión («entrega mañana, 11:00»). Los atrasados dicen
+       «Atrasado» a secas en las listas de los dos Inicios, como en Diseños. **Rodeo:**
+       se probó «Atrasado · ayer, 04:18», como la ficha, y en el móvil dejaba el
+       nombre del jugador en 80 px; con «Atrasado» solo tiene 190.
+     - La urgencia (`getUrgency`) pasa de `urgency-dot.tsx` a `lib/utils/deadline.ts`,
+       con la hora como parámetro y prueba.
+     - Las cifras del Inicio de quien reparte salen de `getManagerAlerts`
+       (`lib/utils/manager-alerts.ts`, con prueba): la de 24 h cuenta todos los
+       diseños y no la lista recortada a cinco (F1.4), y «sin asignar» solo cuenta
+       pendientes, como el reparto (F1.5). La tarjeta «Sin asignar» de Semana ya
+       contaba solo pendientes.
+     - Las listas de los dos Inicios nombran al jugador (`getDesignName`) y debajo
+       la competición.
+     - **Comprobado:** tipos, lint, 364 pruebas, build y en pantalla con el build en
+       local (Chrome de escritorio y tamaño iPhone), con datos inventados y sin
+       escrituras: los casos de F1.4 y F1.5 de la auditoría, el Inicio del diseñador
+       y la demostración de Revisión. **Sin comprobar en pantalla:** la fecha de la
+       tarjeta plegada de Crear (la cubre la prueba de `formatDeadline`), un iPhone
+       de verdad y el modo oscuro.
+   - **Fase 2, pasos 2 a 4, 2026-12-08, subidos a staging el 2026-12-09.**
+     - Paso 2, la semana (F2.5, F2.6, V1): el corte de la semana se calcula en hora
+       de España en `lib/utils/week.ts` (con prueba, también los dos cambios de
+       hora), tanto en la API de Diseños como en Semana; antes la API usaba la hora
+       del servidor (Londres en Vercel) y Semana mandaba la fecha sin hora, que la
+       base lee como hora universal. Semana lleva la semana en la dirección
+       (`?semana=2026-12-14`): al volver de un diseñador, o al recargar, sigue en la
+       que se miraba.
+     - Paso 3, la ficha en un solo sitio (F1.1): `lib/hooks/use-design-sheet.ts`
+       abre y suelta el diseño igual en las cinco pantallas; en Diseños, además, lee
+       `?open=` y al cerrar lo quita de la dirección, así que recargar ya no la
+       vuelve a abrir.
+     - Paso 4, entregar en un solo sitio: `lib/hooks/use-design-status.ts` hace
+       entregar, «Deshacer» y volver a pendiente igual en Mi semana y en la ficha,
+       con los textos de `lib/utils/design-status-copy.ts`. Cambia lo que se lee: Mi
+       semana decía «Entregada», «Volver atrás» y «Devuelta a pendientes»; la ficha
+       preguntaba «¿Seguro que quieres cambiar… de Entregado a Pendiente?». Ahora
+       las dos dicen «Entregado», «Vuelve a pendiente» y la misma pregunta, y si
+       falla, «No se ha podido cambiar el estado».
+     - **Comprobado:** tipos, lint, 377 pruebas, build y en pantalla con el build en
+       local (Chrome de escritorio), datos inventados y las escrituras contestadas
+       sin salir: la consulta de Semana corta en `2026-12-06T23:00Z`, y un diseño
+       del lunes a las 00:30 y otro del domingo a las 23:30 salen en su semana;
+       semana siguiente → diseñador → volver sigue en la siguiente; entrar por
+       `?open=`, cerrar y recargar no reabre; entregar, deshacer, volver a pendiente
+       y el fallo, en Mi semana y en la ficha. **Sin comprobar en pantalla:** V1
+       (el arnés finge la respuesta de la API; lo cubre la prueba, que corre en hora
+       universal), el móvil, un iPhone de verdad y el modo oscuro.
+   - **Fase 2, paso 5, y siete fallos sueltos, 2026-12-08, subidos a staging el 2026-12-09.**
+     - Paso 5, quién entra (F2.1, F3.14, V4): Revisión y `/reset-password` entran
+       en la lista del middleware. Sin sesión, el servidor manda a la entrada antes
+       de pintar nada, y en Revisión la sesión caducada se renueva como en el resto.
+       El enlace de recuperar contraseña sigue entrando: pasa antes por
+       `/auth/confirm`, que abre la sesión en el servidor. `middleware.test.ts`
+       falla si una carpeta de `app/(dashboard)` se queda fuera de la lista (la
+       trampa, en `.claude/rules/region-y-middleware.md`). Revisado por otra sesión
+       con contexto limpio: ningún camino roto; encontró que la prueba daba por
+       buena una ruta comentada, y se corrigió. **No se hizo** lo otro de «quién
+       entra dónde» de la auditoría (que `DepartmentGate` sepa de mánager y
+       diseñador y sobren los tres efectos que sacan a uno u otro): no estaba en el
+       orden de la fase 2.
+     - Sueltos, sin decisión pendiente: F1.8 (el vacío y el error de Diseños
+       enseñan su título; sin red, el motivo en castellano), F1.10 («Tipo» alineado
+       con «Jugador» y «Entrega»: su fila de etiqueta medía 8 px menos), F2.14 (el
+       punto de la campana, quieto con «reducir movimiento»), F3.6 (Miembros
+       enseña filas de espera al cargar y un aviso con «Reintentar» si falla),
+       F3.7 (guardar sin red en Miembros lo dice en castellano), F3.9 (la foto de
+       Cuenta es un botón, con el tabulador, y en el móvil dice «Toca») y F3.12
+       (sin conexión, «Reintentar» vuelve a la página pedida y no a Inicio).
+     - **Comprobado:** tipos, lint, 380 pruebas, build; sin sesión, `/revision` y
+       `/reset-password` contestan 307 a `/login` y `/login` y `/offline` siguen
+       abiertas; con sesión, las dos cargan. Los siete sueltos, en pantalla con el
+       build en local, datos inventados y sin escrituras (Chrome; F3.9 también a
+       tamaño iPhone). **Sin comprobar:** F3.12 en el motor de Safari (la
+       herramienta de pruebas falla al cortar la red con el service worker
+       activo), el enlace de recuperar contraseña de punta a punta (exige mandar
+       un correo de verdad), un iPhone de verdad y el modo oscuro.
+   - **Saltos al navegar, medidos el 2026-12-08, subidos a staging el 2026-12-09.** Mario veía la
+     maquetación saltar al moverse por la app. Se midió con el build en local, en
+     ordenador y a tamaño de iPhone, como mánager y como diseñador, con los datos
+     retrasados medio segundo, datos inventados y sin escrituras. En el ordenador,
+     como mánager no se mueve nada. Lo que salió:
+     - **F3.15, arreglado:** en el móvil, al pasar a Revisión, la barra de abajo
+       desaparecía casi un segundo. El esqueleto ponía en fila dos píldoras del
+       `Skeleton` de Mochi, que trae `flex: none` y ancho del 100 %: la segunda se
+       salía por la derecha, la página medía el doble, el móvil se alejaba para que
+       cupiera y la barra se iba con el fondo. Ahora llevan `flex: 1 1 0`.
+       Comprobado en Chrome y en el motor de Safari: la barra no se mueve. Es el
+       único sitio de la app que usa ese esqueleto.
+     - **F2.16 y F2.9, arreglados juntos (Mario dijo que sí el mismo día, sin
+       esperar a la fase 5):** en el móvil, al abrir o recargar cualquier
+       página, durante unas décimas la página es hasta 100 px más ancha que la
+       pantalla y el contenido entra deslizándose desde la derecha. La causa es la
+       de F2.9: `SidebarProvider` arranca creyendo que es un ordenador con la barra
+       abierta (deja 248 px a la izquierda) y solo después, en un efecto, ve que es
+       un móvil o que la barra estaba plegada, y `MainArea` anima el cambio. Ahora
+       el layout del panel lee la cookie `phsp-sb` en el servidor
+       (`parseSidebarExpanded`, con prueba) y la barra arranca como estaba, y en el
+       móvil `max-md:!pl-0` anula el hueco desde el primer fotograma. Medido
+       fotograma a fotograma en Chrome y en el motor de Safari: un solo estado
+       desde el primero, plegada o abierta, en el ordenador y en el móvil, y
+       ninguna página del móvil más ancha que la pantalla al abrirla. Plegar a
+       mano (botón y Cmd+B) sigue animando y se recuerda al recargar. La trampa,
+       en `.claude/rules/cabecera-y-pwa.md`.
+     - **F1.13, abierto:** con la semana vacía, Mi semana despliega el consejo
+       «rango de fechas» con animación y empuja la tarjeta de debajo unos 135 px.
+       Es a propósito (el consejo espera a saber si se descartó), pero se ve como
+       un salto; moverlo debajo o sacarlo sin animación es cosa de diseño.
+     - **Rodeos:** la medida estándar (CLS) dio cero en casi todo y no vale sola:
+       no cuenta lo que pasa en el medio segundo tras un toque, ni cambiar una
+       pieza por otra. Lo que encontró F3.15 y F2.16 fue mirar fotograma a
+       fotograma la posición de la barra y el ancho de la página. Y el salto de la
+       barra lateral que daba el diseñador en el ordenador era falso: las
+       pruebas fingen al diseñador sobre la cuenta de desarrollador, y el
+       servidor pinta primero la de desarrollador (con su selector de vista).
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
      - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
@@ -2296,7 +2429,8 @@ El orden, tal como quedó:
        simple: su semana con ◀ ▶ y la lista de siempre, sin cifras de relleno.
        Hecho el 2026-12-07.
      - P3.5: cambiar la contraseña desde Ajustes, con el proceso habitual (actual y
-       nueva).
+       nueva). Se prueba con la cuenta de prueba de Director y después se borra
+       esa cuenta (P3.10).
      - P3.6: entrada, registro e invitación y nueva contraseña pasan a Mochi con su
        rediseño; el panel carbón se va. Mario lo ve antes.
      - P3.7: Debug sale de Ajustes a un sitio apartado que solo abre la cuenta de
@@ -2367,10 +2501,24 @@ El orden, tal como quedó:
        franja vacía a la izquierda que no le gusta).
      - P2.6: va con la P2.5 y se itera con ella.
 
-     En conversación (2026-12-04): P3.10 (Mario propone borrar la cuenta de prueba
-     de Director; antes puede servir para probar el cambio de contraseña, P3.5, y
-     borrarla pide su «sí» en el chat) y P4.3 (filtros en la vista Lista: Mario pidió
-     verlos en maqueta). P4.8, cerrada el 2026-12-04 con la versión 2 de la maqueta
+     Firmes desde el 2026-12-07:
+     - P3.10: la cuenta de prueba de Director (creada el 2026-10-12 para ver el
+       campograma como Agentes) **se queda solo para probar el cambio de
+       contraseña (P3.5)**, porque esa prueba pide una cuenta que no sea la de
+       Mario. Hecha la prueba, se borra: ver la app como Agentes ya lo cubre el
+       modo de prueba. Borrar una cuenta no se deshace, así que se pide su «sí» en
+       el chat en ese momento. Mientras, sigue saliendo en Miembros entre el
+       equipo: no es un error ni una persona.
+     - P4.3: filtros del campograma, sobre la maqueta del lienzo. En Campo se
+       quitan las señales: arriba solo la categoría y el buscador. En Lista, un
+       botón «Filtros» junto al buscador abre En cesión, Pendiente de movimiento,
+       Sin club y, para quien puede recuperar jugadores, De baja; cada opción dice
+       cuántos tiene. Uno cada vez: elegirlo lo aplica y cierra el panel, sin
+       «Aplicar», y el filtro puesto se ve arriba con una ✕. Ordenar por columnas
+       sigue igual. Consecuencia: a las bajas solo se llega desde Lista → Filtros.
+       Pendiente de hacer.
+
+     En conversación (2026-12-04): P4.8, cerrada el 2026-12-04 con la versión 2 de la maqueta
      como base, sujeta a cambios: todos los entrenadores en un solo campo de altura
      fija que abre la lista; guardarlos como fichas es un cambio en la base y pide
      su «sí» en el chat antes de aplicarlo. P4.7, cerrada el

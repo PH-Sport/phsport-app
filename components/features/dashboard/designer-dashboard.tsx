@@ -1,17 +1,17 @@
 'use client';
 
 import { useMemo } from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { Collapse } from '@/components/ui/collapse';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
 import { useDesigners } from '@/lib/hooks/use-designers';
+import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
 
 interface DesignerDashboardProps {
   items: Design[];
@@ -108,10 +108,10 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
               </span>
               <div>
                 <p className="text-eyebrow text-destructive">Entrega más próxima</p>
-                <p className="mt-0.5 text-sm font-medium">{nextDeadline.title}</p>
+                <p className="mt-0.5 text-sm font-medium">{getDesignName(nextDeadline)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {nextDeadline.player} ·{' '}
-                  {format(new Date(nextDeadline.deadline_at), "d 'de' MMM 'a las' HH:mm", { locale: es })}
+                  {nextDeadline.player?.trim() && `${nextDeadline.title} · `}
+                  {formatDeadline(new Date(nextDeadline.deadline_at))}
                 </p>
               </div>
             </div>
@@ -169,11 +169,9 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
             <ul className="-mx-2">
               {upcoming.map((design) => {
                 const urgency = getUrgency(design.deadline_at, false);
-                const deadline = new Date(design.deadline_at);
+                // La misma fecha y la misma palabra que las filas de Diseños y Mi semana.
                 const label =
-                  urgency === 'overdue'
-                    ? 'Atrasada'
-                    : `${format(deadline, 'd MMM', { locale: es })} · ${format(deadline, 'HH:mm')}`;
+                  urgency === 'overdue' ? 'Atrasado' : formatDeadline(new Date(design.deadline_at));
                 return (
                   <li key={design.id}>
                   {/* Fila-botón: el hover ya prometía interacción; ahora abre el detalle. */}
@@ -184,8 +182,10 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
                   >
                     <UrgencyDot level={urgency} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{design.title}</p>
-                      <p className="truncate text-xs text-muted-foreground">{design.player}</p>
+                      <p className="truncate text-sm font-medium">{getDesignName(design)}</p>
+                      {design.player?.trim() && (
+                        <p className="truncate text-xs text-muted-foreground">{design.title}</p>
+                      )}
                     </div>
                     <span
                       className={cn(

@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, isValid } from 'date-fns';
+import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -16,15 +16,11 @@ import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { useTeamData } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { Surface } from '@/components/ui/surface';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { splitByDelivery } from '@/lib/utils/design-list';
-
-function parseWeekParam(value: string | null): Date {
-  if (!value) return new Date();
-  const parsed = new Date(`${value}T00:00:00`);
-  return isValid(parsed) ? parsed : new Date();
-}
+import { parseWeekParam, weekParam } from '@/lib/utils/week';
 
 function DesignerDetailPage() {
   const router = useRouter();
@@ -36,8 +32,7 @@ function DesignerDetailPage() {
   const [selectedWeek, setSelectedWeek] = useState(() =>
     parseWeekParam(searchParams.get('semana'))
   );
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
+  const sheet = useDesignSheet();
 
   const weekStart = useMemo(() => startOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
   const weekEnd = useMemo(() => endOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
@@ -54,14 +49,10 @@ function DesignerDetailPage() {
 
   const changeWeek = (next: Date) => {
     setSelectedWeek(next);
-    const param = format(startOfWeek(next, { weekStartsOn: 1 }), 'yyyy-MM-dd');
-    router.replace(`/semana/${id}?semana=${param}`, { scroll: false });
+    router.replace(`/semana/${id}?semana=${weekParam(next)}`, { scroll: false });
   };
 
-  const handleSelectDesign = (designId: string) => {
-    setSelectedDesignId(designId);
-    setDetailSheetOpen(true);
-  };
+  const handleSelectDesign = sheet.openDesign;
 
   if (!authLoading && profile && viewModeFor(profile) !== 'manager') {
     return null;
@@ -106,7 +97,8 @@ function DesignerDetailPage() {
       actions={
         <>
           <Button variant="ghost" asChild>
-            <Link href="/semana">
+            {/* Vuelve a la semana que se estaba mirando, no a la actual (F2.6). */}
+            <Link href={`/semana?semana=${weekParam(weekStart)}`}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Semana
             </Link>
@@ -169,14 +161,9 @@ function DesignerDetailPage() {
       )}
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailSheetOpen}
-        onOpenChange={(open) => {
-          setDetailSheetOpen(open);
-          if (!open) {
-            setTimeout(() => setSelectedDesignId(null), 300);
-          }
-        }}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
     </DashboardPage>

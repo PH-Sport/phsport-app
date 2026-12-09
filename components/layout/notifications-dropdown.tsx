@@ -122,7 +122,9 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
       <Bell className="h-5 w-5" />
       {unreadCount > 0 && (
         <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5" aria-hidden>
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+          {/* `animate-ping` es CSS y el `MotionConfig` de la app no lo alcanza: con
+              «reducir movimiento», el punto se queda quieto (F2.14), como `PulseDot`. */}
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:hidden" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
         </span>
       )}

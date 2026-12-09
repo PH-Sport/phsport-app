@@ -1,6 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-09: lo del 2026-12-08, en un commit `fix(auditoria)`
+> **Actualizado:** 2026-12-09: la foto sale del formulario de jugador (P4.2, pendiente
+> 14) y los directores de Agentes entran por staging sin esperar al merge (pendiente
+> 13), **sin commit**. Antes, ese mismo día: lo del 2026-12-08, en un commit `fix(auditoria)`
 > **subido a staging** el 2026-12-09. Ese día, 2026-12-08: fase 2 de la auditoría de cierre entera (fechas y
 > urgencia, la semana, la ficha, entregar en un solo sitio y quién entra) y siete
 > fallos sueltos, hechos y comprobados; la lista de lo que arreglan
@@ -1376,7 +1378,8 @@ corta: la entrada se llama «Campo».
   móvil. En el campograma el «+» crea un jugador; en las pantallas de creativo sigue
   creando diseños. Lo ve quien es de Agentes.
 - **«Editar»** en la ficha abre el mismo formulario, relleno. Se puede cambiar cualquier
-  dato, también la división y la foto (un enlace). Guardar sin cambios no envía nada.
+  dato menos la foto, que desde el 2026-12-09 no está en el formulario (P4.2, pendiente
+  14). Guardar sin cambios no envía nada.
 - **Duplicado:** si hay alguien con el mismo nombre (sin tildes, mayúsculas ni espacios de
   más) y el mismo año, también entre los de baja, pregunta «¿Es otra persona?» y deja
   guardar. Al editar, solo si cambian el nombre o el año.
@@ -2020,6 +2023,13 @@ de baja desde la app; al añadirlo, volver a la lista o cerrar.
 **No se invita a ningún agente real hasta el merge de `preview` a `main`**:
 usan producción, y `preview` va por delante con la tanda de roles sin validar
 del todo (pendiente 11). Mario quiere que ese merge espere.
+**Cambia el 2026-12-09:** Mario invita a los dos directores de Agentes por
+staging, sin esperar al merge, para que dejen el campograma suelto; quiere subir
+el campograma a producción cuanto antes. Dos cosas que saber: la invitación se
+crea desde staging, porque el enlace lleva a la dirección desde la que se crea y
+`main` no ofrece los roles de Agentes; y su cuenta valdrá igual en producción
+tras el merge, porque la base es la misma. Ese día se volvió a mirar el
+campograma suelto (punto 3): sigue en el commit de la carga, nada que cuadrar.
 
 ### 14. El orden de trabajo que fija Mario (2026-11-02)
 
@@ -2463,7 +2473,13 @@ El orden, tal como quedó:
      - P3.9: fuera «Diseñador senior». Es la 055, decidida el 2026-11-16 y sin
        aplicar (ver el punto 4); se aplica con su «sí» en el chat.
      - P4.2: «Foto» y «División» se quedan en la ficha del jugador; se rellenarán
-       más adelante y Mario avisará.
+       más adelante y Mario avisará. **Cambia el 2026-12-09:** la foto sale del
+       formulario de alta y edición; de momento las fotos las pone PH aparte. El
+       formulario ya no la escribe, así que editar a un jugador no borra una puesta
+       por otra vía, y la ficha la enseña si existe. «División» sigue: es el desglose
+       fino dentro de la categoría (1ª frente a 2ªA, 1ª RFEF frente a 2ª RFEF), que el
+       campograma suelto no tenía; vacía en los 165. Mario preguntó qué era; falta su
+       decisión de si se queda así.
 
      Firmes desde el 2026-12-04:
      - P1.6: eliminar un diseño desde cualquier ficha, en su ⋯, preguntando antes

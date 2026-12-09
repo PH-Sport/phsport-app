@@ -251,7 +251,6 @@ test.describe('Campograma, editar con una cartera inventada', () => {
       situation: null,
       loaned_to: null,
       division: null,
-      photo_url: null,
     });
   });
 

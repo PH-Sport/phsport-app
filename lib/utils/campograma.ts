@@ -233,6 +233,12 @@ export function splitCoach(coach: string): { name: string; team: string | null }
 // ─── Alta y edición (fase 4) ─────────────────────────────────────────────
 
 /** Lo que se escribe en el formulario: todo texto, como llega de los campos. */
+/**
+ * Sin la foto a propósito (Mario, 2026-12-09): de momento las añade PH por su cuenta,
+ * no los agentes. Al no estar en el formulario tampoco se escribe al guardar, así que
+ * editar a un jugador nunca borra una foto puesta por otra vía. La ficha la sigue
+ * enseñando si existe.
+ */
 export interface PlayerForm {
   name: string;
   position: Position | '';
@@ -242,7 +248,6 @@ export interface PlayerForm {
   situation: '' | 'loaned' | 'pending';
   loanedTo: string;
   division: string;
-  photoUrl: string;
 }
 
 export const EMPTY_PLAYER_FORM: PlayerForm = {
@@ -254,7 +259,6 @@ export const EMPTY_PLAYER_FORM: PlayerForm = {
   situation: '',
   loanedTo: '',
   division: '',
-  photoUrl: '',
 };
 
 export function formFromPlayer(p: PortfolioPlayer): PlayerForm {
@@ -267,7 +271,6 @@ export function formFromPlayer(p: PortfolioPlayer): PlayerForm {
     situation: p.situation ?? '',
     loanedTo: p.loanedTo ?? '',
     division: p.division ?? '',
-    photoUrl: p.photoUrl ?? '',
   };
 }
 
@@ -290,8 +293,6 @@ export function validatePlayerForm(form: PlayerForm): PlayerFormErrors {
     errors.birthYear = 'El año va con cuatro cifras, entre 1930 y 2030.';
   }
   if (form.situation === 'loaned' && !form.loanedTo.trim()) errors.loanedTo = 'Falta a qué club está cedido.';
-  const photo = form.photoUrl.trim();
-  if (photo && !/^https?:\/\//i.test(photo)) errors.photoUrl = 'La foto tiene que ser un enlace (https://…).';
   return errors;
 }
 
@@ -305,7 +306,6 @@ export interface PlayerWrite {
   situation: 'loaned' | 'pending' | null;
   loaned_to: string | null;
   division: string | null;
-  photo_url: string | null;
 }
 
 const orNull = (s: string) => s.trim() || null;
@@ -326,7 +326,6 @@ export function toPlayerWrite(form: PlayerForm): PlayerWrite {
     situation,
     loaned_to: situation === 'loaned' ? orNull(form.loanedTo) : null,
     division: orNull(form.division),
-    photo_url: orNull(form.photoUrl),
   };
 }
 

@@ -240,11 +240,9 @@ describe('el formulario de un jugador', () => {
     }
   });
 
-  it('cedido pide a dónde, y la foto tiene que ser un enlace', () => {
+  it('cedido pide a dónde', () => {
     expect(validatePlayerForm({ ...lleno, situation: 'loaned' }).loanedTo).toBeTruthy();
     expect(validatePlayerForm({ ...lleno, situation: 'loaned', loanedTo: 'Club Beta' }).loanedTo).toBeUndefined();
-    expect(validatePlayerForm({ ...lleno, photoUrl: 'foto.jpg' }).photoUrl).toBeTruthy();
-    expect(validatePlayerForm({ ...lleno, photoUrl: 'https://ejemplo.test/a.jpg' }).photoUrl).toBeUndefined();
   });
 
   it('lo que se guarda: recortado, lo vacío a nulo, y sin destino si no está cedido', () => {
@@ -257,12 +255,18 @@ describe('el formulario de un jugador', () => {
       situation: null,
       loaned_to: null,
       division: null,
-      photo_url: null,
     });
     expect(toPlayerWrite({ ...lleno, situation: 'loaned', loanedTo: ' Club Beta ' })).toMatchObject({
       situation: 'loaned',
       loaned_to: 'Club Beta',
     });
+  });
+
+  it('la foto no la escribe el formulario: editar no borra una puesta aparte', () => {
+    const p = player({ photoUrl: 'https://ejemplo.test/a.jpg' });
+    const form = formFromPlayer(p);
+    expect(toPlayerWrite(form)).not.toHaveProperty('photo_url');
+    expect(hasPlayerChanges(p, form)).toBe(false);
   });
 
   it('una ficha se puede volver a escribir tal cual', () => {

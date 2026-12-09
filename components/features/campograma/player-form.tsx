@@ -234,26 +234,15 @@ export function PlayerFormView({
         </FormField>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <FormField id="jugador-division" label="División">
-          <Input
-            id="jugador-division"
-            value={form.division}
-            onChange={(e) => set('division', e.target.value)}
-            placeholder="Sin confirmar"
-          />
-        </FormField>
-        <FormField id="jugador-photoUrl" label="Foto (enlace)" error={errors.photoUrl}>
-          <Input
-            id="jugador-photoUrl"
-            type="url"
-            value={form.photoUrl}
-            onChange={(e) => set('photoUrl', e.target.value)}
-            placeholder="https://…"
-            {...invalid('photoUrl')}
-          />
-        </FormField>
-      </div>
+      {/* La foto no está: de momento la añade PH aparte (ver `PlayerForm`). */}
+      <FormField id="jugador-division" label="División">
+        <Input
+          id="jugador-division"
+          value={form.division}
+          onChange={(e) => set('division', e.target.value)}
+          placeholder="Sin confirmar"
+        />
+      </FormField>
 
       {duplicates.length > 0 && (
         <div

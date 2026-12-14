@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Smartphone } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from 'mochi-ui';
 import { usePushSubscription } from '@/lib/push/use-push-subscription';
 
 /**
@@ -76,7 +76,12 @@ export function PushDeviceToggle() {
           </div>
         </div>
         {!loading && !unavailable && (
-          <Switch checked={isSubscribed} disabled={pending} onCheckedChange={handleToggle} />
+          <Switch
+            checked={isSubscribed}
+            disabled={pending}
+            onCheckedChange={handleToggle}
+            aria-label="Avisos push en este dispositivo"
+          />
         )}
       </div>
       {unavailable && <p className="mt-3 text-xs text-muted-foreground">{unavailable}</p>}

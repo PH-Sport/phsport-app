@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 
 /**
  * Esqueleto del cuerpo de la ficha de un diseño mientras carga. Espeja la ficha de
@@ -10,17 +10,17 @@ export function DesignDetailSkeleton() {
     <div className="space-y-4">
       {/* Estado y entrega */}
       <div className="flex items-center gap-3">
-        <Skeleton className="h-6 w-24 rounded-full" />
-        <Skeleton className="h-4 w-36" />
+        <Skeleton shape="block" width={96} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+        <Skeleton shape="block" width={144} height={16} />
       </div>
 
       {/* Imagen */}
-      <Skeleton className="aspect-[4/5] max-h-[46vh] w-full rounded-[24px]" />
+      <Skeleton shape="block" height="auto" style={{ aspectRatio: '4 / 5', maxHeight: '46vh', borderRadius: 24 }} />
 
       {/* Diseñador */}
       <div className="flex min-h-14 items-center justify-between rounded-[24px] border border-border px-4">
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-9 w-32 rounded-full" />
+        <Skeleton shape="block" width={80} height={16} />
+        <Skeleton shape="block" width={128} height={36} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
       </div>
     </div>
   );

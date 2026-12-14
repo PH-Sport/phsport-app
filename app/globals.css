@@ -399,3 +399,11 @@ html:not(.dark) .mochi-seg {
   --mochi-thumb: #2e2f35;
   --mochi-on-thumb: #ffffff;
 }
+
+/* Los esqueletos de carga de Mochi traen `flex: none`: en una fila no ceden aunque
+   no quepan, y si suman más que la pantalla, el móvil se aleja para que quepan y la
+   barra de abajo desaparece mientras carga (F3.15, Revisión). Los de antes cedían,
+   así que aquí ceden también. El círculo no, que se ovalaría. */
+.mochi-skeleton:not([data-shape="circle"]) {
+  flex-shrink: 1;
+}

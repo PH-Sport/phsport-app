@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Hint } from '@/components/ui/tooltip';
+import { Tooltip } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 
 interface WeekNavProps {
@@ -39,7 +39,7 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
-      <Hint label={labelInteractive ? 'Ir a la semana actual' : undefined} side="top">
+      <Tooltip content="Ir a la semana actual" side="top" disabled={!labelInteractive}>
         <button
           type="button"
           onClick={labelInteractive ? onCurrent : undefined}
@@ -58,7 +58,7 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
               centrada, para que la píldora no salte al cambiar de semana. */}
           <span className="inline-block min-w-[10.5rem] text-center">{label}</span>
         </button>
-      </Hint>
+      </Tooltip>
       <button
         type="button"
         onClick={onNext}

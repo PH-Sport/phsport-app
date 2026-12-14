@@ -1,6 +1,6 @@
 'use client';
 
-import { Switch } from '@/components/ui/switch';
+import { Switch } from 'mochi-ui';
 import { Mail, Smartphone } from 'lucide-react';
 import type {
   NotificationChannel,
@@ -89,6 +89,7 @@ export function NotificationsTab({ preferences, onToggle }: NotificationsTabProp
                 <Switch
                   checked={preferences.email[row.type]}
                   onCheckedChange={() => onToggle('email', row.type)}
+                  aria-label={`${row.label}, por correo`}
                 />
               )}
             </div>
@@ -96,6 +97,7 @@ export function NotificationsTab({ preferences, onToggle }: NotificationsTabProp
               <Switch
                 checked={preferences.push[row.type]}
                 onCheckedChange={() => onToggle('push', row.type)}
+                aria-label={`${row.label}, en el dispositivo`}
               />
             </div>
           </div>

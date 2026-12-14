@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 
 /**
@@ -9,19 +9,19 @@ import { Surface } from '@/components/ui/surface';
 export function HelpSkeleton() {
   return (
     <div className="max-w-2xl space-y-xl pb-xl">
-      <Skeleton className="h-11 w-full rounded-md md:h-10" />
+      <Skeleton shape="block" height={44} className="md:!h-10" />
 
       {[3, 4, 2].map((tips, section) => (
         <section key={section}>
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="mt-1.5 h-4 w-56" />
+          <Skeleton shape="block" width={128} height={16} />
+          <Skeleton shape="block" width={224} height={16} className="mt-1.5" />
           <Surface className="mt-3">
             <div className="space-y-5 py-1">
               {[...Array(tips)].map((_, i) => (
                 <div key={i} className="space-y-2">
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-3.5 w-full" />
-                  <Skeleton className="h-3.5 w-4/5" />
+                  <Skeleton shape="block" width="66.667%" height={16} />
+                  <Skeleton shape="block" height={14} />
+                  <Skeleton shape="block" width="80%" height={14} />
                 </div>
               ))}
             </div>

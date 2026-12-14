@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 
 interface LoaderProps {
@@ -15,9 +15,9 @@ export function Loader({
   if (variant === 'skeleton') {
     return (
       <div className={cn('space-y-4', className)}>
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-32 w-full" />
+        <Skeleton shape="block" height={128} />
+        <Skeleton shape="block" height={128} />
+        <Skeleton shape="block" height={128} />
       </div>
     );
   }

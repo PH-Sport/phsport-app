@@ -1,5 +1,5 @@
 import { PageContainer } from '@/components/ui/page-container';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 
 /**
@@ -14,15 +14,15 @@ export function DesignerDetailSkeleton() {
       {/* Cabecera: foto + nombre · volver + navegador de semanas */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex min-w-0 items-center gap-3">
-          <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-          <Skeleton className="h-8 w-44" />
+          <Skeleton shape="circle" size={40} />
+          <Skeleton shape="block" width={176} height={32} />
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-9 w-24 rounded-lg" />
+          <Skeleton shape="block" width={96} height={36} />
           <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-raised">
-            <Skeleton className="h-7 w-7 rounded-lg" />
-            <Skeleton className="h-7 w-32 rounded-lg" />
-            <Skeleton className="h-7 w-7 rounded-lg" />
+            <Skeleton shape="block" width={28} height={28} />
+            <Skeleton shape="block" width={128} height={28} />
+            <Skeleton shape="block" width={28} height={28} />
           </div>
         </div>
       </div>
@@ -32,12 +32,12 @@ export function DesignerDetailSkeleton() {
         <ul>
           {[...Array(5)].map((_, i) => (
             <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
-              <Skeleton className="h-2 w-2 shrink-0 rounded-full" />
+              <Skeleton shape="circle" size={8} />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-3 w-28" />
+                <Skeleton shape="block" width={160} height={16} />
+                <Skeleton shape="block" width={112} height={12} />
               </div>
-              <Skeleton className="h-3 w-16 shrink-0" />
+              <Skeleton shape="block" width={64} height={12} />
             </li>
           ))}
         </ul>

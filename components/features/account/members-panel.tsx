@@ -36,7 +36,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import {
   DEPARTMENTS,
   departmentsInvitableBy,
@@ -239,8 +239,8 @@ export function MembersPanel() {
           <ul aria-label="Cargando el equipo">
             {[0, 1, 2].map((i) => (
               <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
-                <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-                <Skeleton className="h-4 w-40" />
+                <Skeleton shape="circle" size={36} />
+                <Skeleton shape="block" width={160} height={16} />
               </li>
             ))}
           </ul>

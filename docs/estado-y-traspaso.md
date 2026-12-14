@@ -1,8 +1,10 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-09: la foto sale del formulario de jugador (P4.2, pendiente
+> **Actualizado:** 2026-12-14: fase 3 de la auditoría de cierre, primera tanda (esqueletos
+> de carga, interruptores y cinco de siete explicaciones pasan a Mochi), comprobada, en el commit
+> `feat(mochi)` y **subida a staging** ese día; y el pendiente 16, acotado. Antes, 2026-12-09: la foto sale del formulario de jugador (P4.2, pendiente
 > 14) y los directores de Agentes entran por staging sin esperar al merge (pendiente
-> 13), **sin commit**. Antes, ese mismo día: lo del 2026-12-08, en un commit `fix(auditoria)`
+> 13), en `c7d6635`, **subido a staging** ese día. Antes, ese mismo día: lo del 2026-12-08, en un commit `fix(auditoria)`
 > **subido a staging** el 2026-12-09. Ese día, 2026-12-08: fase 2 de la auditoría de cierre entera (fechas y
 > urgencia, la semana, la ficha, entregar en un solo sitio y quién entra) y siete
 > fallos sueltos, hechos y comprobados; la lista de lo que arreglan
@@ -1675,6 +1677,81 @@ pestañas y hay que bajar un poco; instalada cabe todo.
 
 ---
 
+## Qué se hizo en diciembre de 2026, y por qué
+
+### 1. El Mercado, primera versión (2026-12-14)
+
+**Por qué.** Los agentes llevan en un Excel («Mercado invierno», de Isma y Julio)
+qué busca cada club para el mercado de invierno. Mario quería una primerísima
+versión dentro de la app, junto al campograma: los clubes apuntan lo que necesitan
+y los agentes miran **a todos** los jugadores, los de PH y los de fuera. Los datos
+están incompletos y se van rellenando con el tiempo. Diseño en
+[`superpowers/specs/2026-12-14-mercado-design.md`](superpowers/specs/2026-12-14-mercado-design.md);
+plan por tareas en
+[`superpowers/plans/2026-12-14-mercado.md`](superpowers/plans/2026-12-14-mercado.md).
+
+**Lo que decidió Mario (2026-12-14):**
+
+- Va **aparte de la cartera**: los jugadores de PH no se mezclan con los posibles
+  movimientos. Lo único que cruza es «a quién se ha ofrecido», que puede apuntar a
+  un jugador de la cartera.
+- **Lectura por defecto, edición para unos pocos.** Quedan dos roles en Agentes:
+  el que tenía `gestionar_agentes` se llama ahora **«Responsable»** (antes
+  «Director») y edita; «Agente» solo consulta. El permiso es `editar_mercado`.
+- Lo que pide el Excel va en campos propios (nombre, posiciones, club, año, pie,
+  altura, agente); lo que cambia a menudo, como el contrato, a «anotaciones».
+- Cruce por posición (sugerencias, PH y de fuera por separado) **y** registro de
+  «ya ofrecidos».
+- Las cifras «A / B» de los clubes alemanes se leen como **traspaso / sueldo**,
+  pero la etiqueta es provisional.
+- «Second striker» = delantero y mediapuntas, con el texto literal en la nota
+  cuando el Excel es así de concreto.
+- La pantalla se llama «Mercado».
+
+**La base: migración 058, aplicada el 2026-12-14 ANTES que la 055** (que sigue
+sin aplicar). No se pisan: la 055 solo toca roles de creativo, y la otra sesión lo
+confirmó. La 058 crea cuatro tablas (`market_clubs`, `market_needs`,
+`market_players`, `market_offers`), da `editar_mercado` al rol que tiene
+`gestionar_agentes` y lo renombra (lo busca por el permiso, nunca por el nombre),
+y reescribe el mensaje de error de dar de baja para que diga «responsable». Antes
+de aplicarla pasó una revisión de seguridad que encontró tres cosas, arregladas en
+la propia migración: un ofrecimiento no se puede editar (si no, se podía cambiar
+quién lo apuntó), las fechas las pone la base y no el cliente, y el mensaje de la
+baja nombraba un rol que ya no existe. Comprobado en la base con sesiones
+simuladas que no guardan nada: un Responsable escribe, un Agente lee pero no
+escribe, y alguien de creativo ni lee.
+
+**La carga del Excel**, el mismo día y con permiso de Mario: 111 clubes, 178
+necesidades y 3 «ya ofrecidos» (jugadores de la cartera, enlazados por su id).
+Ningún jugador de fuera: el Excel no traía. 30 clubes quedan sin necesidad
+apuntada (unos pocos con una nota de estado). La carga se hizo desde fuera del
+repositorio, que es público, y **no se guarda en ningún sitio versionado**: los
+datos viven en la base. Las filas cargadas no tienen autor, porque se cargaron sin
+sesión. No salió ningún aviso (nada del Mercado escribe en `notifications`).
+
+**Traducciones del Excel que hay que confirmar** (la lista concreta, club a club,
+se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
+
+- Una celda con dos posiciones se partió en dos necesidades del mismo club.
+- Jerga de posiciones: «carrilero izq.» como lateral izquierdo, «ex iz» como
+  extremo izquierdo, «8» y «9» como mediocentro y delantero.
+- Erratas en cifras (un cero de más, un punto de menos) se dejaron tal cual.
+- Condiciones que venían en otra columna se emparejaron con su posición por
+  orden de línea.
+- Un requisito de edad y pie que en el Excel estaba en la cabecera de un club se
+  copió a todas sus necesidades.
+
+**Rodeo:** el Python del Mac no tiene `openpyxl`; el Excel se leyó con la
+librería estándar (es un zip con XML dentro).
+
+**Pruebas de navegador y la cuenta de e2e.** La cuenta con la que corren está
+probando el rol «Agente» desde el apartado Debug de Ajustes. Con ese rol no sale
+«Dar de baja», así que la prueba «dar de baja pide motivo» del campograma falla.
+Es del entorno, no del código: vuelve a pasar en cuanto la cuenta deja de probar
+ese rol.
+
+---
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel, tras el merge
@@ -2287,8 +2364,8 @@ El orden, tal como quedó:
        hoy; sí lo cubren las pruebas), un iPhone de verdad y el modo oscuro. La
        cuenta simulada no se pudo probar en WebKit (el truco de las pruebas no
        funciona ahí; en Chrome a tamaño móvil sí).
-   - **Fase 2 de la auditoría, paso 1 (fechas, urgencia y nombre), 2026-12-08, sin
-     commit.** Mario dio el orden de la fase 2 el 2026-12-08: 1) fechas, urgencia y
+   - **Fase 2 de la auditoría, paso 1 (fechas, urgencia y nombre), 2026-12-08,
+     subido a staging el 2026-12-09.** Mario dio el orden de la fase 2 el 2026-12-08: 1) fechas, urgencia y
      nombre; 2) la semana con la hora de España y que se conserve al volver (F2.5,
      F2.6); 3) abrir la ficha en un solo sitio (F1.1); 4) entregar, volver a
      pendiente y «Deshacer» en un solo sitio; 5) quién entra en cada pantalla (F2.1,
@@ -2410,6 +2487,49 @@ El orden, tal como quedó:
        barra lateral que daba el diseñador en el ordenador era falso: las
        pruebas fingen al diseñador sobre la cuenta de desarrollador, y el
        servidor pinta primero la de desarrollador (con su selector de vista).
+   - **Fase 3, primera tanda: pasar a Mochi lo que Mochi 0.5.0 no cambia,
+     2026-12-14, en el commit `feat(mochi)`, subida a staging ese día.** Con el «sí» de
+     Mario de ese día. Botones, ventanas,
+     desplegables y campos esperan a 0.5.0 (la sesión de Mochi la está cerrando), y
+     después las barras (P2.9).
+     - **Esqueletos de carga:** los de Inicio, Diseños, Semana, la página de cada
+       diseñador, Ajustes, Ayuda, Mi semana y la ficha, el de `Loader` y el de
+       Miembros usan el `Skeleton` de Mochi. El antiguo (`components/ui/skeleton.tsx`)
+       se queda mientras lo usen el esqueleto del campograma y Mercado; se pasan
+       cuando la sesión de Campograma commitee su trabajo (acordado con ella el
+       2026-12-14). Cambia el aspecto: el color y el brillo de Mochi, y esquinas más
+       redondas (una línea fina sale como píldora). La trampa del tamaño y de
+       `flex: none`, en `.claude/rules/componentes-ui.md`.
+     - **Interruptores:** los de avisos en Ajustes y el de «este dispositivo», con
+       nombre para el lector de pantalla (el de Mochi no lleva etiqueta). El antiguo
+       (`components/ui/switch.tsx`) borrado: ya no lo usaba nadie. La dependencia
+       `@radix-ui/react-switch` sigue en `package.json` y se va en la fase de limpieza.
+     - **Explicaciones al pasar el ratón:** cinco de siete (urgencia, el botón
+       apagado de un estado vacío, «Ir a la semana actual», «ver como» y «Volver a
+       pendiente»). Faltan las dos de la barra lateral, que tiene cambios sin commit
+       de la otra sesión, y la de la campana, que va con su paso a `Popover`. Hasta
+       entonces se quedan `components/ui/tooltip.tsx` y el `TooltipProvider`.
+     - **Aplazado, el campo largo de la tarjeta de diseño** (`design-card-item.tsx`):
+       el de Mochi pone la etiqueta dentro y los demás campos de la tarjeta la llevan
+       encima; cambiarlo solo descuadraría la tarjeta. Va con los campos, después de
+       0.5.0. Los campos largos del panel del campograma y de los formularios de
+       Mercado (`components/features/mercado/`) se pasan también, cuando esa sesión
+       commitee. Mientras, no se cambia la interfaz de `EmptyState`, que Mercado usa.
+     - **Comprobado:** tipos, lint, 438 pruebas y build, en una copia de la carpeta
+       aparte (compilar aquí pisaría el servidor de pruebas de la otra sesión). En
+       pantalla, con una página de prueba que solo existe en esa copia, sin
+       escrituras: cada esqueleto antes y ahora, en Chrome y en el motor de Safari,
+       móvil y ordenador, mide igual bloque a bloque salvo dos filas del móvil
+       (Ajustes → Notificaciones y Mi semana → pendientes), donde las líneas de antes
+       eran más anchas que su hueco y se montaban sobre lo de al lado: ahora caben.
+       Ninguna página se sale de ancho, y en oscuro se ven. Las cinco explicaciones
+       salen con su texto, no salen donde no toca y se van al retirar el ratón o con
+       Esc, en los dos motores. Los interruptores se nombran bien y cambian con clic
+       y con la barra espaciadora (Chrome). **Sin comprobar:** las pantallas de verdad
+       cargando, porque la cuenta de desarrollador tenía puesto el rol de prueba
+       Agente y la app la saca de las de creativo (por eso la página de prueba); los
+       interruptores en el motor de Safari, que se cuelga con el de «este
+       dispositivo» (pendiente 16); un iPhone de verdad.
    - **Decisiones de Mario (2026-12-03).** Las va dando en una página de preguntas
      publicada aparte; aquí quedan las que ya son firmes:
      - P1.1: se quita el calendario de Diseños; si un día se echa de menos, vuelve
@@ -2465,7 +2585,10 @@ El orden, tal como quedó:
        desde octubre) y Presentación para captación (el primero, creado el
        2026-12-03). Los otros diez no se han usado nunca. Cerrada el 2026-12-04: se
        quedan esos cuatro. (El 2026-12-03 se le dijo que eran tres: el cuarto
-       apareció después.) Pendiente de hacer.
+       apareció después.) Hecho el 2026-12-04 (`21233a3`): al crear solo salen esos
+       cuatro (`CREATABLE_DESIGN_TYPES`); los diez restantes siguen en la lista
+       completa porque la API y la base los aceptan, y volver a ofrecer uno es
+       añadirlo a la de crear.
      - P3.4: en Miembros, las invitaciones pendientes con «Anular». La base ya lo
        permite (política `invitations_delete_inviters`); solo falta la pantalla.
        Una invitación no guarda a quién va, así que la lista enseña rol, quién la
@@ -2596,10 +2719,17 @@ anterior a ese cambio (`308d019`) da lo mismo.
 - **Real:** deja de responder y no pinta el contenido. Tres de tres. No pasa en
   `/ayuda`, ni en Chrome, ni en WebKit con formato de iPhone.
 
-**No se ha buscado la causa, ni se sabe si pasa en un Safari de verdad.** Lo primero es
-abrir Ajustes en el Safari del Mac: si carga, es cosa del motor de pruebas y aquí no hay
-nada que arreglar. Mientras tanto, `e2e/debug.spec.ts` está marcado como pendiente en
-ese motor.
+**No se sabe si pasa en un Safari de verdad.** Lo primero es abrir Ajustes en el Safari
+del Mac: si carga, es cosa del motor de pruebas y aquí no hay nada que arreglar.
+Mientras tanto, `e2e/debug.spec.ts` está marcado como pendiente en ese motor.
+
+**Acotado el 2026-12-14** (fase 3 de la auditoría, al probar los interruptores de Mochi):
+lo que cuelga es `PushDeviceToggle`, el interruptor de «Avisos en este dispositivo».
+Pintado solo, en una página de prueba, cuelga igual con su versión anterior (el
+interruptor antiguo), y un interruptor de Mochi suelto no cuelga; así que está en lo que
+pregunta al navegador por los avisos push (`usePushSubscription`), no en el interruptor.
+Encaja con lo de arriba: con el rol de prueba Agente, Ajustes no enseña la sección de
+avisos y en ese motor carga bien. La causa exacta dentro del hook no se ha buscado.
 
 ### 17. Quitar la carga de toda la app (decidido el 2026-11-17)
 

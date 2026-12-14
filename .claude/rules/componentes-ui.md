@@ -27,3 +27,12 @@ las tarjetas y se salían del móvil.
 ventana, Mochi pinta sus botones claros y sus campos con el color del lienzo y sin
 sombra; por eso al final de `globals.css` llevan un filo. Si una pieza de Mochi
 desaparece sobre blanco, mira ahí antes de tocar el componente.
+
+**El esqueleto de carga de Mochi no obedece a las clases de tamaño.** Su CSS
+(`.mochi-skeleton[data-shape]`) pesa más que `w-*`, `h-*` o `rounded-*`: el tamaño va
+en sus props (`width`, `height`, `size`) y el radio en `style`. Para un ancho que
+cambia con la pantalla, la clase con `!` (`xl:!w-[150px]`). Y trae `flex: none`: en
+una fila no cedía y la página se salía del móvil (F3.15). Por eso `globals.css`, al
+final, le devuelve `flex-shrink: 1` (al círculo no, que se ovalaría); no lo quites.
+Trae también `max-width: 100%`, así que una línea más ancha que su hueco se recorta
+a él, al revés que la antigua, que se montaba sobre lo de al lado.

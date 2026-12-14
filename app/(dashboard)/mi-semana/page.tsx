@@ -8,12 +8,11 @@ import { Check, ChevronDown, Undo2, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Collapse } from '@/components/ui/collapse';
 import { Button as AppButton } from '@/components/ui/button';
-import { Button } from 'mochi-ui';
+import { Button, Tooltip } from 'mochi-ui';
 import { DesignRow } from '@/components/features/designs/design-row';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Hint } from '@/components/ui/tooltip';
 import { Surface } from '@/components/ui/surface';
 import { Tip } from '@/components/ui/tip';
 import { SPRINGS, STAGGER, TWEENS } from '@/components/ui/animations';
@@ -223,7 +222,7 @@ export default function MyWeekPage() {
                                     design={d}
                                     onOpen={openDetail}
                                     action={
-                                      <Hint label="Volver a pendiente">
+                                      <Tooltip content="Volver a pendiente">
                                         <button
                                           type="button"
                                           onClick={() => void statusActions.backToPending(d)}
@@ -237,7 +236,7 @@ export default function MyWeekPage() {
                                             <Undo2 className="h-4 w-4" />
                                           )}
                                         </button>
-                                      </Hint>
+                                      </Tooltip>
                                     }
                                   />
                                 </motion.li>

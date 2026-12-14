@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Hint } from '@/components/ui/tooltip';
+import { Tooltip } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 import type { UrgencyLevel } from '@/lib/utils/deadline';
 
@@ -31,5 +31,5 @@ export function UrgencyDot({ level, className }: { level: UrgencyLevel; classNam
   ) : (
     <span aria-hidden className={base} />
   );
-  return <Hint label={meta.label}>{dot}</Hint>;
+  return <Tooltip content={meta.label}>{dot}</Tooltip>;
 }

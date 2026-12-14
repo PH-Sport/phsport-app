@@ -2,7 +2,7 @@
 
 import { Eye, FlaskConical } from 'lucide-react';
 import { toast } from 'sonner';
-import { Hint } from '@/components/ui/tooltip';
+import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 
@@ -27,7 +27,7 @@ export function ViewAsPill() {
 
   if (testRole) {
     return (
-      <Hint label="Volver a Acceso total" side="bottom">
+      <Tooltip content="Volver a Acceso total" side="bottom">
         <button
           type="button"
           data-test-role-pill
@@ -41,14 +41,14 @@ export function ViewAsPill() {
           <span className="hidden sm:inline">Rol de prueba · </span>
           {testRole.name}
         </button>
-      </Hint>
+      </Tooltip>
     );
   }
 
   if (!simulating) return null;
 
   return (
-    <Hint label="Volver a Mánager" side="bottom">
+    <Tooltip content="Volver a Mánager" side="bottom">
       <button
         type="button"
         onClick={exitToManager}
@@ -59,6 +59,6 @@ export function ViewAsPill() {
         <span className="hidden sm:inline">Viendo como </span>
         Diseñador · {simulatedDesignerName}
       </button>
-    </Hint>
+    </Tooltip>
   );
 }

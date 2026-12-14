@@ -36,6 +36,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { SPRINGS, TWEENS } from '@/components/ui/animations';
 import {
+  ArrowLeftRight,
   CalendarRange,
   Goal,
   HelpCircle,
@@ -160,6 +161,8 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
   revision: () => ({ href: '/revision', label: 'Revisión', icon: ScanEye }),
   campo: () => ({ href: '/campograma', label: 'Campo', icon: Goal }),
   lista: () => ({ href: '/campograma/lista', label: 'Lista', icon: List }),
+  // Necesidades de clubes, jugadores de PH en el mercado y de fuera (058 y 059), junto a la cartera.
+  mercado: () => ({ href: '/mercado', label: 'Mercado', icon: ArrowLeftRight }),
 };
 
 /** Entradas de navegación por departamento. La tab bar se adapta al número. */

@@ -30,6 +30,11 @@ semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,
 dan de baja y recuperan jugadores, con aviso de duplicado e historial de cambios.
 
+**Mercado.** Junto al campograma: qué busca cada club (un país cada vez), los
+jugadores de PH que están en el mercado, jugadores de fuera de la agencia y el cruce
+por posición entre unos y otros, con registro de a quién se ha ofrecido cada uno. Lo
+consulta todo Agentes; lo editan los Responsables.
+
 **Avisos.** Notificaciones dentro de la app, por correo y push, cuando te asignan
 trabajo o se acerca una entrega.
 

@@ -22,5 +22,6 @@ export const config = {
     '/ayuda/:path*',
     '/campograma/:path*',
     '/revision/:path*',
+    '/mercado/:path*',
   ],
 }

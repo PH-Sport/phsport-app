@@ -34,8 +34,11 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h
  * impide hidratarlo, pero no lo borra). Cuesta un esqueleto al abrir en frío.
  * Toda clave que empiece por `portfolio` queda fuera: la cartera, los nombres del
  * autocompletado, los de baja y el historial de cada jugador.
+ *
+ * El Mercado (`market`, 058 y 059), por lo mismo: trae jugadores de fuera, que
+ * pueden ser menores, y notas sobre por qué se mueve cada jugador de PH.
  */
-const neverPersisted = (key: string) => key.startsWith('portfolio');
+const neverPersisted = (key: string) => key.startsWith('portfolio') || key.startsWith('market');
 
 export function persistableEntries(map: Map<string, unknown>): [string, unknown][] {
   return Array.from(map.entries()).filter(([key]) => !neverPersisted(key));

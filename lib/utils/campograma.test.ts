@@ -361,6 +361,14 @@ describe('portfolioErrorMessage', () => {
     expect(
       portfolioErrorMessage({
         code: '42501',
+        message: 'Solo un responsable puede dar de baja o recuperar a un jugador',
+      })
+    ).toBe('Solo un responsable puede dar de baja o recuperar a un jugador.');
+  });
+  it('y con el nombre de antes de la 058, también', () => {
+    expect(
+      portfolioErrorMessage({
+        code: '42501',
         message: 'Solo un director puede dar de baja o recuperar a un jugador',
       })
     ).toBe('Solo un director puede dar de baja o recuperar a un jugador.');

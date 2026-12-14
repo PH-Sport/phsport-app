@@ -12,7 +12,7 @@ paths:
 guarda qué roles hay y qué permisos tiene cada uno, y eso solo lo cambia una
 migración (decisión de Mario: sin pantalla de roles); el código dice qué
 permisos existen, y Ajustes → Miembros solo elige el rol de cada persona. Hay
-cuatro roles, dos por departamento (Gestor y Diseñador; Director y Agente, desde la
+cuatro roles, dos por departamento (Gestor y Diseñador; Responsable —hasta la 058, «Director»— y Agente, desde la
 055); la frase que explica cada uno al elegirlo sale de sus permisos
 (`roleSummary`), así que un permiso nuevo necesita su frase en `PERMISSION_PHRASE`. Para
 preguntar «¿puede?»: en cliente `useAuth().access.can('…')`, en rutas de API
@@ -21,7 +21,7 @@ de las políticas. Nunca comparar nombres de rol: un rol se puede renombrar.
 
 **Los permisos de Agentes van aparte de los de creativo** (`invitar_agentes`,
 `gestionar_agentes`), porque `gestionar_roles` abre también borrar cuentas, la
-auditoría y los avisos, y un director no debe tener nada de eso. Repartir un rol
+auditoría y los avisos, y un responsable de Agentes no debe tener nada de eso. Repartir un rol
 se hace **por departamento**, con `set_department_role`; `set_profile_roles`
 reemplaza todos los roles de la persona y borraría los del otro departamento, así
 que la app no lo llama. Qué ruta es de qué departamento lo dice
@@ -49,6 +49,16 @@ sí se leen los roles reales: la cuenta no debe aparecer en listas ajenas.
 
 **La cartera de Agentes** (`portfolio_*`, migración 051): verla, dar de alta y
 editar es de todo el departamento (`in_department(…, 'agentes')`); dar de baja
-y recuperar es `dar_de_baja_jugadores`, de Director. Esa diferencia la guarda un
+y recuperar es `dar_de_baja_jugadores`, de Responsable. Esa diferencia la guarda un
 trigger, no la RLS, porque la RLS no distingue columnas. Creativo solo llega a
 `portfolio_names()` (nombre y equipo).
+
+**El Mercado** (`market_*`, migraciones 058 y 059) va al revés que la cartera: lo **lee**
+todo Agentes y solo **escribe** quien tenga `editar_mercado`, que es de Responsable
+(decisión de Mario, 2026-12-14: lectura por defecto, edición para unos pocos). Aquí
+sí basta la RLS, porque el permiso es para la fila entera. Sin permiso, un UPDATE o
+un DELETE no falla, se queda en cero filas: el cliente pide la fila de vuelta y lo
+trata como error, igual que en la cartera. La 058 encontró el rol por su permiso
+`gestionar_agentes`, no por el nombre, porque el mismo bloque lo renombraba. Quién de
+la cartera está «en el mercado» (059, `market_ph_players`) es una tabla del Mercado y
+no una columna de `portfolio_players`: una columna la podría cambiar todo Agentes.

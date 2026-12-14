@@ -33,7 +33,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const { status, access } = useAuth();
   // La base deja dar de alta y editar a todo Agentes (051).
   const canEdit = access.inDepartment('agentes');
-  // Dar de baja y recuperar es de Director (y de la cuenta de desarrollador): 051.
+  // Dar de baja y recuperar es de Responsable (y de la cuenta de desarrollador): 051.
   const canDeactivate = access.can('dar_de_baja_jugadores');
   const { inactive, isLoading: inactiveLoading } = useInactivePlayers(canDeactivate);
   const { players, categories, isLoading, error, retry } = usePortfolio();

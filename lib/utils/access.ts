@@ -17,15 +17,17 @@ export const PERMISSIONS = [
   'recibir_asignaciones',
   // Los de Agentes van aparte de los de creativo a propósito: `gestionar_roles`
   // abre también borrar cuentas, leer la auditoría y mandar avisos, e
-  // `invitar_personal` invita a creativo; un director no debe tener nada de eso.
+  // `invitar_personal` invita a creativo; un responsable no debe tener nada de eso.
   'invitar_agentes',
   'gestionar_agentes',
-  // Dar de baja y recuperar jugadores de la cartera. Solo Director (spec §2):
+  // Dar de baja y recuperar jugadores de la cartera. Solo Responsable (antes Director, spec §2):
   // un agente da de alta y edita, pero no saca a nadie del campograma.
   'dar_de_baja_jugadores',
   // Dar un diseño por aprobado en el feed de revisión (migración 056). Opinar puede
   // todo creativo; cerrar la revisión, solo quien tenga este.
   'aprobar_disenos',
+  // Crear, cambiar y borrar en el Mercado (migración 058). Leerlo es de todo Agentes.
+  'editar_mercado',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -273,6 +275,7 @@ const PERMISSION_PHRASE: Record<Permission, string> = {
   gestionar_agentes: 'cambia sus roles',
   dar_de_baja_jugadores: 'da de baja y recupera jugadores',
   aprobar_disenos: 'aprueba diseños',
+  editar_mercado: 'edita el mercado',
 };
 
 /**
@@ -293,7 +296,7 @@ export function roleSummary(role: { department: Department; permissions: readonl
 /**
  * Departamentos cuyos roles puede repartir esta cuenta en Miembros.
  * `gestionar_roles` es el de siempre y vale para todos; `gestionar_agentes`
- * solo para Agentes (spec 2026-10-11 §2: un director no hace a nadie Gestor).
+ * solo para Agentes (spec 2026-10-11 §2: un responsable no hace a nadie Gestor).
  */
 export function departmentsManagedBy(access: Pick<Access, 'can'>): Department[] {
   if (access.can('gestionar_roles')) return [...DEPARTMENTS];

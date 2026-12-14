@@ -16,6 +16,7 @@ const ROUTE_DEPARTMENTS: ReadonlyArray<readonly [string, Department]> = [
   ['/disenos', 'creativo'],
   ['/revision', 'creativo'],
   ['/campograma', 'agentes'],
+  ['/mercado', 'agentes'],
 ];
 
 /** El departamento dueño de una ruta, o null si es de todos (ajustes, ayuda). */
@@ -64,7 +65,7 @@ export function isPlayerLink(pathname: string): boolean {
  * 2026-11-10): son dos maneras de ver la cartera, y así la pantalla no lleva su
  * propio selector.
  */
-export type NavKey = 'inicio' | 'semana' | 'disenos' | 'revision' | 'campo' | 'lista';
+export type NavKey = 'inicio' | 'semana' | 'disenos' | 'revision' | 'campo' | 'lista' | 'mercado';
 
 const KEY_DEPARTMENT: Record<NavKey, Department> = {
   inicio: 'creativo',
@@ -73,13 +74,14 @@ const KEY_DEPARTMENT: Record<NavKey, Department> = {
   revision: 'creativo',
   campo: 'agentes',
   lista: 'agentes',
+  mercado: 'agentes',
 };
 
 /** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
 export function navKeysFor(access: DepartmentAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
   if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos', 'revision');
-  if (access.inDepartment('agentes')) keys.push('campo', 'lista');
+  if (access.inDepartment('agentes')) keys.push('campo', 'lista', 'mercado');
   return view ? keys.filter((k) => KEY_DEPARTMENT[k] === view) : keys;
 }
 

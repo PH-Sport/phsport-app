@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-14: fase 3 de la auditoría de cierre, primera tanda (esqueletos
+> **Actualizado:** 2026-12-14 (sesión de Campograma y Agentes): **el Mercado, primera versión**, comprobado en local, en el commit `feat(mercado)` y **subido a staging** ese día: la 058 y la 059 aplicadas en la base, el Excel cargado y lo que Mario decidió al verlo (pestañas de país, coloreado de lo buscado y jugadores de PH «en el mercado»); ver «Qué se hizo en diciembre», §1, y el pendiente 19. Ese día, en la otra sesión: fase 3 de la auditoría de cierre, primera tanda (esqueletos
 > de carga, interruptores y cinco de siete explicaciones pasan a Mochi), comprobada, en el commit
 > `feat(mochi)` y **subida a staging** ese día; y el pendiente 16, acotado. Antes, 2026-12-09: la foto sale del formulario de jugador (P4.2, pendiente
 > 14) y los directores de Agentes entran por staging sin esperar al merge (pendiente
@@ -1744,6 +1744,42 @@ se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
 **Rodeo:** el Python del Mac no tiene `openpyxl`; el Excel se leyó con la
 librería estándar (es un zip con XML dentro).
 
+**Lo que decidió Mario al verlo, la misma tarde.** Lo vio en local y pidió tres
+cambios; están en el diseño, en «Lo que decidió Mario al verlo»:
+
+- **Un país cada vez.** La lista de 111 clubes era infinita. Ahora hay pestañas de
+  país con su número de clubes; empieza en España y la búsqueda mira en todos los
+  países. Se descartó una lista de países como primera pantalla (un toque más).
+- **Lo buscado sale coloreado**, como en WhatsApp. El color es el acento que elige
+  cada persona, no siempre el dorado.
+- **«Encajan · De PH» ya no es toda la cartera**, sino los jugadores de PH que un
+  responsable pone **en el mercado** desde la vista «Jugadores» (antes «Jugadores de
+  fuera»), con una nota corta de por qué se mueven. Mario: un jugador que no se va a
+  mover a corto plazo no aporta nada en la lista. Se marca desde el Mercado, no
+  desde la ficha del campograma; la ficha solo dice si está en el mercado.
+
+**La 059 (`market_ph_players`), aplicada el 2026-12-14.** Es una tabla del Mercado y
+no una columna de la cartera, porque una columna la podría cambiar todo Agentes. La
+reservó esta sesión (la otra pensaba usar ese número para el recordatorio de plazos
+y pasa al siguiente libre). Antes de aplicarla, revisión de seguridad aprobada; después,
+sesiones simuladas que no guardan nada: un Responsable la escribe y alguien de creativo
+ni la ve. Entraron ya en el mercado los tres jugadores que el Excel traía ofrecidos,
+sacados de la propia base, sin nombres en el archivo. No salió ningún aviso.
+
+**El Mercado no se guarda en el equipo.** La caché de la app guardaba el Mercado en
+el navegador de cada agente, aunque la cartera ya se excluía por llevar datos de
+menores. El Mercado trae jugadores de fuera, que pueden serlo, y notas de por qué se
+mueve cada jugador de PH: ahora se excluye igual. Cuesta un esqueleto al abrir en frío.
+
+**Tres revisiones independientes** (la edición y las pestañas, lo de la tarde y una
+final de toda la iniciativa) salieron aprobadas, sin nada grave ni importante. Sus
+detalles se arreglaron. Entre ellos: que dos responsables a la vez no se pisen,
+porque marcar cubierta envía solo el estado y editar envía solo los campos que
+cambiaron, aunque si los dos cambian el mismo campo gana el último que guarda. Que
+un país mal escrito («españa») no cree una pestaña aparte. Y que el aviso cuando no
+se guarda no culpe al permiso si lo que pasó es que otro borró la fila. Queda aparcado, a propósito, que con el Mercado vacío no
+hay botón para dar de alta un jugador de fuera: arranca con los 111 clubes del Excel.
+
 **Pruebas de navegador y la cuenta de e2e.** La cuenta con la que corren está
 probando el rol «Agente» desde el apartado Debug de Ajustes. Con ese rol no sale
 «Dar de baja», así que la prueba «dar de baja pide motivo» del campograma falla.
@@ -2006,6 +2042,11 @@ las invitaciones antiguas. Aplicarla antes tumba producción. Con el merge va
 también el despliegue de la función de borrar cuentas (`admin-delete-user`),
 cuyo código ya está en el repo. **La 050 de Agentes no esperó al merge:** se
 aplicó el 2026-10-12, antes de integrar su rama en `preview` (§1 de octubre).
+**La 058 y la 059, del Mercado, tampoco:** aplicadas el 2026-12-14 (§1 de diciembre).
+Solo añaden tablas; de lo que ya había cambian el nombre del rol («Director» pasa
+a «Responsable») y el texto del error de dar de baja. `main` no lee nada de eso
+(comprobado con `git grep` sobre `main`: ni la cartera ni ese rol), así que no
+estorban a producción.
 La 052 tampoco: solo quita filas de permisos, que `main` no lee (§2 de
 noviembre). Ni la 053 y la 054, que solo cambian lo que tiene la cuenta de
 desarrollador (§3 y §5 de noviembre).
@@ -2506,8 +2547,8 @@ El orden, tal como quedó:
        `@radix-ui/react-switch` sigue en `package.json` y se va en la fase de limpieza.
      - **Explicaciones al pasar el ratón:** cinco de siete (urgencia, el botón
        apagado de un estado vacío, «Ir a la semana actual», «ver como» y «Volver a
-       pendiente»). Faltan las dos de la barra lateral, que tiene cambios sin commit
-       de la otra sesión, y la de la campana, que va con su paso a `Popover`. Hasta
+       pendiente»). Faltan las dos de la barra lateral, que esperaban al commit del Mercado
+       (hecho el 2026-12-14), y la de la campana, que va con su paso a `Popover`. Hasta
        entonces se quedan `components/ui/tooltip.tsx` y el `TooltipProvider`.
      - **Aplazado, el campo largo de la tarjeta de diseño** (`design-card-item.tsx`):
        el de Mochi pone la etiqueta dentro y los demás campos de la tarjeta la llevan
@@ -2840,3 +2881,17 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
   desactualizado en un apartado de «Comunicaciones». Ya no lo está —ese apartado
   no existe—, así que la nota se quedó mintiendo ella. Queda escrito porque es el
   fallo típico de esta clase de avisos: envejecen antes que aquello que señalan.
+
+### 19. El Mercado: lo que queda (2026-12-14)
+
+1. **Pasar el Mercado a Mochi.** El commit y la subida a staging se hicieron el
+   2026-12-14 (`feat(mercado)`). Esa tarde se avisó a la sesión «Conversaciones
+   pendientes». Le toca pasar a Mochi los esqueletos y formularios del Mercado y
+   las dos explicaciones de la barra lateral.
+2. **Que Mario confirme las traducciones dudosas del Excel** (la lista, club a club,
+   está en la conversación; el tipo, en §1 de diciembre) y la etiqueta provisional
+   «Traspaso · Sueldo» de los clubes alemanes.
+3. **Probarlo como Responsable en staging.** En local, la cuenta de pruebas simula
+   «Agente» y no ve los botones de editar; las pruebas de navegador lo cubren con el
+   rol simulado, pero nadie lo ha usado así con datos reales.
+4. **Un iPhone de verdad**, como el resto de la app.

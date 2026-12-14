@@ -176,13 +176,15 @@ describe('roleSummary', () => {
       'Crea y reparte diseños y recibe diseños.'
     );
   });
-  it('Director: la cartera más sus tres poderes', () => {
+  it('Responsable: la cartera, sus tres poderes y el mercado', () => {
     expect(
       roleSummary({
         department: 'agentes',
-        permissions: ['dar_de_baja_jugadores', 'gestionar_agentes', 'invitar_agentes'],
+        permissions: ['dar_de_baja_jugadores', 'gestionar_agentes', 'invitar_agentes', 'editar_mercado'],
       })
-    ).toBe('Ve y edita la cartera, invita agentes, cambia sus roles y da de baja y recupera jugadores.');
+    ).toBe(
+      'Ve y edita la cartera, invita agentes, cambia sus roles, da de baja y recupera jugadores y edita el mercado.'
+    );
   });
   it('Agente: solo la cartera', () => {
     expect(roleSummary({ department: 'agentes', permissions: [] })).toBe('Ve y edita la cartera.');
@@ -197,7 +199,7 @@ const agente = {
 };
 const director = {
   id: 'r4',
-  name: 'Director',
+  name: 'Responsable',
   department: 'agentes' as const,
   permissions: ['invitar_agentes', 'gestionar_agentes'] as const,
 };
@@ -229,7 +231,7 @@ describe('la cara de agente', () => {
         {
           role: {
             id: 'r4',
-            name: 'Director',
+            name: 'Responsable',
             department: 'agentes',
             role_permissions: [{ permission: 'invitar_agentes' }, { permission: 'gestionar_agentes' }],
           },
@@ -254,7 +256,7 @@ describe('Miembros e invitaciones por departamento', () => {
     expect(departmentsInvitableBy(acc(gestor))).toEqual(['creativo', 'agentes']);
   });
 
-  it('un director solo reparte e invita en Agentes', () => {
+  it('un responsable solo reparte e invita en Agentes', () => {
     expect(departmentsManagedBy(acc(director))).toEqual(['agentes']);
     expect(departmentsInvitableBy(acc(director))).toEqual(['agentes']);
   });
@@ -271,7 +273,7 @@ describe('Miembros e invitaciones por departamento', () => {
     expect(canSeeMembers(acc(disenador))).toBe(false);
   });
 
-  it('un director solo ve en Miembros a la gente de Agentes', () => {
+  it('un responsable solo ve en Miembros a la gente de Agentes', () => {
     const people = [
       { id: 'a', roles: [disenador] },
       { id: 'b', roles: [agente] },
@@ -302,7 +304,7 @@ describe('la cartera', () => {
         {
           role: {
             id: 'r4',
-            name: 'Director',
+            name: 'Responsable',
             department: 'agentes',
             role_permissions: [{ permission: 'dar_de_baja_jugadores' }],
           },
@@ -387,7 +389,7 @@ describe('la cuenta de desarrollador probando un rol', () => {
     expect(viewModeFor(probando(agente))).toBe('agent');
   });
 
-  it('como Director puede dar de baja', () => {
+  it('como Responsable puede dar de baja', () => {
     expect(deriveAccess(probando(directorConBaja)).can('dar_de_baja_jugadores')).toBe(true);
   });
 
@@ -427,14 +429,14 @@ describe('la cuenta de desarrollador probando un rol', () => {
       profile_roles: [],
       dev_role: {
         id: 'r4',
-        name: 'Director',
+        name: 'Responsable',
         department,
         role_permissions: [{ permission: 'gestionar_agentes' }, { permission: 'volar' }],
       },
     });
     expect(normalizeProfile(raw('agentes')).dev_role).toEqual({
       id: 'r4',
-      name: 'Director',
+      name: 'Responsable',
       department: 'agentes',
       permissions: ['gestionar_agentes'],
     });

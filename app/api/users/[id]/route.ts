@@ -37,7 +37,7 @@ const updateUserSchema = z
  * departamento.
  * - Renombrar exige `gestionar_roles`: es la ficha del compañero.
  * - El rol exige poder repartir en ESE departamento (`departmentsManagedBy`):
- *   un director cambia entre Agente y Director, nada de creativo.
+ *   un responsable cambia entre Agente y Responsable, nada de creativo.
  * La RLS de `profiles` y `profile_roles` exige lo mismo (migraciones 045 y
  * 050), así que no hace falta service-role. La guardia de la base impide
  * quedarse sin nadie que gestione roles; aquí solo se traduce su error.

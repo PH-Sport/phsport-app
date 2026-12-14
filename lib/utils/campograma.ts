@@ -442,11 +442,12 @@ export function toInactivePlayer(
 
 /**
  * El error de la base, en llano. El de la baja sin permiso lo escribe el trigger de
- * la 051 pensando en quien lo lee, así que se enseña tal cual.
+ * la 051 (con el texto de la 058) pensando en quien lo lee, así que se enseña tal cual.
  */
 export function portfolioErrorMessage(error: { code?: string; message?: string }): string {
   if (error.code === '42501') {
-    return error.message?.startsWith('Solo un director')
+    // «Solo un responsable…» desde la 058; antes, «Solo un director…».
+    return /^Solo un (responsable|director)\b/.test(error.message ?? '')
       ? `${error.message}.`
       : 'No tienes permiso para cambiar la cartera.';
   }

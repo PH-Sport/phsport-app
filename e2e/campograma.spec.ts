@@ -93,7 +93,40 @@ const JUGADORES = [
   jugador({ id: 'b1', name: 'Prueba Beta', position: 'MC', category_id: 'cat_b' }),
 ];
 
+/**
+ * Un Mercado inventado, servido en lugar del de verdad. Dos clubes inventados:
+ * uno busca un mediocentro y al otro ya se le ofreció «Prueba Alfa», que es el único
+ * puesto en el mercado. Ids que no son uuid, como en la cartera: si algo se escapa a
+ * la base, la rechaza.
+ */
+async function conMercadoInventado(page: Page) {
+  await page.route('**/rest/v1/market_clubs*', (ruta) =>
+    ruta.fulfill({
+      json: [
+        { id: 'mc1', name: 'Club Mercado Uno', team: null, country: null, category: null, notes: null },
+        { id: 'mc2', name: 'Club Mercado Dos', team: 'Juvenil', country: null, category: null, notes: null },
+      ],
+    })
+  );
+  await page.route('**/rest/v1/market_needs*', (ruta) =>
+    ruta.fulfill({
+      json: [
+        { id: 'mn1', club_id: 'mc1', positions: ['MC'], notes: null, conditions: null, status: 'open', sort_order: 0 },
+        { id: 'mn2', club_id: 'mc2', positions: ['MC'], notes: null, conditions: null, status: 'open', sort_order: 1 },
+      ],
+    })
+  );
+  await page.route('**/rest/v1/market_players*', (ruta) => ruta.fulfill({ json: [] }));
+  await page.route('**/rest/v1/market_offers*', (ruta) =>
+    ruta.fulfill({ json: [{ id: 'mo1', need_id: 'mn2', portfolio_player_id: 'a1', market_player_id: null }] })
+  );
+  await page.route('**/rest/v1/market_ph_players*', (ruta) =>
+    ruta.fulfill({ json: [{ id: 'mp1', portfolio_player_id: 'a1', notes: 'Acaba contrato en junio' }] })
+  );
+}
+
 async function conCarteraInventada(page: Page) {
+  await conMercadoInventado(page);
   await page.route('**/rest/v1/portfolio_players*', (ruta) => ruta.fulfill({ json: JUGADORES }));
   await page.route('**/rest/v1/portfolio_categories*', (ruta) => ruta.fulfill({ json: CATEGORIAS }));
   await page.route('**/rest/v1/portfolio_changes*', (ruta) => ruta.fulfill({ json: [] }));
@@ -116,6 +149,92 @@ test.describe('Campograma, con una cartera inventada', () => {
     await irA(page, '/campograma/lista');
     const fila = page.locator('[data-list-row]:visible, [data-table-row]:visible').filter({ hasText: 'Prueba Sin Datos' });
     await expect(fila.getByText('sin confirmar')).toHaveCount(2);
+  });
+
+  test('la ficha de un jugador cuenta qué clubes buscan su posición y a quién se le ofreció', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
+
+    const mercado = page.locator('[data-market-block]');
+    await expect(mercado).toContainText('En el mercado');
+    await expect(mercado).toContainText('Acaba contrato en junio');
+    await expect(mercado).toContainText('1 club busca su posición');
+    await expect(mercado).toContainText('Ofrecido a');
+    const enlace = mercado.getByRole('link', { name: /Club Mercado Dos/ });
+    await expect(enlace).toHaveAttribute('href', '/mercado?club=mc2');
+  });
+
+  test('desde la ficha de un jugador en el mercado se llega a su panel del Mercado', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
+
+    // Aunque no se le hubiera ofrecido a nadie: desde su panel se ve quién lo busca y se ofrece.
+    const enlace = page.locator('[data-market-block]').getByRole('link', { name: 'Ver en el Mercado' });
+    await expect(enlace).toHaveAttribute('href', '/mercado?ph=a1');
+    await enlace.click();
+
+    await expect(page).toHaveURL(/\/mercado/);
+    const panel = page.getByRole('dialog', { name: 'Prueba Alfa' });
+    await expect(panel).toContainText('De PH · en el mercado');
+    await expect(panel).toContainText('Acaba contrato en junio');
+    await expect(panel).toContainText('Club Mercado Uno');
+    // El enlace se atiende una vez: recargar no vuelve a abrir el panel.
+    await expect(page).not.toHaveURL(/ph=/);
+  });
+
+  test('la ficha de un jugador que no está en el mercado lo dice, sin contar quién busca su posición', async ({
+    page,
+  }) => {
+    await conCarteraInventada(page);
+    // Prueba Beta también es mediocentro y dos clubes buscan uno, pero no está en el mercado.
+    // Las categorías son pestañas desde lg y un desplegable por debajo.
+    const categoria = page.getByRole('combobox', { name: 'Categoría' });
+    if (await categoria.isVisible()) await categoria.selectOption('cat_b');
+    else await page.getByRole('tab', { name: /^Cat B/ }).click();
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Beta' }).click();
+
+    const mercado = page.locator('[data-market-block]');
+    await expect(mercado).toContainText('No está en el mercado.');
+    await expect(mercado).not.toContainText('busca su posición');
+    await expect(mercado).not.toContainText('Ofrecido a');
+    // Fuera del mercado no tiene panel allí: el enlace llevaría a un aviso.
+    await expect(mercado.getByRole('link', { name: 'Ver en el Mercado' })).toHaveCount(0);
+  });
+
+  test('un fallo del Mercado no rompe la ficha: el bloque no se pinta', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.unroute('**/rest/v1/market_needs*');
+    await page.route('**/rest/v1/market_needs*', (ruta) => ruta.fulfill({ status: 500, json: { message: 'x' } }));
+    await page.reload();
+    await expect(page.locator('[data-position]')).toHaveCount(11);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
+    await expect(page.getByRole('dialog').locator('dl')).toBeVisible();
+    await expect(page.locator('[data-market-block]')).toHaveCount(0);
+  });
+
+  test('un fallo del Mercado al revalidar no quita el bloque de la ficha', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
+    const mercado = page.locator('[data-market-block]');
+    await expect(mercado).toContainText('En el mercado');
+
+    // Como al volver a la app sin cobertura: la recarga falla, pero lo cargado sigue.
+    await page.unroute('**/rest/v1/market_needs*');
+    await page.route('**/rest/v1/market_needs*', (ruta) => ruta.abort());
+    // SWR no vuelve a pedir nada hasta pasados cinco segundos de la última vez.
+    await page.waitForTimeout(5500);
+    const peticion = page.waitForRequest('**/rest/v1/market_needs*');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await peticion;
+    await page.waitForTimeout(500);
+
+    await expect(mercado).toContainText('En el mercado');
+    await expect(mercado).toContainText('1 club busca su posición');
   });
 
   test('un fallo al revalidar no tapa la cartera ya cargada', async ({ page }) => {
@@ -178,6 +297,7 @@ interface Envio {
 async function conCarteraEditable(page: Page, { recargaLenta = false } = {}) {
   const filas: Record<string, unknown>[] = JUGADORES.map((j) => ({ ...j, division: null }));
   const envios: Envio[] = [];
+  await conMercadoInventado(page);
   await page.route('**/rest/v1/portfolio_players*', async (ruta) => {
     const req = ruta.request();
     if (req.method() === 'GET') {

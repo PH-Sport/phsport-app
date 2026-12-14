@@ -34,6 +34,7 @@ import {
 } from '@/lib/utils/campograma';
 import { playerHistoryKey, usePlayerHistory } from '@/lib/hooks/use-player-history';
 import { LINE_TEXT } from './pitch';
+import { MarketBlock } from './market-block';
 import { PlayerFormView } from './player-form';
 
 export type ListView =
@@ -368,6 +369,8 @@ function PlayerCard({
           )}
         </div>
       )}
+      {/* Un jugador de baja ya no está en el mercado: el bloque solo es de los activos. */}
+      {!inactive && <MarketBlock player={player} />}
       <History playerId={player.id} categories={categories} />
     </>
   );
@@ -389,7 +392,7 @@ function CoachCard({ category }: { category: PortfolioCategory }) {
 
 /**
  * La baja pide motivo (spec §5). No borra: la base guarda la fecha y quién la dio, y
- * un director puede recuperarlo desde la lista de bajas.
+ * un responsable puede recuperarlo desde la lista de bajas.
  */
 function DeactivateForm({
   player,

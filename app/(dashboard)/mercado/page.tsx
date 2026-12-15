@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Skeleton } from 'mochi-ui';
+import { Button, Skeleton } from 'mochi-ui';
+import { AddPlayerFormView } from '@/components/features/mercado/add-player-form';
 import { ClubFormView } from '@/components/features/mercado/club-form';
 import { ClubPanel } from '@/components/features/mercado/club-panel';
 import { ClubsView } from '@/components/features/mercado/clubs-view';
@@ -13,11 +14,10 @@ import { useRefreshMarket } from '@/components/features/mercado/editing';
 import { MarketPlayerFormView } from '@/components/features/mercado/market-player-form';
 import { CountryTabs, MarketToolbar } from '@/components/features/mercado/market-toolbar';
 import { NeedFormView } from '@/components/features/mercado/need-form';
-import { PhAddFormView, PhNoteFormView } from '@/components/features/mercado/ph-player-form';
+import { PhNoteFormView } from '@/components/features/mercado/ph-player-form';
 import { PhPlayerPanel } from '@/components/features/mercado/ph-player-panel';
 import { PlayerPanel } from '@/components/features/mercado/player-panel';
 import { PlayersView } from '@/components/features/mercado/players-view';
-import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -50,16 +50,22 @@ type Tab = 'clubes' | 'jugadores';
 /**
  * Lo que enseña el panel. `back` es de dónde se llegó: club y jugador se enlazan entre
  * sí, y un formulario vuelve a lo que se estaba mirando. `id` nulo en un formulario es
- * un alta. Un jugador de PH (`phPlayer`, `phForm`) va por su id de la cartera, no por
+ * un alta; la de un jugador, de PH o de fuera, es `addPlayer`. Un jugador de PH (`phPlayer`, `phForm`) va por su id de la cartera, no por
  * el de su entrada en el mercado: así su panel se abre igual recién puesto.
  */
 type PanelView =
   | { kind: 'club' | 'player' | 'phPlayer'; id: string; back: PanelView | null }
-  | { kind: 'clubForm' | 'playerForm' | 'phForm'; id: string | null; back: PanelView | null }
+  | { kind: 'clubForm'; id: string | null; back: PanelView | null }
+  | { kind: 'playerForm' | 'phForm'; id: string; back: PanelView | null }
+  | { kind: 'addPlayer'; back: PanelView | null }
   | { kind: 'needForm'; clubId: string; id: string | null; back: PanelView | null };
 
 const isForm = (view: PanelView | null) =>
-  view?.kind === 'clubForm' || view?.kind === 'playerForm' || view?.kind === 'needForm' || view?.kind === 'phForm';
+  view?.kind === 'clubForm' ||
+  view?.kind === 'playerForm' ||
+  view?.kind === 'needForm' ||
+  view?.kind === 'phForm' ||
+  view?.kind === 'addPlayer';
 
 function MercadoSkeleton() {
   return (
@@ -190,6 +196,7 @@ function MercadoContent() {
   const market = useMarket();
   const portfolio = usePortfolio();
   const refreshMarket = useRefreshMarket();
+  const isMobile = useIsMobile();
 
   const tab: Tab = searchParams.get('vista') === 'jugadores' ? 'jugadores' : 'clubes';
   const [query, setQuery] = useState('');
@@ -445,50 +452,47 @@ function MercadoContent() {
           />
         );
       }
+    } else if (view.kind === 'addPlayer') {
+      header = { eyebrow: 'Mercado', title: 'Añadir jugador' };
+      body = (
+        <AddPlayerFormView
+          portfolio={portfolio.players}
+          listed={market.phPlayers}
+          portfolioUnavailable={phUnavailable}
+          onCancel={cancel}
+          onDirtyChange={setFormDirty}
+          onSavingChange={setFormSaving}
+          onSavedPh={(playerId) => showSaved({ kind: 'phPlayer', id: playerId, back: null })}
+          onSavedOutside={(id) => showSaved({ kind: 'player', id, back: null })}
+        />
+      );
     } else if (view.kind === 'playerForm') {
-      const player = view.id ? market.players.find((p) => p.id === view.id) : null;
-      if (player !== undefined) {
-        header = player
-          ? { eyebrow: 'Editar', title: player.name }
-          : { eyebrow: 'Mercado', title: 'Nuevo jugador de fuera' };
+      const player = market.players.find((p) => p.id === view.id);
+      if (player) {
+        header = { eyebrow: 'Editar', title: player.name };
         body = (
           <MarketPlayerFormView
             player={player}
             onCancel={cancel}
             onDirtyChange={setFormDirty}
             onSavingChange={setFormSaving}
-            onSaved={(id) => showSaved(player && view.back ? view.back : { kind: 'player', id, back: null })}
+            onSaved={(id) => showSaved(view.back ?? { kind: 'player', id, back: null })}
           />
         );
       }
     } else if (view.kind === 'phForm') {
-      if (view.id === null) {
-        header = { eyebrow: 'Mercado', title: 'Añadir de PH' };
+      const entry = phListed.find((e) => e.player.id === view.id);
+      if (entry) {
+        header = { eyebrow: 'Editar nota', title: entry.player.name };
         body = (
-          <PhAddFormView
-            portfolio={portfolio.players}
-            listed={market.phPlayers}
-            portfolioUnavailable={phUnavailable}
+          <PhNoteFormView
+            listing={entry.listing}
             onCancel={cancel}
             onDirtyChange={setFormDirty}
             onSavingChange={setFormSaving}
-            onSaved={(playerId) => showSaved({ kind: 'phPlayer', id: playerId, back: null })}
+            onSaved={() => showSaved(view.back ?? { kind: 'phPlayer', id: entry.player.id, back: null })}
           />
         );
-      } else {
-        const entry = phListed.find((e) => e.player.id === view.id);
-        if (entry) {
-          header = { eyebrow: 'Editar nota', title: entry.player.name };
-          body = (
-            <PhNoteFormView
-              listing={entry.listing}
-              onCancel={cancel}
-              onDirtyChange={setFormDirty}
-              onSavingChange={setFormSaving}
-              onSaved={() => showSaved(view.back ?? { kind: 'phPlayer', id: entry.player.id, back: null })}
-            />
-          );
-        }
       }
     } else if (view.kind === 'needForm') {
       const club = market.clubs.find((c) => c.id === view.clubId);
@@ -523,37 +527,24 @@ function MercadoContent() {
       ? 'Volver sin guardar'
       : `Volver a ${titleOf(back) ?? 'lo anterior'}`;
 
-  // El alta va en la cabecera y cambia con la vista: un club en Clubes; en Jugadores,
-  // poner a uno de PH en el mercado o dar de alta uno de fuera. En el móvil también: el
-  // «+» de la barra de abajo no es del Mercado.
-  //
-  // En el móvil los dos de Jugadores van en dos columnas iguales, debajo de las pestañas,
-  // y sin «jugador»: con la palabra, «Nuevo jugador de fuera» no cabe en media fila de
-  // 375 px y saltaba de línea. Se quita del todo (`hidden`, no `sr-only`): el nombre
-  // que se oye tiene que ser el que se ve, o el control por voz no encuentra el botón
-  // («Toca Nuevo de fuera»).
-  const newButton =
-    canEdit &&
-    (tab === 'clubes' ? (
-      <Button onClick={() => openForm({ kind: 'clubForm', id: null, back: null })}>
-        <Plus className="mr-1.5 h-4 w-4" />
-        Nuevo club
+  // El alta va en la cabecera y cambia con la vista: un club en Clubes y un jugador en
+  // Jugadores, donde el panel pregunta si es de PH o de fuera (Mario, 2026-12-15: con
+  // dos botones la cabecera se cargaba). En el móvil también: el «+» de la barra de
+  // abajo no es del Mercado. Ahí ocupa su propia fila, debajo de las pestañas.
+  const newButton = canEdit && (
+    <div className="w-full md:w-auto">
+      <Button
+        variant="accent"
+        fullWidth={isMobile}
+        icon={<Plus className="h-4 w-4" />}
+        onClick={() =>
+          openForm(tab === 'clubes' ? { kind: 'clubForm', id: null, back: null } : { kind: 'addPlayer', back: null })
+        }
+      >
+        {tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador'}
       </Button>
-    ) : (
-      <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto">
-        <Button variant="outline" className="px-3 md:px-4" onClick={() => openForm({ kind: 'phForm', id: null, back: null })}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          Añadir de PH
-        </Button>
-        <Button className="px-3 md:px-4" onClick={() => openForm({ kind: 'playerForm', id: null, back: null })}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          {/* Un solo trozo de texto: suelto, el botón (flex) se comería los espacios. */}
-          <span>
-            Nuevo <span className="hidden md:inline">jugador </span>de fuera
-          </span>
-        </Button>
-      </div>
-    ));
+    </div>
+  );
 
   return (
     <DashboardPage

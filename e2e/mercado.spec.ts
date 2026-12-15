@@ -243,8 +243,16 @@ const abrirClub = async (page: Page, nombre: string) => {
 
 const irAJugadores = (page: Page) => page.getByRole('tab', { name: 'Jugadores', exact: true }).click();
 
-/** En el escritorio dice «Nuevo jugador de fuera»; en el móvil, «Nuevo de fuera». */
-const nuevoDeFuera = (page: Page) => page.getByRole('button', { name: /^Nuevo (jugador )?de fuera$/ });
+/** El alta de jugador, con un solo botón: dentro se elige si es de PH o de fuera. */
+const botonAnadir = (page: Page) => page.getByRole('button', { name: 'Añadir jugador', exact: true });
+const abrirAnadir = async (page: Page, origen: 'De PH' | 'De fuera' = 'De PH') => {
+  await botonAnadir(page).click();
+  const formulario = page.getByRole('dialog', { name: 'Añadir jugador' });
+  // Entra por los de PH, que son los que ya tienen ficha.
+  await expect(formulario.getByRole('tab', { name: 'De PH' })).toHaveAttribute('aria-selected', 'true');
+  if (origen === 'De fuera') await formulario.getByRole('tab', { name: origen }).click();
+  return formulario;
+};
 
 /** Abre el panel de un jugador de PH en el mercado desde la vista Jugadores. */
 const abrirDePh = async (page: Page, nombre: string) => {
@@ -613,8 +621,7 @@ test.describe('Mercado, con datos inventados', () => {
     await page.keyboard.press('Escape');
     await irAJugadores(page);
     await expect(page.locator('[data-market-player]')).toHaveCount(1);
-    await expect(nuevoDeFuera(page)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Añadir de PH' })).toHaveCount(0);
+    await expect(botonAnadir(page)).toHaveCount(0);
 
     await page.locator('[data-market-player]').click();
     const deFuera = page.getByRole('dialog', { name: 'Jugador De Fuera' });
@@ -914,9 +921,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
   test('un jugador de fuera se da de alta desde su vista, con año y altura validados', async ({ page }) => {
     const escrituras = await abrirComoResponsable(page);
     await irAJugadores(page);
-    await nuevoDeFuera(page).click();
-
-    const formulario = page.getByRole('dialog', { name: 'Nuevo jugador de fuera' });
+    const formulario = await abrirAnadir(page, 'De fuera');
     await formulario.getByLabel('Nombre').fill('Fuera Nuevo');
     await formulario.getByRole('checkbox', { name: 'Delantero' }).check();
     await formulario.getByLabel('Año').fill('89');
@@ -943,11 +948,10 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
       notes: null,
     });
   });
-  test('«Añadir de PH» pone en el mercado a uno de la cartera, con su nota, y abre su panel', async ({ page }) => {
+  test('añadir uno de PH pone en el mercado a uno de la cartera, con su nota, y abre su panel', async ({ page }) => {
     const escrituras = await abrirComoResponsable(page);
     await irAJugadores(page);
-    await page.getByRole('button', { name: 'Añadir de PH' }).click();
-    const formulario = page.getByRole('dialog', { name: 'Añadir de PH' });
+    const formulario = await abrirAnadir(page);
 
     await formulario.getByRole('button', { name: 'Poner en el mercado' }).click();
     await expect(formulario).toContainText('Elige un jugador de la cartera.');
@@ -957,7 +961,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await formulario.getByLabel('Buscar en la cartera').fill('JUGADÓR');
     await expect(formulario.locator('[data-ph-candidate]')).toHaveCount(1);
     await formulario.locator('[data-ph-candidate]').filter({ hasText: 'Jugador Sin Mercado' }).click();
-    await formulario.getByLabel('Nota').fill('  Busca cesión ');
+    await formulario.getByLabel('Nota', { exact: true }).fill('  Busca cesión ');
     await formulario.getByRole('button', { name: 'Poner en el mercado' }).click();
 
     const panel = page.getByRole('dialog', { name: 'Jugador Sin Mercado' });
@@ -975,15 +979,14 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await expect(club.locator('[data-suggestion="ph"]').filter({ hasText: 'Jugador Sin Mercado' })).toContainText('Busca cesión');
   });
 
-  test('si otro lo puso en el mercado antes, «Añadir de PH» lo dice y abre su panel', async ({ page }) => {
+  test('si otro lo puso en el mercado antes, añadirlo lo dice y abre su panel', async ({ page }) => {
     // La base ya lo tiene (lo puso otra persona) y el alta de aquí da duplicado.
     const duplicado = { code: '23505', message: 'duplicate key value violates unique constraint', details: null, hint: null };
     const escrituras = await abrirComoResponsable(page, {
       respuestas: { 'POST market_ph_players': { estado: 409, json: duplicado, aplicar: true } },
     });
     await irAJugadores(page);
-    await page.getByRole('button', { name: 'Añadir de PH' }).click();
-    const formulario = page.getByRole('dialog', { name: 'Añadir de PH' });
+    const formulario = await abrirAnadir(page);
     await formulario.getByLabel('Buscar en la cartera').fill('sin mercado');
     await formulario.locator('[data-ph-candidate]').click();
     await formulario.getByRole('button', { name: 'Poner en el mercado' }).click();
@@ -995,11 +998,10 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     expect(escrituras).toHaveLength(1);
   });
 
-  test('en «Añadir de PH» el foco no se pierde al elegir ni al cambiar, e Intro al buscar no envía', async ({ page }) => {
+  test('al añadir uno de PH el foco no se pierde al elegir ni al cambiar, e Intro al buscar no envía', async ({ page }) => {
     const escrituras = await abrirComoResponsable(page);
     await irAJugadores(page);
-    await page.getByRole('button', { name: 'Añadir de PH' }).click();
-    const formulario = page.getByRole('dialog', { name: 'Añadir de PH' });
+    const formulario = await abrirAnadir(page);
     const buscar = formulario.getByLabel('Buscar en la cartera');
 
     await buscar.fill('sin mercado');
@@ -1086,26 +1088,45 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await expect(club.locator('[data-offer="ph"]')).toContainText('Jugador Prueba Dos');
   });
 
-  test('en el móvil, Jugadores con los dos botones no se sale de ancho ni los parte', async ({ page, isMobile }) => {
+  test('añadir jugador guarda lo escrito al cambiar entre PH y fuera, y pregunta antes de cerrar', async ({ page }) => {
+    const escrituras = await abrirComoResponsable(page);
+    await irAJugadores(page);
+    const formulario = await abrirAnadir(page, 'De fuera');
+    await formulario.getByLabel('Nombre', { exact: true }).fill('Fuera A Medias');
+
+    // Mirar el otro lado no borra lo escrito, y solo se ve un formulario a la vez.
+    await formulario.getByRole('tab', { name: 'De PH' }).click();
+    await expect(formulario.getByLabel('Nombre', { exact: true })).toBeHidden();
+    await expect(formulario.getByLabel('Buscar en la cartera')).toBeVisible();
+
+    // Lo escrito en el lado que no se ve también cuenta: cerrar pregunta.
+    await page.keyboard.press('Escape');
+    const aviso = page.getByRole('dialog', { name: '¿Descartar lo escrito?' });
+    await expect(aviso).toBeVisible();
+    await aviso.getByRole('button', { name: 'Seguir editando' }).click();
+
+    await formulario.getByRole('tab', { name: 'De fuera' }).click();
+    await expect(formulario.getByLabel('Nombre', { exact: true })).toHaveValue('Fuera A Medias');
+    expect(escrituras).toHaveLength(0);
+  });
+
+  test('en el móvil, el botón de añadir ocupa su fila y no se sale de ancho', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Es el ancho del iPhone el que aprieta.');
     await page.setViewportSize({ width: 375, height: 812 });
     await abrirComoResponsable(page);
+    const cabe = async (nombre: string) => {
+      const boton = page.getByRole('button', { name: nombre, exact: true });
+      await expect(boton).toBeVisible();
+      const caja = await boton.boundingBox();
+      expect(caja && caja.x >= 0 && caja.x + caja.width <= 375).toBe(true);
+      // Se toca con el dedo: 44 px de alto como mínimo.
+      expect(caja?.height).toBeGreaterThanOrEqual(44);
+      expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
+    };
+    await cabe('Nuevo club');
     await irAJugadores(page);
-
-    const botones = [page.getByRole('button', { name: 'Añadir de PH' }), nuevoDeFuera(page)];
-    // Lo que se oye es lo que se ve: el control por voz busca el botón por su texto.
-    await expect(botones[1]).toHaveAccessibleName('Nuevo de fuera');
-    for (const boton of botones) {
-      const visible = await boton.evaluate((b) => (b as HTMLElement).innerText.trim());
-      await expect(boton).toHaveAccessibleName(visible);
-    }
-    const cajas = await Promise.all(botones.map((b) => b.boundingBox()));
-    // En una misma fila, dentro de la pantalla, y el texto cabe en su botón.
-    expect(cajas[0]?.y).toBe(cajas[1]?.y);
-    for (const caja of cajas) expect(caja && caja.x >= 0 && caja.x + caja.width <= 375).toBe(true);
-    for (const boton of botones) {
-      expect(await boton.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
-    }
+    await cabe('Añadir jugador');
+    await abrirAnadir(page, 'De fuera');
     expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
   });
 });

@@ -1,6 +1,7 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
+> **Actualizado:** 2026-12-15 (F3.1, arreglado). En qué fase cae cada uno de los que
+> quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
 > [auditoría de cierre](auditoria-mochi-cierre-2026-12-02.md) (2026-12-02), cruzada
@@ -59,7 +60,6 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F3.1 | El recordatorio diario de plazos no llega nunca (arreglo decidido, P3.1, espera el «sí» de Mario) | — |
 | F3.4 | La ventana de Miembros: el fondo oscuro empieza 16 px más abajo y, en el móvil, la campana se pulsa a través | 3 |
 | F3.5 | La ventana de Miembros: Esc no la cierra, el foco se queda detrás y los campos no tienen nombre | 3 |
 | F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
@@ -120,6 +120,8 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   y el móvil se alejaba). Y, con el sí de Mario, F2.9 y F2.16, nuevo, juntos: la
   barra plegada ya no se abre al recargar, y en el móvil el contenido ya no entra
   deslizándose desde la derecha. Al hacer el commit, apunta aquí su identificador.
+- **2026-12-15:** F3.1, el recordatorio de plazos (migración 060, ya en la
+  base). Falta verlo salir: el primer día con entregas es el 2026-12-17.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

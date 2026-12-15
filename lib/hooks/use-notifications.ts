@@ -165,6 +165,5 @@ export function useNotifications() {
     markAllAsRead,
     deleteNotification,
     deleteAllNotifications,
-    refresh: fetchNotifications
   };
 }

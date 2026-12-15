@@ -10,7 +10,3 @@ export const THEME_MODES = [
   { value: 'dark', label: 'Oscuro', icon: Moon },
   { value: 'system', label: 'Dispositivo', icon: Monitor },
 ] as const;
-
-export type ThemeMode = (typeof THEME_MODES)[number]['value'];
-
-export const DEFAULT_THEME_MODE: ThemeMode = 'system';

@@ -38,7 +38,7 @@ export function DashboardPage({
   maxWidth = '7xl',
 }: DashboardPageProps) {
   return (
-    <PageTransition loading={loading} skeleton={skeleton} variant="fadeSlide">
+    <PageTransition loading={loading} skeleton={skeleton}>
       <PageContainer maxWidth={maxWidth}>
         <PageHeader
           title={title}

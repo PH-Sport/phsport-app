@@ -16,7 +16,7 @@ describe('invitationRoleName', () => {
   });
 
   it('traduce la columna antigua como la base al usarla', () => {
-    expect(invitationRoleName({ role: 'ADMIN', role_id: null }, roles)).toBe('Gestor creativo');
+    expect(invitationRoleName({ role: 'ADMIN', role_id: null }, roles)).toBe('Gestor');
     expect(invitationRoleName({ role: 'DESIGNER', role_id: null }, roles)).toBe('Diseñador');
     expect(invitationRoleName({ role: null, role_id: null }, roles)).toBe('Diseñador');
   });

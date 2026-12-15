@@ -14,7 +14,7 @@ export interface InvitationRow {
 /**
  * El rol que dará la invitación. Las anteriores a `role_id` solo tienen la
  * columna antigua: se traduce igual que lo hace la base al usarla
- * (`use_invitation`: ADMIN es «Gestor creativo»; lo demás, «Diseñador»).
+ * (`use_invitation`: ADMIN es el rol que gestiona; lo demás, el de diseñador).
  */
 export function invitationRoleName(
   invitation: Pick<InvitationRow, 'role' | 'role_id'>,
@@ -23,7 +23,7 @@ export function invitationRoleName(
   if (invitation.role_id) {
     return roles.find((r) => r.id === invitation.role_id)?.name ?? 'Rol desconocido';
   }
-  return invitation.role === 'ADMIN' ? 'Gestor creativo' : 'Diseñador';
+  return invitation.role === 'ADMIN' ? 'Gestor' : 'Diseñador';
 }
 
 /**

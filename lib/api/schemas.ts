@@ -32,7 +32,6 @@ export const weekFiltersSchema = z
   .refine((v) => (v.weekStart && v.weekEnd) || v.q, {
     message: 'Hace falta la semana (weekStart y weekEnd) o una búsqueda (q)',
   });
-export type WeekFiltersInput = z.infer<typeof weekFiltersSchema>;
 
 /** POST /api/designs/bulk — input por diseño dentro del array */
 const bulkDesignItemSchema = z
@@ -61,7 +60,6 @@ const bulkDesignItemSchema = z
 export const bulkCreateDesignsSchema = z.object({
   designs: z.array(bulkDesignItemSchema).min(1, 'Debe incluir al menos un diseño').max(100),
 }).strict();
-export type BulkCreateDesignsInput = z.infer<typeof bulkCreateDesignsSchema>;
 
 /** PUT /api/designs/:id — whitelist explícita de campos modificables */
 export const updateDesignSchema = z
@@ -78,7 +76,6 @@ export const updateDesignSchema = z
     details: z.string().trim().max(2000).nullable().optional(),
   })
   .strict();
-export type UpdateDesignInput = z.infer<typeof updateDesignSchema>;
 
 /** PATCH /api/designs/:id/status */
 export const updateStatusSchema = z
@@ -86,7 +83,6 @@ export const updateStatusSchema = z
     status: z.enum(DESIGN_STATUS_VALUES),
   })
   .strict();
-export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 
 /** PATCH /api/designs/:id/assignee */
 export const updateAssigneeSchema = z
@@ -94,7 +90,6 @@ export const updateAssigneeSchema = z
     designer_id: z.union([uuid, z.literal('auto')]).nullable(),
   })
   .strict();
-export type UpdateAssigneeInput = z.infer<typeof updateAssigneeSchema>;
 
 // ─── Feed de revisión (migración 056) ─────────────────────────────────────────
 
@@ -110,7 +105,6 @@ export const createVersionSchema = z
     height: z.number().int().positive().max(30000),
   })
   .strict();
-export type CreateVersionInput = z.infer<typeof createVersionSchema>;
 
 /** POST /api/designs/:id/reviews — el motivo es opcional (decisión de Mario). */
 export const createReviewSchema = z
@@ -121,4 +115,3 @@ export const createReviewSchema = z
     note: z.string().trim().max(1000).nullable().optional(),
   })
   .strict();
-export type CreateReviewInput = z.infer<typeof createReviewSchema>;

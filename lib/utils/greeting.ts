@@ -2,9 +2,8 @@
  * Saludos del dashboard — tono PHSPORT: directo, seguro, cálido. Sin chistes.
  *
  * Dos modos, según el caso de uso:
- *  - getDailyTemplate / getDailyGreeting: DETERMINISTA por día y franja (mismo
- *    valor en server y cliente). Sirve de SEED inicial para no romper la
- *    hidratación.
+ *  - getDailyTemplate: DETERMINISTA por día y franja (mismo valor en server y
+ *    cliente). Sirve de SEED inicial para no romper la hidratación.
  *  - pickRotatingTemplate: rota entre las variantes de la franja en cada carga
  *    (refresco o navegar-y-volver). Solo en cliente, tras la hidratación.
  * La franja horaria SIEMPRE manda: la rotación elige variante dentro de ella.
@@ -41,14 +40,7 @@ const NIGHT_GREETINGS = [
   'Modo noche, {name}',
 ];
 
-const FALLBACKS = {
-  morning: 'Buenos días',
-  afternoon: 'Buenas tardes',
-  evening: 'Buenas tardes',
-  night: 'Buenas noches',
-} as const;
-
-type Slot = keyof typeof FALLBACKS;
+type Slot = 'morning' | 'afternoon' | 'evening' | 'night';
 
 function getSlot(hour: number): Slot {
   if (hour < 6) return 'night';
@@ -117,11 +109,6 @@ export function getDailyTemplate(now: Date = new Date()): string {
   return pool[dayIndex % pool.length];
 }
 
-/** Saludo estable durante todo el día (rota entre días, no entre renders). */
-export function getDailyGreeting(name: string, now: Date = new Date()): string {
-  return fillTemplate(getDailyTemplate(now), name);
-}
-
 /**
  * Escoge una plantilla al azar dentro de la franja horaria actual, evitando
  * `avoid` (la última mostrada) para que no se repita en cargas consecutivas.
@@ -142,9 +129,4 @@ export function pickRotatingTemplate(
 /** Rellena {name} en una plantilla (combina con get*Template / pickRotatingTemplate). */
 export function fillGreeting(template: string, name: string): string {
   return fillTemplate(template, name);
-}
-
-export function getStaticGreeting(name: string, now: Date = new Date()): string {
-  const slot = getSlot(now.getHours());
-  return name ? `${FALLBACKS[slot]}, ${name}` : FALLBACKS[slot];
 }

@@ -5,7 +5,7 @@
  * Tarjetas del equipo (clic → popup), las invitaciones sin usar (con «Anular»)
  * e invitar. Lo ve quien invita o reparte
  * roles en algún departamento, y solo ve a la gente de esos departamentos
- * (`membersVisibleTo`): un director ve únicamente a Agentes.
+ * (`membersVisibleTo`): un responsable ve únicamente a Agentes.
  *
  * Acciones sobre un miembro:
  * - Renombrar: a la vista (acción normal), solo con `gestionar_roles`; sin él

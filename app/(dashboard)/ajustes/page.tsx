@@ -69,7 +69,6 @@ function SettingsContent() {
     <PageTransition
       loading={loading}
       skeleton={<SettingsSkeleton isAdmin={canMembers} />}
-      variant="fadeSlide"
     >
       <motion.div
         initial="hidden"

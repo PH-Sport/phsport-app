@@ -136,54 +136,17 @@ const config: Config = {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
-        // Tarjeta — el radio de tarjeta de Mochi (radius-xl, 32 px). El interior
-        // se deriva restando el padding: ver concentricRadius().
+        // Tarjeta — el radio de tarjeta de Mochi (radius-xl, 32 px).
         surface: '32px',
       },
       keyframes: {
-        'accordion-down': {
-          from: { height: '0' },
-          to: { height: 'var(--radix-accordion-content-height)' },
-        },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: '0' },
-        },
-        'fade-in': {
-          from: { opacity: '0' },
-          to: { opacity: '1' },
-        },
-        'fade-out': {
-          from: { opacity: '1' },
-          to: { opacity: '0' },
-        },
-        'slide-up': {
-          from: { opacity: '0', transform: 'translateY(10px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
         'page-enter': {
           from: { opacity: '0', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
-        'blink': {
-          '0%': { transform: 'scaleY(1)' },
-          '50%': { transform: 'scaleY(0.1)' },
-          '100%': { transform: 'scaleY(1)' },
-        },
-        'pulse-slow': {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.6' },
-        },
       },
       animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
         'page-enter': 'page-enter 0.3s ease-out',
-        'fade-in': 'fade-in 0.3s ease-out',
-        'fade-out': 'fade-out 0.2s ease-out forwards',
-        'slide-up': 'slide-up 0.4s ease-out',
-        'blink': 'blink 0.3s ease-in-out',
-        'pulse-slow': 'pulse-slow 3s ease-in-out infinite',
       },
     },
   },

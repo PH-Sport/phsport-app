@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from 'mochi-ui';
 import { ClubFormView } from '@/components/features/mercado/club-form';
 import { ClubPanel } from '@/components/features/mercado/club-panel';
 import { ClubsView } from '@/components/features/mercado/clubs-view';
@@ -24,7 +25,6 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
@@ -64,9 +64,9 @@ const isForm = (view: PanelView | null) =>
 function MercadoSkeleton() {
   return (
     <PageContainer>
-      <Skeleton className="h-9 w-40" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-72 w-full rounded-surface" />
+      <Skeleton shape="block" width={160} height={36} />
+      <Skeleton shape="block" height={40} />
+      <Skeleton shape="block" height={288} style={{ borderRadius: 32 }} />
     </PageContainer>
   );
 }

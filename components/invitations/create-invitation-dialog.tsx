@@ -42,7 +42,7 @@ export function CreateInvitationDialog({
   const { roles: allRoles } = useRoles();
   const { access } = useAuth();
   // Solo los roles de los departamentos a los que esta cuenta puede invitar:
-  // un director no invita a nadie como Gestor (y la base tampoco le dejaría).
+  // un responsable no invita a nadie como Gestor (y la base tampoco le dejaría).
   const departments = useMemo(() => departmentsInvitableBy(access), [access]);
   const roles = useMemo(
     () => allRoles.filter((r) => departments.includes(r.department)),

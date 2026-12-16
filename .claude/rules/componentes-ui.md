@@ -37,9 +37,8 @@ final, le devuelve `flex-shrink: 1` (al círculo no, que se ovalaría); no lo qu
 Trae también `max-width: 100%`, así que una línea más ancha que su hueco se recorta
 a él, al revés que la antigua, que se montaba sobre lo de al lado.
 
-**Los botones son los de Mochi** (`Button`, y `LinkButton` si lleva a otra página), no
-`components/ui/button.tsx`, que solo aguanta hasta que pasen la campana y el selector
-de fecha. Qué variante toca:
+**Los botones son los de Mochi** (`Button`, y `LinkButton` si lleva a otra página). Qué
+variante toca:
 
 - `accent`: lo principal de la pantalla o del formulario (Guardar, Crear).
 - `surface`: todo lo demás (Cancelar, Editar). Mochi no tiene botón transparente.
@@ -57,8 +56,8 @@ En desarrollo el orden puede ser otro y no verse: míralo compilado.
 
 **Las esquinas se heredan.** Dentro de una tarjeta o una ventana, los botones de Mochi
 no son píldoras: toman el radio de `--mochi-nested-radius`. Las ventanas de Mochi ya lo
-ponen; en las nuestras lo ponen `Surface`, `Card` y `DialogContent`. Una tarjeta nueva
-hecha a mano tiene que ponerlo.
+ponen; en las nuestras lo ponen `Surface` y `Card`. Una tarjeta nueva hecha a mano tiene
+que ponerlo.
 
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).
@@ -76,8 +75,7 @@ sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.ts
 | Una ventana con contenido o un formulario | `AppWindow` (`components/ui/app-window.tsx`) |
 | La ficha lateral, hoja en el móvil | `SidePanel` (`components/ui/side-panel.tsx`) |
 
-`DialogContent` solo queda en la hoja del perfil y la de la campana. Lo que no se ve en el
-código de las de Mochi:
+Lo que no se ve en el código:
 
 - **Se cierran al tocar fuera, aunque haya algo escrito.** Si eso perdería algo, `form` en
   `AppWindow` o `SidePanel`: entonces solo cierran la X, Esc y los botones.
@@ -87,7 +85,35 @@ código de las de Mochi:
   nuestras piezas lo mandan al contenido.
 - **Una clase de Tailwind no puede nombrar sus partes** (`[&_.mochi-dialog__content]`): los dos
   guiones bajos se leen como espacios y no hace nada, sin error. Va en `globals.css`.
-- **Abrir una desde un menú de Radix**: al cerrarse, el menú devuelve el foco a su botón y se
-  lo quita a la ventana. Se abre desde su `onCloseAutoFocus`.
+- **Al cerrarse devuelven el foco a lo que lo tuviera al abrirse**, y crecen de ahí. Si se
+  abre desde un menú o un panel que se cierra a la vez, ese botón ya no está: antes hay que
+  enfocar el que abrió el panel (`askLogout` en `user-menu.tsx`). Y si la abre un botón tocado
+  en un iPhone, que no enfoca lo que se toca, pasa ese botón en `origin`.
 - **`onPointerDown` con `preventDefault` anula también la pulsación en Safari.** En una lista de
   sugerencias que no debe quitar el foco al campo, `onMouseDown`.
+
+**Qué menú, panel o pestañas toca** (todo de Mochi):
+
+| Para | Pieza |
+|---|---|
+| Una lista de acciones (el «⋯») | `Menu`. Solo admite opciones: ni cabecera ni otra cosa dentro |
+| Un panel junto a su botón: la campana, la foto, el «?» | `Popover`. En el móvil es una hoja sin X; si hace falta la X, `AppWindow` con `presentation="sheet"`, como la campana y la foto |
+| Cambiar de vista, o elegir entre pocas opciones a la vista | `SegmentedControl` |
+| El nombre de un icono al pasar el ratón | `Tooltip` |
+
+`components/ui/popover.tsx`, de Radix, solo lo usa la lista de sugerencias del nombre del
+jugador: los paneles de Mochi siempre se llevan el foco, y ahí hay que seguir escribiendo.
+Lo que no se ve en el código:
+
+- **`Popover` y `Menu` esconden su botón mientras están abiertos** (el panel sale de él) y solo
+  se abren arriba o abajo, no a un lado.
+- **`Popover` enfoca lo primero que se pueda pulsar.** Si eso hace algo (en la campana,
+  «Marcar leídos»), pon `data-autofocus` y `tabIndex={-1}` en el contenido.
+- **Si desaparece lo que tenía el foco** (borrar un aviso), el foco cae en la página y el
+  siguiente Tab la recorre. Hay que devolverlo al panel, como hace la campana.
+- **`SegmentedControl` reparte el ancho a partes iguales**: con nombres largos o muchos, las
+  pestañas se montan. `className="seg-fit"` deja cada una a su medida (`globals.css`).
+- **`SegmentedControl` pinta cada etiqueta dos veces**, la segunda en claro sobre lo elegido:
+  un color puesto a una parte de la etiqueta sale en las dos y ahí no se lee.
+- **`SegmentedControl` avisa también al tocar la opción ya elegida.** Si el cambio borra algo,
+  compara antes.

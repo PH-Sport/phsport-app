@@ -44,7 +44,6 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F2.10 | En el ordenador, con el teclado no se entra en el panel de la campana | 3 |
 | F2.12 | En el móvil, un aviso emergente tapa 5 s el título, la campana y la foto | 3 |
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
 | F2.15 | El cuadrito del aviso «Instala PHSPORT» no tiene fondo | 6 |
@@ -137,6 +136,12 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   al club en el que ya juega (se compara el nombre entero, sin tildes ni mayúsculas: si
   está escrito de otra manera, se sigue sugiriendo); y F4.17, un club sin necesidades pero
   con nota salía «Sin datos aún»: ahora sale su nota.
+- **2026-12-16** (pendiente de commit), con los menús de Mochi: F2.10. Con el teclado se
+  entra en la campana, se recorre, Esc la cierra y el foco vuelve a ella; en la papelera de
+  un aviso, Intro lo borra, que antes lo abría. Y con él se acaba «tocar fuera no cierra»
+  (pendiente 15 del estado): las dos hojas que quedaban, la campana y el perfil, ya se
+  cierran. También arreglado, nuevo: con la ventana estrecha y ratón, la opción de un «⋯»
+  en la cabecera de una hoja («Eliminar usuario», en Miembros) no respondía. Con el dedo, sí.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

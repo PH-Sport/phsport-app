@@ -238,7 +238,7 @@ function SidebarBody({
           aquí, junto al logo; plegada la barra, debajo de él. */}
       <div className={cn('flex', expanded ? 'items-center justify-between' : 'flex-col items-start gap-1.5')}>
         <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
-        {showToggle && <NotificationsDropdown side="right" />}
+        {showToggle && <NotificationsDropdown />}
       </div>
 
       {/* La vista de la cuenta de desarrollador; plegada no cabe: se despliega para cambiar. */}

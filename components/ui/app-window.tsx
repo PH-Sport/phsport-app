@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { Dialog } from 'mochi-ui';
+import { cn } from '@/lib/utils';
 import { KEEP_OPEN_CLASS, KeepOpenOutside } from './keep-open-outside';
 
 /**
@@ -14,10 +15,14 @@ export function AppWindow({
   initialFocus,
   showClose = true,
   form = false,
+  tall = false,
+  headerActions,
   ...props
 }: Omit<ComponentProps<typeof Dialog>, 'closeLabel' | 'className'> & {
   /** Con algo escrito que se perdería: ni tocar fuera ni arrastrarla la cierran. */
   form?: boolean;
+  /** Siempre el mismo alto, casi toda la pantalla: no salta si cambia lo de dentro. */
+  tall?: boolean;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   // Si desaparece el botón que tenía el foco («Empezar de cero», al empezar de cero), el
@@ -29,10 +34,20 @@ export function AppWindow({
     <KeepOpenOutside active={form} lockDrag>
       <Dialog
         {...props}
-        className={KEEP_OPEN_CLASS}
+        className={cn(KEEP_OPEN_CLASS, tall && 'app-window-tall')}
         showClose={showClose}
         closeLabel="Cerrar"
         initialFocus={initialFocus ?? contentRef}
+        headerActions={
+          headerActions && (
+            // En la hoja del móvil, Mochi toma por un arrastre lo que se pulsa en la
+            // cabecera. Un menú abierto desde aquí se pinta fuera, pero para React sigue
+            // dentro: la hoja se quedaba con la pulsación y su opción no hacía nada.
+            <div className="contents" onPointerDown={(e) => e.stopPropagation()}>
+              {headerActions}
+            </div>
+          )
+        }
       >
         {/* `relative`: los textos solo para lector de pantalla que llevan los botones de Mochi
             van en posición absoluta; sin un ancla aquí se escapan del cuerpo y le sacan a la

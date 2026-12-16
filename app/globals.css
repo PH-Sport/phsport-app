@@ -220,19 +220,10 @@
     -webkit-backdrop-filter: blur(12px) saturate(120%);
     backdrop-filter: blur(12px) saturate(120%);
   }
-  /* Velo tras dialogs/sheets — oscurece y desenfoca el contenido de fondo */
-  .glass-scrim {
-    background-color: rgb(0 0 0 / 0.45);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
   /* Fallback sin backdrop-filter: superficie opaca, misma legibilidad */
   @supports not (backdrop-filter: blur(12px)) {
     .glass-panel {
       background-color: hsl(var(--panel));
-    }
-    .glass-scrim {
-      background-color: rgb(0 0 0 / 0.6);
     }
   }
 }
@@ -363,6 +354,21 @@ html .mochi-select {
 .side-panel .mochi-dialog__content {
   height: 60dvh;
 }
-.side-panel-form .mochi-dialog__content {
+.side-panel-form .mochi-dialog__content,
+.app-window-tall .mochi-dialog__content {
   height: 85dvh;
+}
+
+/* Mochi pinta en rojo el icono de una opción que borra, también sobre el resalte rojo:
+   al señalarla, el icono desaparecía. Ahí va del color de su texto. */
+.mochi-menu__hi .mochi-menu__item[data-destructive] .mochi-menu__icon {
+  color: var(--mochi-on-accent);
+}
+
+/* Un control segmentado reparte el ancho a partes iguales. Con muchas opciones de largos
+   distintos (los países del Mercado), las largas se montan sobre la de al lado: con esta
+   clase cada una mide lo suyo. La copia que Mochi pinta encima lleva las mismas
+   pestañas, así que cambia con ellas. */
+.seg-fit .mochi-seg__tab {
+  flex: none;
 }

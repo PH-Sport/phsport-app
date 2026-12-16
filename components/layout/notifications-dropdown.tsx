@@ -1,41 +1,53 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Bell, Check, Calendar, AlertCircle, Info, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Menu, Popover, SegmentedControl, Tooltip } from 'mochi-ui';
+import { AppWindow } from '@/components/ui/app-window';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Hint } from '@/components/ui/tooltip';
 import { useNotifications, Notification } from '@/lib/hooks/use-notifications';
 import { groupNotificationsByDay } from '@/lib/utils/group-notifications';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { Loader } from '@/components/ui/loader';
 
+type Filter = 'all' | 'unread';
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Todo' },
+  { value: 'unread', label: 'No leídos' },
+];
+
 /**
- * `side="right"`: abierta desde la barra lateral del ordenador (P2.5, 2026-12-04),
- * hacia la derecha y no hacia abajo, que es como se abría desde la franja de arriba.
+ * El contenido del panel del ordenador. Recibe el foco al abrirse (`data-autofocus`), en
+ * vez de «Marcar leídos», que es el primer botón: un Espacio de más lo pulsaría.
  */
-export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | 'right' }) {
+function PanelContent({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Borrar un aviso o marcarlos como leídos quita el botón que tenía el foco, que cae en
+  // la página: sin esto, el siguiente Tab recorrería lo de detrás.
+  useEffect(() => {
+    if (document.activeElement === document.body) ref.current?.focus({ preventScroll: true });
+  });
+  return (
+    // Los márgenes deshacen el relleno del panel: aquí las filas van de borde a borde.
+    <div ref={ref} tabIndex={-1} data-autofocus="" className="-mx-5 -mb-5 -mt-[18px] outline-none">
+      {children}
+    </div>
+  );
+}
+
+export function NotificationsDropdown() {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, deleteAllNotifications } = useNotifications();
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [filter, setFilter] = useState<Filter>('all');
   // Borrar TODAS es destructivo e irreversible: pide confirmación siempre.
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
-  // En el ordenador, la pregunta espera a que el menú acabe de cerrarse: al irse, el menú
-  // devuelve el foco a la campana, y con la pregunta ya abierta se lo quitaría.
-  const askClear = useRef(false);
-  // Móvil: hoja completa (patrón centro de notificaciones); escritorio: dropdown.
+  const bellRef = useRef<HTMLButtonElement>(null);
+  // Móvil: hoja alta (patrón centro de notificaciones); escritorio: panel junto a la campana.
   const isMobile = useIsMobile();
   const router = useRouter();
 
@@ -58,6 +70,14 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
     await deleteNotification(notificationId);
   };
 
+  const askClearAll = () => {
+    // La pregunta devuelve el foco a lo que lo tuviera al abrirse, y el «⋯» se va con el
+    // panel: el foco pasa antes a la campana.
+    bellRef.current?.focus({ preventScroll: true });
+    setOpen(false);
+    setConfirmClearOpen(true);
+  };
+
   const getIcon = (type: string) => {
     switch (type) {
       case 'assignment': return <Calendar className="h-4 w-4 text-primary-text" />;
@@ -66,8 +86,8 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
     }
   };
 
-  // Fila de notificación — div-botón (no item de menú): así vive igual en el
-  // dropdown de escritorio y en la hoja móvil, y marcar como leída no cierra.
+  // Fila de notificación — div-botón: vive igual en el panel de escritorio y en la hoja
+  // móvil, y marcar como leída no cierra.
   const renderNotification = (notification: Notification) => (
     <div
       key={notification.id}
@@ -75,6 +95,8 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
       tabIndex={0}
       onClick={() => handleNotificationClick(notification)}
       onKeyDown={(e) => {
+        // Solo con el foco en la fila: en su papelera, Intro es borrar y no abrir.
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           void handleNotificationClick(notification);
@@ -99,7 +121,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: es })}
         </p>
       </div>
-      <Hint label="Eliminar">
+      <Tooltip content="Eliminar">
         <button
           onClick={(e) => handleDelete(e, notification.id)}
           aria-label="Eliminar aviso"
@@ -107,15 +129,17 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
         >
           <Trash2 className="h-4 w-4 text-destructive" />
         </button>
-      </Hint>
+      </Tooltip>
     </div>
   );
 
   const trigger = (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="relative text-muted-foreground hover:text-foreground"
+    <button
+      ref={bellRef}
+      type="button"
+      // En el ordenador, abrirla y anunciarla lo pone `Popover`.
+      {...(isMobile && { 'aria-haspopup': 'dialog', 'aria-expanded': open, onClick: () => setOpen(true) })}
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background md:h-10 md:w-10"
       aria-label={
         unreadCount > 0
           ? `Avisos (${unreadCount} sin leer)`
@@ -131,7 +155,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
         </span>
       )}
-    </Button>
+    </button>
   );
 
   // Como el plan de la campana (Mario, P2.8 de la auditoría de cierre, 2026-12-04):
@@ -150,49 +174,38 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
         </button>
       )}
       {notifications.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              aria-label="Más acciones"
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground md:h-7 md:w-7"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="z-[60]">
-            <DropdownMenuItem
-              onSelect={() => {
-                setOpen(false);
-                if (isMobile) setConfirmClearOpen(true);
-                else askClear.current = true;
-              }}
-              className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
-            >
-              <Trash2 className="h-4 w-4" /> Borrar todos
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Menu
+          placement="bottom-end"
+          items={[
+            {
+              id: 'clear',
+              label: 'Borrar todos',
+              icon: <Trash2 className="h-4 w-4" />,
+              destructive: true,
+              onSelect: askClearAll,
+            },
+          ]}
+        >
+          <button
+            type="button"
+            aria-label="Más acciones"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/60 hover:text-foreground md:h-7 md:w-7"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+        </Menu>
       )}
     </div>
   );
 
   const filterBar = (
-    <div className="flex items-center gap-1 border-b border-border px-3 py-2">
-      {(['all', 'unread'] as const).map((value) => (
-        <button
-          key={value}
-          onClick={() => setFilter(value)}
-          className={cn(
-            'rounded-md px-3 py-2.5 text-xs font-medium transition-colors md:px-2.5 md:py-1',
-            filter === value
-              ? 'bg-primary/10 text-primary-text'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          {value === 'all' ? 'Todo' : 'No leídos'}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      aria-label="Qué avisos se ven"
+      size={isMobile ? 'md' : 'sm'}
+      options={FILTERS}
+      value={filter}
+      onValueChange={(value) => setFilter(value as Filter)}
+    />
   );
 
   const listBody = loading ? (
@@ -236,17 +249,23 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
   if (isMobile) {
     return (
       <>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>{trigger}</DialogTrigger>
-          <DialogContent mobileSheet className="flex h-[85dvh] flex-col gap-0 p-0">
-            <div className="flex items-center justify-between border-b border-border py-1 pl-4 pr-2">
-              <DialogTitle className="text-sm font-semibold">Avisos</DialogTitle>
-              {headerActions}
-            </div>
+        {trigger}
+        <AppWindow
+          open={open}
+          onOpenChange={setOpen}
+          origin={bellRef}
+          presentation="sheet"
+          tall
+          title="Avisos"
+          headerActions={headerActions}
+        >
+          {/* Pegada arriba: los avisos pasan por debajo, así que lleva el fondo de la hoja y
+              va de borde a borde. El 4 px negativo es el relleno de arriba de la hoja. */}
+          <div className="sticky -top-1 z-10 -mx-[22px] -mt-1 bg-[var(--mochi-surface)] px-[22px] pb-3 pt-1">
             {filterBar}
-            <ScrollArea className="min-h-0 flex-1">{listBody}</ScrollArea>
-          </DialogContent>
-        </Dialog>
+          </div>
+          <div className="-mx-[22px]">{listBody}</div>
+        </AppWindow>
         {confirmClear}
       </>
     );
@@ -254,29 +273,24 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
 
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          side={side}
-          align={side === 'right' ? 'start' : 'end'}
-          sideOffset={side === 'right' ? 16 : 4}
-          className="w-[min(20rem,calc(100vw-1.5rem))] sm:w-96 p-0 z-50"
-          onCloseAutoFocus={() => {
-            if (askClear.current) setConfirmClearOpen(true);
-            askClear.current = false;
-          }}
-        >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-            <h4 className="font-semibold text-sm">Avisos</h4>
-            {headerActions}
-          </div>
-
-          {filterBar}
-
-          <ScrollArea className="h-[min(350px,55dvh)]">{listBody}</ScrollArea>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        label="Avisos"
+        width={384}
+        content={
+          <PanelContent>
+            <div className="flex items-center justify-between px-4 pb-2 pt-3">
+              <h2 className="text-sm font-semibold">Avisos</h2>
+              {headerActions}
+            </div>
+            <div className="border-b border-border px-4 pb-3">{filterBar}</div>
+            <div className="h-[min(350px,55dvh)] overflow-y-auto overscroll-contain">{listBody}</div>
+          </PanelContent>
+        }
+      >
+        {trigger}
+      </Popover>
       {confirmClear}
     </>
   );

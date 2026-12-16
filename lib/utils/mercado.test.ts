@@ -1,39 +1,41 @@
 import { describe, it, expect } from 'vitest';
 import {
+  blockedFor,
   canonicalCountry,
+  categoryOptions,
+  clubCategories,
+  clubLevel,
   changedFields,
   clubSummary,
-  EMPTY_PH_ADD_FORM,
-  EMPTY_PH_NOTE_FORM,
-  filterListedPhPlayers,
-  fromMarketPhPlayer,
-  listedPhPlayers,
   marketCountries,
-  phCandidates,
-  toMarketPhPlayer,
-  toPhAddWrite,
-  toPhNoteWrite,
-  validatePhAddForm,
-  validatePhNoteForm,
   countryTabOf,
   countryTabs,
   defaultCountryTab,
   filterClubs,
+  filterPeople,
   fromClub,
   fromMarketPlayer,
   fromNeed,
-  filterMarketPlayers,
   FOOT_LABEL,
   groupByCountry,
+  groupPeople,
+  isOwnClub,
   marketClubLabel,
   marketErrorMessage,
+  namedFirst,
   needAccepts,
   nextNeedSortOrder,
   openNeedsFor,
-  phPlayerMarket,
+  offerGroups,
+  offersOf,
+  stillOfferable,
+  OUTSIDE,
+  peopleOf,
+  playerGroups,
   playerFacts,
+  positionMatch,
   resolveOffer,
-  suggestionsFor,
+  seekingClubs,
   toClubWrite,
   toMarketClub,
   toMarketNeed,
@@ -48,7 +50,6 @@ import {
   type MarketPlayerForm,
   type MarketNeed,
   type MarketOffer,
-  type MarketPhPlayer,
   type MarketPlayer,
 } from './mercado';
 import type { PortfolioPlayer } from './campograma';
@@ -102,19 +103,6 @@ const outside = (over: Partial<MarketPlayer> = {}): MarketPlayer => ({
   ...over,
 });
 
-const listing = (over: Partial<MarketPhPlayer> = {}): MarketPhPlayer => ({
-  id: `l_${over.portfolioPlayerId ?? 'p'}`,
-  portfolioPlayerId: 'p',
-  notes: null,
-  ...over,
-});
-
-/** Un jugador de PH ya puesto en el mercado, como lo da `listedPhPlayers`. */
-const listed = (player: PortfolioPlayer, notes: string | null = null) => ({
-  player,
-  listing: listing({ portfolioPlayerId: player.id, notes }),
-});
-
 const offer = (over: Partial<MarketOffer> = {}): MarketOffer => ({
   id: 'o',
   needId: 'n',
@@ -158,13 +146,6 @@ describe('conversiones de filas', () => {
     expect(p.positions).toEqual(['DEL', 'MC']);
     expect(p).toMatchObject({ currentClub: 'Club Beta', birthYear: 2001, foot: 'left', heightCm: 180, agent: 'Agente Prueba' });
   });
-  it('toMarketPhPlayer pasa a camelCase', () => {
-    expect(toMarketPhPlayer({ id: 'l1', portfolio_player_id: 'p1', notes: 'Busca cesión' })).toEqual({
-      id: 'l1',
-      portfolioPlayerId: 'p1',
-      notes: 'Busca cesión',
-    });
-  });
   it('toMarketOffer distingue jugador de PH y de fuera', () => {
     expect(toMarketOffer({ id: 'o1', need_id: 'n1', portfolio_player_id: 'p1', market_player_id: null })).toEqual({
       id: 'o1',
@@ -188,112 +169,218 @@ describe('needAccepts', () => {
   });
 });
 
-describe('listedPhPlayers', () => {
-  it('junta cada jugador de la cartera con su entrada en el mercado y ordena por nombre', () => {
-    const zeta = ph({ id: 'z', name: 'Zeta' });
-    const alvaro = ph({ id: 'a', name: 'Álvaro' });
-    const r = listedPhPlayers(
-      [zeta, alvaro, ph({ id: 'fuera', name: 'Sin Mercado' })],
-      [listing({ portfolioPlayerId: 'z', notes: 'Busca cesión' }), listing({ portfolioPlayerId: 'a' })],
-    );
-    expect(r.map((x) => x.player.name)).toEqual(['Álvaro', 'Zeta']);
-    expect(r[1].listing.notes).toBe('Busca cesión');
+// Los códigos de las categorías de la cartera son los de la 051: no son datos de nadie.
+const CATEGORIES = [
+  { id: 'elite', shortName: '1ª · 2ªA · Intl' },
+  { id: 'rfef', shortName: 'RFEF' },
+  { id: 'cantera', shortName: 'Cantera' },
+  { id: 'sinconfirmar', shortName: 'Sin confirmar' },
+];
+const names = (people: { name: string }[]) => people.map((x) => x.name);
+
+describe('peopleOf', () => {
+  it('junta la cartera entera y los de fuera, por nombre en castellano', () => {
+    const r = peopleOf([ph({ name: 'Zeta', categoryId: 'rfef' }), ph({ name: 'Álvaro' })], [outside({ name: 'Beto' })]);
+    expect(names(r)).toEqual(['Álvaro', 'Beto', 'Zeta']);
+    expect(r[1]).toMatchObject({ target: { kind: 'market', playerId: 'Beto' }, group: OUTSIDE });
+    expect(r[2]).toMatchObject({ target: { kind: 'ph', playerId: 'Zeta' }, group: 'rfef', positions: ['MC'], club: 'Club Alfa' });
   });
-  it('deja fuera las entradas de un jugador que no está en la cartera activa (de baja o borrado)', () => {
-    const r = listedPhPlayers([ph({ id: 'a' })], [listing({ portfolioPlayerId: 'a' }), listing({ portfolioPlayerId: 'de_baja' })]);
-    expect(r.map((x) => x.player.id)).toEqual(['a']);
-  });
-  it('sin nadie en el mercado no hay nadie', () => {
-    expect(listedPhPlayers([ph()], [])).toEqual([]);
+  it('lleva los datos que se leen en su fila', () => {
+    const [p] = peopleOf([], [outside({ birthYear: 2004, foot: 'left', heightCm: 180, currentClub: 'Club Beta' })]);
+    expect(p).toMatchObject({ facts: '2004 · Zurdo · 180 cm', club: 'Club Beta' });
   });
 });
 
-describe('suggestionsFor', () => {
-  it('separa los de PH de los de fuera', () => {
-    const r = suggestionsFor(need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], []);
-    expect(r.ph.map((x) => x.player.name)).toEqual(['A']);
-    expect(r.market.map((p) => p.name)).toEqual(['B']);
+describe('clubLevel', () => {
+  it('RFEF y cantera son lo suyo; lo demás, también sin categoría, es fútbol profesional', () => {
+    expect(clubLevel(club({ category: 'Primera RFEF' }))).toBe('rfef');
+    expect(clubLevel(club({ category: 'Segunda RFEF' }))).toBe('rfef');
+    expect(clubLevel(club({ category: 'Tercera RFEF' }))).toBe('rfef');
+    expect(clubLevel(club({ category: 'Cantera' }))).toBe('cantera');
+    expect(clubLevel(club({ category: 'Segunda División' }))).toBe('elite');
+    expect(clubLevel(club({ category: null, country: 'Ruritania' }))).toBe('elite');
   });
-  it('de PH solo sugiere a los que están en el mercado, con su nota', () => {
-    const enElMercado = ph({ id: 'si', name: 'En Mercado' });
-    const fuera = ph({ id: 'no', name: 'Fuera Del Mercado' });
-    const lista = listedPhPlayers([enElMercado, fuera], [listing({ portfolioPlayerId: 'si', notes: 'Acaba contrato' })]);
-    const r = suggestionsFor(need(), lista, [], []);
-    expect(r.ph.map((x) => x.player.id)).toEqual(['si']);
-    expect(r.ph[0].listing.notes).toBe('Acaba contrato');
+  it('escrita de otra forma es la misma', () => {
+    expect(clubLevel(club({ category: 'primera rfef' }))).toBe('rfef');
+    expect(clubLevel(club({ category: 'CANTERA' }))).toBe('cantera');
   });
-  it('un jugador de fuera con varias posiciones entra si una encaja', () => {
-    const r = suggestionsFor(need({ positions: ['MCOI', 'MCOD'] }), [], [outside({ positions: ['DEL', 'MCOI'] })], []);
-    expect(r.market).toHaveLength(1);
+});
+
+describe('offerGroups', () => {
+  const uno = club({ name: 'Club Uno', category: 'Primera RFEF' });
+  const gente = peopleOf(
+    [
+      ph({ name: 'De Rfef', categoryId: 'rfef' }),
+      ph({ name: 'De Elite', categoryId: 'elite' }),
+      ph({ name: 'De Cantera', categoryId: 'cantera' }),
+      ph({ name: 'Otra Posición', categoryId: 'rfef', position: 'POR' }),
+    ],
+    [outside({ name: 'De Fuera', positions: ['DEL', 'MC'] }), outside({ name: 'Fuera Portero', positions: ['POR'] })],
+  );
+  it('los de su nivel aparte y los demás por grupos, solo los que juegan ahí', () => {
+    const r = offerGroups(uno, need(), gente, [], CATEGORIES);
+    expect(names(r.level)).toEqual(['De Rfef']);
+    expect(r.rest.map((g) => [g.id, names(g.people)])).toEqual([
+      ['elite', ['De Elite']],
+      ['cantera', ['De Cantera']],
+      [OUTSIDE, ['De Fuera']],
+    ]);
   });
-  it('no sugiere a quien no encaja', () => {
-    const r = suggestionsFor(
-      need({ positions: ['POR'] }),
-      [listed(ph({ position: 'MC' }))],
-      [outside({ positions: ['DEL'] })],
-      [],
-    );
-    expect(r).toEqual({ ph: [], market: [] });
+  it('un grupo sin nadie no sale', () => {
+    const r = offerGroups(uno, need({ positions: ['POR'] }), gente, [], CATEGORIES);
+    expect(names(r.level)).toEqual(['Otra Posición']);
+    expect(r.rest.map((g) => g.id)).toEqual([OUTSIDE]);
   });
   it('deja fuera a los ya ofrecidos a esa necesidad, pero no a los ofrecidos a otra', () => {
     const offers = [
-      offer({ needId: 'n', target: { kind: 'ph', playerId: 'A' } }),
-      offer({ id: 'o2', needId: 'otra', target: { kind: 'market', playerId: 'B' } }),
+      offer({ needId: 'n', target: { kind: 'ph', playerId: 'De Rfef' } }),
+      offer({ id: 'o2', needId: 'otra', target: { kind: 'ph', playerId: 'De Elite' } }),
     ];
-    const r = suggestionsFor(need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], offers);
-    expect(r.ph).toEqual([]);
-    expect(r.market.map((p) => p.name)).toEqual(['B']);
+    const r = offerGroups(uno, need(), gente, offers, CATEGORIES);
+    expect(r.level).toEqual([]);
+    expect(names(r.rest[0].people)).toEqual(['De Elite']);
   });
-  it('ordena por nombre en castellano', () => {
-    const r = suggestionsFor(
-      need(),
-      [listed(ph({ name: 'Zeta' })), listed(ph({ name: 'Álvaro' })), listed(ph({ name: 'Beto' }))],
-      [],
-      [],
+  it('a un club no se le ofrece quien ya es suyo, sea de PH o de fuera', () => {
+    const suyos = peopleOf(
+      [ph({ name: 'Suyo', categoryId: 'rfef', ownerClub: 'CLUB UNO' })],
+      [outside({ name: 'Suyo De Fuera', currentClub: 'club uno' }), outside({ name: 'Sin Club' })],
     );
-    expect(r.ph.map((x) => x.player.name)).toEqual(['Álvaro', 'Beto', 'Zeta']);
+    const r = offerGroups(uno, need(), suyos, [], CATEGORIES);
+    expect(r.level).toEqual([]);
+    expect(r.rest.map((g) => names(g.people))).toEqual([['Sin Club']]);
   });
 });
 
-describe('filterListedPhPlayers', () => {
-  const none = { query: '', position: null };
-  const lista = [
-    listed(ph({ id: 'a', name: 'Ñandú Prueba', position: 'MC' }), 'Acaba contrato en junio'),
-    listed(ph({ id: 'b', name: 'Beto Prueba', position: 'DEL', ownerClub: 'Club Junio' }), null),
-  ];
-  it('busca en nombre, nota y club de la cartera, sin tildes ni mayúsculas', () => {
-    expect(filterListedPhPlayers(lista, { ...none, query: 'nandu' }).map((x) => x.player.id)).toEqual(['a']);
-    expect(filterListedPhPlayers(lista, { ...none, query: 'CONTRATO' }).map((x) => x.player.id)).toEqual(['a']);
-    // La fila enseña el club: lo que se ve tiene que poder buscarse.
-    expect(filterListedPhPlayers(lista, { ...none, query: 'club jun' }).map((x) => x.player.id)).toEqual(['b']);
-    expect(filterListedPhPlayers(lista, { ...none, query: 'junio' }).map((x) => x.player.id)).toEqual(['a', 'b']);
+describe('blockedFor', () => {
+  const [persona] = peopleOf([ph({ name: 'A', ownerClub: 'Club Alfa' })], []);
+  it('dice por qué no se puede ofrecer a alguien que sí sale al buscarlo', () => {
+    expect(blockedFor(club(), need(), persona, [])).toBeNull();
+    expect(blockedFor(club(), need(), persona, [offer({ target: persona.target })])).toBe('offered');
+    expect(blockedFor(club({ name: 'Club Alfa' }), need(), persona, [])).toBe('own');
+  });
+  it('lo ofrecido a otra necesidad no cuenta, ni el mismo id en el otro tipo', () => {
+    expect(blockedFor(club(), need(), persona, [offer({ needId: 'otra', target: persona.target })])).toBeNull();
+    expect(blockedFor(club(), need(), persona, [offer({ target: { kind: 'market', playerId: 'A' } })])).toBeNull();
+  });
+});
+
+describe('stillOfferable', () => {
+  const gente = peopleOf([ph({ name: 'A' }), ph({ name: 'B' })], [outside({ name: 'C' })]);
+  const marcados = gente.map((p) => p.target);
+  it('de los marcados, quita a quien otro ya ofreció, borró o dio de baja', () => {
+    expect(stillOfferable(marcados, need(), gente, [])).toEqual(marcados);
+    expect(stillOfferable(marcados, need(), gente, [offer({ target: marcados[0] })])).toEqual(marcados.slice(1));
+    expect(stillOfferable(marcados, need(), gente.slice(0, 2), [])).toEqual(marcados.slice(0, 2));
+  });
+  it('si la necesidad ya no está o está cubierta, no queda nadie', () => {
+    expect(stillOfferable(marcados, undefined, gente, [])).toEqual([]);
+    expect(stillOfferable(marcados, need({ status: 'covered' }), gente, [])).toEqual([]);
+  });
+});
+
+describe('filterPeople', () => {
+  const none = { query: '', positions: [] };
+  const gente = peopleOf(
+    [ph({ name: 'Ñandú Prueba' }), ph({ name: 'Beto Prueba', position: 'DEL', ownerClub: null })],
+    [outside({ name: 'Fuera Prueba', currentClub: 'Club Beta', agent: 'Agente Prueba', notes: 'Muy rápido', positions: ['MC', 'EI'] })],
+  );
+  it('busca en nombre y club, sin tildes ni mayúsculas, y en los de fuera también en agente y anotaciones', () => {
+    expect(names(filterPeople(gente, { ...none, query: 'nandu' }))).toEqual(['Ñandú Prueba']);
+    expect(names(filterPeople(gente, { ...none, query: 'club alfa' }))).toEqual(['Ñandú Prueba']);
+    for (const query of ['beta', 'agente', 'RAPIDO']) {
+      expect(names(filterPeople(gente, { ...none, query }))).toEqual(['Fuera Prueba']);
+    }
   });
   it('sin club, «sin confirmar» no cuenta como club', () => {
-    const sinClub = [listed(ph({ id: 'c', name: 'Ceci Prueba', ownerClub: null }), null)];
-    expect(filterListedPhPlayers(sinClub, { ...none, query: 'sin confirmar' })).toEqual([]);
+    expect(filterPeople(gente, { ...none, query: 'sin confirmar' })).toEqual([]);
   });
-  it('por posición pasa quien juega en ella', () => {
-    expect(filterListedPhPlayers(lista, { ...none, position: 'DEL' }).map((x) => x.player.id)).toEqual(['b']);
+  it('por posición pasa quien juega en alguna de las marcadas', () => {
+    expect(names(filterPeople(gente, { ...none, positions: ['DEL'] }))).toEqual(['Beto Prueba']);
+    expect(names(filterPeople(gente, { ...none, positions: ['DEL', 'EI'] }))).toEqual(['Beto Prueba', 'Fuera Prueba']);
   });
   it('sin filtro, todos', () => {
-    expect(filterListedPhPlayers(lista, none)).toHaveLength(2);
+    expect(filterPeople(gente, none)).toHaveLength(3);
   });
 });
 
-describe('phCandidates', () => {
-  const cartera = [
-    ph({ id: 'z', name: 'Zoe Muñoz' }),
-    ph({ id: 'a', name: 'Álvaro Muñoz' }),
-    ph({ id: 'ya', name: 'Ya Apuntado Muñoz' }),
-    ph({ id: 'otro', name: 'Otro Nombre', ownerClub: 'Club Muñoz' }),
-  ];
-  const yaEstan = [listing({ portfolioPlayerId: 'ya' })];
-  it('busca por nombre sin tildes ni mayúsculas, sin los que ya están, por orden de nombre', () => {
-    expect(phCandidates(cartera, yaEstan, 'MUNOZ').map((p) => p.id)).toEqual(['a', 'z']);
-    expect(phCandidates(cartera, yaEstan, 'alvaro').map((p) => p.id)).toEqual(['a']);
+describe('playerGroups y groupPeople', () => {
+  const gente = peopleOf(
+    [ph({ name: 'A', categoryId: 'rfef' }), ph({ name: 'B', categoryId: 'rfef' }), ph({ name: 'C', categoryId: 'sinconfirmar' })],
+    [],
+  );
+  it('un grupo por nivel con su número; «De fuera» sale siempre, y «Sin confirmar» al final', () => {
+    expect(playerGroups(gente, CATEGORIES)).toEqual([
+      { id: 'rfef', label: 'RFEF', count: 2 },
+      { id: OUTSIDE, label: 'De fuera', count: 0 },
+      { id: 'sinconfirmar', label: 'Sin confirmar', count: 1 },
+    ]);
   });
-  it('sin texto, todos los que no están todavía', () => {
-    expect(phCandidates(cartera, yaEstan, '  ').map((p) => p.id)).toEqual(['a', 'otro', 'z']);
+  it('una categoría nueva en la base sale con el nombre que tenga allí', () => {
+    const otra = peopleOf([ph({ name: 'A', categoryId: 'femenino' })], []);
+    expect(playerGroups(otra, [{ id: 'femenino', shortName: 'Femenino' }]).map((g) => g.label)).toEqual(['De fuera', 'Femenino']);
+  });
+  it('al buscar, cada uno en su grupo, sin los vacíos', () => {
+    expect(groupPeople(gente, CATEGORIES).map((g) => [g.id, names(g.people)])).toEqual([
+      ['rfef', ['A', 'B']],
+      ['sinconfirmar', ['C']],
+    ]);
+  });
+});
+
+describe('seekingClubs', () => {
+  const clubs = [
+    club({ id: 'alto', name: 'Alto', category: 'Primera División' }),
+    club({ id: 'bajo', name: 'Bajo', category: 'Primera RFEF' }),
+    club({ id: 'general', name: 'General', category: 'Primera RFEF' }),
+    club({ id: 'suyo', name: 'Club Alfa', category: 'Primera RFEF' }),
+  ];
+  const needs = [
+    need({ id: 'a', clubId: 'alto' }),
+    need({ id: 'b', clubId: 'bajo' }),
+    need({ id: 'g', clubId: 'general', positions: [] }),
+    need({ id: 's', clubId: 'suyo' }),
+  ];
+  const [deRfef] = peopleOf([ph({ name: 'A', categoryId: 'rfef' })], []);
+  const ids = (r: { club: MarketClub }[]) => r.map((x) => x.club.id);
+
+  it('los de su nivel antes, y entre ellos los que piden su posición por su nombre; su club no sale', () => {
+    expect(ids(seekingClubs(deRfef, needs, clubs, []))).toEqual(['bajo', 'general', 'alto']);
+  });
+  it('uno de fuera no tiene nivel: por si lo piden por su nombre y por orden', () => {
+    const [deFuera] = peopleOf([], [outside()]);
+    expect(ids(seekingClubs(deFuera, needs, clubs, []))).toEqual(['alto', 'bajo', 'suyo', 'general']);
+  });
+  it('un club que busca dos veces sale una, por la necesidad que dice su posición', () => {
+    const dos = [need({ id: 'cualquiera', clubId: 'bajo', positions: [], sortOrder: 1 }), need({ id: 'exacta', clubId: 'bajo', sortOrder: 2 })];
+    expect(seekingClubs(deRfef, dos, clubs, []).map((x) => x.need.id)).toEqual(['exacta']);
+  });
+  it('si ya se le ofreció, lo lleva, aunque fuera por otra de sus necesidades abiertas', () => {
+    const dos = [need({ id: 'x', clubId: 'bajo' }), need({ id: 'y', clubId: 'bajo', sortOrder: 1 })];
+    const [r] = seekingClubs(deRfef, dos, clubs, [offer({ id: 'o', needId: 'y', target: deRfef.target })]);
+    expect(r.offer?.id).toBe('o');
+  });
+  it('lo que se ofreció a una ya cubierta no quita la que está abierta', () => {
+    const dos = [need({ id: 'x', clubId: 'bajo' }), need({ id: 'vieja', clubId: 'bajo', status: 'covered' })];
+    const [r] = seekingClubs(deRfef, dos, clubs, [offer({ needId: 'vieja', target: deRfef.target })]);
+    expect(r).toMatchObject({ need: { id: 'x' }, offer: null });
+  });
+});
+
+describe('offersOf', () => {
+  it('a quién se le ofreció, también lo cubierto, y sin lo de otros', () => {
+    const clubs = [club({ id: 'z', name: 'Zeta' }), club({ id: 'b', name: 'Beta' })];
+    const needs = [need({ id: 'nz', clubId: 'z' }), need({ id: 'nb', clubId: 'b', status: 'covered' })];
+    const target = { kind: 'ph' as const, playerId: 'p' };
+    const offers = [
+      offer({ id: '1', needId: 'nz', target }),
+      offer({ id: '2', needId: 'nb', target }),
+      offer({ id: '3', needId: 'nz', target: { kind: 'market', playerId: 'p' } }),
+      offer({ id: '4', needId: 'borrada', target }),
+    ];
+    expect(offersOf(target, needs, clubs, offers).map((x) => [x.club.name, x.offer.id])).toEqual([
+      ['Beta', '2'],
+      ['Zeta', '1'],
+    ]);
   });
 });
 
@@ -312,19 +399,39 @@ describe('openNeedsFor', () => {
   });
 });
 
+describe('isOwnClub', () => {
+  it('compara sin tildes, mayúsculas ni espacios de más', () => {
+    expect(isOwnClub(club({ name: 'Club Águila' }), '  CLUB  aguila ')).toBe(true);
+    expect(isOwnClub(club({ name: 'Club Águila' }), null)).toBe(false);
+  });
+  it('el filial es del mismo club', () => {
+    expect(isOwnClub(club({ name: 'Club Águila', team: 'Filial' }), 'Club Águila')).toBe(true);
+  });
+  it('parecerse no basta', () => {
+    expect(isOwnClub(club({ name: 'Club Águila' }), 'Club Águila del Sur')).toBe(false);
+    expect(isOwnClub(club({ name: 'Club Águila del Sur' }), 'Club Águila')).toBe(false);
+  });
+});
+
 describe('clubSummary', () => {
-  it('sin necesidades es empty', () => {
-    expect(clubSummary([])).toEqual({ kind: 'empty' });
+  it('sin necesidades ni nota es empty', () => {
+    expect(clubSummary([], null)).toEqual({ kind: 'empty' });
+  });
+  it('sin necesidades pero con nota, la nota: algo se sabe', () => {
+    expect(clubSummary([], 'No buscan a nadie')).toEqual({ kind: 'note', note: 'No buscan a nadie' });
+  });
+  it('con necesidades manda lo que busca, aunque haya nota', () => {
+    expect(clubSummary([need({ status: 'covered' })], 'Una nota')).toEqual({ kind: 'covered' });
   });
   it('con todas cubiertas es covered', () => {
-    expect(clubSummary([need({ status: 'covered' }), need({ status: 'covered' })])).toEqual({ kind: 'covered' });
+    expect(clubSummary([need({ status: 'covered' }), need({ status: 'covered' })], null)).toEqual({ kind: 'covered' });
   });
   it('junta las posiciones abiertas sin repetir y en orden del campo', () => {
-    const s = clubSummary([need({ positions: ['DEL'] }), need({ positions: ['MC', 'DEL'] }), need({ positions: ['POR'], status: 'covered' })]);
+    const s = clubSummary([need({ positions: ['DEL'] }), need({ positions: ['MC', 'DEL'] }), need({ positions: ['POR'], status: 'covered' })], null);
     expect(s).toEqual({ kind: 'open', positions: ['DEL', 'MC'], any: false });
   });
   it('una abierta sin posiciones marca any', () => {
-    const s = clubSummary([need({ positions: [] }), need({ positions: ['MC'] })]);
+    const s = clubSummary([need({ positions: [] }), need({ positions: ['MC'] })], null);
     expect(s).toEqual({ kind: 'open', positions: ['MC'], any: true });
   });
 });
@@ -348,7 +455,7 @@ describe('groupByCountry', () => {
 });
 
 describe('filterClubs', () => {
-  const none = { query: '', position: null, country: null };
+  const none = { query: '', positions: [], categories: [], country: null };
   it('busca sin tildes ni mayúsculas', () => {
     const clubs = [club({ id: '1', name: 'CLUB ÁGUILA' }), club({ id: '2', name: 'Otro' })];
     expect(filterClubs(clubs, [], { ...none, query: 'aguila' }).map((c) => c.id)).toEqual(['1']);
@@ -372,7 +479,33 @@ describe('filterClubs', () => {
       need({ id: '2', clubId: 'cub', positions: ['MC'], status: 'covered' }),
       need({ id: '3', clubId: 'del', positions: ['DEL'] }),
     ];
-    expect(filterClubs(clubs, needs, { ...none, position: 'MC' }).map((c) => c.id)).toEqual(['any']);
+    expect(filterClubs(clubs, needs, { ...none, positions: ['MC'] }).map((c) => c.id)).toEqual(['any']);
+  });
+  it('con varias posiciones pasa quien busca cualquiera de ellas', () => {
+    const clubs = [club({ id: 'ld' }), club({ id: 'del' }), club({ id: 'por' })];
+    const needs = [
+      need({ id: '1', clubId: 'ld', positions: ['LD', 'LI'] }),
+      need({ id: '2', clubId: 'del', positions: ['DEL'] }),
+      need({ id: '3', clubId: 'por', positions: ['POR'] }),
+    ];
+    expect(filterClubs(clubs, needs, { ...none, positions: ['LD', 'DEL'] }).map((c) => c.id)).toEqual(['ld', 'del']);
+  });
+  it('por categoría pasa la de cualquiera de las marcadas, y «Sin categoría» es no tenerla', () => {
+    const clubs = [
+      club({ id: 'a', category: 'Liga Uno' }),
+      club({ id: 'b', category: 'Liga Dos' }),
+      club({ id: 'c', category: null }),
+    ];
+    const ids = (categories: string[]) => filterClubs(clubs, [], { ...none, categories }).map((c) => c.id);
+    expect(ids(['Liga Uno'])).toEqual(['a']);
+    expect(ids(['Liga Uno', 'Sin categoría'])).toEqual(['a', 'c']);
+  });
+  it('posición y categoría a la vez: tienen que cumplirse las dos', () => {
+    const clubs = [club({ id: 'a', category: 'Liga Uno' }), club({ id: 'b', category: 'Liga Dos' })];
+    const needs = [need({ id: '1', clubId: 'a', positions: ['MC'] }), need({ id: '2', clubId: 'b', positions: ['MC'] })];
+    expect(
+      filterClubs(clubs, needs, { ...none, positions: ['MC'], categories: ['Liga Dos'] }).map((c) => c.id)
+    ).toEqual(['b']);
   });
   it('por país es igualdad exacta', () => {
     const clubs = [club({ id: '1', country: 'Ruritania' }), club({ id: '2', country: 'Ruritania Norte' })];
@@ -380,23 +513,76 @@ describe('filterClubs', () => {
   });
 });
 
-describe('filterMarketPlayers', () => {
-  const none = { query: '', position: null };
-  it('busca en nombre, club actual, agente y anotaciones', () => {
-    const ps = [
-      outside({ id: 'a', name: 'Ñandú Prueba' }),
-      outside({ id: 'b', currentClub: 'Club Beta' }),
-      outside({ id: 'c', agent: 'Agente Prueba' }),
-      outside({ id: 'd', notes: 'Libre en verano' }),
-    ];
-    expect(filterMarketPlayers(ps, { ...none, query: 'nandu' }).map((p) => p.id)).toEqual(['a']);
-    expect(filterMarketPlayers(ps, { ...none, query: 'beta' }).map((p) => p.id)).toEqual(['b']);
-    expect(filterMarketPlayers(ps, { ...none, query: 'agente' }).map((p) => p.id)).toEqual(['c']);
-    expect(filterMarketPlayers(ps, { ...none, query: 'libre' }).map((p) => p.id)).toEqual(['d']);
+describe('categoryOptions', () => {
+  it('son las del país, de la más alta a la más baja, y las que no conoce detrás, por nombre', () => {
+    const clubs = ['Cantera', 'Segunda RFEF', 'Liga Zeta', 'Primera División', 'Primera RFEF', 'Liga Alfa', 'Segunda División'].map(
+      (category, i) => club({ id: String(i), country: 'Ruritania', category })
+    );
+    const otro = club({ id: 'x', country: 'Atlantis', category: 'Serie A' });
+    expect(categoryOptions([...clubs, otro, { ...clubs[0], id: 'rep' }], 'Ruritania')).toEqual([
+      'Primera División',
+      'Segunda División',
+      'Primera RFEF',
+      'Segunda RFEF',
+      'Cantera',
+      'Liga Alfa',
+      'Liga Zeta',
+    ]);
   });
-  it('por posición pasa quien juega en ella', () => {
-    const ps = [outside({ id: 'a', positions: ['DEL', 'MC'] }), outside({ id: 'b', positions: ['POR'] })];
-    expect(filterMarketPlayers(ps, { ...none, position: 'MC' }).map((p) => p.id)).toEqual(['a']);
+  it('la primera de cada país va antes que la segunda, aunque el alfabeto diga otra cosa', () => {
+    const de = (country: string, ...cats: string[]) => cats.map((category) => club({ id: category, country, category }));
+    expect(categoryOptions(de('A', '2. Bundesliga', 'Bundesliga'), 'A')).toEqual(['Bundesliga', '2. Bundesliga']);
+    expect(categoryOptions(de('I', 'Serie B', 'Serie A'), 'I')).toEqual(['Serie A', 'Serie B']);
+  });
+  it('si hay clubes sin ella, «Sin categoría» al final', () => {
+    const clubs = [club({ id: '1', country: 'R', category: null }), club({ id: '2', country: 'R', category: 'Liga Uno' })];
+    expect(categoryOptions(clubs, 'R')).toEqual(['Liga Uno', 'Sin categoría']);
+  });
+  it('con una sola no hay nada que elegir', () => {
+    expect(categoryOptions([club({ country: 'R', category: 'Liga Uno' })], 'R')).toEqual([]);
+    expect(categoryOptions([club({ country: 'R', category: null })], 'R')).toEqual([]);
+    expect(categoryOptions([], 'R')).toEqual([]);
+  });
+  it('los clubes sin país tienen las suyas', () => {
+    const clubs = [club({ id: '1', country: null, category: 'Liga Uno' }), club({ id: '2', country: null, category: 'Liga Dos' })];
+    expect(categoryOptions(clubs, 'Sin país')).toEqual(['Liga Dos', 'Liga Uno']);
+  });
+});
+
+describe('positionMatch', () => {
+  const needs = [
+    need({ id: '1', positions: ['LD', 'LI'] }),
+    need({ id: '2', positions: ['DEL'] }),
+    need({ id: '3', positions: ['POR'], status: 'covered' }),
+  ];
+  it('separa las marcadas, en el orden del campo, de cuántas más busca', () => {
+    expect(positionMatch(needs, ['LD', 'DEL'])).toEqual({ matched: ['DEL', 'LD'], any: false, others: 1 });
+  });
+  it('lo cubierto no cuenta', () => {
+    expect(positionMatch(needs, ['POR'])).toEqual({ matched: [], any: false, others: 3 });
+  });
+  it('dice si acepta cualquier posición', () => {
+    expect(positionMatch([need({ positions: [] }), need({ positions: ['MC'] })], ['LD'])).toEqual({
+      matched: [],
+      any: true,
+      others: 1,
+    });
+  });
+});
+
+describe('namedFirst', () => {
+  const clubs = [club({ id: 'any' }), club({ id: 'b' }), club({ id: 'c' })];
+  const needs = [
+    need({ id: '1', clubId: 'any', positions: [] }),
+    need({ id: '2', clubId: 'b', positions: ['LD'] }),
+    need({ id: '3', clubId: 'c', positions: [] }),
+    need({ id: '4', clubId: 'c', positions: ['LD'] }),
+  ];
+  it('los de «cualquier posición» van al final y los demás no se mueven', () => {
+    expect(namedFirst(clubs, needs, ['LD']).map((c) => c.id)).toEqual(['b', 'c', 'any']);
+  });
+  it('sin posiciones marcadas, el orden es el que traía', () => {
+    expect(namedFirst(clubs, needs, []).map((c) => c.id)).toEqual(['any', 'b', 'c']);
   });
 });
 
@@ -433,38 +619,10 @@ describe('marketClubLabel', () => {
   });
 });
 
-describe('phPlayerMarket', () => {
-  const p = ph({ id: 'p', position: 'MC' });
-  const needs = [
-    need({ id: 'libre' }),
-    need({ id: 'ya', positions: ['MC'] }),
-    need({ id: 'otra', positions: ['DEL'] }),
-    need({ id: 'cubierta', status: 'covered' }),
-  ];
-  const offers = [
-    offer({ id: 'o1', needId: 'ya', target: { kind: 'ph', playerId: 'p' } }),
-    offer({ id: 'o2', needId: 'cubierta', target: { kind: 'ph', playerId: 'p' } }),
-    offer({ id: 'o3', needId: 'libre', target: { kind: 'market', playerId: 'p' } }),
-  ];
-  it('en el mercado: su entrada; seeking, las abiertas de su posición sin ofrecer; offeredTo, también las cubiertas', () => {
-    const entrada = listing({ portfolioPlayerId: 'p', notes: 'Busca cesión' });
-    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' }), entrada], needs, offers);
-    expect(r.listing).toEqual(entrada);
-    expect(r.seeking.map((n) => n.id)).toEqual(['libre']);
-    expect(r.offeredTo.map((n) => n.id)).toEqual(['ya', 'cubierta']);
-  });
-  it('fuera del mercado: nadie lo busca, pero lo ofrecido sigue como historial', () => {
-    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' })], needs, offers);
-    expect(r.listing).toBeNull();
-    expect(r.seeking).toEqual([]);
-    expect(r.offeredTo.map((n) => n.id)).toEqual(['ya', 'cubierta']);
-  });
-});
-
 describe('filterClubs y «Sin país»', () => {
   it('la pestaña «Sin país» deja los clubes sin país', () => {
     const clubs = [club({ id: '1', country: null }), club({ id: '2', country: 'Ruritania' })];
-    expect(filterClubs(clubs, [], { query: '', position: null, country: 'Sin país' }).map((c) => c.id)).toEqual(['1']);
+    expect(filterClubs(clubs, [], { query: '', positions: [], categories: [], country: 'Sin país' }).map((c) => c.id)).toEqual(['1']);
   });
 });
 
@@ -546,6 +704,20 @@ describe('formulario de club', () => {
     expect(canonicalCountry('  ', known)).toBe('');
     expect(toClubWrite({ ...empty, name: 'Club Uno', country: 'españa' }, known).country).toBe('España');
     expect(toClubWrite({ ...empty, name: 'Club Uno', country: '' }, known).country).toBeNull();
+  });
+  it('la categoría se escribe como ya está en otro club de ese país, y solo de ese', () => {
+    const known = ['España', 'Ruritania'];
+    const clubs = [
+      club({ id: '1', country: 'España', category: 'Primera RFEF' }),
+      club({ id: '2', country: 'Atlantis', category: 'LIGA UNO' }),
+      club({ id: '3', country: 'Atlantis', category: null }),
+    ];
+    expect(clubCategories(clubs, 'Atlantis')).toEqual(['LIGA UNO']);
+    const write = (country: string, category: string) =>
+      toClubWrite({ ...empty, name: 'Club Uno', country, category }, known, (c) => clubCategories(clubs, c)).category;
+    expect(write('españa', ' primera rfef')).toBe('Primera RFEF');
+    expect(write('España', 'Liga Uno')).toBe('Liga Uno');
+    expect(write('España', '  ')).toBeNull();
   });
   it('marketCountries da los países que ya hay, una vez cada uno y los de más clubes antes', () => {
     const clubs = [
@@ -680,38 +852,6 @@ describe('formulario de jugador de fuera', () => {
       agent: p.agent,
       notes: p.notes,
     });
-  });
-});
-
-describe('formulario de jugador de PH en el mercado', () => {
-  const larga = 'x'.repeat(501);
-  it('la nota es opcional y va con 500 caracteres como mucho, sin contar los espacios de los bordes', () => {
-    expect(validatePhNoteForm(EMPTY_PH_NOTE_FORM)).toEqual({});
-    expect(validatePhNoteForm({ notes: `  ${'x'.repeat(500)}  ` })).toEqual({});
-    expect(validatePhNoteForm({ notes: larga })).toEqual({ notes: 'La nota va con 500 caracteres como mucho.' });
-  });
-  it('toPhNoteWrite recorta y deja null lo vacío', () => {
-    expect(toPhNoteWrite({ notes: '  Busca cesión ' })).toEqual({ notes: 'Busca cesión' });
-    expect(toPhNoteWrite({ notes: '   ' })).toEqual({ notes: null });
-  });
-  it('fromMarketPhPlayer y vuelta a escribir sin cambios dan lo mismo', () => {
-    for (const notes of ['Acaba contrato en junio', null]) {
-      expect(toPhNoteWrite(fromMarketPhPlayer(listing({ notes })))).toEqual({ notes });
-    }
-  });
-  it('para ponerlo hay que elegir jugador; la nota se valida igual', () => {
-    expect(validatePhAddForm(EMPTY_PH_ADD_FORM)).toEqual({ portfolioPlayerId: 'Elige un jugador de la cartera.' });
-    expect(validatePhAddForm({ portfolioPlayerId: 'p1', notes: larga })).toEqual({
-      notes: 'La nota va con 500 caracteres como mucho.',
-    });
-    expect(validatePhAddForm({ portfolioPlayerId: 'p1', notes: '' })).toEqual({});
-  });
-  it('toPhAddWrite lleva el jugador y la nota recortada, o null', () => {
-    expect(toPhAddWrite({ portfolioPlayerId: 'p1', notes: ' Busca cesión ' })).toEqual({
-      portfolio_player_id: 'p1',
-      notes: 'Busca cesión',
-    });
-    expect(toPhAddWrite({ portfolioPlayerId: 'p1', notes: '' })).toEqual({ portfolio_player_id: 'p1', notes: null });
   });
 });
 

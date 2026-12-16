@@ -366,3 +366,17 @@ html .mochi-select {
 .side-panel-form .mochi-dialog__content {
   height: 85dvh;
 }
+
+/* Mochi pinta en rojo el icono de una opción que borra, también sobre el resalte rojo:
+   al señalarla, el icono desaparecía. Ahí va del color de su texto. */
+.mochi-menu__hi .mochi-menu__item[data-destructive] .mochi-menu__icon {
+  color: var(--mochi-on-accent);
+}
+
+/* Un control segmentado reparte el ancho a partes iguales. Con muchas opciones de largos
+   distintos (los países del Mercado), las largas se montan sobre la de al lado: con esta
+   clase cada una mide lo suyo. La copia que Mochi pinta encima lleva las mismas
+   pestañas, así que cambia con ellas. */
+.seg-fit .mochi-seg__tab {
+  flex: none;
+}

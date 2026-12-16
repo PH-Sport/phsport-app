@@ -16,7 +16,7 @@ describe('persistableEntries', () => {
   it('el Mercado tampoco: trae jugadores de fuera, que pueden ser menores', () => {
     const map = new Map<string, unknown>([
       ['designs', [1]],
-      ['market', { clubs: [], players: [], phPlayers: [] }],
+      ['market', { clubs: [], players: [] }],
     ]);
     expect(persistableEntries(map)).toEqual([['designs', [1]]]);
   });

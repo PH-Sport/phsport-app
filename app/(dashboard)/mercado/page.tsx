@@ -4,16 +4,15 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Skeleton } from 'mochi-ui';
-import { AddPlayerFormView } from '@/components/features/mercado/add-player-form';
+import { Button, SegmentedControl, Skeleton } from 'mochi-ui';
 import { ClubFormView } from '@/components/features/mercado/club-form';
-import { ClubPanel } from '@/components/features/mercado/club-panel';
+import { ClubPanel, positionsText } from '@/components/features/mercado/club-panel';
 import { ClubsView } from '@/components/features/mercado/clubs-view';
-import { useRefreshMarket } from '@/components/features/mercado/editing';
+import { useMarketWrite, useRefreshMarket } from '@/components/features/mercado/editing';
 import { MarketPlayerFormView } from '@/components/features/mercado/market-player-form';
-import { CountryTabs, MarketToolbar } from '@/components/features/mercado/market-toolbar';
+import { CountTabs, MarketToolbar } from '@/components/features/mercado/market-toolbar';
 import { NeedFormView } from '@/components/features/mercado/need-form';
-import { PhNoteFormView } from '@/components/features/mercado/ph-player-form';
+import { OfferPicker } from '@/components/features/mercado/offer-picker';
 import { PhPlayerPanel } from '@/components/features/mercado/ph-player-panel';
 import { PlayerPanel } from '@/components/features/mercado/player-panel';
 import { PlayersView } from '@/components/features/mercado/players-view';
@@ -23,47 +22,57 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { SidePanel } from '@/components/ui/side-panel';
-import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useMarket } from '@/lib/hooks/use-market';
 import { usePortfolio } from '@/lib/hooks/use-portfolio';
+import { addOffers } from '@/lib/services/market';
 import type { Position } from '@/lib/utils/campograma';
 import {
+  categoryOptions,
+  clubCategories,
   countryTabOf,
   countryTabs,
   defaultCountryTab,
   filterClubs,
-  filterListedPhPlayers,
-  filterMarketPlayers,
+  filterPeople,
   groupByCountry,
-  listedPhPlayers,
+  groupPeople,
   marketClubLabel,
   marketCountries,
+  namedFirst,
   nextNeedSortOrder,
+  OUTSIDE,
+  peopleOf,
+  playerGroups,
+  stillOfferable,
+  type OfferTarget,
 } from '@/lib/utils/mercado';
 
 type Tab = 'clubes' | 'jugadores';
 
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const VIEWS: { value: Tab; label: string }[] = [
+  { value: 'clubes', label: 'Clubes' },
+  { value: 'jugadores', label: 'Jugadores' },
+];
+
 /**
  * Lo que enseña el panel. `back` es de dónde se llegó: club y jugador se enlazan entre
  * sí, y un formulario vuelve a lo que se estaba mirando. `id` nulo en un formulario es
- * un alta; la de un jugador, de PH o de fuera, es `addPlayer`. Un jugador de PH (`phPlayer`, `phForm`) va por su id de la cartera, no por
- * el de su entrada en el mercado: así su panel se abre igual recién puesto.
+ * un alta. Un jugador de PH (`phPlayer`) va por su id de la cartera. `offer` es elegir a
+ * quién se ofrece para una necesidad; al volver, el club la deja a la vista (`needId`).
  */
 type PanelView =
-  | { kind: 'club' | 'player' | 'phPlayer'; id: string; back: PanelView | null }
-  | { kind: 'clubForm'; id: string | null; back: PanelView | null }
-  | { kind: 'playerForm' | 'phForm'; id: string; back: PanelView | null }
-  | { kind: 'addPlayer'; back: PanelView | null }
-  | { kind: 'needForm'; clubId: string; id: string | null; back: PanelView | null };
+  | { kind: 'club'; id: string; needId?: string; back: PanelView | null }
+  | { kind: 'player' | 'phPlayer'; id: string; back: PanelView | null }
+  | { kind: 'clubForm' | 'playerForm'; id: string | null; back: PanelView | null }
+  | { kind: 'needForm'; clubId: string; id: string | null; back: PanelView | null }
+  | { kind: 'offer'; clubId: string; needId: string; back: PanelView };
 
 const isForm = (view: PanelView | null) =>
-  view?.kind === 'clubForm' ||
-  view?.kind === 'playerForm' ||
-  view?.kind === 'needForm' ||
-  view?.kind === 'phForm' ||
-  view?.kind === 'addPlayer';
+  view?.kind === 'clubForm' || view?.kind === 'playerForm' || view?.kind === 'needForm';
 
 function MercadoSkeleton() {
   return (
@@ -90,11 +99,10 @@ export default function MercadoPage() {
 }
 
 /**
- * El Mercado: clubes con lo que buscan, y los jugadores que se mueven (los de PH que
- * un responsable puso en el mercado y los de fuera), cruzados por posición. La vista
- * va en la dirección (`?vista=jugadores`), y `?club=`, `?jugador=` (de fuera) y `?ph=`
- * (de PH, por su id de la cartera) abren un panel al llegar: son la puerta de los
- * enlaces de fuera.
+ * El Mercado: clubes con lo que buscan, y los jugadores que se les pueden ofrecer (la
+ * cartera entera de PH y los de fuera), cruzados por posición. La vista va en la
+ * dirección (`?vista=jugadores`), y `?club=`, `?jugador=` (de fuera) y `?ph=` (de PH, por
+ * su id de la cartera) abren un panel al llegar: son la puerta de los enlaces de fuera.
  */
 function MercadoContent() {
   const router = useRouter();
@@ -109,12 +117,23 @@ function MercadoContent() {
 
   const tab: Tab = searchParams.get('vista') === 'jugadores' ? 'jugadores' : 'clubes';
   const [query, setQuery] = useState('');
-  const [position, setPosition] = useState<Position | null>(null);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [pickedCountry, setPickedCountry] = useState<string | null>(null);
+  /** Cada país tiene sus categorías: las marcadas en uno no valen en otro. Las posiciones, sí. */
+  const goToCountry = useCallback((next: string) => {
+    setPickedCountry(next);
+    setCategories([]);
+  }, []);
+  const [pickedGroup, setPickedGroup] = useState<string | null>(null);
   const [panel, setPanel] = useState<PanelView | null>(null);
 
-  const hasData = market.clubs.length > 0 || market.players.length > 0 || market.phPlayers.length > 0;
-  // Sin la cartera no se sabe quién de PH encaja; el mercado se enseña igual.
+  // Solo si no hay nada cargado: SWR conserva los datos y marca el error si falla al
+  // revalidar, y con mala cobertura taparía un mercado que se está viendo bien. La cartera
+  // no cuenta: con ella sola no se sabe qué busca nadie.
+  const failed = Boolean(market.error) && !market.loaded;
+  const hasData = !failed && (market.clubs.length > 0 || market.players.length > 0 || portfolio.players.length > 0);
+  // Sin la cartera no hay a quién de PH ofrecer; el mercado se enseña igual.
   const phUnavailable = Boolean(portfolio.error) && portfolio.players.length === 0;
 
   // Al entrar en otro panel el contenido llega por la derecha y al volver por la
@@ -124,12 +143,13 @@ function MercadoContent() {
     direction.current = 0;
     setPanel(view);
   }, []);
-  const openFrom = (kind: 'club' | 'player' | 'phPlayer', id: string) => {
-    direction.current = panel ? 1 : 0;
-    setPanel({ kind, id, back: panel });
-  };
-  /** Un formulario entra por la derecha desde lo que se miraba, y vuelve a ello. */
-  const openForm = (view: PanelView) => {
+  const viewOf = (target: OfferTarget, back: PanelView | null): PanelView => ({
+    kind: target.kind === 'ph' ? 'phPlayer' : 'player',
+    id: target.playerId,
+    back,
+  });
+  /** Entra por la derecha desde lo que se miraba, y vuelve a ello. */
+  const openNext = (view: PanelView) => {
     direction.current = panel ? 1 : 0;
     setPanel(view);
   };
@@ -151,21 +171,43 @@ function MercadoContent() {
   // Mientras se guarda no se cierra ni se vuelve: la escritura ya va en camino, y al
   // acabar enseña lo guardado (Minor 4 de la revisión de la tarea 7).
   const [formSaving, setFormSaving] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const requestClose = () => {
-    if (isForm(panel) && formSaving) return;
-    if (isForm(panel) && formDirty) {
-      setConfirmDiscard(true);
-      return;
-    }
-    close();
-  };
+  /** Qué se quería hacer cuando saltó la pregunta: cerrar el panel o volver atrás. */
+  const [confirmDiscard, setConfirmDiscard] = useState<'close' | 'back' | null>(null);
 
-  // Solo los que siguen activos en la cartera: una entrada de alguien de baja no sale.
-  const phListed = useMemo(
-    () => listedPhPlayers(portfolio.players, market.phPlayers),
-    [portfolio.players, market.phPlayers]
+  const people = useMemo(() => peopleOf(portfolio.players, market.players), [portfolio.players, market.players]);
+
+  // A quién se ha marcado para ofrecer. Vive aquí y no en la lista porque el botón va en el
+  // pie de la hoja.
+  const [pickedTargets, setPickedTargets] = useState<OfferTarget[]>([]);
+  const offerWrite = useMarketWrite();
+  const offering = offerWrite.busy !== null;
+  const offeringTo = panel?.kind === 'offer' ? panel.needId : null;
+  const picked = useMemo(
+    () =>
+      stillOfferable(
+        pickedTargets,
+        market.needs.find((n) => n.id === offeringTo),
+        people,
+        market.offers
+      ),
+    [pickedTargets, market.needs, offeringTo, people, market.offers]
   );
+  const isOffer = panel?.kind === 'offer';
+  // Marcar no es ofrecer: salir con alguien marcado también pregunta, o quien crea que ya
+  // está se iría sin haberlo hecho.
+  const pending = isOffer ? picked.length > 0 : isForm(panel) && formDirty;
+  const saving = isOffer ? offering : isForm(panel) && formSaving;
+  const requestClose = () => {
+    if (saving) return;
+    if (pending) setConfirmDiscard('close');
+    else close();
+  };
+  const requestBack = (to: PanelView) => {
+    if (saving) return;
+    // En un formulario, «Volver sin guardar» ya dice lo que hace.
+    if (isOffer && pending) setConfirmDiscard('back');
+    else goBack(to);
+  };
 
   // El enlace se atiende una vez y se quita de la dirección: así cerrar el panel no
   // deja en la barra el enlace de algo que ya no se mira, ni recargar lo reabre.
@@ -174,9 +216,8 @@ function MercadoContent() {
   const clubLink = searchParams.get('club');
   const playerLink = searchParams.get('jugador');
   const phLink = searchParams.get('ph');
-  const marketReady = !market.isLoading && !(market.error && !hasData);
-  // Quién de PH está en el mercado sale de cruzar el Mercado con la cartera: antes de
-  // decir que no está, hay que esperar también a la cartera.
+  const marketReady = !market.isLoading && !failed;
+  // Antes de decir que un jugador de PH no está, hay que esperar también a la cartera.
   const linkReady = marketReady && !(phLink && portfolio.isLoading);
   const handledLink = useRef<string | null>(null);
   useEffect(() => {
@@ -193,7 +234,7 @@ function MercadoContent() {
       const linked = market.clubs.find((c) => c.id === clubLink);
       if (linked) {
         // Detrás de la hoja, la lista del país del club: al cerrarla, se le ve ahí.
-        setPickedCountry(countryTabOf(linked));
+        goToCountry(countryTabOf(linked));
         openFresh({ kind: 'club', id: clubLink, back: null });
       }
       // Sin decir de qué club era: puede que lo hayan borrado.
@@ -202,12 +243,11 @@ function MercadoContent() {
       if (market.players.some((p) => p.id === playerLink)) openFresh({ kind: 'player', id: playerLink, back: null });
       else toast.error('Ese enlace no lleva a ningún jugador del mercado.');
     } else if (phLink) {
-      // Solo si sigue en el mercado y en la cartera activa, que es lo que el panel enseña.
-      if (phListed.some((e) => e.player.id === phLink)) openFresh({ kind: 'phPlayer', id: phLink, back: null });
+      if (portfolio.players.some((p) => p.id === phLink)) openFresh({ kind: 'phPlayer', id: phLink, back: null });
       // Sin la cartera no se sabe si está: decir que no lo está sería falso.
       else if (phUnavailable) toast.error('No se ha podido cargar la cartera.');
-      // Puede que lo hayan quitado del mercado desde que se abrió su ficha.
-      else toast.error('Ese enlace no lleva a ningún jugador de PH en el mercado.');
+      // Puede que lo hayan dado de baja desde que se abrió su ficha.
+      else toast.error('Ese enlace no lleva a ningún jugador de PH.');
     }
     const params = new URLSearchParams(searchParams.toString());
     params.delete('club');
@@ -221,8 +261,9 @@ function MercadoContent() {
     linkReady,
     market.clubs,
     market.players,
-    phListed,
+    portfolio.players,
     phUnavailable,
+    goToCountry,
     openFresh,
     pathname,
     router,
@@ -245,23 +286,55 @@ function MercadoContent() {
   const country =
     pickedCountry !== null && tabs.some((t) => t.country === pickedCountry) ? pickedCountry : defaultCountryTab(tabs);
   const pickCountry = (next: string) => {
-    setPickedCountry(next);
+    if (next !== country) goToCountry(next);
     // Con una búsqueda escrita se ven todos los países: elegir uno es querer verlo.
     setQuery('');
   };
+  const categoryChoices = useMemo(
+    () => (country === null ? [] : categoryOptions(market.clubs, country)),
+    [market.clubs, country]
+  );
+  // Solo las que siguen existiendo: si se borra el último club de una, no se queda filtrando
+  // por algo que ya no se puede desmarcar.
+  const activeCategories = useMemo(
+    () => categories.filter((c) => categoryChoices.includes(c)),
+    [categories, categoryChoices]
+  );
   // Buscar no mira el país: así nadie necesita saber de dónde es un club para encontrarlo.
+  // Con una categoría marcada, sí: es de ese país, y en otro puede haber una que se llame igual.
   const searching = query.trim() !== '';
+  const everywhere = searching && activeCategories.length === 0;
   const groups = useMemo(
     () =>
-      groupByCountry(filterClubs(market.clubs, market.needs, { query, position, country: searching ? null : country })),
-    [market.clubs, market.needs, query, position, country, searching]
+      groupByCountry(
+        filterClubs(market.clubs, market.needs, {
+          query,
+          positions,
+          categories: activeCategories,
+          country: everywhere ? null : country,
+        })
+      ).map((g) => ({ ...g, clubs: namedFirst(g.clubs, market.needs, positions) })),
+    [market.clubs, market.needs, query, positions, activeCategories, country, everywhere]
   );
-  const shownPlayers = useMemo(
-    () => filterMarketPlayers(market.players, { query, position }),
-    [market.players, query, position]
+  const shownClubs = groups.reduce((n, g) => n + g.clubs.length, 0);
+  // Un nivel a la vista, como un país en Clubes: la cartera entera son más de 160. Al
+  // buscar se miran todos, y cada uno sale en el suyo.
+  const groupTabs = useMemo(() => playerGroups(people, portfolio.categories), [people, portfolio.categories]);
+  const group = groupTabs.find((g) => g.id === pickedGroup) ?? groupTabs[0];
+  const pickGroup = (next: string) => {
+    setPickedGroup(next);
+    setQuery('');
+  };
+  const shownGroups = useMemo(
+    () =>
+      groupPeople(filterPeople(people, { query, positions }), portfolio.categories).filter(
+        (g) => searching || g.id === group.id
+      ),
+    [people, portfolio.categories, query, positions, searching, group.id]
   );
-  const shownPh = useMemo(() => filterListedPhPlayers(phListed, { query, position }), [phListed, query, position]);
-  const filtering = searching || position !== null;
+  const shownPeople = shownGroups.reduce((n, g) => n + g.people.length, 0);
+  const filteringPlayers = searching || positions.length > 0;
+  const filteringClubs = filteringPlayers || activeCategories.length > 0;
 
   // Mientras se cierra sigue enseñando lo último: sin esto la hoja bajaría vacía.
   const lastPanel = useRef<PanelView | null>(null);
@@ -270,26 +343,32 @@ function MercadoContent() {
 
   let header: { eyebrow: string; title: string } = { eyebrow: 'Mercado', title: 'Ya no está en el mercado' };
   let body: React.ReactNode = null;
+  let actions: React.ReactNode = null;
   if (shown?.kind === 'club') {
     const club = market.clubs.find((c) => c.id === shown.id);
     if (club) {
       header = { eyebrow: [club.country, club.category].filter(Boolean).join(' · ') || 'Club', title: marketClubLabel(club) };
-      const here = shown;
+      // Sin la necesidad a la que se volvió: es de esa vuelta, no de las siguientes.
+      const here: PanelView = { kind: 'club', id: club.id, back: shown.back };
       body = (
         <ClubPanel
           club={club}
           needs={market.needs}
           offers={market.offers}
           ph={portfolio.players}
-          phListed={phListed}
           market={market.players}
           phUnavailable={phUnavailable}
-          onOpenPlayer={(id) => openFrom('player', id)}
+          onOpenPerson={(target) => openNext(viewOf(target, here))}
           canEdit={canEdit}
-          onEdit={() => openForm({ kind: 'clubForm', id: club.id, back: here })}
-          onNewNeed={() => openForm({ kind: 'needForm', clubId: club.id, id: null, back: here })}
-          onEditNeed={(needId) => openForm({ kind: 'needForm', clubId: club.id, id: needId, back: here })}
-          onDeleted={() => leaveDeleted(here.back)}
+          onEdit={() => openNext({ kind: 'clubForm', id: club.id, back: here })}
+          onNewNeed={() => openNext({ kind: 'needForm', clubId: club.id, id: null, back: here })}
+          onEditNeed={(needId) => openNext({ kind: 'needForm', clubId: club.id, id: needId, back: here })}
+          onOffer={(needId) => {
+            setPickedTargets([]);
+            openNext({ kind: 'offer', clubId: club.id, needId, back: { kind: 'club', id: club.id, needId, back: shown.back } });
+          }}
+          returningTo={shown.needId}
+          onDeleted={() => leaveDeleted(shown.back)}
         />
       );
     }
@@ -304,31 +383,69 @@ function MercadoContent() {
           clubs={market.clubs}
           needs={market.needs}
           offers={market.offers}
-          onOpenClub={(id) => openFrom('club', id)}
+          onOpenClub={(id) => openNext({ kind: 'club', id, back: here })}
           canEdit={canEdit}
-          onEdit={() => openForm({ kind: 'playerForm', id: player.id, back: here })}
+          onEdit={() => openNext({ kind: 'playerForm', id: player.id, back: here })}
           onDeleted={() => leaveDeleted(here.back)}
         />
       );
     }
   } else if (shown?.kind === 'phPlayer') {
-    const entry = phListed.find((e) => e.player.id === shown.id);
-    if (entry) {
+    const player = portfolio.players.find((p) => p.id === shown.id);
+    if (player) {
       const here = shown;
-      header = { eyebrow: 'De PH · en el mercado', title: entry.player.name };
+      header = { eyebrow: 'De PH', title: player.name };
       body = (
         <PhPlayerPanel
-          player={entry.player}
-          listing={entry.listing}
+          player={player}
           clubs={market.clubs}
           needs={market.needs}
           offers={market.offers}
-          onOpenClub={(id) => openFrom('club', id)}
+          onOpenClub={(id) => openNext({ kind: 'club', id, back: here })}
           canEdit={canEdit}
-          onEditNote={() => openForm({ kind: 'phForm', id: entry.player.id, back: here })}
-          // Ya no está en el mercado: se vuelve a la lista, no a lo que hubiera detrás.
-          onRemoved={close}
         />
+      );
+    }
+  } else if (shown?.kind === 'offer') {
+    const club = market.clubs.find((c) => c.id === shown.clubId);
+    const need = market.needs.find((n) => n.id === shown.needId);
+    if (club && need) {
+      const here = shown;
+      const send = async () => {
+        const ok = await offerWrite.run('offer', () => addOffers(need.id, picked), {
+          success: picked.length === 1 ? 'Jugador ofrecido' : `${picked.length} jugadores ofrecidos`,
+        });
+        if (!ok) return;
+        setPickedTargets([]);
+        goBack(here.back);
+      };
+      header = { eyebrow: `Para ${marketClubLabel(club)}`, title: positionsText(need.positions) };
+      // Otra persona puede cubrirla mientras se elige: a una cubierta no se ofrece a nadie.
+      body = need.status === 'covered' ? (
+        <p className="text-sm text-muted-foreground">Esta necesidad ya está cubierta.</p>
+      ) : (
+        <OfferPicker
+          club={club}
+          need={need}
+          people={people}
+          offers={market.offers}
+          categories={portfolio.categories}
+          picked={picked}
+          onPickedChange={setPickedTargets}
+          disabled={offering}
+          phUnavailable={phUnavailable}
+        />
+      );
+      actions = picked.length > 0 && (
+        <Button
+          variant="accent"
+          fullWidth
+          status={offering ? 'loading' : 'idle'}
+          loadingLabel="Guardando"
+          onClick={() => void send()}
+        >
+          {`Ofrecer a ${counted(picked.length, 'jugador', 'jugadores')}`}
+        </Button>
       );
     }
   } else if (shown && isForm(shown)) {
@@ -349,57 +466,42 @@ function MercadoContent() {
           <ClubFormView
             club={club}
             countries={countries}
+            categoriesOf={(of) => clubCategories(market.clubs, of)}
             onCancel={cancel}
             onDirtyChange={setFormDirty}
             onSavingChange={setFormSaving}
             onSaved={(id, saved) => {
               // Un club nuevo se ve detrás de la hoja: si no, al cerrarla parecería que
-              // no se guardó, porque la lista seguiría en otro país.
-              if (!club) setPickedCountry(countryTabOf(saved));
+              // no se guardó, porque la lista seguiría en otro país o filtrada (un club nuevo
+              // aún no busca a nadie: con una posición marcada no saldría).
+              if (!club) {
+                goToCountry(countryTabOf(saved));
+                setPositions([]);
+              }
               return showSaved(club && view.back ? view.back : { kind: 'club', id, back: null });
             }}
           />
         );
       }
-    } else if (view.kind === 'addPlayer') {
-      header = { eyebrow: 'Mercado', title: 'Añadir jugador' };
-      body = (
-        <AddPlayerFormView
-          portfolio={portfolio.players}
-          listed={market.phPlayers}
-          portfolioUnavailable={phUnavailable}
-          onCancel={cancel}
-          onDirtyChange={setFormDirty}
-          onSavingChange={setFormSaving}
-          onSavedPh={(playerId) => showSaved({ kind: 'phPlayer', id: playerId, back: null })}
-          onSavedOutside={(id) => showSaved({ kind: 'player', id, back: null })}
-        />
-      );
     } else if (view.kind === 'playerForm') {
-      const player = market.players.find((p) => p.id === view.id);
-      if (player) {
-        header = { eyebrow: 'Editar', title: player.name };
+      const player = view.id ? market.players.find((p) => p.id === view.id) : null;
+      if (player !== undefined) {
+        // Solo para los que no son de PH (Mario, 2026-12-16): los de PH ya están todos.
+        header = player ? { eyebrow: 'Editar', title: player.name } : { eyebrow: 'De fuera de PH', title: 'Añadir jugador' };
         body = (
           <MarketPlayerFormView
             player={player}
             onCancel={cancel}
             onDirtyChange={setFormDirty}
             onSavingChange={setFormSaving}
-            onSaved={(id) => showSaved(view.back ?? { kind: 'player', id, back: null })}
-          />
-        );
-      }
-    } else if (view.kind === 'phForm') {
-      const entry = phListed.find((e) => e.player.id === view.id);
-      if (entry) {
-        header = { eyebrow: 'Editar nota', title: entry.player.name };
-        body = (
-          <PhNoteFormView
-            listing={entry.listing}
-            onCancel={cancel}
-            onDirtyChange={setFormDirty}
-            onSavingChange={setFormSaving}
-            onSaved={() => showSaved(view.back ?? { kind: 'phPlayer', id: entry.player.id, back: null })}
+            onSaved={(id) => {
+              // Como con un club nuevo: al cerrar la hoja se le ve en la lista.
+              if (!player) {
+                pickGroup(OUTSIDE);
+                setPositions([]);
+              }
+              return showSaved(player && view.back ? view.back : { kind: 'player', id, back: null });
+            }}
           />
         );
       }
@@ -425,7 +527,7 @@ function MercadoContent() {
   const back = shown?.back ?? null;
   const titleOf = (view: PanelView): string | undefined => {
     if (view.kind === 'player') return market.players.find((p) => p.id === view.id)?.name;
-    if (view.kind === 'phPlayer') return phListed.find((e) => e.player.id === view.id)?.player.name;
+    if (view.kind === 'phPlayer') return portfolio.players.find((p) => p.id === view.id)?.name;
     if (view.kind !== 'club') return undefined;
     const club = market.clubs.find((c) => c.id === view.id);
     return club && marketClubLabel(club);
@@ -436,10 +538,9 @@ function MercadoContent() {
       ? 'Volver sin guardar'
       : `Volver a ${titleOf(back) ?? 'lo anterior'}`;
 
-  // El alta va en la cabecera y cambia con la vista: un club en Clubes y un jugador en
-  // Jugadores, donde el panel pregunta si es de PH o de fuera (Mario, 2026-12-15: con
-  // dos botones la cabecera se cargaba). En el móvil también: el «+» de la barra de
-  // abajo no es del Mercado. Ahí ocupa su propia fila, debajo de las pestañas.
+  // El alta va en la cabecera y cambia con la vista: un club en Clubes y un jugador de fuera
+  // en Jugadores. En el móvil también: el «+» de la barra de abajo no es del Mercado. Ahí
+  // ocupa su propia fila, debajo de las pestañas.
   const newButton = canEdit && (
     <div className="w-full md:w-auto">
       <Button
@@ -447,7 +548,7 @@ function MercadoContent() {
         fullWidth={isMobile}
         icon={<Plus className="h-4 w-4" />}
         onClick={() =>
-          openForm(tab === 'clubes' ? { kind: 'clubForm', id: null, back: null } : { kind: 'addPlayer', back: null })
+          openNext({ kind: tab === 'clubes' ? 'clubForm' : 'playerForm', id: null, back: null })
         }
       >
         {tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador'}
@@ -458,41 +559,32 @@ function MercadoContent() {
   return (
     <DashboardPage
       title="Mercado"
-      loading={status === 'INITIALIZING' || market.isLoading || portfolio.isLoading}
+      // Si la cartera falla se reintenta sola. Con el esqueleto en cada intento, la hoja
+      // abierta se iba con lo que se estuviera escribiendo.
+      loading={status === 'INITIALIZING' || market.isLoading || (portfolio.isLoading && !portfolio.error)}
       skeleton={<MercadoSkeleton />}
       actions={
         (hasData || newButton) && (
           <>
             {hasData && (
-              <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="w-full md:w-auto">
-                <TabsList className="w-full md:w-auto">
-                  <TabsTriggerSliding
-                    value="clubes"
-                    active={tab === 'clubes'}
-                    indicatorId="mercado-vista"
-                    className="flex-1 md:flex-none"
-                  >
-                    Clubes
-                  </TabsTriggerSliding>
-                  <TabsTriggerSliding
-                    value="jugadores"
-                    active={tab === 'jugadores'}
-                    indicatorId="mercado-vista"
-                    className="flex-1 md:flex-none"
-                  >
-                    Jugadores
-                  </TabsTriggerSliding>
-                </TabsList>
-              </Tabs>
+              <div className="w-full md:w-auto">
+                <SegmentedControl
+                  aria-label="Qué se ve"
+                  options={VIEWS}
+                  value={tab}
+                  // También avisa al tocar la ya elegida, y cambiar de vista borra la búsqueda.
+                  onValueChange={(v) => {
+                    if (v !== tab) changeTab(v as Tab);
+                  }}
+                />
+              </div>
             )}
             {newButton}
           </>
         )
       }
     >
-      {/* Solo sin datos: SWR conserva lo cargado y marca el error si falla al
-          revalidar, y con mala cobertura taparía un mercado que se está viendo bien. */}
-      {market.error && !hasData ? (
+      {failed ? (
         <ErrorState title="No se ha podido cargar el mercado" onRetry={market.retry} />
       ) : !hasData ? (
         <EmptyState title="El mercado está vacío" />
@@ -502,19 +594,38 @@ function MercadoContent() {
             searchLabel="Buscar club"
             query={query}
             onQueryChange={setQuery}
-            position={position}
-            onPositionChange={setPosition}
+            filters={{
+              positions,
+              onPositionsChange: setPositions,
+              category:
+                country !== null && categoryChoices.length > 0
+                  ? { country, options: categoryChoices, value: activeCategories, onChange: setCategories }
+                  : undefined,
+              result: counted(shownClubs, 'club', 'clubes'),
+            }}
           />
-          {country !== null && <CountryTabs tabs={tabs} value={country} onChange={pickCountry} />}
-          {searching && <p className="text-sm text-muted-foreground">Buscando en todos los países</p>}
+          {country !== null && (
+            <CountTabs
+              label="País"
+              tabs={tabs.map((t) => ({ value: t.country, label: t.country, count: t.count }))}
+              value={country}
+              onChange={pickCountry}
+            />
+          )}
+          {searching && (
+            <p className="text-sm text-muted-foreground">
+              {everywhere ? 'Buscando en todos los países' : `Buscando en ${country}`}
+            </p>
+          )}
           <ClubsView
             groups={groups}
             query={query}
-            showCountry={searching}
+            showCountry={everywhere}
+            positions={positions}
             needs={market.needs}
             offers={market.offers}
             emptyText={
-              filtering ? 'Ningún club encaja con la búsqueda.' : 'Todavía no hay clubes en el mercado.'
+              filteringClubs ? 'Ningún club encaja con la búsqueda.' : 'Todavía no hay clubes en el mercado.'
             }
             onOpenClub={(id) => openFresh({ kind: 'club', id, back: null })}
           />
@@ -525,18 +636,28 @@ function MercadoContent() {
             searchLabel="Buscar jugador"
             query={query}
             onQueryChange={setQuery}
-            position={position}
-            onPositionChange={setPosition}
+            filters={{
+              positions,
+              onPositionsChange: setPositions,
+              result: counted(shownPeople, 'jugador', 'jugadores'),
+            }}
           />
+          {phUnavailable && <p className="text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>}
+          <CountTabs
+            label="Nivel"
+            tabs={groupTabs.map((g) => ({ value: g.id, label: g.label, count: g.count }))}
+            value={group.id}
+            onChange={pickGroup}
+          />
+          {searching && <p className="text-sm text-muted-foreground">Buscando en todos los jugadores</p>}
           <PlayersView
-            phPlayers={shownPh}
-            phUnavailable={phUnavailable}
-            players={shownPlayers}
+            groups={shownGroups}
+            showGroup={searching}
             query={query}
-            filtering={filtering}
-            emptyText="Ningún jugador encaja con la búsqueda."
-            onOpenPhPlayer={(id) => openFresh({ kind: 'phPlayer', id, back: null })}
-            onOpenPlayer={(id) => openFresh({ kind: 'player', id, back: null })}
+            emptyText={
+              filteringPlayers ? 'Ningún jugador encaja con la búsqueda.' : 'Todavía no hay jugadores de fuera.'
+            }
+            onOpen={(target) => openFresh(viewOf(target, null))}
           />
         </>
       )}
@@ -545,25 +666,29 @@ function MercadoContent() {
         onClose={requestClose}
         header={{
           ...header,
-          onBack: back ? () => !(isForm(shown) && formSaving) && goBack(back) : undefined,
+          onBack: back ? () => requestBack(back) : undefined,
           backLabel,
         }}
-        form={isForm(shown)}
+        form={isForm(shown) || shown?.kind === 'offer'}
         viewKey={JSON.stringify(shown)}
         direction={direction.current}
+        actions={actions}
       >
         {body}
       </SidePanel>
       <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
+        open={confirmDiscard !== null}
+        onOpenChange={(open) => !open && setConfirmDiscard(null)}
         onConfirm={() => {
-          setConfirmDiscard(false);
-          close();
+          const back = confirmDiscard === 'back' ? panel?.back : null;
+          setConfirmDiscard(null);
+          setPickedTargets([]);
+          if (back) goBack(back);
+          else close();
         }}
-        title="¿Descartar lo escrito?"
-        confirmLabel="Descartar"
-        cancelLabel="Seguir editando"
+        title={isOffer ? '¿Salir sin ofrecer a los marcados?' : '¿Descartar lo escrito?'}
+        confirmLabel={isOffer ? 'Salir' : 'Descartar'}
+        cancelLabel={isOffer ? 'Seguir' : 'Seguir editando'}
         variant="warning"
       />
     </DashboardPage>

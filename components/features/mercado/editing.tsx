@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { Button } from 'mochi-ui';
@@ -111,7 +111,8 @@ export function useMarketForm<F extends object>(initial: () => F, { onDirtyChang
   // recarga el Mercado, y un segundo toque repetiría el alta.
   const [saving, setSaving] = useState(false);
   const dirty = normalized(initialForm) !== normalized(form);
-  useEffect(() => {
+  // Con la letra, no un momento después: cerrando justo tras escribir, no preguntaba.
+  useLayoutEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
   useEffect(() => {
@@ -131,22 +132,10 @@ export function useMarketForm<F extends object>(initial: () => F, { onDirtyChang
    * escrito se queda en el formulario y el Mercado se recarga igual: el fallo puede ser
    * que otro ya lo cambió o lo borró, y así la pantalla se corrige sola en vez de
    * invitar a repetir lo que va a fallar otra vez.
-   *
-   * `onFailed` deja al formulario quedarse con un fallo que sabe resolver: si devuelve
-   * `true`, ya se ha encargado (por ejemplo, abriendo lo que otro guardó antes) y aquí
-   * no se hace nada más; sigue «guardando» hasta que el formulario se va.
    */
   const persist = async <T,>(
     write: () => Promise<T>,
-    {
-      success,
-      onSaved,
-      onFailed,
-    }: {
-      success: string;
-      onSaved: (result: T) => Promise<void> | void;
-      onFailed?: (error: unknown) => Promise<boolean> | boolean;
-    }
+    { success, onSaved }: { success: string; onSaved: (result: T) => Promise<void> | void }
   ) => {
     setSaving(true);
     try {
@@ -155,7 +144,6 @@ export function useMarketForm<F extends object>(initial: () => F, { onDirtyChang
       await onSaved(result);
     } catch (e) {
       toast.error(writeErrorText(e));
-      if (onFailed && (await onFailed(e))) return;
       void mutate(MARKET_KEY);
       setSaving(false);
     }
@@ -199,7 +187,7 @@ export function useMarketWrite() {
   const run = useCallback(
     async (
       key: string,
-      write: () => Promise<string>,
+      write: () => Promise<unknown>,
       { success, onDone }: { success: string; onDone?: () => void }
     ): Promise<boolean> => {
       if (busyRef.current) return false;
@@ -226,6 +214,20 @@ export function useMarketWrite() {
   );
 
   return { run, busy };
+}
+
+/**
+ * Al quitar un ofrecido se va la fila que tenía el foco, que cae en la página: el siguiente
+ * Tab la recorrería entera por detrás de la hoja. Se lleva a `target`, que sigue ahí.
+ */
+export function useFocusAfterRemoval(count: number, target: RefObject<HTMLElement>) {
+  const before = useRef(count);
+  useEffect(() => {
+    if (count < before.current && document.activeElement === document.body) {
+      target.current?.focus({ preventScroll: true });
+    }
+    before.current = count;
+  }, [count, target]);
 }
 
 /** Recargar el Mercado tras guardar un formulario, antes de enseñar lo guardado. */

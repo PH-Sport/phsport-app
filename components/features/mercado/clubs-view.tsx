@@ -6,10 +6,11 @@ import { Surface } from '@/components/ui/surface';
 import { LINE_TEXT } from '@/components/features/campograma/pitch';
 import { cn } from '@/lib/utils';
 import { HighlightedText } from './highlighted-text';
-import { POSITION_LINE, POSITION_SHORT, type Position } from '@/lib/utils/campograma';
+import { POSITION_LABEL, POSITION_LINE, POSITION_SHORT, type Position } from '@/lib/utils/campograma';
 import {
   clubSummary,
   marketClubLabel,
+  positionMatch,
   type MarketClub,
   type MarketNeed,
   type MarketOffer,
@@ -29,26 +30,64 @@ export function PositionChip({ position }: { position: Position }) {
   );
 }
 
+function AnyPosition() {
+  return (
+    <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+      Cualquier posición
+    </span>
+  );
+}
+
+/**
+ * Con posiciones marcadas en «Filtros», solo esas, con su nombre entero, y cuántas más
+ * busca (Mario, 2026-12-16). Si ninguna está por su nombre, es que acepta cualquiera.
+ */
+function SoughtPositions({ needs, positions }: { needs: MarketNeed[]; positions: readonly Position[] }) {
+  const { matched, others } = positionMatch(needs, positions);
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-1">
+      {matched.map((p) => (
+        <span
+          key={p}
+          className={cn(
+            'rounded-full border border-current px-2 py-0.5 text-xs font-medium',
+            LINE_TEXT[POSITION_LINE[p]]
+          )}
+        >
+          {POSITION_LABEL[p]}
+        </span>
+      ))}
+      {matched.length === 0 && <AnyPosition />}
+      {others > 0 && <span className="px-0.5 text-xs text-muted-foreground">y {others} más</span>}
+    </span>
+  );
+}
+
 const offeredLabel = (n: number) => `${n} ofrecido${n === 1 ? '' : 's'}`;
 
 /**
  * Lo que busca el club de un vistazo. «Sin datos aún» no es un error: del club solo
- * se sabe que existe. «Nada abierto» es otra cosa: buscaba y ya lo tiene.
+ * se sabe que existe. «Nada abierto» es otra cosa: buscaba y ya lo tiene. Y si solo hay
+ * una nota, la nota, en una línea; entera, en su panel.
  */
-function Summary({ needs }: { needs: MarketNeed[] }) {
-  const summary = clubSummary(needs);
+function Summary({ needs, note, query }: { needs: MarketNeed[]; note: string | null; query: string }) {
+  const summary = clubSummary(needs, note);
   if (summary.kind === 'empty') return <span className="text-xs italic text-muted-foreground">Sin datos aún</span>;
+  if (summary.kind === 'note') {
+    return (
+      // En dos líneas, en la de la categoría si caben 8rem: una nota larga se corta ahí.
+      <span className="min-w-0 flex-1 basis-32 truncate text-xs text-muted-foreground">
+        <HighlightedText text={summary.note} query={query} />
+      </span>
+    );
+  }
   if (summary.kind === 'covered') return <span className="text-xs text-muted-foreground">Nada abierto</span>;
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
       {summary.positions.map((p) => (
         <PositionChip key={p} position={p} />
       ))}
-      {summary.any && (
-        <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          Cualquier posición
-        </span>
-      )}
+      {summary.any && <AnyPosition />}
     </span>
   );
 }
@@ -58,12 +97,14 @@ function ClubRow({
   needs,
   offered,
   query,
+  positions,
   onOpen,
 }: {
   club: MarketClub;
   needs: MarketNeed[];
   offered: number;
   query: string;
+  positions: readonly Position[];
   onOpen: () => void;
 }) {
   return (
@@ -71,24 +112,29 @@ function ClubRow({
       type="button"
       data-market-club
       onClick={onOpen}
-      // Móvil: el nombre y los ofrecidos arriba, la categoría y lo que busca debajo.
-      // Desde md, una sola línea: el envoltorio de abajo se deshace (`md:contents`) y
-      // sus dos piezas pasan a ser columnas de la rejilla.
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent md:grid-cols-[minmax(0,16rem)_minmax(0,11rem)_minmax(0,1fr)_auto] md:gap-x-4"
+      // Móvil y iPad: el nombre y los ofrecidos arriba, la categoría y lo que busca debajo.
+      // Desde lg, una sola línea: el envoltorio de abajo se deshace (`lg:contents`) y
+      // sus dos piezas pasan a ser columnas de la rejilla. En md, con la barra lateral
+      // abierta, a las posiciones no les quedaba ancho y se cortaban (F4.14).
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent lg:grid-cols-[minmax(0,16rem)_minmax(0,11rem)_minmax(0,1fr)_auto] lg:gap-x-4"
     >
       <span className="truncate text-sm font-medium">
         <HighlightedText text={marketClubLabel(club)} query={query} />
       </span>
-      <span className="col-start-2 row-start-1 justify-self-end text-xs tabular-nums text-muted-foreground md:col-start-4">
+      <span className="col-start-2 row-start-1 justify-self-end text-xs tabular-nums text-muted-foreground lg:col-start-4">
         {offered > 0 && offeredLabel(offered)}
       </span>
-      <span className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 md:contents">
-        {/* Sin categoría no ocupa sitio en el móvil (dejaría un hueco delante), pero
-            desde md guarda su columna para que lo que busca siga alineado. */}
-        <span className={cn('max-w-full truncate text-xs text-muted-foreground', !club.category && 'hidden md:block')}>
+      <span className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:contents">
+        {/* Sin categoría no ocupa sitio en dos líneas (dejaría un hueco delante), pero
+            desde lg guarda su columna para que lo que busca siga alineado. */}
+        <span className={cn('max-w-full truncate text-xs text-muted-foreground', !club.category && 'hidden lg:block')}>
           {club.category && <HighlightedText text={club.category} query={query} />}
         </span>
-        <Summary needs={needs} />
+        {positions.length > 0 ? (
+          <SoughtPositions needs={needs} positions={positions} />
+        ) : (
+          <Summary needs={needs} note={club.notes} query={query} />
+        )}
       </span>
     </button>
   );
@@ -103,6 +149,8 @@ interface ClubsViewProps {
    * ya lo dice la pestaña: repetirlo encima sería ruido.
    */
   showCountry: boolean;
+  /** Las marcadas en «Filtros»: cada fila enseña solo esas. */
+  positions: readonly Position[];
   needs: MarketNeed[];
   offers: MarketOffer[];
   /** Lo que se dice cuando no queda ningún club que enseñar. */
@@ -110,7 +158,16 @@ interface ClubsViewProps {
   onOpenClub: (id: string) => void;
 }
 
-export function ClubsView({ groups, query, showCountry, needs, offers, emptyText, onOpenClub }: ClubsViewProps) {
+export function ClubsView({
+  groups,
+  query,
+  showCountry,
+  positions,
+  needs,
+  offers,
+  emptyText,
+  onOpenClub,
+}: ClubsViewProps) {
   const needsByClub = useMemo(() => {
     const map = new Map<string, MarketNeed[]>();
     for (const n of needs) map.set(n.clubId, [...(map.get(n.clubId) ?? []), n]);
@@ -147,6 +204,7 @@ export function ClubsView({ groups, query, showCountry, needs, offers, emptyText
                     needs={needsByClub.get(c.id) ?? []}
                     offered={offeredByClub.get(c.id) ?? 0}
                     query={query}
+                    positions={positions}
                     onOpen={() => onOpenClub(c.id)}
                   />
                 </li>

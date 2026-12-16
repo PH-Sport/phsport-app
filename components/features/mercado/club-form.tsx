@@ -3,7 +3,9 @@
 import { TextArea, TextField } from 'mochi-ui';
 import { createClub, updateClub } from '@/lib/services/market';
 import {
+  canonicalCountry,
   changedFields,
+  countryTabOf,
   EMPTY_CLUB_FORM,
   fromClub,
   toClubWrite,
@@ -19,6 +21,8 @@ interface ClubFormProps extends MarketFormEvents {
   club: MarketClub | null;
   /** Los países que ya tiene algún club (`marketCountries`): se sugieren y se respetan al guardar. */
   countries: string[];
+  /** Las categorías que ya hay en un país (`clubCategories`): lo mismo que con los países. */
+  categoriesOf: (country: string) => string[];
   /**
    * Lo que haya que hacer tras guardar (recargar y abrir el club). Se espera entero.
    * Lleva lo guardado: la página pone detrás la pestaña de su país.
@@ -28,7 +32,15 @@ interface ClubFormProps extends MarketFormEvents {
 }
 
 /** Alta y edición de un club. Solo el nombre es obligatorio: lo demás se va sabiendo. */
-export function ClubFormView({ club, countries, onSaved, onCancel, onDirtyChange, onSavingChange }: ClubFormProps) {
+export function ClubFormView({
+  club,
+  countries,
+  categoriesOf,
+  onSaved,
+  onCancel,
+  onDirtyChange,
+  onSavingChange,
+}: ClubFormProps) {
   const { form, initial, set, errors, setErrors, saving, persist } = useMarketForm<ClubForm>(
     () => (club ? fromClub(club) : EMPTY_CLUB_FORM),
     { onDirtyChange, onSavingChange }
@@ -38,13 +50,13 @@ export function ClubFormView({ club, countries, onSaved, onCancel, onDirtyChange
     const found = validateClubForm(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    const write = toClubWrite(form, countries);
+    const write = toClubWrite(form, countries, categoriesOf);
     if (!club) {
       await persist(() => createClub(write), { success: 'Club dado de alta', onSaved: (id) => onSaved(id, write) });
       return;
     }
     // Solo lo tocado: el resto puede haberlo guardado otro con este formulario abierto.
-    const changes = changedFields(toClubWrite(initial, countries), write);
+    const changes = changedFields(toClubWrite(initial, countries, categoriesOf), write);
     if (Object.keys(changes).length === 0) {
       // Sin cambios no hay nada que escribir ni que recargar: se vuelve como con
       // «Cancelar». Recargar abría una espera en la que cerrar no estaba bloqueado, y al
@@ -103,13 +115,21 @@ export function ClubFormView({ club, countries, onSaved, onCancel, onDirtyChange
             ))}
           </datalist>
         </div>
-        <TextField
-          label="Categoría"
-          value={form.category}
-          onValueChange={(v) => set('category', v)}
-          autoComplete="off"
-          placeholder="Sin datos aún"
-        />
+        <div>
+          <TextField
+            label="Categoría"
+            value={form.category}
+            onValueChange={(v) => set('category', v)}
+            autoComplete="off"
+            placeholder="Sin datos aún"
+            list="club-categories"
+          />
+          <datalist id="club-categories">
+            {categoriesOf(countryTabOf({ country: canonicalCountry(form.country, countries) || null })).map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </div>
       </div>
 
       {/* El tope es el de la base (058): así nunca llega a rechazarlo. */}

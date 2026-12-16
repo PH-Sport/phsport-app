@@ -163,7 +163,7 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
   revision: () => ({ href: '/revision', label: 'Revisión', icon: ScanEye }),
   campo: () => ({ href: '/campograma', label: 'Campo', icon: Goal }),
   lista: () => ({ href: '/campograma/lista', label: 'Lista', icon: List }),
-  // Necesidades de clubes, jugadores de PH en el mercado y de fuera (058 y 059), junto a la cartera.
+  // Necesidades de clubes, jugadores de fuera y a quién se ofrece (058), junto a la cartera.
   mercado: () => ({ href: '/mercado', label: 'Mercado', icon: ArrowLeftRight }),
 };
 

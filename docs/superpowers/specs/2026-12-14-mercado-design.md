@@ -104,7 +104,7 @@ Solo el primero cumple el porqué.
 - **Lo buscado sale coloreado**, como en WhatsApp: al escribir «Bund», esas letras se
   ven en el color de la marca en cada resultado. Usa la misma regla que la búsqueda,
   así que no importan las tildes ni las mayúsculas.
-- **«Encajan · De PH» no es toda la cartera.** Sacar a todos los jugadores de PH de la
+- **«Encajan · De PH» no es toda la cartera.** *(Cambiado el 2026-12-16: ver abajo.)* Sacar a todos los jugadores de PH de la
   posición no ayuda, porque la mayoría no se va a mover pronto. El Mercado es una
   pantalla viva: los responsables ponen **en el mercado** a los jugadores de PH que
   están por moverse, desde el propio Mercado y con una nota corta de por qué («acaba
@@ -113,6 +113,29 @@ Solo el primero cumple el porqué.
   mercado desde una pantalla. Al estrenarlo entran ya los tres que el Excel traía
   ofrecidos. Quitar a uno del mercado pide confirmación, porque se pierde la nota; a
   quién se le ofreció se conserva.
+
+### El cambio de rumbo (Isma y Mario, 2026-12-16)
+
+**La cartera entera de PH se puede ofrecer, sin ponerla antes «en el mercado».** Al usarlo,
+Isma vio que para proponer a un jugador a un club había que ir a añadirlo, volver y
+buscarlo otra vez. Son más de 160, y la condición de Mario es que no abrume a nadie, tampoco
+a alguien de 70 años en un móvil. Aprobó un boceto que se podía tocar, y quedó así:
+
+- **Nadie sale hasta que se pide.** La ficha de un club dice a quién se ofreció y tiene un
+  botón «Ofrecer jugador» por necesidad. Se descartó dejar la lista en la ficha: un club con
+  cuatro necesidades abría con casi cien nombres.
+- **Primero, los de su nivel.** Al elegir, salen abiertos los de la posición y el nivel del
+  club (seis de mediana, frente a veinte sin mirar el nivel); los demás, plegados y con su
+  número. El buscador encuentra a cualquiera, juegue donde juegue.
+- **Se marcan varios y se ofrecen de una vez**, con un botón que no se mueve de abajo.
+- **También al revés:** en la ficha de un jugador, los clubes que buscan su posición, con
+  «Ofrecer» en cada uno.
+- **«Añadir jugador» queda solo para los que no son de PH**: alguien a quien la agencia le
+  tiene echado el ojo. Los de PH se dan de alta en el campograma, como siempre.
+
+El nivel de un club sale de su categoría (`clubLevel`, en `lib/utils/mercado.ts`): RFEF y
+cantera son lo suyo, y todo lo demás va con 1ª y 2ª, también los extranjeros, porque así los
+junta la cartera.
 
 ## Datos
 
@@ -124,7 +147,7 @@ Son cinco tablas nuevas, aparte de las `portfolio_*` (cuatro de la 058 y una de 
 | `market_needs` | Club, posiciones (de las once del campograma; vacío = cualquier posición), anotaciones, condiciones (texto) y estado (`open` / `covered`) |
 | `market_players` | Nombre (obligatorio), posiciones (al menos una), club actual, año de nacimiento, pie (`right` / `left` / `both`), altura en cm, quién lo lleva y anotaciones |
 | `market_offers` | Una necesidad y un jugador **de PH o de fuera**, uno de los dos y nunca ambos, con quién lo apuntó y cuándo |
-| `market_ph_players` | Los jugadores de PH **en el mercado** (059): uno por jugador de la cartera, con una nota opcional de por qué se mueve. Va aparte de la cartera por lo mismo que el resto: tiene su propio permiso |
+| `market_ph_players` | **Sin uso desde el 2026-12-16.** Los jugadores de PH «en el mercado» (059), con una nota opcional de por qué se movían. Retirarla pide una migración |
 
 Todas llevan `created_at`, `updated_at` y `updated_by` (los ofrecimientos, `created_by`), y los pone la base. Al borrar
 un club se borran sus necesidades, y al borrar una necesidad o un jugador, sus
@@ -141,40 +164,45 @@ ofrecimiento se conserva.
 
 **Mercado** (`/mercado`) es una sola entrada en la barra lateral y en la tab bar, detrás
 de Campo y Lista. Dentro hay dos vistas, *Clubes* y *Jugadores*, con búsqueda y
-filtro por posición. En Clubes, además, una pestaña por país.
+un botón «Filtros» (desde el 2026-12-16; antes, un desplegable de posición). En Clubes,
+además, una pestaña por país, y los filtros incluyen las categorías de ese país.
 
 ```
 Mercado                              [Clubes] [Jugadores]
-Buscar…   Posición ▾
+Buscar…                                    [Filtros · 2]
+[Lateral der. ✕] [Primera RFEF ✕]  5 clubes
 [España 34] [Italia 40] [Alemania 26] [Polonia 5] …   ← se desliza en el móvil
   Club A        Primera RFEF   LD · MC · DEL    1 ofrecido
   Club B        Segunda RFEF   Sin datos aún
 ```
 
 Con algo escrito en la búsqueda, las pestañas no filtran: sale «Buscando en todos los
-países» y los resultados agrupados por país. La vista *Jugadores* tiene dos grupos,
-«De PH en el mercado» y «De fuera».
+países» y los resultados agrupados por país. Salvo con una categoría marcada, que es de un
+país: entonces busca solo en él. La vista *Jugadores* tiene una pestaña por nivel de la
+cartera («1ª y 2ª», «RFEF», «Cantera») y otra «De fuera»; buscar mira en todas.
 
 - **Panel de un club:**
   - Arriba, sus anotaciones.
   - Debajo, cada necesidad: posiciones, nota, condiciones y estado.
-  - En cada necesidad, «Encajan»: los de PH **en el mercado** (con su nota) y los de
-    fuera por separado, con su año, su pie y su altura al lado del nombre. Como mucho
-    ocho por grupo, con «Ver los N» para el resto. Debajo, «Ya ofrecidos».
+  - En cada necesidad, a quién se ofreció ya y «Ofrecer jugador». Editarla, marcarla
+    cubierta y borrarla van en su botón «…».
+- **Elegir a quién se ofrece:** el buscador, «De su nivel» abierto y los demás grupos
+  plegados. Como mucho diez por grupo, con «Ver los N que faltan». Quien ya está ofrecido
+  ahí o ya es de ese club solo sale al buscarlo, con el porqué y sin casilla. Salir con
+  alguien marcado pregunta antes.
 - **Panel de un jugador de fuera:** sus datos, los clubes con necesidades abiertas que
-  buscan alguna de sus posiciones y a qué clubes se ha ofrecido.
-- **Panel de un jugador de PH en el mercado:** su posición y su nota, los clubes que
-  buscan su posición, a cuáles se ha ofrecido y un enlace a su ficha del campograma.
-- **Ficha de un jugador de PH en el campograma:** un bloque pequeño que dice si está en
-  el mercado (con su nota) o no, cuántos clubes buscan su posición (solo si está) y a
-  cuáles se ha ofrecido. Si está en el mercado, «Ver en el Mercado» abre su panel ahí
+  buscan alguna de sus posiciones, con «Ofrecer» en cada uno, y a qué clubes se ha ofrecido.
+  Los de su nivel van antes, y salen seis con «Ver los N que faltan».
+- **Panel de un jugador de PH:** su posición, su año, su club y un enlace a su ficha del
+  campograma; debajo, lo mismo que el de uno de fuera.
+- **Ficha de un jugador de PH en el campograma:** un bloque pequeño que dice cuántos clubes
+  buscan su posición y a cuáles se ha ofrecido. «Ver en el Mercado» abre su panel ahí
   (`/mercado?ph=<id de la cartera>`), como `?club=` abre un club y `?jugador=` un
-  jugador de fuera; si ya no está, un aviso.
+  jugador de fuera; si ya no está en la cartera, un aviso.
 - **Edición, solo para Responsables:**
   - Dar de alta y editar clubes, necesidades y jugadores de fuera.
-  - Poner y quitar jugadores de PH del mercado, y cambiar su nota.
   - Marcar una necesidad como cubierta.
-  - Apuntar y quitar un ofrecimiento.
+  - Ofrecer, a varios de una vez (o se guardan todos o ninguno), y quitar un ofrecimiento.
   - Borrar, con confirmación.
   - Editar envía solo los campos que cambiaron, para que dos responsables a la vez no
     se pisen; si los dos cambian el mismo campo, gana el último que guarda. Si una

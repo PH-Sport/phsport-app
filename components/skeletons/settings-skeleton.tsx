@@ -65,7 +65,7 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
                   <Line width={176} />
                 </div>
               </div>
-              {/* Correo y rol */}
+              {/* Correo, rol y contraseña, que lleva su botón */}
               <div className="space-y-3">
                 {[152, 72].map((width) => (
                   <div key={width} className="flex justify-between">
@@ -73,6 +73,10 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
                     <Line width={width} />
                   </div>
                 ))}
+                <div className="flex items-center justify-between">
+                  <Line width={72} />
+                  <Skeleton shape="block" width={88} height={36} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+                </div>
               </div>
             </div>
           </div>

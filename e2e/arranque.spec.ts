@@ -45,6 +45,25 @@ for (const ruta of ['/auth/confirm', '/login#error=access_denied&error_code=otp_
   });
 }
 
+/**
+ * El llavero rellena y alguien pulsa Intro antes de que cargue el JavaScript: el formulario
+ * lo manda el navegador, y la contraseña no puede ir en la dirección.
+ */
+test.describe('antes de que cargue el JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('entrar no pone nada en la dirección', async ({ page }) => {
+    await page.goto('/login');
+    await page.locator('#email').fill('nadie@ejemplo.com');
+    await page.locator('#password').fill('inventada-1');
+    const enviado = page.waitForRequest((r) => r.method() === 'POST');
+    await page.locator('#password').press('Enter');
+    await enviado;
+    await expect(page.getByRole('heading', { name: 'Entra en PHSPORT' })).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
+  });
+});
+
 test('la ruta protegida rebota al login', async ({ page }) => {
   await page.goto('/inicio');
   await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });

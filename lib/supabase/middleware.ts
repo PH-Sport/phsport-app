@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { config } from '@/lib/config'
 import { logger } from '@/lib/utils/logger'
-import { failedLinkPath } from '@/lib/utils/auth-link'
+import { failedLinkPath, showsWithSession } from '@/lib/utils/auth-link'
 import { homeForProfile, toProfile, PROFILE_WITH_ROLES_SELECT } from '@/lib/utils/access'
 import { DEV_VIEW_COOKIE, parseDevView } from '@/lib/utils/navigation'
 
@@ -75,9 +75,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // Con la sesión abierta, la entrada lleva dentro; menos si trae un enlace que ya no
-  // vale: sin verlo, quien lo pulsó acababa en Inicio sin saber qué había pasado (F3.11).
-  const showsFailedLink = path === '/login' && request.nextUrl.searchParams.has('error')
+  // Con la sesión abierta, la entrada lleva dentro; menos si trae un enlace de contraseña
+  // que ya no vale.
+  const showsFailedLink = path === '/login' && showsWithSession(request.nextUrl.searchParams.get('error'))
 
   if (user && isPublicRoute && !isAuthHandler && !showsFailedLink) {
     // Solo en el caso raro —entrar en /login o en una invitación con sesión

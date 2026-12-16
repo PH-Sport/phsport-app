@@ -94,7 +94,7 @@ export function ChangePasswordWindow({ open, onOpenChange, email }: ChangePasswo
         </>
       }
     >
-      <form id={formId} className="space-y-4" onSubmit={handleSubmit}>
+      <form id={formId} method="post" className="space-y-4" onSubmit={handleSubmit}>
         {/* Para el llavero: sin el correo, guardaría la nueva sin saber de qué cuenta es. */}
         <input type="email" name="username" autoComplete="username" value={email ?? ''} readOnly hidden />
         <PasswordInput

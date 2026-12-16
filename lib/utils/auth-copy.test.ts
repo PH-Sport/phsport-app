@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, AuthWeakPasswordError } from '@supabase/supabase-js';
-import { authErrorMessage } from './auth-copy';
+import { authErrorMessage, isUnanswered, queryErrorMessage } from './auth-copy';
 
 const FALLBACK = 'No se ha podido. Inténtalo de nuevo.';
 const api = (code: string, status = 400) => new AuthApiError('Some english text', status, code);
@@ -40,5 +40,21 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(api('algo_nuevo'), FALLBACK)).toBe(FALLBACK);
     expect(authErrorMessage(new Error('Some english text'), FALLBACK)).toBe(FALLBACK);
     expect(authErrorMessage(null, FALLBACK)).toBe(FALLBACK);
+  });
+});
+
+describe('isUnanswered', () => {
+  it('es no saber qué ha hecho el servidor, no que haya dicho que no', () => {
+    expect(isUnanswered(new AuthRetryableFetchError('Failed to fetch', 0))).toBe(true);
+    expect(isUnanswered(new AuthRetryableFetchError('Gateway timeout', 504))).toBe(true);
+    expect(isUnanswered(api('same_password', 422))).toBe(false);
+    expect(isUnanswered(null)).toBe(false);
+  });
+});
+
+describe('queryErrorMessage', () => {
+  it('sin respuesta habla de la conexión; con ella, de lo que no se ha podido hacer', () => {
+    expect(queryErrorMessage(0, FALLBACK)).toMatch(/No hay conexión/);
+    expect(queryErrorMessage(500, FALLBACK)).toBe(FALLBACK);
   });
 });

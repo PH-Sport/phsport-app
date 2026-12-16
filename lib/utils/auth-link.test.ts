@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { failedLinkFromHash, failedLinkFromQuery, failedLinkPath } from './auth-link';
+import { failedLinkFromHash, failedLinkFromQuery, failedLinkPath, showsWithSession } from './auth-link';
 
 describe('failedLinkPath', () => {
   it('separa el enlace de la contraseña del de confirmar el correo', () => {
@@ -41,5 +41,13 @@ describe('failedLinkFromHash', () => {
     expect(failedLinkFromHash('')).toBeNull();
     expect(failedLinkFromHash('#')).toBeNull();
     expect(failedLinkFromHash('#message=Confirmation+link+accepted')).toBeNull();
+  });
+});
+
+describe('showsWithSession', () => {
+  it('con la sesión abierta solo se enseña el de contraseña: el de confirmar el correo ya no hace falta', () => {
+    expect(showsWithSession('auth_error')).toBe(true);
+    expect(showsWithSession('confirm_error')).toBe(false);
+    expect(showsWithSession(null)).toBe(false);
   });
 });

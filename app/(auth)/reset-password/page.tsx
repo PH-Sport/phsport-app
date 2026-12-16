@@ -7,11 +7,12 @@ import { AuthHeading } from '@/components/features/auth/auth-heading';
 import { AuthError } from '@/components/features/auth/auth-error';
 import { AuthSubmitButton } from '@/components/features/auth/auth-submit-button';
 import { PasswordInput } from '@/components/features/auth/password-input';
-import { authErrorMessage } from '@/lib/utils/auth-copy';
+import { authErrorMessage, isUnanswered } from '@/lib/utils/auth-copy';
 import { failedLinkPath } from '@/lib/utils/auth-link';
 import { PASSWORD_HINT, newPasswordProblem } from '@/lib/utils/password';
 
 const FAILED = 'No se ha podido cambiar la contraseña. Inténtalo de nuevo.';
+const MAYBE_SAVED = 'Se ha cortado la conexión y puede que ya se haya cambiado. Guarda otra vez para asegurarte.';
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
@@ -24,6 +25,9 @@ export default function ResetPasswordPage() {
   const [success, setSuccess] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
+  // La que se mandó cuando se cortó la conexión. Si al repetirla el servidor dice que es
+  // la misma que había, es que aquella vez sí se guardó.
+  const unansweredRef = useRef<string | null>(null);
   const router = useRouter();
   const supabase = createClient();
 
@@ -59,12 +63,15 @@ export default function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
 
-      if (updateError) {
+      const alreadySaved = updateError?.code === 'same_password' && unansweredRef.current === password;
+      if (updateError && !alreadySaved) {
         if (updateError.name === 'AuthSessionMissingError') {
           router.push(failedLinkPath('recovery'));
           return;
         }
-        const message = authErrorMessage(updateError, FAILED);
+        const unanswered = isUnanswered(updateError);
+        if (unanswered) unansweredRef.current = password;
+        const message = unanswered ? MAYBE_SAVED : authErrorMessage(updateError, FAILED);
         if (updateError.code === 'weak_password' || updateError.code === 'same_password') {
           setPasswordError(message);
           passwordRef.current?.focus();
@@ -95,7 +102,7 @@ export default function ResetPasswordPage() {
     <div>
       <AuthHeading title="Elige otra contraseña" subtitle="La de antes dejará de valer." />
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form method="post" className="space-y-4" onSubmit={handleSubmit}>
         {/* Para el llavero: sin el correo, guardaría la nueva sin saber de qué cuenta es. */}
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
         <PasswordInput

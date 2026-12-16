@@ -8,6 +8,7 @@ interface AuthErrorLike {
   reasons?: readonly string[];
 }
 
+const OFFLINE = 'No hay conexión. Revísala y vuelve a probar.';
 const TOO_MANY = 'Demasiados intentos. Espera unos minutos y vuelve a probar.';
 
 const BY_CODE: Record<string, string> = {
@@ -38,7 +39,7 @@ export function authErrorMessage(error: unknown, fallback: string): string {
 
   // Sin respuesta, `status` es 0: es la conexión. Con un 502 es el servidor.
   if (name === 'AuthRetryableFetchError') {
-    return status ? fallback : 'No hay conexión. Revísala y vuelve a probar.';
+    return status ? fallback : OFFLINE;
   }
   if (name === 'AuthSessionMissingError') return 'Tu sesión ha caducado. Vuelve a entrar.';
   if (name === 'AuthWeakPasswordError') {
@@ -48,4 +49,17 @@ export function authErrorMessage(error: unknown, fallback: string): string {
   if (code && code in BY_CODE) return BY_CODE[code];
   if (status === 429) return TOO_MANY;
   return fallback;
+}
+
+/**
+ * La petición salió y no volvió respuesta. Al guardar algo importa: puede haberse guardado,
+ * y decir solo que no hay conexión da a entender que no.
+ */
+export function isUnanswered(error: unknown): boolean {
+  return (error as AuthErrorLike | null)?.name === 'AuthRetryableFetchError';
+}
+
+/** Una consulta a la base que falla. Sin respuesta, la biblioteca pone `status` a 0. */
+export function queryErrorMessage(status: number, fallback: string): string {
+  return status === 0 ? OFFLINE : fallback;
 }

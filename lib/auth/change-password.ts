@@ -1,7 +1,7 @@
 import { AuthSessionMissingError, createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { config } from '@/lib/config';
 import { createClient } from '@/lib/supabase/client';
-import { authErrorMessage } from '@/lib/utils/auth-copy';
+import { authErrorMessage, isUnanswered } from '@/lib/utils/auth-copy';
 import { newPasswordProblem } from '@/lib/utils/password';
 
 export type ChangePasswordResult =
@@ -10,6 +10,8 @@ export type ChangePasswordResult =
   | { ok: false; field: 'current' | 'next' | null; message: string };
 
 const FAILED = 'No se ha podido cambiar la contraseña. Inténtalo de nuevo.';
+const MAYBE_SAVED =
+  'Se ha cortado la conexión y puede que ya se haya cambiado. Guarda otra vez: si la actual no vale, ya tienes la nueva.';
 /** Los que se arreglan escribiendo otra contraseña nueva. */
 const NEXT_PASSWORD_CODES = ['weak_password', 'same_password'];
 
@@ -63,8 +65,9 @@ export async function changePassword(current: string, next: string): Promise<Cha
     const { error } = await supabase.auth.updateUser(attributes);
     if (!error) return { ok: true };
 
-    // Guardar la habría cerrado; como no se ha guardado, se cierra a mano.
+    // Guardar la habría cerrado; como no consta que se haya guardado, se cierra a mano.
     await check.auth.signOut({ scope: 'local' });
+    if (isUnanswered(error)) return { ok: false, field: null, message: MAYBE_SAVED };
     return {
       ok: false,
       field: error.code && NEXT_PASSWORD_CODES.includes(error.code) ? 'next' : null,

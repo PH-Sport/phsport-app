@@ -28,6 +28,15 @@ export function failedLinkFromQuery(error: string | string[] | undefined): Faile
   return value === ERROR_PARAM.confirm ? 'confirm' : 'recovery';
 }
 
+/**
+ * Si la entrada se enseña también con la sesión abierta. El de la contraseña, sí: si no,
+ * quien lo pulsó acababa en Inicio sin saber qué había pasado (F3.11). El de confirmar el
+ * correo, no: con sesión ya está confirmado, y la entrada le pedía entrar estando dentro.
+ */
+export function showsWithSession(error: string | null): boolean {
+  return error === ERROR_PARAM.recovery;
+}
+
 export function failedLinkFromHash(hash: string): FailedLink | null {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   return params.has('error') || params.has('error_code') ? 'recovery' : null;

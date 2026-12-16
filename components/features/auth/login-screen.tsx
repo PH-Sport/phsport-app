@@ -9,7 +9,7 @@ import { AuthSubmitButton } from '@/components/features/auth/auth-submit-button'
 import { AuthTextButton } from '@/components/features/auth/auth-text-button';
 import { PasswordInput } from '@/components/features/auth/password-input';
 import { homeForProfile, toProfile, PROFILE_WITH_ROLES_SELECT } from '@/lib/utils/access';
-import { authErrorMessage } from '@/lib/utils/auth-copy';
+import { authErrorMessage, queryErrorMessage } from '@/lib/utils/auth-copy';
 import { failedLinkFromHash, type FailedLink } from '@/lib/utils/auth-link';
 import { DEV_VIEW_COOKIE, parseDevView } from '@/lib/utils/navigation';
 
@@ -19,6 +19,13 @@ type Mode = 'login' | 'recover' | 'expired' | 'sent';
 const CONFIRM_LINK_FAILED =
   'Ese enlace ya no vale. Si ya confirmaste el correo, entra; si no, pulsa «He olvidado mi contraseña».';
 
+const LOGIN_FAILED = 'No se ha podido entrar. Inténtalo de nuevo.';
+
+/**
+ * Los formularios llevan `method="post"`: si el llavero rellena y se pulsa Intro antes de
+ * que cargue el JavaScript, los manda el navegador, y sin eso la contraseña iría en la
+ * dirección.
+ */
 export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,19 +66,27 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
 
       if (authError) {
-        setError(authErrorMessage(authError, 'No se ha podido entrar. Inténtalo de nuevo.'));
+        setError(authErrorMessage(authError, LOGIN_FAILED));
         setLoading(false);
         if (authError.code === 'invalid_credentials') passwordRef.current?.focus();
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile, error: profileError, status } = await supabase
         .from('profiles')
         .select(PROFILE_WITH_ROLES_SELECT)
         .eq('id', data.user.id)
         .single();
 
-      if (profileError || !profile) {
+      // PGRST116 es que no hay perfil. Lo demás es que no se ha podido leer: la cuenta está
+      // bien, así que no se cierra la sesión y basta con repetir.
+      if (profileError && profileError.code !== 'PGRST116') {
+        setError(queryErrorMessage(status, LOGIN_FAILED));
+        setLoading(false);
+        return;
+      }
+
+      if (!profile) {
         setError('Tu cuenta no está terminada. Avisa a quien te invitó.');
         await supabase.auth.signOut();
         setLoading(false);
@@ -87,7 +102,7 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
       );
       window.location.href = homeForProfile(toProfile(profile), view);
     } catch {
-      setError('No se ha podido entrar. Inténtalo de nuevo.');
+      setError(LOGIN_FAILED);
       setLoading(false);
     }
   };
@@ -104,7 +119,7 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
       });
 
       // «Demasiados correos» solo lo contesta Supabase si esa cuenta existe: enseñarlo la
-      // delataría. Y es verdad que el enlace va de camino, el de hace un momento.
+      // delataría. Por eso la pantalla que sigue no promete que el correo vaya a llegar.
       if (recoverError && recoverError.code !== 'over_email_send_rate_limit') {
         setError(authErrorMessage(recoverError, 'No se ha podido enviar el correo. Inténtalo de nuevo.'));
         return;
@@ -124,14 +139,16 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
           key="sent"
           takeFocus
           title="Mira tu correo"
-          // Sin decir si la cuenta existe. Con el correo escrito, por si lleva una errata.
+          // Vale igual si la cuenta existe, si no, y si el correo no ha llegado a salir. Con
+          // la dirección escrita, por si lleva una errata.
           subtitle={
             <>
-              Si <span className="break-words font-medium text-foreground">{email}</span> tiene cuenta, te llegará un
-              enlace. Mira también en spam.
+              Si en unos minutos no llega el enlace a{' '}
+              <span className="break-words font-medium text-foreground">{email}</span>, mira en spam o pídelo otra vez.
             </>
           }
         />
+        <AuthTextButton onClick={() => switchMode('recover')}>Pedir otro enlace</AuthTextButton>
         <AuthTextButton onClick={backToLogin}>Volver a la entrada</AuthTextButton>
       </div>
     );
@@ -155,7 +172,7 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
           />
         )}
 
-        <form className="space-y-4" onSubmit={handleRecover}>
+        <form className="space-y-4" method="post" onSubmit={handleRecover}>
           <TextField
             id="email"
             name="email"
@@ -188,7 +205,7 @@ export function LoginScreen({ failedLink }: { failedLink: FailedLink | null }) {
         subtitle="Con el correo con el que te invitaron."
       />
 
-      <form className="space-y-4" onSubmit={handleLogin}>
+      <form className="space-y-4" method="post" onSubmit={handleLogin}>
         <TextField
           id="email"
           name="email"

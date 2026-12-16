@@ -74,6 +74,20 @@ describe('changePassword', () => {
     expect(check.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
+  it('si se corta al comprobar, habla solo de la conexión: no ha cambiado nada', async () => {
+    check.signInWithPassword.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError('x', 0) });
+    expect(await changePassword(CURRENT, NEXT)).toMatchObject({ message: expect.stringMatching(/No hay conexión/) });
+  });
+
+  it('si se corta al guardar, avisa de que puede haber cambiado', async () => {
+    main.updateUser.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError('x', 0) });
+    expect(await changePassword(CURRENT, NEXT)).toMatchObject({
+      ok: false,
+      field: null,
+      message: expect.stringMatching(/puede que ya se haya cambiado/),
+    });
+  });
+
   it('sin sesión no sigue', async () => {
     main.getSession.mockResolvedValue({ data: { session: null }, error: null });
     expect(await changePassword(CURRENT, NEXT)).toMatchObject({ ok: false, field: null, message: expect.stringMatching(/caducado/) });

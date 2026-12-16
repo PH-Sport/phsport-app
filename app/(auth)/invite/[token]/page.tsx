@@ -3,11 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { LinkButton, TextField } from 'mochi-ui';
+import { Button, LinkButton, TextField } from 'mochi-ui';
 import { Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { logger } from '@/lib/utils/logger';
-import { authErrorMessage } from '@/lib/utils/auth-copy';
+import { authErrorMessage, queryErrorMessage } from '@/lib/utils/auth-copy';
 import { signUpResult } from '@/lib/utils/invitations';
 import { PASSWORD_HINT, newPasswordProblem } from '@/lib/utils/password';
 import { AuthHeading } from '@/components/features/auth/auth-heading';
@@ -31,6 +31,8 @@ export default function InvitePage() {
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [loading, setLoading] = useState(true);
   const [invalid, setInvalid] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   const [givenName, setGivenName] = useState('');
   const [familyName, setFamilyName] = useState('');
@@ -49,24 +51,27 @@ export default function InvitePage() {
 
       // Validación por token vía RPC SECURITY DEFINER: no expone la tabla
       // invitations a anon (evita enumeración de tokens/roles).
-      const { data, error: fetchError } = await supabase.rpc('get_invitation_by_token', {
+      const { data, error: fetchError, status } = await supabase.rpc('get_invitation_by_token', {
         p_token: token,
       });
 
       const row = Array.isArray(data) ? data[0] : null;
 
-      if (fetchError || !row?.valid) {
-        setInvalid(true);
-        setLoading(false);
-        return;
-      }
-
-      setInvitation({ id: row.id, roleName: row.role_name ?? null });
+      // Una invitación que no vale no es un error: llega sin fila o con `valid` a falso.
+      if (fetchError) setLoadError(queryErrorMessage(status, 'Inténtalo de nuevo.'));
+      else if (!row?.valid) setInvalid(true);
+      else setInvitation({ id: row.id, roleName: row.role_name ?? null });
       setLoading(false);
     };
 
     validateToken();
-  }, [token]);
+  }, [token, attempt]);
+
+  const retryLoad = () => {
+    setLoadError('');
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,12 +90,14 @@ export default function InvitePage() {
     try {
       const supabase = createClient();
 
-      const { data: isValid, error: validateError } = await supabase.rpc('validate_invitation', {
+      const { data: isValid, error: validateError, status: validateStatus } = await supabase.rpc('validate_invitation', {
         p_invitation_id: invitation.id,
       });
 
       if (validateError || !isValid) {
-        setFormError('Esta invitación ya no vale. Pide otra.');
+        setFormError(
+          validateError ? queryErrorMessage(validateStatus, FAILED) : 'Esta invitación ya no vale. Pide otra.'
+        );
         setSubmitting(false);
         return;
       }
@@ -129,7 +136,7 @@ export default function InvitePage() {
         return;
       }
 
-      const { error: useError } = await supabase.rpc('use_invitation', {
+      const { error: useError, status: useStatus } = await supabase.rpc('use_invitation', {
         p_invitation_id: invitation.id,
         p_user_id: authData.user.id,
         p_email: email,
@@ -139,7 +146,7 @@ export default function InvitePage() {
       if (useError) {
         logger.error('Error using invitation:', useError);
         // P0001 es lo que escribe nuestra función, en castellano. Lo demás viene en inglés.
-        setFormError(useError.code === 'P0001' ? useError.message : FAILED);
+        setFormError(useError.code === 'P0001' ? useError.message : queryErrorMessage(useStatus, FAILED));
         setSubmitting(false);
         return;
       }
@@ -171,10 +178,21 @@ export default function InvitePage() {
     );
   }
 
+  if (loadError) {
+    return (
+      <div>
+        <AuthHeading takeFocus={attempt > 0} title="No se ha podido abrir la invitación" subtitle={loadError} />
+        <Button variant="accent" size="lg" fullWidth onClick={retryLoad}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
+
   if (invalid) {
     return (
       <div>
-        <AuthHeading title="Esta invitación ya no vale" subtitle="Pide otra a quien te invitó." />
+        <AuthHeading takeFocus={attempt > 0} title="Esta invitación ya no vale" subtitle="Pide otra a quien te invitó." />
         <LinkButton as={Link} href="/login" variant="surface" size="lg" fullWidth>
           Ir a la entrada
         </LinkButton>
@@ -200,11 +218,12 @@ export default function InvitePage() {
   return (
     <div>
       <AuthHeading
+        takeFocus={attempt > 0}
         title="Crea tu cuenta"
         subtitle={invitation?.roleName ? `Te han invitado como ${invitation.roleName}.` : 'Te han invitado a PHSPORT.'}
       />
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form method="post" className="space-y-4" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3">
           <TextField
             id="givenName"

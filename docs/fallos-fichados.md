@@ -130,7 +130,7 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   llegue como se llegue: por nuestras rutas, con el error de Supabase detrás de la
   almohadilla, abriendo `/reset-password` sin sesión o con la sesión abierta (antes, a
   Inicio sin decir nada). El de confirmar el correo, que pasa por la misma ruta, lo dice en
-  la entrada. Y V12: los errores de entrar, recuperar, contraseña nueva e invitación salen
+  la entrada; con la sesión abierta lleva dentro, porque ya está confirmado. Y V12: los errores de entrar, recuperar, contraseña nueva e invitación salen
   en castellano (`lib/utils/auth-copy.ts`).
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la

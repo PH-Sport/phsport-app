@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
+import { resolveDesigner } from '@/lib/utils/designer-display';
 import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
@@ -304,6 +305,18 @@ export function DesignDetailSheet({
   const state = design ? designStateBadge(design.status, design.review_status) : null;
   const late = urgency === 'overdue';
 
+  // Lo que dice el selector cuando no hay a quién marcar. Con la cuenta borrada queda el
+  // nombre, como en la lista (F1.15).
+  const holder = design ? resolveDesigner(design, designers) : null;
+  const noDesignerLabel =
+    holder?.kind === 'former'
+      ? `${holder.name} (exmiembro)`
+      : !design?.designer_id
+        ? 'Sin asignar'
+        : loadingNames
+          ? 'Cargando…'
+          : 'Sin nombre';
+
   // Quien ya no reparte sale solo en lo que ya tiene: al pasárselo a otra persona deja de
   // ser una opción (F1.14).
   const designerOptions: SelectOption[] = [...designers, ...outside].map((m) => ({
@@ -502,9 +515,7 @@ export function DesignDetailSheet({
                   <Select
                     size="sm"
                     label="Diseñador"
-                    placeholder={
-                      !design.designer_id ? 'Sin asignar' : loadingNames ? 'Cargando…' : 'Sin nombre'
-                    }
+                    placeholder={noDesignerLabel}
                     value={design.designer_id ?? undefined}
                     options={designerOptions}
                     onValueChange={(id) => void handleAssign(id)}

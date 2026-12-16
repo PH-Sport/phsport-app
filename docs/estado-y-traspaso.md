@@ -2049,6 +2049,17 @@ sumado a la búsqueda. La lógica está en `lib/utils/campograma.ts`.
   abrir un panel. Con el corte justo en 1280, el botón cambiaba de forma al abrirlo y perdía el
   foco; por eso está en 1150.
 
+**La barra de abajo** (P2.9; `1b9b221`). Es el `BottomNav` de Mochi, con los blancos y las medidas
+que ya había aprobado Mario, puestos en `.tab-bar` (`globals.css`). Parada se ve igual; lo que
+cambia es que la burbuja se estira hasta la pestaña tocada.
+
+- **La colocación sigue siendo de la app** (`placement="inline"`): la fija de Mochi va en la capa
+  900 y suma la zona segura del iPhone al margen, y el fundido de detrás se quedaría corto.
+- **La barra lateral no cambia:** Mochi no tiene esa pieza.
+- **Sin resolver:** con seis pestañas a 360 px (alguien que sea gestor y de Agentes a la vez) los
+  nombres ya se tocaban, y ahora al de la pestaña actual se le recortan las puntas.
+- **Falta** verla en un iPhone.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -2523,7 +2534,7 @@ El orden, tal como quedó hasta entonces:
        32 px, el dorado como texto en su tono hondo y un solo anillo de foco.
      - **B, navegación:** la píldora inferior y la barra lateral con la «burbuja
        blanca». Hecha en la app, porque la 0.5.0 de Mochi no había salido. Salió el
-       2026-12-15 y trae su barra de abajo: cambiarla es la P2.9.
+       2026-12-15 y trae su barra de abajo: puesta el 2026-12-16 (§4 de diciembre).
      - **C, ficha:** desde cero, con el jugador como título y la imagen en grande.
      - **D, listas:** una sola fila en Diseños, Semana, la página de cada diseñador
        y Mi semana; entregados plegados; semanas con ◀ ▶; el buscador mira en
@@ -2811,7 +2822,7 @@ El orden, tal como quedó hasta entonces:
      2026-12-14, en el commit `feat(mochi)`, subida a staging ese día.** Con el «sí» de
      Mario de ese día. Botones, ventanas,
      desplegables y campos esperaban a 0.5.0, publicada el 2026-12-15 (§2 de
-     diciembre); ya se pueden pasar, y después las barras (P2.9).
+     diciembre) y pasados entre ese día y el siguiente, con la barra de abajo.
      - **Esqueletos de carga:** los de Inicio, Diseños, Semana, la página de cada
        diseñador, Ajustes, Ayuda, Mi semana y la ficha, el de `Loader` y el de
        Miembros usan el `Skeleton` de Mochi. El del campograma y el de Mercado se
@@ -2891,8 +2902,8 @@ El orden, tal como quedó hasta entonces:
        referencia: sin franja, campana y foto en la barra lateral; se pasa a la app
        así y se itera con un par de ajustes que Mario dirá.
      - P2.7: cerrar sesión sigue preguntando.
-     - P2.9: las barras de abajo y lateral esperaban a Mochi 0.5.0, que salió el
-       2026-12-15. Falta instalarla y pasarlas.
+     - P2.9: las barras de abajo y lateral esperaban a Mochi 0.5.0. La de abajo, hecha el
+       2026-12-16 (§4 de diciembre); la lateral se queda en la app.
      - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio. Hecho el
        2026-12-04.
      - P2.11: «Semana» en todas partes, también en la dirección; la vieja (`/equipo`)

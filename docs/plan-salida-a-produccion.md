@@ -76,7 +76,8 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
 6. **Recuadros** (superficies, 20; tarjetas, 6).
 7. **Avisos emergentes.** A los de Mochi les faltan el tono de error y la descripción:
    antes hace falta una versión nueva de Mochi. Arregla F2.12.
-8. **Barra de abajo y barra lateral** (P2.9).
+8. ~~**Barra de abajo** (P2.9).~~ HECHO el 2026-12-16 (§4 de diciembre del estado). La
+   barra lateral se queda en la app: Mochi no tiene esa pieza.
 9. **Remates:** la letra de máquina en fechas y cifras, los fondos teñidos del acento,
    F2.15, F3.10 y F4.10. Y **el modo oscuro de Mochi**: sus grises tiran a marrón y los
    de la app a azul, y en una ventana oscura «Cancelar» se nota de otro tono. En claro

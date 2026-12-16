@@ -122,6 +122,7 @@ sobre una de estas zonas sin abrir sus archivos, léela antes.
 | `lib/utils/access.ts`, `lib/auth/`, `app/api/`, `supabase/migrations/` | `permisos.md` | Un solo sitio para los permisos; nunca comparar nombres de rol; Agentes va aparte |
 | `lib/help/`, `<Tip>`, `<HelpHint>`, `/ayuda` | `consejos.md` | Los ids son públicos, qué consejo entra, tooltip frente a popover |
 | `components/` | `componentes-ui.md` | El componente de shadcn a medio controlar |
+| `app/`, `components/`, `lib/help/`, `supabase/functions/` | `textos.md` | Cómo se escribe lo que lee la gente: corto y con tacto |
 | `e2e/`, `playwright.config.ts` | `pruebas-navegador.md` | Las capturas de referencia se hicieron en Windows |
 | `vercel.json`, `middleware.ts`, `lib/supabase/` | `region-y-middleware.md` | Por qué Dublín y qué paga cada navegación |
 

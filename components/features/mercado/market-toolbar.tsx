@@ -1,55 +1,40 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { SegmentedControl, Select } from 'mochi-ui';
+import { SegmentedControl } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
-import { POSITION_LABEL, POSITIONS, type Position } from '@/lib/utils/campograma';
 import type { CountryTab } from '@/lib/utils/mercado';
-
-/** «Sin filtro», con valor propio: vacío sería «nada elegido» y no saldría en la lista. */
-const ALL = 'todas';
+import { ActiveFilters, FilterButton, type MarketFilters } from './filters';
 
 interface MarketToolbarProps {
   /** «Buscar club» o «Buscar jugador»: es también el nombre del campo. */
   searchLabel: string;
   query: string;
   onQueryChange: (query: string) => void;
-  position: Position | null;
-  onPositionChange: (position: Position | null) => void;
+  filters: MarketFilters;
 }
 
-export function MarketToolbar({
-  searchLabel,
-  query,
-  onQueryChange,
-  position,
-  onPositionChange,
-}: MarketToolbarProps) {
+export function MarketToolbar({ searchLabel, query, onQueryChange, filters }: MarketToolbarProps) {
+  const filterRef = useRef<HTMLButtonElement>(null);
   return (
-    // Columnas explícitas: la implícita crecería con el texto del desplegable y en
-    // el móvil empujaría la fila fuera de la pantalla.
-    <div className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_15rem]">
-      <SearchField
-        label={searchLabel}
-        value={query}
-        onValueChange={onQueryChange}
-        onClear={() => onQueryChange('')}
-        onKeyDown={(e) => {
-          if (e.key !== 'Escape') return;
-          onQueryChange('');
-          e.currentTarget.blur();
-        }}
-      />
-
-      <Select
-        label="Posición"
-        value={position ?? ALL}
-        onValueChange={(v) => onPositionChange(v === ALL ? null : (v as Position))}
-        options={[
-          { value: ALL, label: 'Todas las posiciones' },
-          ...POSITIONS.map((p) => ({ value: p, label: POSITION_LABEL[p] })),
-        ]}
-      />
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <SearchField
+          className="flex-1"
+          label={searchLabel}
+          value={query}
+          onValueChange={onQueryChange}
+          onClear={() => onQueryChange('')}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            onQueryChange('');
+            e.currentTarget.blur();
+          }}
+        />
+        <FilterButton filters={filters} buttonRef={filterRef} />
+      </div>
+      {/* Lo pulsado desaparece al quitarlo: el foco vuelve a «Filtros». */}
+      <ActiveFilters filters={filters} onRemoved={() => filterRef.current?.focus()} />
     </div>
   );
 }

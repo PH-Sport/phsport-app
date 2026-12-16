@@ -29,6 +29,8 @@ import { useMarket } from '@/lib/hooks/use-market';
 import { usePortfolio } from '@/lib/hooks/use-portfolio';
 import type { Position } from '@/lib/utils/campograma';
 import {
+  categoryOptions,
+  clubCategories,
   countryTabOf,
   countryTabs,
   defaultCountryTab,
@@ -39,10 +41,13 @@ import {
   listedPhPlayers,
   marketClubLabel,
   marketCountries,
+  namedFirst,
   nextNeedSortOrder,
 } from '@/lib/utils/mercado';
 
 type Tab = 'clubes' | 'jugadores';
+
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const VIEWS: { value: Tab; label: string }[] = [
   { value: 'clubes', label: 'Clubes' },
@@ -113,8 +118,14 @@ function MercadoContent() {
 
   const tab: Tab = searchParams.get('vista') === 'jugadores' ? 'jugadores' : 'clubes';
   const [query, setQuery] = useState('');
-  const [position, setPosition] = useState<Position | null>(null);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [pickedCountry, setPickedCountry] = useState<string | null>(null);
+  /** Cada país tiene sus categorías: las marcadas en uno no valen en otro. Las posiciones, sí. */
+  const goToCountry = useCallback((next: string) => {
+    setPickedCountry(next);
+    setCategories([]);
+  }, []);
   const [panel, setPanel] = useState<PanelView | null>(null);
 
   const hasData = market.clubs.length > 0 || market.players.length > 0 || market.phPlayers.length > 0;
@@ -197,7 +208,7 @@ function MercadoContent() {
       const linked = market.clubs.find((c) => c.id === clubLink);
       if (linked) {
         // Detrás de la hoja, la lista del país del club: al cerrarla, se le ve ahí.
-        setPickedCountry(countryTabOf(linked));
+        goToCountry(countryTabOf(linked));
         openFresh({ kind: 'club', id: clubLink, back: null });
       }
       // Sin decir de qué club era: puede que lo hayan borrado.
@@ -227,6 +238,7 @@ function MercadoContent() {
     market.players,
     phListed,
     phUnavailable,
+    goToCountry,
     openFresh,
     pathname,
     router,
@@ -249,23 +261,44 @@ function MercadoContent() {
   const country =
     pickedCountry !== null && tabs.some((t) => t.country === pickedCountry) ? pickedCountry : defaultCountryTab(tabs);
   const pickCountry = (next: string) => {
-    setPickedCountry(next);
+    if (next !== country) goToCountry(next);
     // Con una búsqueda escrita se ven todos los países: elegir uno es querer verlo.
     setQuery('');
   };
+  const categoryChoices = useMemo(
+    () => (country === null ? [] : categoryOptions(market.clubs, country)),
+    [market.clubs, country]
+  );
+  // Solo las que siguen existiendo: si se borra el último club de una, no se queda filtrando
+  // por algo que ya no se puede desmarcar.
+  const activeCategories = useMemo(
+    () => categories.filter((c) => categoryChoices.includes(c)),
+    [categories, categoryChoices]
+  );
   // Buscar no mira el país: así nadie necesita saber de dónde es un club para encontrarlo.
+  // Con una categoría marcada, sí: es de ese país, y en otro puede haber una que se llame igual.
   const searching = query.trim() !== '';
+  const everywhere = searching && activeCategories.length === 0;
   const groups = useMemo(
     () =>
-      groupByCountry(filterClubs(market.clubs, market.needs, { query, position, country: searching ? null : country })),
-    [market.clubs, market.needs, query, position, country, searching]
+      groupByCountry(
+        filterClubs(market.clubs, market.needs, {
+          query,
+          positions,
+          categories: activeCategories,
+          country: everywhere ? null : country,
+        })
+      ).map((g) => ({ ...g, clubs: namedFirst(g.clubs, market.needs, positions) })),
+    [market.clubs, market.needs, query, positions, activeCategories, country, everywhere]
   );
+  const shownClubs = groups.reduce((n, g) => n + g.clubs.length, 0);
   const shownPlayers = useMemo(
-    () => filterMarketPlayers(market.players, { query, position }),
-    [market.players, query, position]
+    () => filterMarketPlayers(market.players, { query, positions }),
+    [market.players, query, positions]
   );
-  const shownPh = useMemo(() => filterListedPhPlayers(phListed, { query, position }), [phListed, query, position]);
-  const filtering = searching || position !== null;
+  const shownPh = useMemo(() => filterListedPhPlayers(phListed, { query, positions }), [phListed, query, positions]);
+  const filteringPlayers = searching || positions.length > 0;
+  const filteringClubs = filteringPlayers || activeCategories.length > 0;
 
   // Mientras se cierra sigue enseñando lo último: sin esto la hoja bajaría vacía.
   const lastPanel = useRef<PanelView | null>(null);
@@ -353,13 +386,18 @@ function MercadoContent() {
           <ClubFormView
             club={club}
             countries={countries}
+            categoriesOf={(of) => clubCategories(market.clubs, of)}
             onCancel={cancel}
             onDirtyChange={setFormDirty}
             onSavingChange={setFormSaving}
             onSaved={(id, saved) => {
               // Un club nuevo se ve detrás de la hoja: si no, al cerrarla parecería que
-              // no se guardó, porque la lista seguiría en otro país.
-              if (!club) setPickedCountry(countryTabOf(saved));
+              // no se guardó, porque la lista seguiría en otro país o filtrada (un club nuevo
+              // aún no busca a nadie: con una posición marcada no saldría).
+              if (!club) {
+                goToCountry(countryTabOf(saved));
+                setPositions([]);
+              }
               return showSaved(club && view.back ? view.back : { kind: 'club', id, back: null });
             }}
           />
@@ -497,19 +535,31 @@ function MercadoContent() {
             searchLabel="Buscar club"
             query={query}
             onQueryChange={setQuery}
-            position={position}
-            onPositionChange={setPosition}
+            filters={{
+              positions,
+              onPositionsChange: setPositions,
+              category:
+                country !== null && categoryChoices.length > 0
+                  ? { country, options: categoryChoices, value: activeCategories, onChange: setCategories }
+                  : undefined,
+              result: counted(shownClubs, 'club', 'clubes'),
+            }}
           />
           {country !== null && <CountryTabs tabs={tabs} value={country} onChange={pickCountry} />}
-          {searching && <p className="text-sm text-muted-foreground">Buscando en todos los países</p>}
+          {searching && (
+            <p className="text-sm text-muted-foreground">
+              {everywhere ? 'Buscando en todos los países' : `Buscando en ${country}`}
+            </p>
+          )}
           <ClubsView
             groups={groups}
             query={query}
-            showCountry={searching}
+            showCountry={everywhere}
+            positions={positions}
             needs={market.needs}
             offers={market.offers}
             emptyText={
-              filtering ? 'Ningún club encaja con la búsqueda.' : 'Todavía no hay clubes en el mercado.'
+              filteringClubs ? 'Ningún club encaja con la búsqueda.' : 'Todavía no hay clubes en el mercado.'
             }
             onOpenClub={(id) => openFresh({ kind: 'club', id, back: null })}
           />
@@ -520,15 +570,18 @@ function MercadoContent() {
             searchLabel="Buscar jugador"
             query={query}
             onQueryChange={setQuery}
-            position={position}
-            onPositionChange={setPosition}
+            filters={{
+              positions,
+              onPositionsChange: setPositions,
+              result: counted(shownPh.length + shownPlayers.length, 'jugador', 'jugadores'),
+            }}
           />
           <PlayersView
             phPlayers={shownPh}
             phUnavailable={phUnavailable}
             players={shownPlayers}
             query={query}
-            filtering={filtering}
+            filtering={filteringPlayers}
             emptyText="Ningún jugador encaja con la búsqueda."
             onOpenPhPlayer={(id) => openFresh({ kind: 'phPlayer', id, back: null })}
             onOpenPlayer={(id) => openFresh({ kind: 'player', id, back: null })}

@@ -1,5 +1,4 @@
 import { deriveAccess, toProfile } from '../lib/utils/access';
-import { elegir } from './desplegable';
 import { test, expect, type Page } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
@@ -79,6 +78,15 @@ const EN_EL_MERCADO = [
   { id: 'mph_1', portfolio_player_id: 'ph_1', notes: 'Acaba contrato en junio' },
   { id: 'mph_2', portfolio_player_id: 'ph_2', notes: null },
 ];
+
+/** Abre «Filtros», marca o desmarca lo que se le diga y lo cierra. Se pulsa la fila, que tapa la casilla. */
+async function filtrar(page: Page, ...opciones: string[]) {
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Filtros' });
+  for (const nombre of opciones) await panel.getByText(nombre, { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+}
 
 const TABLAS = ['market_clubs', 'market_needs', 'market_players', 'market_offers', 'market_ph_players'] as const;
 type Tabla = (typeof TABLAS)[number];
@@ -431,14 +439,105 @@ test.describe('Mercado, con datos inventados', () => {
   test('el filtro de posición deja solo los clubes del país que la buscan', async ({ page }) => {
     await conMercadoInventado(page);
     await expect(page.locator('[data-market-club]')).toHaveCount(2);
-    await elegir(page, 'Posición', 'Mediocentro');
+    await filtrar(page, 'Mediocentro');
     await expect(page.locator('[data-market-club]')).toHaveCount(1);
     await expect(page.locator('[data-market-club]')).toContainText('Club Uno');
+    await expect(page.getByRole('status').filter({ hasText: '1 club' })).toBeVisible();
 
     // Club Tres busca un delantero, pero es de País Dos: en País Uno no sale nadie.
-    await elegir(page, 'Posición', 'Delantero');
+    await filtrar(page, 'Mediocentro', 'Delantero');
     await expect(page.locator('[data-market-club]')).toHaveCount(0);
     await expect(page.getByText('Ningún club encaja con la búsqueda.')).toBeVisible();
+  });
+
+  test('con varias posiciones sale quien busca cualquiera, y su fila enseña solo las marcadas', async ({ page }) => {
+    const dePaisUno = (id: string, name: string) => club({ id, name, country: 'País Uno', category: 'Liga Uno' });
+    const busca = (id: string, club_id: string, positions: string[]) => ({ ...NECESIDADES[0], id, club_id, positions });
+    await conMercadoInventado(page, '/mercado', {
+      datos: {
+        market_clubs: [dePaisUno('a', 'Alfa'), dePaisUno('b', 'Beta'), dePaisUno('c', 'Gamma'), dePaisUno('d', 'Zeta')],
+        market_needs: [
+          busca('n1', 'a', []),
+          busca('n2', 'b', ['LD', 'MC', 'POR']),
+          busca('n3', 'c', ['POR']),
+          busca('n4', 'd', ['DEL']),
+        ],
+        market_offers: [],
+      },
+    });
+    const filas = page.locator('[data-market-club]');
+    await expect(filas).toHaveCount(4);
+
+    await filtrar(page, 'Lateral der.', 'Delantero');
+    // Alfa acepta a cualquiera: sale, pero detrás de los que piden esas por su nombre.
+    await expect(filas).toHaveCount(3);
+    await expect(filas.nth(0)).toContainText('Beta');
+    await expect(filas.nth(0)).toContainText('Lateral der.');
+    await expect(filas.nth(0)).toContainText('y 2 más');
+    await expect(filas.nth(0)).not.toContainText('POR');
+    await expect(filas.nth(1)).toContainText('Zeta');
+    await expect(filas.nth(2)).toContainText('Alfa');
+    await expect(filas.nth(2)).toContainText('Cualquier posición');
+
+    // Quitar una desde su botón: la otra sigue, y el foco no se pierde.
+    await page.getByRole('button', { name: 'Quitar el filtro Delantero' }).click();
+    await expect(filas).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Filtros, 1 puesto' })).toBeFocused();
+    await page.getByRole('button', { name: 'Quitar el filtro Lateral der.' }).click();
+    await expect(filas).toHaveCount(4);
+    await expect(filas.nth(1)).toContainText('POR');
+  });
+
+  test('las categorías del filtro son las del país que se mira, y al cambiar de país se sueltan', async ({ page }) => {
+    await conMercadoInventado(page);
+    const panel = page.getByRole('dialog', { name: 'Filtros' });
+    const filas = page.locator('[data-market-club]');
+
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await expect(panel.getByRole('group', { name: /^Categoría/ }).getByRole('checkbox')).toHaveText(['', '']);
+    await expect(panel.getByRole('checkbox', { name: 'Liga Dos' })).toBeVisible();
+    await expect(panel.getByRole('checkbox', { name: 'Liga Tres' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+
+    await filtrar(page, 'Liga Dos');
+    await expect(filas).toHaveCount(1);
+    await expect(filas).toContainText('Club Dos');
+
+    // Con una categoría marcada, buscar no se va a otros países: es de este.
+    const buscar = page.getByRole('searchbox', { name: 'Buscar club' });
+    await buscar.fill('club');
+    await expect(page.getByText('Buscando en País Uno')).toBeVisible();
+    await expect(filas).toHaveCount(1);
+    await buscar.fill('');
+
+    // País Dos solo tiene una: no hay nada que elegir.
+    await page.getByRole('tab', { name: /País Dos/ }).click();
+    await expect(filas).toContainText('Club Tres');
+    await expect(page.getByRole('button', { name: 'Quitar el filtro Liga Dos' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await expect(panel.getByRole('checkbox', { name: 'Delantero' })).toBeVisible();
+    await expect(panel.getByRole('group', { name: /^Categoría/ })).toHaveCount(0);
+  });
+
+  test('el panel de filtros cabe en la pantalla y en el móvil dice cuántos quedan', async ({ page, isMobile }) => {
+    await conMercadoInventado(page);
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Filtros' });
+    await panel.getByText('Mediocentro', { exact: true }).click();
+    await expect(panel.getByRole('checkbox', { name: 'Mediocentro' })).toBeChecked();
+    const ver = panel.getByRole('button', { name: 'Ver 1 club' });
+    if (isMobile) {
+      await ver.click();
+      await expect(panel).toBeHidden();
+    } else {
+      await expect(ver).toBeHidden();
+      // Se aplica al momento, con el panel abierto.
+      await expect(page.locator('[data-market-club]')).toHaveCount(1);
+      await expect(panel).toBeVisible();
+    }
+    await expect(page.locator('[data-market-club]')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test('un jugador de fuera enseña qué clubes buscan su posición', async ({ page }) => {
@@ -495,7 +594,7 @@ test.describe('Mercado, con datos inventados', () => {
     await expect(page.locator('[data-ph-market-player] mark:visible')).toHaveText(['Siete']);
 
     await buscar.fill('');
-    await elegir(page, 'Posición', 'Delantero');
+    await filtrar(page, 'Delantero');
     await expect(page.locator('[data-ph-market-player]')).toHaveCount(1);
     await expect(page.locator('[data-ph-market-player]')).toContainText('Jugador Prueba Dos');
     await expect(page.locator('[data-market-player]')).toHaveCount(0);

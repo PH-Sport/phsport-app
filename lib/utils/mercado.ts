@@ -272,6 +272,21 @@ export function clubSummary(
   };
 }
 
+/**
+ * Con posiciones marcadas en el filtro, qué enseña la fila de un club: cuáles de ellas
+ * busca, si acepta a cualquiera y cuántas más tiene abiertas (Mario, 2026-12-16: que salga
+ * solo lo que se marcó, aunque el club busque otras cosas).
+ */
+export function positionMatch(
+  needs: MarketNeed[],
+  positions: readonly Position[],
+): { matched: Position[]; any: boolean; others: number } {
+  const open = needs.filter((n) => n.status === 'open');
+  const sought = new Set(open.flatMap((n) => n.positions));
+  const matched = POSITION_ORDER.filter((p) => positions.includes(p) && sought.has(p));
+  return { matched, any: open.some((n) => n.positions.length === 0), others: sought.size - matched.length };
+}
+
 // --- Listas -------------------------------------------------------------------
 
 const NO_COUNTRY = 'Sin país';
@@ -291,6 +306,18 @@ export function groupByCountry(clubs: MarketClub[]): { country: string; clubs: M
     // «Sin país» va siempre al final, aunque alfabéticamente le tocara antes.
     .sort(([a], [b]) => (a === NO_COUNTRY ? 1 : b === NO_COUNTRY ? -1 : a.localeCompare(b, 'es')))
     .map(([country, list]) => ({ country, clubs: [...list].sort(byClub) }));
+}
+
+/**
+ * Con posiciones marcadas, los clubes que piden alguna por su nombre van antes que los de
+ * «cualquier posición»: esos encajan con todo, y mezclados tapaban a los que la buscan.
+ */
+export function namedFirst(clubs: MarketClub[], needs: MarketNeed[], positions: readonly Position[]): MarketClub[] {
+  if (positions.length === 0) return clubs;
+  const named = new Set(
+    needs.filter((n) => n.status === 'open' && n.positions.some((p) => positions.includes(p))).map((n) => n.clubId),
+  );
+  return [...clubs.filter((c) => named.has(c.id)), ...clubs.filter((c) => !named.has(c.id))];
 }
 
 const matches = (query: string, fields: (string | null)[]): boolean => {
@@ -328,15 +355,62 @@ export function marketCountries(clubs: MarketClub[]): string[] {
   return countryTabs(clubs.filter((c) => c.country !== null)).map((t) => t.country);
 }
 
-/**
- * El país tal como ya está escrito en otro club, si es el mismo sin contar tildes,
- * mayúsculas ni espacios. Las pestañas agrupan por igualdad exacta: «españa» abriría
- * una aparte, y además no iría primera. Si no hay ninguno igual, el escrito, recortado.
- */
-export function canonicalCountry(country: string, known: readonly string[]): string {
-  const typed = country.trim();
+/** Lo escrito, tal como ya está en `known` si es lo mismo sin contar tildes, mayúsculas ni espacios. */
+function asAlreadyWritten(text: string, known: readonly string[]): string {
+  const typed = text.trim();
   const key = normalizeName(typed);
   return known.find((k) => k === typed) ?? known.find((k) => normalizeName(k.trim()) === key) ?? typed;
+}
+
+/**
+ * El país tal como ya está escrito en otro club. Las pestañas agrupan por igualdad exacta:
+ * «españa» abriría una aparte, y además no iría primera. Si no hay ninguno igual, el
+ * escrito, recortado.
+ */
+export function canonicalCountry(country: string, known: readonly string[]): string {
+  return asAlreadyWritten(country, known);
+}
+
+const NO_CATEGORY = 'Sin categoría';
+
+/**
+ * De la más alta a la más baja. La categoría es texto libre y cada país tiene las suyas:
+ * aquí solo se ordenan las que vienen del Excel, que por alfabeto saldrían «2. Bundesliga»
+ * antes que «Bundesliga» y «Cantera» la primera. Una que no esté aquí va detrás.
+ */
+const CATEGORY_RANK = [
+  'Primera División',
+  'Bundesliga',
+  'Serie A',
+  'Segunda División',
+  '2. Bundesliga',
+  'Serie B',
+  'Primera RFEF',
+  'Segunda RFEF',
+  'Tercera RFEF',
+  'Cantera',
+];
+const categoryRank = (category: string) => {
+  const i = CATEGORY_RANK.indexOf(category);
+  return i === -1 ? CATEGORY_RANK.length : i;
+};
+
+/** Las categorías de los clubes de un país (`country`, el de su pestaña), de la más alta a la más baja. */
+export function clubCategories(clubs: MarketClub[], country: string): string[] {
+  const set = new Set(clubs.flatMap((c) => (countryTabOf(c) === country && c.category !== null ? [c.category] : [])));
+  return [...set].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b, 'es'));
+}
+
+/**
+ * Las que se pueden marcar en «Filtros» mirando un país. Salen de sus clubes y no de una
+ * lista fija: en España hay cinco, en Italia «Serie A» y «Serie B», y en Suiza ninguna.
+ * Con una sola no hay nada que elegir, y no se ofrece.
+ */
+export function categoryOptions(clubs: MarketClub[], country: string): string[] {
+  const named = clubCategories(clubs, country);
+  const without = clubs.some((c) => countryTabOf(c) === country && c.category === null);
+  const options = without ? [...named, NO_CATEGORY] : named;
+  return options.length > 1 ? options : [];
 }
 
 /** Con qué pestaña se abre: España si la hay; si no, la primera. */
@@ -344,30 +418,33 @@ export function defaultCountryTab(tabs: CountryTab[]): string | null {
   return tabs.find((t) => t.country === 'España')?.country ?? tabs[0]?.country ?? null;
 }
 
-/** `country` es el de la pestaña: «Sin país» deja los clubes que no lo tienen. */
+/**
+ * `country` es el de la pestaña: «Sin país» deja los clubes que no lo tienen, y en
+ * `categories`, «Sin categoría» es lo mismo. Vacías, posiciones y categorías no filtran;
+ * con varias, vale cualquiera de ellas.
+ */
 export function filterClubs(
   clubs: MarketClub[],
   needs: MarketNeed[],
-  f: { query: string; position: Position | null; country: string | null },
+  f: { query: string; positions: readonly Position[]; categories: readonly string[]; country: string | null },
 ): MarketClub[] {
-  return clubs.filter((c) => {
-    if (f.country !== null && (c.country ?? NO_COUNTRY) !== f.country) return false;
-    if (!matches(f.query, [c.name, c.team, c.country, c.category, c.notes])) return false;
-    if (f.position !== null) {
-      const pos = f.position;
-      return openNeedsFor([pos], needs.filter((n) => n.clubId === c.id)).length > 0;
-    }
-    return true;
-  });
+  const seeking = new Set(openNeedsFor(f.positions, needs).map((n) => n.clubId));
+  return clubs.filter(
+    (c) =>
+      (f.country === null || countryTabOf(c) === f.country) &&
+      (f.categories.length === 0 || f.categories.includes(c.category ?? NO_CATEGORY)) &&
+      (f.positions.length === 0 || seeking.has(c.id)) &&
+      matches(f.query, [c.name, c.team, c.country, c.category, c.notes]),
+  );
 }
 
 export function filterMarketPlayers(
   players: MarketPlayer[],
-  f: { query: string; position: Position | null },
+  f: { query: string; positions: readonly Position[] },
 ): MarketPlayer[] {
   return players.filter(
     (p) =>
-      (f.position === null || p.positions.includes(f.position)) &&
+      (f.positions.length === 0 || p.positions.some((x) => f.positions.includes(x))) &&
       matches(f.query, [p.name, p.currentClub, p.agent, p.notes]),
   );
 }
@@ -379,11 +456,11 @@ export function filterMarketPlayers(
  */
 export function filterListedPhPlayers(
   listed: ListedPhPlayer[],
-  f: { query: string; position: Position | null },
+  f: { query: string; positions: readonly Position[] },
 ): ListedPhPlayer[] {
   return listed.filter(
     ({ player, listing }) =>
-      (f.position === null || player.position === f.position) &&
+      (f.positions.length === 0 || f.positions.includes(player.position)) &&
       matches(f.query, [player.name, listing.notes, player.ownerClub]),
   );
 }
@@ -499,13 +576,22 @@ export interface ClubWrite {
   notes: string | null;
 }
 
-/** `knownCountries`: los que ya hay (`marketCountries`), para no escribir dos veces el mismo. */
-export function toClubWrite(f: ClubForm, knownCountries: readonly string[] = []): ClubWrite {
+/**
+ * `knownCountries`: los que ya hay (`marketCountries`), para no escribir dos veces el mismo.
+ * `categoriesOf`, lo mismo con la categoría, en el país del club (`clubCategories`): escrita
+ * distinta («primera rfef») saldría como otra en «Filtros».
+ */
+export function toClubWrite(
+  f: ClubForm,
+  knownCountries: readonly string[] = [],
+  categoriesOf: (country: string) => readonly string[] = () => [],
+): ClubWrite {
+  const country = orNull(canonicalCountry(f.country, knownCountries));
   return {
     name: f.name.trim(),
     team: orNull(f.team),
-    country: orNull(canonicalCountry(f.country, knownCountries)),
-    category: orNull(f.category),
+    country,
+    category: orNull(asAlreadyWritten(f.category, categoriesOf(countryTabOf({ country })))),
     notes: orNull(f.notes),
   };
 }

@@ -141,18 +141,21 @@ ofrecimiento se conserva.
 
 **Mercado** (`/mercado`) es una sola entrada en la barra lateral y en la tab bar, detrás
 de Campo y Lista. Dentro hay dos vistas, *Clubes* y *Jugadores*, con búsqueda y
-filtro por posición. En Clubes, además, una pestaña por país.
+un botón «Filtros» (desde el 2026-12-16; antes, un desplegable de posición). En Clubes,
+además, una pestaña por país, y los filtros incluyen las categorías de ese país.
 
 ```
 Mercado                              [Clubes] [Jugadores]
-Buscar…   Posición ▾
+Buscar…                                    [Filtros · 2]
+[Lateral der. ✕] [Primera RFEF ✕]  5 clubes
 [España 34] [Italia 40] [Alemania 26] [Polonia 5] …   ← se desliza en el móvil
   Club A        Primera RFEF   LD · MC · DEL    1 ofrecido
   Club B        Segunda RFEF   Sin datos aún
 ```
 
 Con algo escrito en la búsqueda, las pestañas no filtran: sale «Buscando en todos los
-países» y los resultados agrupados por país. La vista *Jugadores* tiene dos grupos,
+países» y los resultados agrupados por país. Salvo con una categoría marcada, que es de un
+país: entonces busca solo en él. La vista *Jugadores* tiene dos grupos,
 «De PH en el mercado» y «De fuera».
 
 - **Panel de un club:**

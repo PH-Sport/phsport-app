@@ -6,10 +6,11 @@ import { Surface } from '@/components/ui/surface';
 import { LINE_TEXT } from '@/components/features/campograma/pitch';
 import { cn } from '@/lib/utils';
 import { HighlightedText } from './highlighted-text';
-import { POSITION_LINE, POSITION_SHORT, type Position } from '@/lib/utils/campograma';
+import { POSITION_LABEL, POSITION_LINE, POSITION_SHORT, type Position } from '@/lib/utils/campograma';
 import {
   clubSummary,
   marketClubLabel,
+  positionMatch,
   type MarketClub,
   type MarketNeed,
   type MarketOffer,
@@ -25,6 +26,39 @@ export function PositionChip({ position }: { position: Position }) {
       )}
     >
       {POSITION_SHORT[position]}
+    </span>
+  );
+}
+
+function AnyPosition() {
+  return (
+    <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+      Cualquier posición
+    </span>
+  );
+}
+
+/**
+ * Con posiciones marcadas en «Filtros», solo esas, con su nombre entero, y cuántas más
+ * busca (Mario, 2026-12-16). Si ninguna está por su nombre, es que acepta cualquiera.
+ */
+function SoughtPositions({ needs, positions }: { needs: MarketNeed[]; positions: readonly Position[] }) {
+  const { matched, others } = positionMatch(needs, positions);
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-1">
+      {matched.map((p) => (
+        <span
+          key={p}
+          className={cn(
+            'rounded-full border border-current px-2 py-0.5 text-xs font-medium',
+            LINE_TEXT[POSITION_LINE[p]]
+          )}
+        >
+          {POSITION_LABEL[p]}
+        </span>
+      ))}
+      {matched.length === 0 && <AnyPosition />}
+      {others > 0 && <span className="px-0.5 text-xs text-muted-foreground">y {others} más</span>}
     </span>
   );
 }
@@ -53,11 +87,7 @@ function Summary({ needs, note, query }: { needs: MarketNeed[]; note: string | n
       {summary.positions.map((p) => (
         <PositionChip key={p} position={p} />
       ))}
-      {summary.any && (
-        <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          Cualquier posición
-        </span>
-      )}
+      {summary.any && <AnyPosition />}
     </span>
   );
 }
@@ -67,12 +97,14 @@ function ClubRow({
   needs,
   offered,
   query,
+  positions,
   onOpen,
 }: {
   club: MarketClub;
   needs: MarketNeed[];
   offered: number;
   query: string;
+  positions: readonly Position[];
   onOpen: () => void;
 }) {
   return (
@@ -98,7 +130,11 @@ function ClubRow({
         <span className={cn('max-w-full truncate text-xs text-muted-foreground', !club.category && 'hidden lg:block')}>
           {club.category && <HighlightedText text={club.category} query={query} />}
         </span>
-        <Summary needs={needs} note={club.notes} query={query} />
+        {positions.length > 0 ? (
+          <SoughtPositions needs={needs} positions={positions} />
+        ) : (
+          <Summary needs={needs} note={club.notes} query={query} />
+        )}
       </span>
     </button>
   );
@@ -113,6 +149,8 @@ interface ClubsViewProps {
    * ya lo dice la pestaña: repetirlo encima sería ruido.
    */
   showCountry: boolean;
+  /** Las marcadas en «Filtros»: cada fila enseña solo esas. */
+  positions: readonly Position[];
   needs: MarketNeed[];
   offers: MarketOffer[];
   /** Lo que se dice cuando no queda ningún club que enseñar. */
@@ -120,7 +158,16 @@ interface ClubsViewProps {
   onOpenClub: (id: string) => void;
 }
 
-export function ClubsView({ groups, query, showCountry, needs, offers, emptyText, onOpenClub }: ClubsViewProps) {
+export function ClubsView({
+  groups,
+  query,
+  showCountry,
+  positions,
+  needs,
+  offers,
+  emptyText,
+  onOpenClub,
+}: ClubsViewProps) {
   const needsByClub = useMemo(() => {
     const map = new Map<string, MarketNeed[]>();
     for (const n of needs) map.set(n.clubId, [...(map.get(n.clubId) ?? []), n]);
@@ -157,6 +204,7 @@ export function ClubsView({ groups, query, showCountry, needs, offers, emptyText
                     needs={needsByClub.get(c.id) ?? []}
                     offered={offeredByClub.get(c.id) ?? 0}
                     query={query}
+                    positions={positions}
                     onOpen={() => onOpenClub(c.id)}
                   />
                 </li>

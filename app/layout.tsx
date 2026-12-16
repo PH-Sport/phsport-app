@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
-import { Azeret_Mono } from 'next/font/google';
 // No te fíes de este orden: compilada, la app carga los estilos de Mochi DESPUÉS de
 // los suyos (medido el 2026-12-15), así que una clase suelta de Tailwind en una pieza
 // de Mochi (`hidden`, `ml-auto`) pierde. Va en un envoltorio: ver
@@ -8,12 +7,6 @@ import { Azeret_Mono } from 'next/font/google';
 // --font-geist-sans, que pone GeistSans en <html>).
 import 'mochi-ui/styles.css';
 import './globals.css';
-
-const fontMono = Azeret_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono-base',
-  display: 'swap',
-});
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
 import { MotionProvider } from '@/components/providers/motion-provider';
@@ -83,7 +76,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es"
-      className={`${GeistSans.variable} ${fontMono.variable}`}
+      className={GeistSans.variable}
       suppressHydrationWarning
     >
       <head>

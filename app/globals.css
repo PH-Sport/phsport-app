@@ -12,10 +12,9 @@
     lib/theme/accent-colors.ts; aquí solo el valor por defecto.
   */
   :root {
-    /* Tipografía — Geist (display + body) + Azeret Mono (datos y textos técnicos).
-       Pila única: Tailwind (sans/heading/mono) referencia estas dos variables. */
+    /* Tipografía — Geist para todo; las cifras, con `tabular-nums`.
+       Pila única: Tailwind (sans/heading) referencia esta variable. */
     --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-    --font-mono: var(--font-mono-base), ui-monospace, SFMono-Regular, monospace;
 
     /* Fondo blanco y tinta de Mochi (#0D0D0E) */
     --background: 0 0% 100%;
@@ -199,12 +198,6 @@
   /* Numbers tabular by default — KPIs, stats and data tables align cleanly */
   table, .tabular {
     font-variant-numeric: tabular-nums;
-  }
-  /* Mono accent — datos, IDs, deadlines, eyebrows técnicos.
-     Azeret Mono trae el 0 limpio por defecto; no activar la feature `zero`,
-     que lo convierte en slashed. */
-  .mono {
-    font-family: var(--font-mono);
   }
 }
 

@@ -24,7 +24,7 @@ export function DesignsSkeleton() {
       {/* Barra de filtros única: búsqueda + selectores en una superficie */}
       <Surface variant="plain" padded={false} className="md:p-md">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <Skeleton shape="block" height={40} style={{ flex: '1 1 0%', minWidth: 0 }} />
+          <Skeleton shape="block" height={56} style={{ flex: '1 1 0%', minWidth: 0 }} />
           {/* El `!` del ancho del ordenador gana al 100 % que Mochi da a `block`: sin él,
               en la fila del ordenador cada hueco ocuparía la fila entera. */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:flex xl:items-center">

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**

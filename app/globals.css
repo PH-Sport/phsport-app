@@ -348,3 +348,11 @@ html:not(.dark) .mochi-seg {
 .mochi-skeleton:not([data-shape="circle"]) {
   flex-shrink: 1;
 }
+
+/* Los campos y desplegables de Mochi no bajan de 200 px de ancho. En el móvil, dos en
+   una fila (nombre y apellido de la invitación) se salían de la pantalla: aquí el ancho
+   lo decide la rejilla. `html` da el peso que falta, que Mochi carga después. */
+html .mochi-field,
+html .mochi-select {
+  min-width: 0;
+}

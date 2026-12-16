@@ -41,3 +41,10 @@ el 2026-11-10 con un alta de prueba: no se guardó solo porque la categoría inv
 existe. Por eso, además, los datos inventados usan categorías que no existen e ids que
 no son uuid: si algo se escapa, la base lo rechaza.
 
+**`test` y `expect` se importan de `./prueba`**, no de Playwright, en toda prueba con
+sesión. Deja en pausa la ventana que invita a activar los avisos, que sale sola en Inicio,
+Mi semana y Campograma y tapa la pantalla. Una prueba de esa ventana sí importa el de
+Playwright.
+
+**Para elegir en un desplegable, `elegir()` de `./desplegable`.** En táctil, el de Mochi es
+un `<select>` del sistema: sus opciones están en la página pero no se ven ni se pulsan.

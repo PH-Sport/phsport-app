@@ -9,7 +9,7 @@ import { Surface } from '@/components/ui/surface';
 export function HelpSkeleton() {
   return (
     <div className="max-w-2xl space-y-xl pb-xl">
-      <Skeleton shape="block" height={44} className="md:!h-10" />
+      <Skeleton shape="block" height={56} />
 
       {[3, 4, 2].map((tips, section) => (
         <section key={section}>

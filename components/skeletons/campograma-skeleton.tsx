@@ -11,7 +11,7 @@ export function CampogramaSkeleton() {
       <Skeleton
         shape="block"
         height="auto"
-        className="mx-auto aspect-[3/4] !max-w-[620px] lg:aspect-[3/2] lg:!w-[min(100%,calc((100dvh-300px)*1.5))] lg:!max-w-none"
+        className="mx-auto aspect-[3/4] !max-w-[620px] lg:aspect-[3/2] lg:!w-[min(100%,calc((100dvh-316px)*1.5))] lg:!max-w-none"
         style={{ borderRadius: 32 }}
       />
     </PageContainer>

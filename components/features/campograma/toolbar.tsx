@@ -2,8 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ChevronDown, Search, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
+import { Button, Select } from 'mochi-ui';
+import { SearchField } from '@/components/ui/search-field';
 import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { SIGNALS, type PortfolioCategory, type Signal } from '@/lib/utils/campograma';
@@ -118,76 +119,53 @@ export function Toolbar({
           </TabsList>
         </Tabs>
 
-        {/* Un <select> nativo abre la rueda del sistema y no hay que inventarse la
-            accesibilidad. text-base: con menos, Safari de iOS hace zoom al tocarlo. */}
-        <div className={cn('relative min-w-0 flex-1 lg:hidden', searchOpen && 'hidden')}>
-          <select
-            aria-label="Categoría"
-            value={categoryId}
-            onChange={(e) => onCategoryChange(e.target.value)}
-            className="h-10 w-full appearance-none truncate rounded-lg border border-input bg-card pl-3 pr-8 text-base text-foreground"
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.shortName} · {counts[c.id] ?? 0}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        </div>
-
-        <button
-          type="button"
-          aria-label="Buscar"
-          aria-expanded={searchOpen}
-          onClick={() => {
-            // Safari de iOS solo saca el teclado si el foco llega dentro del propio
-            // toque: flushSync deja el campo ya visible en esta misma línea.
-            flushSync(() => setSearchOpen(true));
-            inputRef.current?.focus();
-          }}
-          className={cn(
-            'grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-input bg-card text-muted-foreground lg:hidden',
-            searchOpen && 'hidden'
-          )}
-        >
-          <Search className="h-4 w-4" />
-        </button>
-
-        <div className={cn('relative min-w-0 flex-1 lg:block', searchOpen ? 'block' : 'hidden')}>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            onBlur={closeSearchIfEmpty}
-            onKeyDown={(e) => {
-              if (e.key !== 'Escape') return;
-              onQueryChange('');
-              setSearchOpen(false);
-              e.currentTarget.blur();
-            }}
-            placeholder="Buscar jugador o club…"
-            aria-label="Buscar jugador o club"
-            autoComplete="off"
-            className="h-10 pl-9 pr-9 [&::-webkit-search-cancel-button]:appearance-none"
+        {/* En táctil, el de Mochi abre la rueda del sistema. */}
+        <div className={cn('min-w-0 flex-1 lg:hidden', searchOpen && 'hidden')}>
+          <Select
+            label="Categoría"
+            value={categoryId ?? ''}
+            onValueChange={onCategoryChange}
+            options={categories.map((c) => ({ value: c.id, label: `${c.shortName} · ${counts[c.id] ?? 0}` }))}
           />
-          {query && (
-            <button
-              type="button"
-              aria-label="Limpiar búsqueda"
-              onClick={() => {
-                onQueryChange('');
-                setSearchOpen(false);
-              }}
-              className="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
         </div>
 
+        {/* En un envoltorio: las clases de ocultar no mandan sobre el botón de Mochi. */}
+        <div className={cn('shrink-0 lg:hidden', searchOpen && 'hidden')}>
+          <Button
+            variant="surface"
+            size="lg"
+            iconOnly
+            aria-label="Buscar"
+            aria-expanded={searchOpen}
+            onClick={() => {
+              // Safari de iOS solo saca el teclado si el foco llega dentro del propio
+              // toque: flushSync deja el campo ya visible en esta misma línea.
+              flushSync(() => setSearchOpen(true));
+              inputRef.current?.focus();
+            }}
+          >
+            <Search className="h-[18px] w-[18px]" />
+          </Button>
+        </div>
+
+        <SearchField
+          ref={inputRef}
+          className={cn('flex-1 lg:block', searchOpen ? 'block' : 'hidden')}
+          label="Buscar jugador o club"
+          value={query}
+          onValueChange={onQueryChange}
+          onClear={() => {
+            onQueryChange('');
+            setSearchOpen(false);
+          }}
+          onBlur={closeSearchIfEmpty}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            onQueryChange('');
+            setSearchOpen(false);
+            e.currentTarget.blur();
+          }}
+        />
       </div>
 
       {/* Debajo de categoría y buscador, que son lo primero que se toca. */}

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
 import { AuthHeading } from '@/components/features/auth/auth-heading';
 import { AuthError } from '@/components/features/auth/auth-error';
@@ -80,27 +79,23 @@ export default function ResetPasswordPage() {
       />
 
       <form className="space-y-5" onSubmit={handleResetPassword}>
-        <div className="space-y-2">
-          <Label htmlFor="password">Nueva contraseña</Label>
-          <PasswordInput
-            id="password"
-            value={password}
-            onChange={setPassword}
-            required
-            disabled={loading}
-          />
-        </div>
+        <PasswordInput
+          id="password"
+          label="Nueva contraseña"
+          value={password}
+          onChange={setPassword}
+          required
+          disabled={loading}
+        />
 
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
-          <PasswordInput
-            id="confirmPassword"
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            required
-            disabled={loading}
-          />
-        </div>
+        <PasswordInput
+          id="confirmPassword"
+          label="Confirmar contraseña"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          required
+          disabled={loading}
+        />
 
         <AuthError message={error} />
 

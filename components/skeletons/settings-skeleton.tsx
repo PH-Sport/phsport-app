@@ -38,10 +38,7 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton shape="block" width={112} height={16} />
-                  <Skeleton shape="block" height={40} />
-                </div>
+                <Skeleton key={i} shape="block" height={56} />
               ))}
             </div>
           </div>

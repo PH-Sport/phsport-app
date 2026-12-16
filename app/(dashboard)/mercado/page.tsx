@@ -71,7 +71,7 @@ function MercadoSkeleton() {
   return (
     <PageContainer>
       <Skeleton shape="block" width={160} height={36} />
-      <Skeleton shape="block" height={40} />
+      <Skeleton shape="block" height={56} />
       <Skeleton shape="block" height={288} style={{ borderRadius: 32 }} />
     </PageContainer>
   );

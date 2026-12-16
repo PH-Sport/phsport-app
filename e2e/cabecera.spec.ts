@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**

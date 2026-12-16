@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Search, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select } from 'mochi-ui';
+import { SearchField } from '@/components/ui/search-field';
 import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { POSITION_LABEL, POSITIONS, type Position } from '@/lib/utils/campograma';
 import type { CountryTab } from '@/lib/utils/mercado';
 
-/** Radix no admite un valor vacío en un Select: este es «sin filtro». */
+/** «Sin filtro», con valor propio: vacío sería «nada elegido» y no saldría en la lista. */
 const ALL = 'todas';
 
 interface MarketToolbarProps {
@@ -30,52 +29,28 @@ export function MarketToolbar({
   return (
     // Columnas explícitas: la implícita crecería con el texto del desplegable y en
     // el móvil empujaría la fila fuera de la pantalla.
-    <div className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_13rem]">
-      <div className="relative min-w-0">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== 'Escape') return;
-            onQueryChange('');
-            e.currentTarget.blur();
-          }}
-          placeholder={`${searchLabel}…`}
-          aria-label={searchLabel}
-          autoComplete="off"
-          className="h-10 pl-9 pr-9 [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        {query && (
-          <button
-            type="button"
-            aria-label="Limpiar búsqueda"
-            onClick={() => onQueryChange('')}
-            className="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_15rem]">
+      <SearchField
+        label={searchLabel}
+        value={query}
+        onValueChange={onQueryChange}
+        onClear={() => onQueryChange('')}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          onQueryChange('');
+          e.currentTarget.blur();
+        }}
+      />
 
       <Select
+        label="Posición"
         value={position ?? ALL}
         onValueChange={(v) => onPositionChange(v === ALL ? null : (v as Position))}
-      >
-        <SelectTrigger aria-label="Posición" className="h-10">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>Todas las posiciones</SelectItem>
-          {POSITIONS.map((p) => (
-            <SelectItem key={p} value={p}>
-              {POSITION_LABEL[p]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
+        options={[
+          { value: ALL, label: 'Todas las posiciones' },
+          ...POSITIONS.map((p) => ({ value: p, label: POSITION_LABEL[p] })),
+        ]}
+      />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from 'mochi-ui';
 import { ArrowLeft, Mail } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { AuthHeading } from '@/components/features/auth/auth-heading';
@@ -127,20 +126,17 @@ export default function LoginPage() {
           </div>
         ) : (
           <form className="space-y-5" onSubmit={handleResetPassword}>
-            <div className="space-y-2">
-              <Label htmlFor="email">Correo</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder="tu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-                className="h-11"
-              />
-            </div>
+            <TextField
+              id="email"
+              name="email"
+              label="Correo"
+              type="email"
+              required
+              placeholder="tu@email.com"
+              value={email}
+              onValueChange={setEmail}
+              disabled={loading}
+            />
 
             <AuthError message={error} />
 
@@ -158,24 +154,29 @@ export default function LoginPage() {
       <AuthHeading title="Iniciar Sesión" />
 
       <form className="space-y-5" onSubmit={handleLogin}>
-        <div className="space-y-2">
-          <Label htmlFor="email">Correo</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            required
-            placeholder="tu@email.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={loading}
-            className="h-11"
-          />
-        </div>
+        <TextField
+          id="email"
+          name="email"
+          label="Correo"
+          type="email"
+          required
+          placeholder="tu@email.com"
+          value={email}
+          onValueChange={setEmail}
+          disabled={loading}
+        />
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Contraseña</Label>
+          <PasswordInput
+            id="password"
+            label="Contraseña"
+            value={password}
+            onChange={setPassword}
+            required
+            disabled={loading}
+          />
+          {/* Debajo: el nombre del campo va ahora dentro y ya no hay fila encima. */}
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => switchMode('reset')}
@@ -184,13 +185,6 @@ export default function LoginPage() {
               ¿Olvidaste tu contraseña?
             </button>
           </div>
-          <PasswordInput
-            id="password"
-            value={password}
-            onChange={setPassword}
-            required
-            disabled={loading}
-          />
         </div>
 
         <AuthError message={error} />

@@ -3,10 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Input } from '@/components/ui/input';
-import { LinkButton } from 'mochi-ui';
+import { LinkButton, TextField } from 'mochi-ui';
 import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
@@ -186,79 +184,60 @@ export default function InvitePage() {
 
       <form className="space-y-5" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor="givenName">Nombre</Label>
-            <Input
-              id="givenName"
-              name="givenName"
-              type="text"
-              required
-              placeholder="Tu nombre"
-              value={givenName}
-              onChange={(e) => setGivenName(e.target.value)}
-              disabled={submitting}
-              className="h-11"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="familyName">Primer apellido</Label>
-            <Input
-              id="familyName"
-              name="familyName"
-              type="text"
-              required
-              placeholder="Tu apellido"
-              value={familyName}
-              onChange={(e) => setFamilyName(e.target.value)}
-              disabled={submitting}
-              className="h-11"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="alias">Alias (opcional)</Label>
-          <Input
-            id="alias"
-            name="alias"
-            type="text"
-            placeholder={givenName || 'Cómo quieres que te muestren'}
-            value={alias}
-            onChange={(e) => setAlias(e.target.value)}
-            disabled={submitting}
-            className="h-11"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="email">Correo</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
+          <TextField
+            id="givenName"
+            name="givenName"
+            label="Nombre"
             required
-            placeholder="tu@email.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Tu nombre"
+            value={givenName}
+            onValueChange={setGivenName}
             disabled={submitting}
-            className="h-11"
+          />
+          <TextField
+            id="familyName"
+            name="familyName"
+            label="Primer apellido"
+            required
+            placeholder="Tu apellido"
+            value={familyName}
+            onValueChange={setFamilyName}
+            disabled={submitting}
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="password">Contraseña</Label>
-          <PasswordInput
-            id="password"
-            name="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={setPassword}
-            disabled={submitting}
-            className="h-11"
-          />
-          <p className="text-xs text-muted-foreground">Mínimo 6 caracteres.</p>
-        </div>
+        <TextField
+          id="alias"
+          name="alias"
+          label="Alias (opcional)"
+          placeholder={givenName || 'Cómo quieres que te muestren'}
+          value={alias}
+          onValueChange={setAlias}
+          disabled={submitting}
+        />
+
+        <TextField
+          id="email"
+          name="email"
+          label="Correo"
+          type="email"
+          required
+          placeholder="tu@email.com"
+          value={email}
+          onValueChange={setEmail}
+          disabled={submitting}
+        />
+
+        <PasswordInput
+          id="password"
+          label="Contraseña"
+          description="Mínimo 6 caracteres."
+          required
+          minLength={6}
+          value={password}
+          onChange={setPassword}
+          disabled={submitting}
+        />
 
         <AuthSubmitButton loading={submitting} loadingLabel="Creando cuenta...">
           Crear cuenta

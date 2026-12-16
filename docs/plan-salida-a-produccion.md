@@ -52,12 +52,15 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
 1. ~~**Instalar la 0.5.0**, quitar los dos apaños de ancho y pasar las explicaciones de la
    barra lateral (estado, §2 de diciembre).~~ HECHO el 2026-12-15.
 2. ~~**Botones** (28).~~ HECHO el 2026-12-15 en 26. La campana pasa en el paso 5 y el
-   selector de fecha, que por dentro es un campo, en el 3; entonces se borra
+   selector de fecha, que por dentro es un campo, en el 4; entonces se borra
    `components/ui/button.tsx`. Qué variante toca a cada botón, en
    `.claude/rules/componentes-ui.md`.
-3. **Campos**: una línea (15), varias líneas (6) y desplegables (9). Arregla F3.13.
+3. **Campos, los de las pantallas**: ~~entrada, invitación, contraseña, Ajustes, los
+   buscadores y los filtros~~. HECHO el 2026-12-16; arregla F3.13.
 4. **Ventanas y confirmaciones**: ventanas (8), hojas (2), confirmaciones (11). Arregla
-   F3.4, F3.5 y F4.12.
+   F3.4, F3.5 y F4.12. **Con sus campos dentro**: una línea (7), varias líneas (6),
+   desplegables (6) y el selector de fecha. Van juntos porque la lista de Mochi no
+   funciona dentro de una ventana antigua (`.claude/rules/componentes-ui.md`).
 5. **Menús, pestañas, perfil y campana.** Arregla F2.10.
 6. **Recuadros** (superficies, 20; tarjetas, 6).
 7. **Avisos emergentes.** A los de Mochi les faltan el tono de error y la descripción:

@@ -1,12 +1,13 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16 (sesión de pendientes): los botones de Mochi, **en staging**
+> **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas,
+> en Mochi (§2 de diciembre). Los de dentro de las ventanas van con ellas, en el paso 4.
+> Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
 > (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
 > **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
 > la app en staging. Los del feed solo llegan a Mario (057). Falta probarlos en su iPhone:
-> ver el plan, fases 2 y 3. De las pruebas de navegador fallan dos cosas que no son de la app: las tres de
-> `e2e/debug.spec.ts` esperan el «Guardar cambios» de Ajustes, quitado el 2026-12-02, y
-> una del Mercado pide una cuenta con rol Agente. Antes, 2026-12-15 (sesión de Campograma y Agentes): **las fases que quedan
+> ver el plan, fases 2 y 3. De las pruebas de navegador
+> falla una que no es de la app: la del Mercado que pide una cuenta con rol Agente. Antes, 2026-12-15 (sesión de Campograma y Agentes): **las fases que quedan
 > hasta producción están en [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)**,
 > con el visto bueno de Mario. También ese día: segunda carga del Excel
 > del Mercado y un solo botón para añadir jugador; anotado lo de los
@@ -1907,7 +1908,22 @@ lateral pasan a Mochi a 20 px; y 26 de los 28 archivos con el botón antiguo usa
 - **Dos pruebas del Mercado** (el foco de «Ver los N» y pasar de un club a un jugador de
   fuera) fallaban según el rol de la cuenta. No era la app; ya valen con cualquier rol.
 
-**«No hay diseños en la app» (Mario, ese día).** No se perdió nada. La cuenta estaba
+**Fase 1, paso 3: los campos de las pantallas en Mochi (2026-12-16).** Entrada, invitación,
+contraseña nueva, Ajustes, Debug, los buscadores (Diseños, Campograma, Mercado, Ayuda) y los
+filtros. Los buscadores comparten pieza: `components/ui/search-field.tsx`.
+
+- **Lo que se nota:** campos más altos (56 px) y redondeados, con el nombre dentro en vez de
+  encima. En el móvil, los desplegables abren la rueda del teléfono. «¿Olvidaste tu
+  contraseña?» queda debajo del campo. En el filtro de Diseños, los exmiembros van al final
+  con «(exmiembro)» al lado: el de Mochi no tiene grupos.
+- **Por qué no los de las ventanas:** probado, la lista de Mochi dentro de una ventana antigua
+  no deja elegir con el ratón ni bajar con la rueda, y Esc cierra la ventana entera. Cambiar
+  solo los de escribir dejaría dos estilos en el mismo formulario.
+- **Pruebas de navegador:** la ventana que invita a activar los avisos tapaba la pantalla y la
+  consulta del número de Revisión contaba como escritura. Arreglado en `e2e/prueba.ts` y en el
+  vigilante del Mercado. Las tres de Debug, que esperaban un botón quitado, vuelven a valer.
+
+**«No hay diseños en la app» (Mario, 2026-12-15).** No se perdió nada. La cuenta estaba
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
 de navegador (§1): ante una pantalla vacía, mirar primero si hay un rol de prueba.
 
@@ -3084,7 +3100,7 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    pendientes». Le toca pasar a Mochi los esqueletos y formularios del Mercado y
    las dos explicaciones de la barra lateral. **Esqueletos, hechos** ese día, sin
    commit. Los campos largos de los formularios van con los demás campos, después
-   de instalar Mochi 0.5.0: son el paso 3 de la fase 1 del plan de salida. Las
+   de instalar Mochi 0.5.0: son el paso 4 de la fase 1 del plan de salida. Las
    explicaciones de la barra y los botones ya pasaron (2026-12-15).
 2. **Que Mario confirme las traducciones dudosas del Excel** (la lista, club a club,
    está en la conversación; el tipo, en §1 de diciembre) y la etiqueta provisional

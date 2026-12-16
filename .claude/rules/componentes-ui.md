@@ -59,3 +59,15 @@ En desarrollo el orden puede ser otro y no verse: míralo compilado.
 no son píldoras: toman el radio de `--mochi-nested-radius`. Las ventanas de Mochi ya lo
 ponen; en las nuestras lo ponen `Surface`, `Card`, `DialogContent` y `SheetContent`. Una
 tarjeta nueva hecha a mano tiene que ponerlo.
+
+**Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
+sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`). Los
+antiguos (`input`, `textarea`, `select` en `components/ui/`) solo quedan dentro de las
+ventanas, y todos los de un formulario cambian a la vez.
+
+- **`Select` de Mochi no funciona dentro de `DialogContent` o `SheetContent`**: el ratón y la
+  rueda no llegan a la lista y Esc cierra la ventana entera (probado el 2026-12-16). Ahí,
+  primero la ventana.
+- No tiene grupos, ni iconos en las opciones, ni estado de error.
+- Su ancho mínimo de 200 px está anulado al final de `globals.css`: con él, dos campos en
+  fila se salían del móvil.

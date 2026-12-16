@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { RotateCcw } from 'lucide-react';
 import { Button } from 'mochi-ui';
+import { SearchField } from '@/components/ui/search-field';
 import { Surface } from '@/components/ui/surface';
 import { RowSeparator } from '@/components/ui/row';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
@@ -74,20 +74,7 @@ export function HelpContent() {
       className="max-w-2xl space-y-xl pb-xl"
     >
       <motion.div variants={rise} className="space-y-3">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar en la ayuda…"
-            aria-label="Buscar en la ayuda"
-            className="pl-9"
-          />
-        </div>
+        <SearchField label="Buscar en la ayuda" value={query} onValueChange={setQuery} onClear={() => setQuery('')} />
 
         {searching && (
           <p className="text-sm text-muted-foreground" role="status">

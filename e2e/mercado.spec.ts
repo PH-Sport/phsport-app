@@ -1,5 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
 import { deriveAccess, toProfile } from '../lib/utils/access';
+import { elegir } from './desplegable';
+import { test, expect, type Page } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**
@@ -173,7 +174,9 @@ async function vigilarEscrituras(page: Page) {
   const esApi = (url: URL) => /\/(rest|storage|functions)\/v1\//.test(url.pathname) || url.pathname.startsWith('/api/');
   await page.route(esApi, (ruta) => {
     const metodo = ruta.request().method();
-    if (metodo === 'GET' || metodo === 'HEAD') return ruta.fallback();
+    // El número de Revisión va por POST, como toda función de la base, pero solo lee.
+    const soloLee = new URL(ruta.request().url()).pathname.endsWith('/rpc/my_review_count');
+    if (metodo === 'GET' || metodo === 'HEAD' || soloLee) return ruta.fallback();
     escapadas.push(`${metodo} ${ruta.request().url()}`);
     return ruta.abort();
   });
@@ -405,17 +408,12 @@ test.describe('Mercado, con datos inventados', () => {
   test('el filtro de posición deja solo los clubes del país que la buscan', async ({ page }) => {
     await conMercadoInventado(page);
     await expect(page.locator('[data-market-club]')).toHaveCount(2);
-    const elegir = async (posicion: string) => {
-      await page.getByRole('combobox', { name: 'Posición' }).click();
-      await page.getByRole('option', { name: posicion, exact: true }).click();
-    };
-
-    await elegir('Mediocentro');
+    await elegir(page, 'Posición', 'Mediocentro');
     await expect(page.locator('[data-market-club]')).toHaveCount(1);
     await expect(page.locator('[data-market-club]')).toContainText('Club Uno');
 
     // Club Tres busca un delantero, pero es de País Dos: en País Uno no sale nadie.
-    await elegir('Delantero');
+    await elegir(page, 'Posición', 'Delantero');
     await expect(page.locator('[data-market-club]')).toHaveCount(0);
     await expect(page.getByText('Ningún club encaja con la búsqueda.')).toBeVisible();
   });
@@ -474,8 +472,7 @@ test.describe('Mercado, con datos inventados', () => {
     await expect(page.locator('[data-ph-market-player] mark:visible')).toHaveText(['Siete']);
 
     await buscar.fill('');
-    await page.getByRole('combobox', { name: 'Posición' }).click();
-    await page.getByRole('option', { name: 'Delantero', exact: true }).click();
+    await elegir(page, 'Posición', 'Delantero');
     await expect(page.locator('[data-ph-market-player]')).toHaveCount(1);
     await expect(page.locator('[data-ph-market-player]')).toContainText('Jugador Prueba Dos');
     await expect(page.locator('[data-market-player]')).toHaveCount(0);
@@ -1121,8 +1118,8 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
       await expect(boton).toBeVisible();
       const caja = await boton.boundingBox();
       expect(caja && caja.x >= 0 && caja.x + caja.width <= 375).toBe(true);
-      // Se toca con el dedo: 44 px de alto como mínimo.
-      expect(caja?.height).toBeGreaterThanOrEqual(44);
+      // Se toca con el dedo: 44 px de alto como mínimo. Redondeado: a veces mide 43,99999.
+      expect(Math.round(caja?.height ?? 0)).toBeGreaterThanOrEqual(44);
       expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
     };
     await cabe('Nuevo club');

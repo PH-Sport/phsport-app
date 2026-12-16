@@ -3,8 +3,7 @@
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from 'mochi-ui';
 import { Camera } from 'lucide-react';
 import { AvatarUploadDialog } from './avatar-upload-dialog';
 
@@ -125,43 +124,32 @@ export function AccountTab({
 
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="givenName">Nombre</Label>
-            <Input
-              id="givenName"
-              value={givenName}
-              onChange={(e) => onGivenNameChange(e.target.value)}
-              {...commitProps}
-              placeholder="Tu nombre"
-              className="bg-background border-input"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="familyName">Primer apellido</Label>
-            <Input
-              id="familyName"
-              value={familyName}
-              onChange={(e) => onFamilyNameChange(e.target.value)}
-              {...commitProps}
-              placeholder="Tu apellido"
-              className="bg-background border-input"
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="alias">Alias (opcional)</Label>
-          <Input
-            id="alias"
-            value={alias}
-            onChange={(e) => onAliasChange(e.target.value)}
-              {...commitProps}
-            placeholder={givenName || 'Cómo quieres que te muestren'}
-            className="bg-background border-input"
+          <TextField
+            id="givenName"
+            label="Nombre"
+            value={givenName}
+            onValueChange={onGivenNameChange}
+            {...commitProps}
+            placeholder="Tu nombre"
           />
-          <p className="text-xs text-muted-foreground">
-            Se verá en vez de tu nombre.
-          </p>
+          <TextField
+            id="familyName"
+            label="Primer apellido"
+            value={familyName}
+            onValueChange={onFamilyNameChange}
+            {...commitProps}
+            placeholder="Tu apellido"
+          />
         </div>
+        <TextField
+          id="alias"
+          label="Alias (opcional)"
+          description="Se verá en vez de tu nombre."
+          value={alias}
+          onValueChange={onAliasChange}
+          {...commitProps}
+          placeholder={givenName || 'Cómo quieres que te muestren'}
+        />
         {/* Correo y rol, como texto y no como campos bloqueados: no se cambian
             aquí, y un campo gris invita a intentarlo (fase E del plan de Mochi). */}
         <dl className="space-y-3 text-sm">

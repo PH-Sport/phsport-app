@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { elegir } from './desplegable';
+import { test, expect } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**
@@ -17,14 +18,15 @@ test.describe('Apartado Debug', () => {
     // Ajustes se cuelga aquí, también sin este apartado: pendiente 16 del estado.
     test.fixme(browserName === 'webkit' && !isMobile, 'Ajustes se cuelga en WebKit de escritorio.');
     await page.goto('/ajustes');
-    await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
+    await expect(page.getByLabel('Nombre', { exact: true })).toBeVisible();
     const apartado = page.locator('[data-debug-section]');
     test.skip((await apartado.count()) === 0, 'Esta sesión no es de una cuenta de desarrollador.');
   });
 
   test('ofrece el acceso total y los roles de la base', async ({ page }) => {
     await page.getByRole('combobox', { name: 'Probar como rol' }).click();
-    await expect(page.getByRole('option', { name: 'Acceso total' })).toBeVisible();
+    // Que esté, y no que se vea: en táctil la lista la abre el sistema, fuera de la página.
+    await expect(page.getByRole('option', { name: 'Acceso total' })).toHaveCount(1);
     expect(await page.getByRole('option').count()).toBeGreaterThan(1);
     await page.keyboard.press('Escape');
   });
@@ -35,16 +37,14 @@ test.describe('Apartado Debug', () => {
 
   // Viendo como otra persona, guardar escribiría de verdad en el perfil de esa persona.
   test('viendo como una persona, Ajustes solo deja el apartado Debug', async ({ page }) => {
-    await page.getByRole('combobox', { name: 'Ver la app como una persona' }).click();
-    await page.getByRole('option').nth(1).click();
+    await elegir(page, 'Ver la app como una persona', 1);
     await expect(page).toHaveURL(/\/mi-semana/);
 
     await page.goto('/ajustes');
     await expect(page.locator('[data-debug-section]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveCount(0);
 
-    await page.getByRole('combobox', { name: 'Ver la app como una persona' }).click();
-    await page.getByRole('option', { name: 'Nadie' }).click();
-    await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
+    await elegir(page, 'Ver la app como una persona', 'Nadie');
+    await expect(page.getByLabel('Nombre', { exact: true })).toBeVisible();
   });
 });

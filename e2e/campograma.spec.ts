@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { elegir } from './desplegable';
+import { test, expect, type Page } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**
@@ -341,11 +342,6 @@ async function conCarteraEditable(page: Page, { recargaLenta = false } = {}) {
 
 const abrirAlta = (page: Page) =>
   page.locator('button[aria-label="Nuevo jugador"]:visible, button:visible:has-text("Nuevo jugador")').first().click();
-
-async function elegir(page: Page, campo: string, opcion: string) {
-  await page.getByRole('combobox', { name: campo }).click();
-  await page.getByRole('option', { name: opcion, exact: true }).click();
-}
 
 test.describe('Campograma, editar con una cartera inventada', () => {
   test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');

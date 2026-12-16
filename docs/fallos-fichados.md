@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-15 (F3.1, arreglado). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (F3.13, arreglado; F4.14, nuevo). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -45,7 +45,6 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F3.11 | Un enlace de recuperar contraseña caducado lleva a la entrada sin decir por qué | P3.6 |
-| F3.13 | El ojo de «ver contraseña» es diminuto y el tabulador se lo salta | 3 |
 
 ### Barra lateral, campana y avisos
 
@@ -79,6 +78,12 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 | F4.11 | Al cerrar la ficha con Esc, el foco del teclado se pierde | — |
 | F4.12 | El lector de pantalla dice «Close» en la ficha y en las ventanas | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
+
+### Mercado
+
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F4.14 | Clubes, en una tableta de pie (820 px) con la barra lateral abierta: las posiciones se apilan de una en una y se cortan por la derecha | — |
 
 ### Vistos en el código, sin reproducir
 
@@ -122,6 +127,8 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   deslizándose desde la derecha. Al hacer el commit, apunta aquí su identificador.
 - **2026-12-15:** F3.1, el recordatorio de plazos (migración 060, ya en la
   base). Falta verlo salir: el primer día con entregas es el 2026-12-17.
+- **2026-12-16:** F3.13, el ojo de la contraseña: 40 px y se llega con el tabulador. Al
+  hacer el commit, apunta aquí su identificador.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

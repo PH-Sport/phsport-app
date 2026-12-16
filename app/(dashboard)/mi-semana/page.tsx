@@ -253,18 +253,16 @@ export default function MyWeekPage() {
         </motion.div>
       )}
 
-      {options && (
-        <ConfirmDialog
-          open={isOpen}
-          onOpenChange={handleCancel}
-          onConfirm={handleConfirm}
-          title={options.title}
-          description={options.description}
-          confirmLabel={options.confirmText || 'Confirmar'}
-          cancelLabel={options.cancelText || 'Cancelar'}
-          variant={options.variant || 'warning'}
-        />
-      )}
+      <ConfirmDialog
+        open={isOpen}
+        onOpenChange={handleCancel}
+        onConfirm={handleConfirm}
+        title={options?.title ?? ''}
+        description={options?.description}
+        confirmLabel={options?.confirmText}
+        cancelLabel={options?.cancelText}
+        variant={options?.variant || 'warning'}
+      />
 
       <DesignDetailSheet
         designId={sheet.designId}

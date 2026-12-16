@@ -2,11 +2,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Search } from 'lucide-react';
-import { Button } from 'mochi-ui';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, TextArea } from 'mochi-ui';
+import { SearchField } from '@/components/ui/search-field';
 import { MarketWriteError, addPhPlayer, updatePhPlayerNote } from '@/lib/services/market';
 import type { PortfolioPlayer } from '@/lib/utils/campograma';
 import {
@@ -22,7 +19,7 @@ import {
   type PhNoteForm,
 } from '@/lib/utils/mercado';
 import { PositionChip } from './clubs-view';
-import { FormActions, FormField, invalidProps, useMarketForm, type MarketFormEvents } from './editing';
+import { FormActions, useMarketForm, type MarketFormEvents } from './editing';
 
 /** El tope es el de la base (059): así nunca llega a rechazarlo. */
 const NOTE_MAX = 500;
@@ -118,7 +115,7 @@ export function PhAddFormView({
   return (
     <form
       data-ph-add-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -140,33 +137,20 @@ export function PhAddFormView({
         <p className="text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>
       ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="ph-search">Buscar en la cartera</Label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              ref={searchRef}
-              id="ph-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              // Intro aquí no envía: aún no hay nadie elegido y solo saldría el error.
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') e.preventDefault();
-              }}
-              placeholder="Nombre del jugador…"
-              autoComplete="off"
-              className="pl-9 [&::-webkit-search-cancel-button]:appearance-none"
-              {...invalidProps('ph-search', errors.portfolioPlayerId)}
-            />
-          </div>
-          {errors.portfolioPlayerId && (
-            <p id="ph-search-error" className="text-xs text-destructive">
-              {errors.portfolioPlayerId}
-            </p>
-          )}
-          {!searching ? (
-            <p className="text-xs text-muted-foreground">Solo salen los que aún no están en el mercado.</p>
-          ) : candidates.length === 0 ? (
+          <SearchField
+            ref={searchRef}
+            label="Buscar en la cartera"
+            value={query}
+            onValueChange={setQuery}
+            // Intro aquí no envía: aún no hay nadie elegido y solo saldría el error.
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.preventDefault();
+            }}
+            placeholder="Nombre del jugador…"
+            description={searching ? undefined : 'Solo salen los que aún no están en el mercado.'}
+            error={errors.portfolioPlayerId}
+          />
+          {!searching ? null : candidates.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nadie con ese nombre, o ya está en el mercado.</p>
           ) : (
             <>
@@ -194,17 +178,15 @@ export function PhAddFormView({
         </div>
       )}
 
-      <FormField id="ph-add-notes" label="Nota" error={errors.notes}>
-        <Textarea
-          id="ph-add-notes"
-          value={form.notes}
-          onChange={(e) => set('notes', e.target.value)}
-          maxLength={NOTE_MAX}
-          placeholder={NOTE_PLACEHOLDER}
-          className="min-h-[60px]"
-          {...invalidProps('ph-add-notes', errors.notes)}
-        />
-      </FormField>
+      <TextArea
+        label="Nota"
+        value={form.notes}
+        onValueChange={(v) => set('notes', v)}
+        maxLength={NOTE_MAX}
+        minRows={2}
+        placeholder={NOTE_PLACEHOLDER}
+        error={errors.notes}
+      />
 
       <div className="flex justify-end gap-2 pt-1">
         <Button variant="surface" onClick={onCancel} disabled={saving}>
@@ -258,22 +240,20 @@ export function PhNoteFormView({ listing, onSaved, onCancel, onDirtyChange, onSa
   return (
     <form
       data-ph-note-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <FormField id="ph-note" label="Nota" error={errors.notes}>
-        <Textarea
-          id="ph-note"
-          value={form.notes}
-          onChange={(e) => set('notes', e.target.value)}
-          maxLength={NOTE_MAX}
-          placeholder={NOTE_PLACEHOLDER}
-          {...invalidProps('ph-note', errors.notes)}
-        />
-      </FormField>
+      <TextArea
+        label="Nota"
+        value={form.notes}
+        onValueChange={(v) => set('notes', v)}
+        maxLength={NOTE_MAX}
+        placeholder={NOTE_PLACEHOLDER}
+        error={errors.notes}
+      />
       <FormActions editing saving={saving} onCancel={onCancel} />
     </form>
   );

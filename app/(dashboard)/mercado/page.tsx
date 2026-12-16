@@ -2,8 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { ChevronLeft, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Skeleton } from 'mochi-ui';
 import { AddPlayerFormView } from '@/components/features/mercado/add-player-form';
@@ -20,11 +19,10 @@ import { PlayerPanel } from '@/components/features/mercado/player-panel';
 import { PlayersView } from '@/components/features/mercado/players-view';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DashboardPage } from '@/components/ui/dashboard-page';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { SidePanel } from '@/components/ui/side-panel';
 import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
@@ -81,95 +79,6 @@ const withSearch = (pathname: string, params: URLSearchParams) => {
   const rest = params.toString();
   return rest ? `${pathname}?${rest}` : pathname;
 };
-
-function PanelHeader({
-  eyebrow,
-  title,
-  onBack,
-  backLabel,
-}: {
-  eyebrow: string;
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
-}) {
-  return (
-    // pr-10: la X del panel lateral cae encima de esta esquina.
-    <div className="flex items-start gap-1 pr-10">
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={backLabel}
-          title={backLabel}
-          className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="text-eyebrow text-muted-foreground">{eyebrow}</p>
-        <DialogTitle className="text-xl font-semibold tracking-tight">{title}</DialogTitle>
-      </div>
-    </div>
-  );
-}
-
-/**
- * La hoja del panel: inferior en el móvil y lateral en escritorio, como la del
- * campograma. Las dos son diálogos de Radix, así que `DialogTitle` vale en ambas.
- */
-function MarketSheet({
-  open,
-  form,
-  onClose,
-  children,
-}: {
-  open: boolean;
-  /** Con un formulario: más alta en el móvil, y tocar fuera no la cierra. */
-  form: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  const isMobile = useIsMobile();
-  const onOpenChange = (next: boolean) => {
-    if (!next) onClose();
-  };
-
-  if (isMobile) {
-    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        {/* Siempre mide lo mismo, como la ficha del campograma: volver cae en el mismo
-            sitio. El formulario, más alto: con el teclado fuera, a la consulta le sobra
-            y a él no. Esta hoja ya no se cierra al tocar fuera; arrastrarla pulsa su X,
-            que pasa por `onClose` y pregunta si hay algo escrito. */}
-        <DialogContent mobileSheet focusPanelOnOpen className={form ? 'h-[85dvh] p-0' : 'h-[60dvh] p-0'}>
-          {children}
-        </DialogContent>
-      </Dialog>
-    );
-  }
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-[min(370px,92vw)] p-0 outline-none"
-        // Lo escrito no se pierde por tocar fuera (P4.6 de la auditoría de cierre).
-        onInteractOutside={(e) => {
-          if (form) e.preventDefault();
-        }}
-        // El foco entra en el panel y no en la X, que estrenaría su anillo sin que
-        // nadie haya tocado el teclado.
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-          (e.currentTarget as HTMLElement | null)?.focus();
-        }}
-      >
-        {children}
-      </SheetContent>
-    </Sheet>
-  );
-}
 
 // useSearchParams pide un Suspense por encima (Next), como en /revision.
 export default function MercadoPage() {
@@ -631,23 +540,20 @@ function MercadoContent() {
           />
         </>
       )}
-      <MarketSheet open={panel !== null} form={isForm(shown)} onClose={requestClose}>
-        <motion.div
-          key={JSON.stringify(shown)}
-          initial={{ opacity: 0, x: direction.current * 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.2 }}
-          className="px-5 pb-5 pt-1 md:pt-5"
-        >
-          <PanelHeader
-            eyebrow={header.eyebrow}
-            title={header.title}
-            onBack={back ? () => !(isForm(shown) && formSaving) && goBack(back) : undefined}
-            backLabel={backLabel}
-          />
-          {body}
-        </motion.div>
-      </MarketSheet>
+      <SidePanel
+        open={panel !== null}
+        onClose={requestClose}
+        header={{
+          ...header,
+          onBack: back ? () => !(isForm(shown) && formSaving) && goBack(back) : undefined,
+          backLabel,
+        }}
+        form={isForm(shown)}
+        viewKey={JSON.stringify(shown)}
+        direction={direction.current}
+      >
+        {body}
+      </SidePanel>
       <ConfirmDialog
         open={confirmDiscard}
         onOpenChange={setConfirmDiscard}

@@ -71,7 +71,7 @@ export function AddPlayerFormView({
   useEffect(() => () => onSavingChange?.(false), [onSavingChange]);
 
   return (
-    <div className="mt-4">
+    <div className="space-y-4">
       <SegmentedControl
         aria-label="De dónde es el jugador"
         className="w-full"

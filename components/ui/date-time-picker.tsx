@@ -4,48 +4,32 @@ import * as React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Popover, Select } from 'mochi-ui';
 import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 interface DateTimePickerProps {
+  /** Va dentro del campo, como en los demás de Mochi. */
+  label: string;
   value?: Date;
   onChange: (date: Date | undefined) => void;
-  placeholder?: string;
   disabled?: boolean;
   minDate?: Date;
-  className?: string;
 }
 
-// Generate hours array (0-23)
-const hours = Array.from({ length: 24 }, (_, i) => i);
+const twoDigits = (n: number) => ({ value: String(n), label: String(n).padStart(2, '0') });
+const HOURS = Array.from({ length: 24 }, (_, i) => twoDigits(i));
+const MINUTES = [0, 15, 30, 45].map(twoDigits);
 
-// Generate minutes array (0, 15, 30, 45)
-const minutes = [0, 15, 30, 45];
+/**
+ * Fecha y hora de entrega. Mochi no tiene campo de fecha: el botón se pinta con las
+ * clases de su desplegable para que sea un campo más de la fila (mismo alto, mismo filo
+ * y mismo anillo de foco), y el calendario sale en su panel, que en el móvil es una hoja.
+ */
+export function DateTimePicker({ label, value, onChange, disabled = false, minDate }: DateTimePickerProps) {
+  const labelId = React.useId();
+  const valueId = React.useId();
 
-export function DateTimePicker({
-  value,
-  onChange,
-  placeholder = 'Selecciona fecha y hora',
-  disabled = false,
-  minDate,
-  className,
-}: DateTimePickerProps) {
-  const [open, setOpen] = React.useState(false);
-
-  // Get current hour and minute from value, default to 12:00
+  // Sin fecha, la hora de partida son las 12:00.
   const selectedHour = value ? value.getHours() : 12;
   const selectedMinute = value ? Math.floor(value.getMinutes() / 15) * 15 : 0;
 
@@ -54,95 +38,71 @@ export function DateTimePicker({
       onChange(undefined);
       return;
     }
-
-    // Preserve time when selecting new date
-    const newDate = new Date(date);
-    newDate.setHours(selectedHour, selectedMinute, 0, 0);
-    onChange(newDate);
+    // Cambiar el día conserva la hora.
+    const next = new Date(date);
+    next.setHours(selectedHour, selectedMinute, 0, 0);
+    onChange(next);
   };
 
-  const handleHourChange = (hour: string) => {
-    const h = parseInt(hour, 10);
-    const newDate = value ? new Date(value) : new Date();
-    newDate.setHours(h, selectedMinute, 0, 0);
-    onChange(newDate);
-  };
-
-  const handleMinuteChange = (minute: string) => {
-    const m = parseInt(minute, 10);
-    const newDate = value ? new Date(value) : new Date();
-    newDate.setHours(selectedHour, m, 0, 0);
-    onChange(newDate);
+  const handleTimeChange = (hour: number, minute: number) => {
+    const next = value ? new Date(value) : new Date();
+    next.setHours(hour, minute, 0, 0);
+    onChange(next);
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn(
-            'w-full justify-start text-left font-normal',
-            !value && 'text-muted-foreground',
-            className
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {value ? (
-            format(value, "d MMM yyyy, HH:mm", { locale: es })
-          ) : (
-            <span>{placeholder}</span>
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={value}
-          onSelect={handleDateSelect}
-          locale={es}
-          disabled={minDate ? { before: minDate } : undefined}
-          showOutsideDays={false}
-        />
-
-        {/* Time selector */}
-        <div className="border-t border-border p-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Hora:</span>
+    <Popover
+      label={label}
+      content={
+        <div className="flex flex-col items-center gap-3">
+          <Calendar
+            mode="single"
+            selected={value}
+            onSelect={handleDateSelect}
+            locale={es}
+            disabled={minDate ? { before: minDate } : undefined}
+            showOutsideDays={false}
+            className="bg-transparent p-0"
+          />
+          <div className="flex w-full items-center justify-center gap-2 border-t border-border pt-3">
             <Select
-              value={selectedHour.toString()}
-              onValueChange={handleHourChange}
-            >
-              <SelectTrigger className="h-11 w-[76px] md:h-8 md:w-[70px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {hours.map((h) => (
-                  <SelectItem key={h} value={h.toString()}>
-                    {h.toString().padStart(2, '0')}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              size="sm"
+              label="Hora"
+              value={String(selectedHour)}
+              options={HOURS}
+              onValueChange={(h) => handleTimeChange(Number(h), selectedMinute)}
+            />
             <span className="text-muted-foreground">:</span>
             <Select
-              value={selectedMinute.toString()}
-              onValueChange={handleMinuteChange}
-            >
-              <SelectTrigger className="h-11 w-[76px] md:h-8 md:w-[70px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {minutes.map((m) => (
-                  <SelectItem key={m} value={m.toString()}>
-                    {m.toString().padStart(2, '0')}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              size="sm"
+              label="Minutos"
+              value={String(selectedMinute)}
+              options={MINUTES}
+              onValueChange={(m) => handleTimeChange(selectedHour, Number(m))}
+            />
           </div>
         </div>
-      </PopoverContent>
+      }
+    >
+      <button
+        type="button"
+        disabled={disabled}
+        aria-labelledby={`${labelId} ${valueId}`}
+        className="mochi-select mochi-field__box mochi-select__trigger"
+      >
+        <span
+          id={labelId}
+          className="mochi-field__label mochi-select__label"
+          data-floated={value ? true : undefined}
+        >
+          {label}
+        </span>
+        <span id={valueId} className="mochi-select__value">
+          {value && format(value, 'd MMM yyyy, HH:mm', { locale: es })}
+        </span>
+        <CalendarIcon className="mochi-select__chevron h-[18px] w-[18px]" aria-hidden />
+        <span className="mochi-field__ring" aria-hidden />
+      </button>
     </Popover>
   );
 }

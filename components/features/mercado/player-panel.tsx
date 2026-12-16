@@ -109,7 +109,7 @@ export function PlayerPanel({ player, clubs, needs, offers, onOpenClub, canEdit,
 
   return (
     <>
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
         <Field label="Posiciones">
           {player.positions.length > 0 ? positionsText(player.positions) : <Missing />}
         </Field>

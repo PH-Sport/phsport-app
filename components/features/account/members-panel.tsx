@@ -22,21 +22,15 @@
  */
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Trash2, ChevronRight, Loader2, MoreHorizontal } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Plus, Trash2, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { SPRINGS, TWEENS, STAGGER } from '@/components/ui/animations';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SPRINGS, STAGGER } from '@/components/ui/animations';
+import { AppWindow } from '@/components/ui/app-window';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { Skeleton } from 'mochi-ui';
+import { Button, Menu, Select, Skeleton, TextField } from 'mochi-ui';
 import {
   DEPARTMENTS,
   departmentsInvitableBy,
@@ -52,6 +46,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { createClient } from '@/lib/supabase/client';
 import { useUsersData, type Member } from '@/lib/hooks/use-users-data';
 import { useRoles } from '@/lib/hooks/use-roles';
+import { useLastValue } from '@/lib/hooks/use-last-value';
 import { CreateInvitationDialog } from '@/components/invitations/create-invitation-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { usePendingInvitations } from '@/lib/hooks/use-pending-invitations';
@@ -72,7 +67,9 @@ export function MembersPanel() {
   const { invitations, mutate: mutateInvitations } = usePendingInvitations();
 
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [member, setMember] = useState<Member | null>(null);
+  // Quién está abierto. `member` se queda con el último mientras la ventana se cierra.
+  const [openedMember, setOpenedMember] = useState<Member | null>(null);
+  const member = useLastValue(openedMember);
   const [givenDraft, setGivenDraft] = useState('');
   const [familyDraft, setFamilyDraft] = useState('');
   const [aliasDraft, setAliasDraft] = useState('');
@@ -80,7 +77,8 @@ export function MembersPanel() {
   // otro de Agentes, y cambiar uno no toca el otro.
   const [roleDrafts, setRoleDrafts] = useState<Partial<Record<Department, string>>>({});
   // El departamento cuyo rol se está cambiando: abre la ventana de cambiar rol.
-  const [roleDept, setRoleDept] = useState<Department | null>(null);
+  const [openedDept, setOpenedDept] = useState<Department | null>(null);
+  const roleDept = useLastValue(openedDept);
   const [busy, setBusy] = useState<null | 'save' | 'roles' | 'delete'>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -97,22 +95,22 @@ export function MembersPanel() {
     : [];
 
   const openMember = (m: Member) => {
-    setMember(m);
+    setOpenedMember(m);
     setGivenDraft(m.given_name || '');
     setFamilyDraft(m.family_name || '');
     setAliasDraft(m.alias || '');
     setRoleDrafts(Object.fromEntries(managed.map((d) => [d, currentRoleIn(m, d)])));
-    setRoleDept(null);
+    setOpenedDept(null);
   };
 
   const closeMember = () => {
-    setMember(null);
-    setRoleDept(null);
+    setOpenedMember(null);
+    setOpenedDept(null);
   };
 
   const openRoleWindow = (d: Department) => {
     setRoleDrafts((prev) => ({ ...prev, [d]: currentRoleIn(member, d) }));
-    setRoleDept(d);
+    setOpenedDept(d);
   };
 
   const patchUser = async (payload: {
@@ -311,251 +309,161 @@ export function MembersPanel() {
         }}
       />
 
-      {/* ───── Popup de acciones sobre un miembro ───── */}
-      <AnimatePresence>
-        {member && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={TWEENS.base}
-              onClick={closeMember}
-              className="glass-scrim fixed inset-0 z-50"
-            />
-            <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                transition={SPRINGS.smooth}
-                className="pointer-events-auto max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-overlay"
+      {/* ───── Ventana de una persona ───── */}
+      {member && (
+        <AppWindow
+          open={openedMember !== null}
+          onOpenChange={(open) => !open && closeMember()}
+          title={
+            <span className="flex items-center gap-3">
+              {/* Oculta al lector de pantalla: leería las iniciales pegadas al nombre. */}
+              <span aria-hidden className="shrink-0">
+                <UserAvatar
+                  name={member.full_name}
+                  src={member.avatar_url}
+                  className="h-10 w-10"
+                  fallbackClassName={cn('font-mono text-sm font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
+                />
+              </span>
+              <span className="min-w-0">{member.full_name || 'Sin nombre'}</span>
+            </span>
+          }
+          headerActions={
+            // Eliminar es lo que casi nunca se hace: dentro de un «⋯», con su pregunta.
+            !isSelf && access.can('gestionar_roles') ? (
+              <Menu
+                label="Más acciones"
+                placement="bottom-end"
+                items={[
+                  {
+                    id: 'eliminar',
+                    label: 'Eliminar usuario',
+                    icon: <Trash2 className="h-4 w-4" />,
+                    destructive: true,
+                    onSelect: () => setConfirmDelete(true),
+                  },
+                ]}
               >
-                <div className="flex items-start justify-between p-lg pb-0">
-                  <UserAvatar
-                    name={member.full_name}
-                    src={member.avatar_url}
-                    className="h-12 w-12"
-                    fallbackClassName={cn('font-mono text-base font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
-                  />
-                  <div className="flex items-center gap-1">
-                    {/* Eliminar es lo que casi nunca se hace: dentro de un «⋯», con su pregunta. */}
-                    {!isSelf && access.can('gestionar_roles') && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label="Más acciones"
-                            className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-8 md:w-8"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="z-[60]">
-                          <DropdownMenuItem
-                            onSelect={() => setConfirmDelete(true)}
-                            className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" /> Eliminar usuario
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                    <button
-                      type="button"
-                      onClick={closeMember}
-                      aria-label="Cerrar"
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:h-8 md:w-8"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-4 p-lg">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-eyebrow text-muted-foreground">
-                        Nombre
-                      </label>
-                      <input
-                        value={givenDraft}
-                        onChange={(e) => setGivenDraft(e.target.value)}
-                        disabled={!canRename}
-                        className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-4 text-base focus:outline-none md:text-sm focus:ring-2 focus:ring-ring disabled:opacity-60"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-eyebrow text-muted-foreground">
-                        Primer apellido
-                      </label>
-                      <input
-                        value={familyDraft}
-                        onChange={(e) => setFamilyDraft(e.target.value)}
-                        disabled={!canRename}
-                        className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-4 text-base focus:outline-none md:text-sm focus:ring-2 focus:ring-ring disabled:opacity-60"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-eyebrow text-muted-foreground">
-                      Alias <span className="normal-case text-muted-foreground/60">(opcional)</span>
-                    </label>
-                    <input
-                      value={aliasDraft}
-                      onChange={(e) => setAliasDraft(e.target.value)}
-                      disabled={!canRename}
-                      placeholder={givenDraft || 'Nombre para mostrar'}
-                      className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-4 text-base focus:outline-none md:text-sm focus:ring-2 focus:ring-ring disabled:opacity-60"
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      Se verá en vez del nombre.
-                    </p>
-                  </div>
-                  {/* El rol, a la vista pero como texto: se cambia aparte, con «Cambiar». */}
-                  <div className="space-y-1.5">
-                    {roleDepartments.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">Sin rol</p>
-                    ) : (
-                      roleDepartments.map((d) => {
-                        const current = member.roles.find((r) => r.department === d);
-                        return (
-                          <div key={d} className="flex min-h-8 items-center gap-2 text-sm">
-                            <span className="text-muted-foreground">
-                              {d === 'creativo' ? 'Rol en creativo' : 'Rol en Agentes'}
-                            </span>
-                            <span className="font-medium">{current?.name ?? 'Sin rol'}</span>
-                            {!isSelf && managed.includes(d) && (
-                              <button
-                                type="button"
-                                onClick={() => openRoleWindow(d)}
-                                className="ml-auto flex h-11 items-center rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground md:h-8"
-                              >
-                                Cambiar
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      Se unió el {format(new Date(member.created_at), 'dd/MM/yyyy')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-2 border-t border-border/60 p-lg pt-md">
-                  <button
-                    type="button"
-                    onClick={closeMember}
-                    className="flex h-11 items-center rounded-xl px-4 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground md:h-9"
-                  >
-                    Cancelar
-                  </button>
-                  {/* Renombrar exige gestionar_roles en la API; sin él, el botón solo devolvía un error. */}
-                  {canRename && (
-                    <button
-                      type="button"
-                      onClick={handleSaveName}
-                      disabled={busy === 'save'}
-                      className="flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 md:h-9"
-                    >
-                      {busy === 'save' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                      Guardar
-                    </button>
-                  )}
-                </div>
-              </motion.div>
+                <Button variant="surface" size="sm" iconOnly aria-label="Más acciones">
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </Menu>
+            ) : undefined
+          }
+          actions={
+            <>
+              <Button variant="surface" onClick={closeMember}>
+                Cancelar
+              </Button>
+              {/* Renombrar exige gestionar_roles en la API; sin él, el botón solo devolvía un error. */}
+              {canRename && (
+                <Button
+                  variant="accent"
+                  onClick={handleSaveName}
+                  status={busy === 'save' ? 'loading' : 'idle'}
+                  loadingLabel="Guardando"
+                >
+                  Guardar
+                </Button>
+              )}
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <TextField label="Nombre" value={givenDraft} onValueChange={setGivenDraft} disabled={!canRename} />
+              <TextField
+                label="Primer apellido"
+                value={familyDraft}
+                onValueChange={setFamilyDraft}
+                disabled={!canRename}
+              />
             </div>
-          </>
-        )}
-      </AnimatePresence>
+            <TextField
+              label="Alias (opcional)"
+              description="Se verá en vez del nombre."
+              value={aliasDraft}
+              onValueChange={setAliasDraft}
+              disabled={!canRename}
+              placeholder={givenDraft || 'Nombre para mostrar'}
+            />
+            {/* El rol, a la vista pero como texto: se cambia aparte, con «Cambiar». */}
+            <div className="space-y-1.5">
+              {roleDepartments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sin rol</p>
+              ) : (
+                roleDepartments.map((d) => {
+                  const current = member.roles.find((r) => r.department === d);
+                  return (
+                    <div key={d} className="flex min-h-9 items-center gap-2 text-sm">
+                      <span className="text-muted-foreground">
+                        {d === 'creativo' ? 'Rol en creativo' : 'Rol en Agentes'}
+                      </span>
+                      <span className="min-w-0 flex-1 font-medium">{current?.name ?? 'Sin rol'}</span>
+                      {!isSelf && managed.includes(d) && (
+                        <Button variant="surface" size="sm" onClick={() => openRoleWindow(d)}>
+                          Cambiar
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+              <p className="text-xs text-muted-foreground">
+                Se unió el {format(new Date(member.created_at), 'dd/MM/yyyy')}
+              </p>
+            </div>
+          </div>
+        </AppWindow>
+      )}
 
       {/* La ventana de cambiar rol, encima de la de la persona. Elegir aquí no guarda
           nada: el cambio se hace con su propio botón. Con dos departamentos, «dejará
           de tener los del actual» solo es cierto si ya tenía rol en ESE departamento;
           si no, conserva el del otro y suma este. */}
-      <AnimatePresence>
-        {member && roleDept && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={TWEENS.base}
-              onClick={() => setRoleDept(null)}
-              className="glass-scrim fixed inset-0 z-[60]"
-            />
-            <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center p-4">
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="role-window-title"
-                initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                transition={SPRINGS.smooth}
-                className="pointer-events-auto max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card shadow-overlay"
+      {member && roleDept && (
+        <AppWindow
+          open={openedMember !== null && openedDept !== null}
+          onOpenChange={(open) => !open && setOpenedDept(null)}
+          title={`Cambiar el rol de ${member.full_name || 'esta persona'}`}
+          description={roleDept === 'creativo' ? 'En creativo.' : 'En Agentes.'}
+          actions={
+            <>
+              <Button variant="surface" onClick={() => setOpenedDept(null)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="accent"
+                onClick={handleSaveRole}
+                disabled={!roleChanged && busy !== 'roles'}
+                status={busy === 'roles' ? 'loading' : 'idle'}
+                loadingLabel="Cambiando"
               >
-                <div className="space-y-4 p-lg">
-                  <div>
-                    <h3 id="role-window-title" className="text-base font-semibold">
-                      Cambiar el rol de {member.full_name || 'esta persona'}
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {roleDept === 'creativo' ? 'En creativo.' : 'En Agentes.'}
-                    </p>
-                  </div>
-                  <Select
-                    value={roleDrafts[roleDept] ?? ''}
-                    onValueChange={(v) => setRoleDrafts((prev) => ({ ...prev, [roleDept]: v }))}
-                  >
-                    <SelectTrigger aria-label="Rol">
-                      <SelectValue placeholder="Sin rol" />
-                    </SelectTrigger>
-                    <SelectContent className="z-[70]">
-                      {roles
-                        .filter((r) => r.department === roleDept)
-                        .map((r) => (
-                          <SelectItem key={r.id} value={r.id}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                  {/* Lo que se da, antes de darlo. */}
-                  {draftRole && <p className="text-xs text-muted-foreground">{roleSummary(draftRole)}</p>}
-                  {roleChanged && (
-                    <p className="text-xs text-muted-foreground">
-                      {currentRoleIn(member, roleDept)
-                        ? 'Sustituye al rol que tiene ahora en este departamento.'
-                        : 'Se suma a lo que ya tiene.'}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center justify-end gap-2 border-t border-border/60 p-lg pt-md">
-                  <button
-                    type="button"
-                    onClick={() => setRoleDept(null)}
-                    className="flex h-11 items-center rounded-xl px-4 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground md:h-9"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSaveRole}
-                    disabled={!roleChanged || busy === 'roles'}
-                    className="flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 md:h-9"
-                  >
-                    {busy === 'roles' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    Cambiar rol
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          </>
-        )}
-      </AnimatePresence>
+                Cambiar rol
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-2">
+            <Select
+              label="Rol"
+              placeholder="Sin rol"
+              value={roleDrafts[roleDept] ?? ''}
+              onValueChange={(v) => setRoleDrafts((prev) => ({ ...prev, [roleDept]: v }))}
+              options={roles.filter((r) => r.department === roleDept).map((r) => ({ value: r.id, label: r.name }))}
+            />
+            {/* Lo que se da, antes de darlo. */}
+            {draftRole && <p className="px-1 text-xs text-muted-foreground">{roleSummary(draftRole)}</p>}
+            {roleChanged && (
+              <p className="px-1 text-xs text-muted-foreground">
+                {currentRoleIn(member, roleDept)
+                  ? 'Sustituye al rol que tiene ahora en este departamento.'
+                  : 'Se suma a lo que ya tiene.'}
+              </p>
+            )}
+          </div>
+        </AppWindow>
+      )}
 
       <ConfirmDialog
         open={confirmDelete}

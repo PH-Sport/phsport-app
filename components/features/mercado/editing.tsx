@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { Button } from 'mochi-ui';
-import { Label } from '@/components/ui/label';
 import { MARKET_KEY } from '@/lib/hooks/use-market';
 import { MarketWriteError } from '@/lib/services/market';
 import { cn } from '@/lib/utils';
@@ -18,35 +17,6 @@ import { POSITION_LABEL, POSITION_ORDER, type Position } from '@/lib/utils/campo
 export const SAVE_FAILED = 'No se ha podido guardar. Inténtalo de nuevo.';
 
 export const writeErrorText = (e: unknown) => (e instanceof MarketWriteError ? e.message : SAVE_FAILED);
-
-/** Un campo con su etiqueta y su error, como en el formulario del campograma. */
-export function FormField({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Marcas de error para un campo: el lector de pantalla oye el error al llegar. */
-export const invalidProps = (id: string, error: string | undefined) =>
-  error ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` } : {};
 
 /**
  * Las once posiciones como casillas, en el orden en que se lee el campo. Casillas de
@@ -74,7 +44,11 @@ export function PositionChecks({
 }) {
   const toggle = (p: Position, on: boolean) => onChange(on ? [...value, p] : value.filter((x) => x !== p));
   return (
-    <fieldset className="space-y-2" {...invalidProps(id, error)}>
+    <fieldset
+      className="space-y-2"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${id}-error` : undefined}
+    >
       <legend className="text-sm font-medium leading-none">{legend}</legend>
       {children}
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">

@@ -55,7 +55,7 @@ export function PhPlayerPanel({
 
   return (
     <>
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
         <Field label="Posición">{POSITION_LABEL[player.position]}</Field>
         <Field label="Nota">
           {listing.notes ? (

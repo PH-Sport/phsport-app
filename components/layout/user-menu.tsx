@@ -46,6 +46,9 @@ export function UserMenu({
     useViewAs();
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // En el ordenador, la pregunta espera a que el menú acabe de cerrarse: al irse, el menú
+  // devuelve el foco a la foto, y con la pregunta ya abierta se lo quitaría.
+  const askLogout = useRef(false);
   // Móvil: el perfil es una hoja desde abajo, la misma que Notificaciones
   // (asa, arrastrar o tocar fuera para cerrar). Escritorio: el desplegable.
   const isMobile = useIsMobile();
@@ -153,7 +156,6 @@ export function UserMenu({
       cancelLabel="Cancelar"
       variant="warning"
       onConfirm={handleLogout}
-      customIcon="/images/logo-ph-sport.svg"
     />
   );
 
@@ -243,6 +245,10 @@ export function UserMenu({
               align="end"
               sideOffset={inSidebar ? 16 : 8}
               forceMount
+              onCloseAutoFocus={() => {
+                if (askLogout.current) setLogoutDialogOpen(true);
+                askLogout.current = false;
+              }}
             >
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
@@ -274,7 +280,9 @@ export function UserMenu({
                   <DropdownMenuSeparator className="bg-border" />
 
                   <DropdownMenuItem
-                    onClick={() => setLogoutDialogOpen(true)}
+                    onClick={() => {
+                      askLogout.current = true;
+                    }}
                     className="text-destructive hover:bg-destructive/10 focus:bg-destructive/10 cursor-pointer"
                   >
                     <LogOut className="mr-2 h-4 w-4" />

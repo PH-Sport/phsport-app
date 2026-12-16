@@ -1,7 +1,6 @@
 'use client';
 
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea, TextField } from 'mochi-ui';
 import { createClub, updateClub } from '@/lib/services/market';
 import {
   changedFields,
@@ -13,7 +12,7 @@ import {
   type ClubWrite,
   type MarketClub,
 } from '@/lib/utils/mercado';
-import { FormActions, FormField, invalidProps, useMarketForm, type MarketFormEvents } from './editing';
+import { FormActions, useMarketForm, type MarketFormEvents } from './editing';
 
 interface ClubFormProps extends MarketFormEvents {
   /** Nulo: alta. */
@@ -62,42 +61,38 @@ export function ClubFormView({ club, countries, onSaved, onCancel, onDirtyChange
   return (
     <form
       data-club-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <FormField id="club-name" label="Nombre" error={errors.name}>
-        <Input
-          id="club-name"
-          value={form.name}
-          onChange={(e) => set('name', e.target.value)}
-          autoComplete="off"
-          {...invalidProps('club-name', errors.name)}
-        />
-      </FormField>
+      <TextField
+        label="Nombre"
+        value={form.name}
+        onValueChange={(v) => set('name', v)}
+        autoComplete="off"
+        error={errors.name}
+      />
 
       {/* Separa filial, juvenil o sub-20 del mismo club: cada uno es una entrada. */}
-      <FormField id="club-team" label="Equipo">
-        <Input
-          id="club-team"
-          value={form.team}
-          onChange={(e) => set('team', e.target.value)}
-          autoComplete="off"
-          placeholder="Primer equipo"
-        />
-      </FormField>
+      <TextField
+        label="Equipo"
+        value={form.team}
+        onValueChange={(v) => set('team', v)}
+        autoComplete="off"
+        placeholder="Primer equipo"
+      />
 
       <div className="grid grid-cols-2 gap-3">
         {/* Texto libre, porque puede llegar un país nuevo, pero con los que ya hay a mano:
             uno escrito distinto («españa») abriría su propia pestaña. Al guardar, además,
             se cambia por el que ya existe (`canonicalCountry`). */}
-        <FormField id="club-country" label="País">
-          <Input
-            id="club-country"
+        <div>
+          <TextField
+            label="País"
             value={form.country}
-            onChange={(e) => set('country', e.target.value)}
+            onValueChange={(v) => set('country', v)}
             autoComplete="off"
             placeholder="Sin datos aún"
             list="club-countries"
@@ -107,22 +102,18 @@ export function ClubFormView({ club, countries, onSaved, onCancel, onDirtyChange
               <option key={c} value={c} />
             ))}
           </datalist>
-        </FormField>
-        <FormField id="club-category" label="Categoría">
-          <Input
-            id="club-category"
-            value={form.category}
-            onChange={(e) => set('category', e.target.value)}
-            autoComplete="off"
-            placeholder="Sin datos aún"
-          />
-        </FormField>
+        </div>
+        <TextField
+          label="Categoría"
+          value={form.category}
+          onValueChange={(v) => set('category', v)}
+          autoComplete="off"
+          placeholder="Sin datos aún"
+        />
       </div>
 
       {/* El tope es el de la base (058): así nunca llega a rechazarlo. */}
-      <FormField id="club-notes" label="Anotaciones">
-        <Textarea id="club-notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} />
-      </FormField>
+      <TextArea label="Anotaciones" value={form.notes} onValueChange={(v) => set('notes', v)} maxLength={2000} />
 
       <FormActions editing={club !== null} saving={saving} onCancel={onCancel} />
     </form>

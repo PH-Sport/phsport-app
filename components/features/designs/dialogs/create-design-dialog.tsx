@@ -1,17 +1,10 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useId, useMemo, useRef } from 'react';
 import { Button } from 'mochi-ui';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Plus, Edit, Save, Layers, Info, RotateCcw } from 'lucide-react';
+import { Save, Layers, Info, RotateCcw } from 'lucide-react';
+import { AppWindow } from '@/components/ui/app-window';
 import { useDesigners } from '@/lib/hooks/use-designers';
-import { cn } from '@/lib/utils';
 
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
@@ -54,12 +47,16 @@ export function CreateDesignDialog({
     design,
   });
 
+  // Los botones van en el pie de la ventana, fuera del formulario: se atan por el id.
+  const formId = useId();
   const listRef = useRef<HTMLDivElement>(null);
 
   const handleAddCard = () => {
     addCard();
     requestAnimationFrame(() => {
-      listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+      // Quien se desplaza es el cuerpo de la ventana de Mochi, no la lista.
+      const body = listRef.current?.closest('.mochi-dialog__body');
+      body?.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
     });
   };
 
@@ -138,194 +135,144 @@ export function CreateDesignDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent
-          // Móvil: hoja a pantalla completa que sube desde abajo.
-          fullscreenOnMobile={!isEditMode}
-          // Sin esto, el primer control abre con el anillo de foco puesto.
-          focusPanelOnOpen
-          titleOnly
-          className={cn(
-            isEditMode
-              ? 'max-h-[90dvh] max-w-2xl overflow-y-auto'
-              : cn(
-                  'flex h-[100dvh] max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0',
-                  'p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]',
-                  'md:h-[80vh] md:max-h-[780px] md:w-[92vw] md:max-w-[920px] md:rounded-surface md:border md:p-6'
-                )
-          )}
-        >
-          {/* En creación la hoja sube desde abajo: la cabecera presta su zona
-              al gesto de arrastrar para cerrar (no hay asa que agarrar). */}
-          <DialogHeader {...(!isEditMode && { 'data-drag-handle': '' })}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <DialogTitle className="flex items-center gap-3 text-xl md:text-2xl">
-                  {isEditMode ? (
-                    <>
-                      <Edit className="h-5 w-5 text-primary-text md:h-6 md:w-6" />
-                      Editar Diseño
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-5 w-5 text-primary-text md:h-6 md:w-6" />
-                      Crear Diseños
-                    </>
-                  )}
-                </DialogTitle>
-              </div>
-
-              {!isEditMode && hasDraft && (
-                // mr-12: deja libre la esquina donde vive la X del diálogo. En un
-                // envoltorio, porque el botón de Mochi escribe sus propios márgenes.
-                <div className="mr-12 shrink-0">
-                  <Button
-                    variant="surface"
-                    size="sm"
-                    iconOnly={isMobile}
-                    icon={isMobile ? undefined : <RotateCcw className="h-3.5 w-3.5" />}
-                    aria-label="Empezar de cero"
-                    onClick={handleReset}
-                  >
-                    {isMobile ? <RotateCcw className="h-3.5 w-3.5" /> : 'Empezar de cero'}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </DialogHeader>
-
-          <form
-            onSubmit={handleFormSubmit}
-            className={cn(!isEditMode && 'mt-4 flex min-h-0 flex-1 flex-col')}
-          >
-            {outsideWeekCount > 0 && weekRangeLabel && (
-              <div className="mb-3 flex shrink-0 items-start gap-2 rounded-md border border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <span className="font-medium">
-                    {outsideWeekCount} diseño{outsideWeekCount !== 1 ? 's' : ''}
-                  </span>{' '}
-                  {outsideWeekCount !== 1
-                    ? 'son de otra semana. Se crean igual, pero no los verás hasta cambiar de semana.'
-                    : 'es de otra semana. Se crea igual, pero no lo verás hasta cambiar de semana.'}
-                </div>
-              </div>
-            )}
-
-            {isEditMode ? (
-              <div className="mt-4 space-y-3">
-                <DesignCardItem
-                  card={cards[0]}
-                  index={1}
-                  open={openId === cards[0].id}
-                  onToggle={() => setOpenId(openId === cards[0].id ? null : cards[0].id)}
-                  onChange={(patch) => updateCard(cards[0].id, patch)}
-                  onRemove={() => undefined}
-                  canRemove={false}
-                  designers={designers}
-                  loadingDesigners={loadingDesigners}
-                  outsideWeek={isOutsideWeek(cards[0].deadline_at, activeWeekStart, activeWeekEnd)}
-                />
-              </div>
-            ) : (
-              <div
-                ref={listRef}
-                className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-gutter:stable]"
-              >
-                <CardsPanel
-                  cards={cards}
-                  openId={openId}
-                  designers={designers}
-                  loadingDesigners={loadingDesigners}
-                  activeWeekStart={activeWeekStart}
-                  activeWeekEnd={activeWeekEnd}
-                  onToggle={(id) => setOpenId(openId === id ? null : id)}
-                  onChange={updateCard}
-                  onRemove={removeCard}
-                  onAdd={handleAddCard}
-                />
-              </div>
-            )}
-
-            <DialogFooter
-              className={cn(
-                'mt-4 shrink-0 md:mt-6',
-                // Creación: el pie queda fijo bajo la lista, que es la que se desplaza.
-                !isEditMode &&
-                  'flex-col gap-2 border-t border-border bg-card pt-3 sm:space-x-0 md:flex-row md:items-center md:justify-between md:pt-4'
-              )}
+      <AppWindow
+        open={open}
+        onOpenChange={onOpenChange}
+        width={isEditMode ? 672 : 920}
+        // Al crear, el borrador se guarda solo y cerrar no pierde nada; al editar, sí.
+        form={isEditMode}
+        title={isEditMode ? 'Editar Diseño' : 'Crear Diseños'}
+        headerActions={
+          !isEditMode && hasDraft ? (
+            <Button
+              variant="surface"
+              size="sm"
+              iconOnly={isMobile}
+              icon={isMobile ? undefined : <RotateCcw className="h-3.5 w-3.5" />}
+              aria-label="Empezar de cero"
+              onClick={handleReset}
             >
-              {isEditMode ? (
-                <>
-                  <Button variant="surface" onClick={() => onOpenChange(false)}>
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="accent"
-                    icon={<Save className="h-4 w-4" />}
-                    status={loading ? 'loading' : 'idle'}
-                    loadingLabel="Guardando"
-                  >
-                    Guardar Cambios
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground md:justify-start">
-                    <span>
-                      <span className="font-mono">{cards.length}</span> diseño
-                      {cards.length !== 1 ? 's' : ''} · peso{' '}
-                      <span className="font-mono">{cardsWeight(cards)}</span>
-                    </span>
-                    {incompleteCount > 0 && (
-                      <span className="text-status-warning">
-                        · <span className="font-mono">{incompleteCount}</span> incompleto
-                        {incompleteCount !== 1 ? 's' : ''}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-end gap-2">
-                    {/* En móvil la salida es la X del header; un solo CTA manda. */}
-                    <div className="hidden md:block">
-                      <Button variant="surface" onClick={() => onOpenChange(false)}>
-                        Cancelar
-                      </Button>
-                    </div>
-                    <Button
-                      type="submit"
-                      variant="accent"
-                      fullWidth={isMobile}
-                      icon={<Layers className="h-4 w-4" />}
-                      disabled={validCount === 0}
-                      status={loading ? 'loading' : 'idle'}
-                      loadingLabel="Guardando"
-                    >
-                      {/* Nunca «Crear 0»: sin válidas, el CTA descansa desactivado. */}
-                      {validCount === 0
-                        ? 'Crear diseños'
-                        : `Crear ${validCount} diseño${validCount !== 1 ? 's' : ''}`}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+              {isMobile ? <RotateCcw className="h-3.5 w-3.5" /> : 'Empezar de cero'}
+            </Button>
+          ) : undefined
+        }
+        actions={
+          isEditMode ? (
+            <>
+              <Button variant="surface" onClick={() => onOpenChange(false)}>
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                variant="accent"
+                icon={<Save className="h-4 w-4" />}
+                status={loading ? 'loading' : 'idle'}
+                loadingLabel="Guardando"
+              >
+                Guardar Cambios
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="flex w-full flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground md:mr-auto md:w-auto md:justify-start">
+                <span>
+                  <span className="font-mono">{cards.length}</span> diseño
+                  {cards.length !== 1 ? 's' : ''} · peso{' '}
+                  <span className="font-mono">{cardsWeight(cards)}</span>
+                </span>
+                {incompleteCount > 0 && (
+                  <span className="text-status-warning">
+                    · <span className="font-mono">{incompleteCount}</span> incompleto
+                    {incompleteCount !== 1 ? 's' : ''}
+                  </span>
+                )}
+              </div>
+              {/* En móvil la salida es la X de la cabecera; un solo botón manda. */}
+              <div className="hidden md:block">
+                <Button variant="surface" onClick={() => onOpenChange(false)}>
+                  Cancelar
+                </Button>
+              </div>
+              <div className="w-full md:w-auto">
+                <Button
+                  type="submit"
+                  form={formId}
+                  variant="accent"
+                  fullWidth={isMobile}
+                  icon={<Layers className="h-4 w-4" />}
+                  disabled={validCount === 0}
+                  status={loading ? 'loading' : 'idle'}
+                  loadingLabel="Guardando"
+                >
+                  {/* Nunca «Crear 0»: sin válidas, el botón descansa desactivado. */}
+                  {validCount === 0
+                    ? 'Crear diseños'
+                    : `Crear ${validCount} diseño${validCount !== 1 ? 's' : ''}`}
+                </Button>
+              </div>
+            </>
+          )
+        }
+      >
+        <form id={formId} onSubmit={handleFormSubmit}>
+          {outsideWeekCount > 0 && weekRangeLabel && (
+            <div className="mb-3 flex items-start gap-2 rounded-2xl border border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              <div>
+                <span className="font-medium">
+                  {outsideWeekCount} diseño{outsideWeekCount !== 1 ? 's' : ''}
+                </span>{' '}
+                {outsideWeekCount !== 1
+                  ? 'son de otra semana. Se crean igual, pero no los verás hasta cambiar de semana.'
+                  : 'es de otra semana. Se crea igual, pero no lo verás hasta cambiar de semana.'}
+              </div>
+            </div>
+          )}
 
-      {confirmOptions && (
-        <ConfirmDialog
-          open={confirmOpen}
-          onOpenChange={handleCancel}
-          onConfirm={handleConfirm}
-          title={confirmOptions.title}
-          description={confirmOptions.description}
-          confirmLabel={confirmOptions.confirmText || 'Confirmar'}
-          cancelLabel={confirmOptions.cancelText || 'Cancelar'}
-          variant={confirmOptions.variant || 'info'}
-        />
-      )}
+          {isEditMode ? (
+            <DesignCardItem
+              card={cards[0]}
+              index={1}
+              open={openId === cards[0].id}
+              onToggle={() => setOpenId(openId === cards[0].id ? null : cards[0].id)}
+              onChange={(patch) => updateCard(cards[0].id, patch)}
+              onRemove={() => undefined}
+              canRemove={false}
+              designers={designers}
+              loadingDesigners={loadingDesigners}
+              outsideWeek={isOutsideWeek(cards[0].deadline_at, activeWeekStart, activeWeekEnd)}
+            />
+          ) : (
+            <div ref={listRef}>
+              <CardsPanel
+                cards={cards}
+                openId={openId}
+                designers={designers}
+                loadingDesigners={loadingDesigners}
+                activeWeekStart={activeWeekStart}
+                activeWeekEnd={activeWeekEnd}
+                onToggle={(id) => setOpenId(openId === id ? null : id)}
+                onChange={updateCard}
+                onRemove={removeCard}
+                onAdd={handleAddCard}
+              />
+            </div>
+          )}
+        </form>
+      </AppWindow>
+
+      {/* Siempre montada: así se cierra con su animación. */}
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={handleCancel}
+        onConfirm={handleConfirm}
+        title={confirmOptions?.title ?? ''}
+        description={confirmOptions?.description}
+        confirmLabel={confirmOptions?.confirmText}
+        cancelLabel={confirmOptions?.cancelText}
+        variant={confirmOptions?.variant || 'info'}
+      />
     </>
   );
 }

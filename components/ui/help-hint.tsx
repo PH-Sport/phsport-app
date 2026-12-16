@@ -59,8 +59,9 @@ export function HelpHint({
           </button>
         )}
       </PopoverTrigger>
-      {/* max-w frente al ancho fijo: en un móvil estrecho un w-80 se sale. */}
-      <PopoverContent side={side} align={align} className="w-80 max-w-[calc(100vw-2rem)]">
+      {/* max-w frente al ancho fijo: en un móvil estrecho un w-80 se sale. La capa, por
+          encima de las ventanas de Mochi (1000): en «Crear Diseños» va dentro de una. */}
+      <PopoverContent side={side} align={align} className="z-[1050] w-80 max-w-[calc(100vw-2rem)]">
         <p className="text-sm font-semibold text-foreground">{tip.title}</p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tip.body}</p>
         <Link

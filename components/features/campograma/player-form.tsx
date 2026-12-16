@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from 'mochi-ui';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button, Select, TextField, type SelectProps } from 'mochi-ui';
 import { createPlayer, listPlayerNames, PortfolioWriteError, updatePlayer } from '@/lib/services/portfolio';
+import { cn } from '@/lib/utils';
 import {
   EMPTY_PLAYER_FORM,
   findDuplicates,
@@ -23,29 +22,27 @@ import {
   type PortfolioPlayer,
 } from '@/lib/utils/campograma';
 
-/** Radix no admite un valor vacío en un Select: este es «ninguna» en la situación. */
+/** Con un valor vacío el desplegable parece sin rellenar: este es «Ninguna» en la situación. */
 const NO_SITUATION = 'ninguna';
 
-function FormField({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
+/** El desplegable de Mochi no sabe enseñar un error: aquí lleva el filo rojo y el texto debajo. */
+function RequiredSelect({ error, ...props }: SelectProps & { error?: string }) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
+    <div>
+      <Select
+        {...props}
+        className={cn(error && '[&_button]:!shadow-[inset_0_0_0_1.5px_var(--mochi-danger)]')}
+      />
+      <p
+        aria-live="polite"
+        className={cn(
+          'flex items-center gap-1.5 text-[13px] text-[color:var(--mochi-danger-strong)]',
+          error && 'px-[22px] pt-2'
+        )}
+      >
+        {error && <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />}
+        {error}
+      </p>
     </div>
   );
 }
@@ -131,118 +128,84 @@ export function PlayerFormView({
     }
   };
 
-  const invalid = (key: keyof PlayerForm) =>
-    errors[key] ? { 'aria-invalid': true, 'aria-describedby': `jugador-${key}-error` } : {};
-
   return (
     <form
       data-player-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save(false);
       }}
     >
-      <FormField id="jugador-name" label="Nombre" error={errors.name}>
-        <Input
-          id="jugador-name"
-          value={form.name}
-          onChange={(e) => set('name', e.target.value)}
-          autoComplete="off"
-          {...invalid('name')}
+      <TextField
+        label="Nombre"
+        value={form.name}
+        onValueChange={(v) => set('name', v)}
+        autoComplete="off"
+        error={errors.name}
+      />
+
+      <RequiredSelect
+        label="Demarcación"
+        value={form.position}
+        onValueChange={(v) => set('position', v as PlayerForm['position'])}
+        options={POSITIONS.map((p) => ({ value: p, label: POSITION_LABEL[p] }))}
+        error={errors.position}
+      />
+
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-start gap-3">
+        <RequiredSelect
+          label="Categoría"
+          value={form.categoryId}
+          onValueChange={(v) => set('categoryId', v)}
+          options={categories.map((c) => ({ value: c.id, label: c.shortName }))}
+          error={errors.categoryId}
         />
-      </FormField>
-
-      <div className="grid grid-cols-2 gap-3">
-        <FormField id="jugador-position" label="Demarcación" error={errors.position}>
-          <Select value={form.position || undefined} onValueChange={(v) => set('position', v as PlayerForm['position'])}>
-            <SelectTrigger id="jugador-position" aria-label="Demarcación" {...invalid('position')}>
-              <SelectValue placeholder="Elige" />
-            </SelectTrigger>
-            <SelectContent>
-              {POSITIONS.map((p) => (
-                <SelectItem key={p} value={p}>
-                  {POSITION_LABEL[p]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-
-        <FormField id="jugador-categoryId" label="Categoría" error={errors.categoryId}>
-          <Select value={form.categoryId || undefined} onValueChange={(v) => set('categoryId', v)}>
-            <SelectTrigger id="jugador-categoryId" aria-label="Categoría" {...invalid('categoryId')}>
-              <SelectValue placeholder="Elige" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.shortName}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
+        <TextField
+          label="Año"
+          value={form.birthYear}
+          onValueChange={(v) => set('birthYear', v)}
+          inputMode="numeric"
+          maxLength={4}
+          placeholder="2003"
+          error={errors.birthYear}
+        />
       </div>
 
-      <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
-        <FormField id="jugador-birthYear" label="Año" error={errors.birthYear}>
-          <Input
-            id="jugador-birthYear"
-            value={form.birthYear}
-            onChange={(e) => set('birthYear', e.target.value)}
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="2003"
-            {...invalid('birthYear')}
-          />
-        </FormField>
-        <FormField id="jugador-ownerClub" label="Club propietario">
-          <Input
-            id="jugador-ownerClub"
-            value={form.ownerClub}
-            onChange={(e) => set('ownerClub', e.target.value)}
-            placeholder="Sin confirmar"
-          />
-        </FormField>
-      </div>
+      <TextField
+        label="Club propietario"
+        value={form.ownerClub}
+        onValueChange={(v) => set('ownerClub', v)}
+        placeholder="Sin confirmar"
+      />
 
-      <FormField id="jugador-situation" label="Situación">
-        <Select
-          value={form.situation || NO_SITUATION}
-          onValueChange={(v) => set('situation', v === NO_SITUATION ? '' : (v as PlayerForm['situation']))}
-        >
-          <SelectTrigger id="jugador-situation" aria-label="Situación">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NO_SITUATION}>Ninguna</SelectItem>
-            <SelectItem value="loaned">Cedido</SelectItem>
-            <SelectItem value="pending">Movimiento pendiente</SelectItem>
-          </SelectContent>
-        </Select>
-      </FormField>
+      <Select
+        label="Situación"
+        value={form.situation || NO_SITUATION}
+        onValueChange={(v) => set('situation', v === NO_SITUATION ? '' : (v as PlayerForm['situation']))}
+        options={[
+          { value: NO_SITUATION, label: 'Ninguna' },
+          { value: 'loaned', label: 'Cedido' },
+          { value: 'pending', label: 'Movimiento pendiente' },
+        ]}
+      />
 
       {form.situation === 'loaned' && (
-        <FormField id="jugador-loanedTo" label="Cedido a" error={errors.loanedTo}>
-          <Input
-            id="jugador-loanedTo"
-            value={form.loanedTo}
-            onChange={(e) => set('loanedTo', e.target.value)}
-            {...invalid('loanedTo')}
-          />
-        </FormField>
+        <TextField
+          label="Cedido a"
+          value={form.loanedTo}
+          onValueChange={(v) => set('loanedTo', v)}
+          error={errors.loanedTo}
+        />
       )}
 
       {/* La foto no está: de momento la añade PH aparte (ver `PlayerForm`). */}
-      <FormField id="jugador-division" label="División">
-        <Input
-          id="jugador-division"
-          value={form.division}
-          onChange={(e) => set('division', e.target.value)}
-          placeholder="Sin confirmar"
-        />
-      </FormField>
+      <TextField
+        label="División"
+        value={form.division}
+        onValueChange={(v) => set('division', v)}
+        placeholder="Sin confirmar"
+      />
 
       {duplicates.length > 0 && (
         <div

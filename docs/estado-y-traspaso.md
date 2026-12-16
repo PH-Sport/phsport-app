@@ -1,7 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas,
-> en Mochi (§2 de diciembre). Los de dentro de las ventanas van con ellas, en el paso 4.
+> **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas y
+> las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
+> cierra las hojas del campograma y del Mercado si solo se está mirando (pendiente 15).
 > Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
 > (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
 > **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
@@ -1923,6 +1924,26 @@ filtros. Los buscadores comparten pieza: `components/ui/search-field.tsx`.
   consulta del número de Revisión contaba como escritura. Arreglado en `e2e/prueba.ts` y en el
   vigilante del Mercado. Las tres de Debug, que esperaban un botón quitado, vuelven a valer.
 
+**Fase 1, paso 4: las ventanas en Mochi, con sus campos (2026-12-16).** Ajustes, crear y
+editar diseños, el panel de Campograma y Mercado, y todas las preguntas («¿Borrar…?»). Tres
+piezas propias encima de las de Mochi: `AppWindow`, `SidePanel` y `ConfirmDialog`; cuándo va
+cada una, en `.claude/rules/componentes-ui.md`. Borrados `sheet`, `input`, `textarea` y
+`select` de `components/ui/`, que ya no usaba nadie. Sus paquetes siguen instalados (paso 9).
+
+- **Lo que se nota:** los campos llevan el nombre dentro. En el móvil las ventanas son hojas
+  con asa y X, y la fecha se elige en otra hoja. Las preguntas pierden el icono grande; la de
+  cerrar sesión, el logo. En el ordenador, el panel lateral flota con las esquinas redondeadas
+  y también se cierra arrastrándolo a la derecha.
+- **Tocar fuera** cierra si no se pierde nada: una ficha que solo se mira, o crear diseños,
+  que guarda el borrador solo. No cierra con un formulario del campograma o del Mercado
+  (P4.6), al editar un diseño ni al invitar. Era el pendiente 15.
+- **Rodeo, el alto fijo de la hoja:** con una clase de Tailwind no salía, y la hoja cambiaba de
+  alto en cada paso. Los nombres de Mochi llevan dos guiones bajos y Tailwind los lee como
+  espacios. Va en `globals.css`.
+- **Rodeo, el foco de las preguntas del menú y la campana:** al cerrarse, el menú antiguo
+  devuelve el foco a su botón y se lo quitaba a la pregunta ya abierta. En el ordenador la
+  pregunta espera a que el menú acabe de cerrarse.
+
 **«No hay diseños en la app» (Mario, 2026-12-15).** No se perdió nada. La cuenta estaba
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
 de navegador (§1): ante una pantalla vacía, mirar primero si hay un rol de prueba.
@@ -2934,6 +2955,11 @@ prueba de la cabina (pendiente 6).
 
 ### 15. Tocar fuera no cierra las hojas de la app
 
+**Casi cerrado (2026-12-16).** Las ventanas que pasaron a Mochi se cierran al tocar fuera,
+menos las que perderían algo escrito (§2 de diciembre, paso 4). Quedan con el fallo la hoja
+del perfil y la de la campana, que pasan a Mochi en el paso 5 de la fase 1. Lo de abajo es
+el diagnóstico de entonces.
+
 Encontrado el 2026-11-04 al probar el campograma. **Ya pasaba antes** y no es de esa
 pantalla.
 
@@ -3099,9 +3125,8 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    2026-12-14 (`feat(mercado)`). Esa tarde se avisó a la sesión «Conversaciones
    pendientes». Le toca pasar a Mochi los esqueletos y formularios del Mercado y
    las dos explicaciones de la barra lateral. **Esqueletos, hechos** ese día, sin
-   commit. Los campos largos de los formularios van con los demás campos, después
-   de instalar Mochi 0.5.0: son el paso 4 de la fase 1 del plan de salida. Las
-   explicaciones de la barra y los botones ya pasaron (2026-12-15).
+   commit. Las explicaciones de la barra y los botones pasaron el 2026-12-15, y el panel
+   con sus formularios, el 2026-12-16. Faltan las casillas de las posiciones.
 2. **Que Mario confirme las traducciones dudosas del Excel** (la lista, club a club,
    está en la conversación; el tipo, en §1 de diciembre) y la etiqueta provisional
    «Traspaso · Sueldo» de los clubes alemanes.

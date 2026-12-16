@@ -1,18 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Check, ChevronLeft, Link2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { Check, Link2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
-import { Button } from 'mochi-ui';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Button, TextArea } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { PanelIconButton, SidePanel, type PanelHeader } from '@/components/ui/side-panel';
 import { deactivatePlayer, PortfolioWriteError, reactivatePlayer } from '@/lib/services/portfolio';
-import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { playerLinkPath } from '@/lib/utils/navigation';
 import {
@@ -66,43 +61,6 @@ function listTitle(view: ListView): string {
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function Header({
-  eyebrow,
-  title,
-  onBack,
-  backLabel,
-  action,
-}: {
-  eyebrow: string;
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
-  /** Un botón de icono a la derecha, pegado a la X. */
-  action?: React.ReactNode;
-}) {
-  return (
-    // pr-10: la X del panel lateral cae encima de esta esquina.
-    <div className="flex items-start gap-1 pr-10">
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={backLabel}
-          title={backLabel}
-          className="-ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="text-eyebrow text-muted-foreground">{eyebrow}</p>
-        <DialogTitle className="text-xl font-semibold tracking-tight">{title}</DialogTitle>
-      </div>
-      {action}
-    </div>
-  );
-}
-
 /**
  * Copia el enlace propio del jugador (P4.7 de la auditoría de cierre, 2026-12-04).
  * A la vista junto a la X y no dentro de un ⋯: sería su única opción, un toque más
@@ -127,15 +85,9 @@ function CopyLinkButton({ playerId }: { playerId: string }) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={() => void copy()}
-      aria-label="Copiar enlace"
-      title="Copiar enlace"
-      className="-mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-    >
+    <PanelIconButton label="Copiar enlace" onClick={() => void copy()}>
       {copied ? <Check className="h-4 w-4 text-status-success" /> : <Link2 className="h-4 w-4" />}
-    </button>
+    </PanelIconButton>
   );
 }
 
@@ -171,15 +123,11 @@ function PlayerRow({ player, onOpen }: { player: PortfolioPlayer; onOpen: () => 
 }
 
 function PlayerList({
-  eyebrow,
-  title,
   shown,
   total,
   emptyText,
   onOpenPlayer,
 }: {
-  eyebrow: string;
-  title: string;
   shown: PortfolioPlayer[];
   total: number;
   emptyText: string;
@@ -187,8 +135,7 @@ function PlayerList({
 }) {
   return (
     <>
-      <Header eyebrow={eyebrow} title={title} />
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         <b className="font-semibold text-foreground">{shown.length}</b> jugador{shown.length === 1 ? '' : 'es'}
         {shown.length !== total && ` de ${total}`}
       </p>
@@ -262,8 +209,6 @@ function History({ playerId, categories }: { playerId: string; categories: Portf
 function PlayerCard({
   player,
   categoryName,
-  back,
-  onBack,
   onEdit,
   onDeactivate,
   onReactivate,
@@ -272,8 +217,6 @@ function PlayerCard({
 }: {
   player: PortfolioPlayer | InactivePlayer;
   categoryName: string;
-  back: ListView | null;
-  onBack: () => void;
   /** Solo para quien es de Agentes: la base no deja editar a nadie más. */
   onEdit?: () => void;
   /** Solo con permiso de baja, y solo si está activo. */
@@ -289,23 +232,15 @@ function PlayerCard({
   // auditoría de cierre, 2026-12-04): lo que está de baja se queda tal como se dio
   // de baja. La base no lo impide; es la ficha la que no lo ofrece.
   const edit = inactive ? undefined : onEdit;
-  const backLabel = back ? `Volver a ${listTitle(back)}` : undefined;
   return (
     <>
-      <Header
-        eyebrow={categoryName}
-        title={player.name}
-        onBack={back ? onBack : undefined}
-        backLabel={backLabel}
-        action={<CopyLinkButton playerId={player.id} />}
-      />
       {player.photoUrl && (
         // <img> y no next/image: la foto puede venir de cualquier sitio y next/image
         // solo admite los dominios que tenga apuntados.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={player.photoUrl} alt="" className="mt-4 h-24 w-24 rounded-full object-cover" />
+        <img src={player.photoUrl} alt="" className="mb-4 h-24 w-24 rounded-full object-cover" />
       )}
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
         <Field label="Demarcación">
           <span
             className={cn(
@@ -382,16 +317,13 @@ function PlayerCard({
 }
 
 function CoachCard({ category }: { category: PortfolioCategory }) {
-  const { name, team } = splitCoach(category.coach ?? '');
+  const { team } = splitCoach(category.coach ?? '');
   return (
-    <>
-      <Header eyebrow="Cuerpo técnico" title={name} />
-      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
-        <Field label="Rol">Entrenador</Field>
-        {team && <Field label="Equipo">{team}</Field>}
-        <Field label="Categoría">{category.name}</Field>
-      </dl>
-    </>
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
+      <Field label="Rol">Entrenador</Field>
+      {team && <Field label="Equipo">{team}</Field>}
+      <Field label="Categoría">{category.name}</Field>
+    </dl>
   );
 }
 
@@ -403,12 +335,10 @@ function DeactivateForm({
   player,
   onCancel,
   onDone,
-  onBack,
 }: {
   player: PortfolioPlayer;
   onCancel: () => void;
   onDone: () => Promise<void>;
-  onBack: () => void;
 }) {
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -431,24 +361,17 @@ function DeactivateForm({
 
   return (
     <>
-      <Header eyebrow="Dar de baja" title={player.name} onBack={onBack} backLabel="Volver a la ficha" />
-      <p className="mt-3 text-sm text-muted-foreground">
-        No se borra: puedes recuperarlo desde «De baja».
-      </p>
-      <div className="mt-4 space-y-1.5">
-        <Label htmlFor="baja-motivo">Motivo</Label>
-        <Textarea
-          id="baja-motivo"
-          value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-            setError(null);
-          }}
-          rows={3}
-          aria-invalid={error ? true : undefined}
-        />
-        {error && <p className="text-xs text-destructive">{error}</p>}
-      </div>
+      <p className="text-sm text-muted-foreground">No se borra: puedes recuperarlo desde «De baja».</p>
+      <TextArea
+        className="mt-4"
+        label="Motivo"
+        value={reason}
+        onValueChange={(v) => {
+          setReason(v);
+          setError(null);
+        }}
+        error={error ?? undefined}
+      />
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="surface" onClick={onCancel} disabled={saving}>
           Cancelar
@@ -484,11 +407,7 @@ interface DetailPanelProps {
   allInactive: InactivePlayer[];
 }
 
-/**
- * El detalle: hoja inferior en móvil y panel lateral en escritorio, con el mismo
- * contenido. Las dos piezas son diálogos de Radix, así que `DialogTitle` vale en
- * las dos.
- */
+/** El detalle: lo que enseña el panel (`SidePanel`) según lo que se esté mirando. */
 export function DetailPanel({
   view,
   onChange,
@@ -501,7 +420,6 @@ export function DetailPanel({
   inactive,
   allInactive,
 }: DetailPanelProps) {
-  const isMobile = useIsMobile();
   const { mutate } = useSWRConfig();
 
   // Mientras se cierra sigue enseñando lo último: sin esto la hoja bajaría vacía.
@@ -509,8 +427,6 @@ export function DetailPanel({
   if (view) lastView.current = view;
   const shown = view ?? lastView.current;
 
-  // Al entrar en un jugador el contenido llega por la derecha y al volver por la
-  // izquierda, como el paso de página de una app.
   const direction = useRef<1 | -1 | 0>(0);
 
   const openPlayer = (playerId: string, back: ListView | null) => {
@@ -560,8 +476,7 @@ export function DetailPanel({
   const inCategory = players.filter((p) => p.categoryId === category?.id);
   const matching = inCategory.filter((p) => matchesSearch(p, query));
 
-  function close(open: boolean) {
-    if (open) return;
+  function close() {
     direction.current = 0;
     onChange(null);
   }
@@ -573,25 +488,21 @@ export function DetailPanel({
   const inForm = shown?.kind === 'form';
   const [formDirty, setFormDirty] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  function requestClose(open: boolean) {
-    if (open) return;
+  function requestClose() {
     if (inForm && formDirty) {
       setConfirmDiscard(true);
       return;
     }
-    close(false);
+    close();
   }
-  const keepOpenOnOutside = (e: Event) => {
-    if (inForm) e.preventDefault();
-  };
 
+  let header: PanelHeader | null = null;
   let body: React.ReactNode = null;
   if (shown?.kind === 'position') {
     const all = inCategory.filter((p) => p.position === shown.position);
+    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
     body = (
       <PlayerList
-        eyebrow={category?.shortName ?? ''}
-        title={POSITION_LABEL[shown.position]}
         shown={matching.filter((p) => p.position === shown.position)}
         total={all.length}
         emptyText={
@@ -602,10 +513,9 @@ export function DetailPanel({
     );
   } else if (shown?.kind === 'signal') {
     const list = signalPlayers(matching, shown.signal);
+    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
     body = (
       <PlayerList
-        eyebrow={category?.shortName ?? ''}
-        title={SIGNALS[shown.signal].title}
         shown={list}
         total={list.length}
         emptyText="Ninguno en esta categoría."
@@ -613,10 +523,9 @@ export function DetailPanel({
       />
     );
   } else if (shown?.kind === 'inactive') {
+    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
     body = (
       <PlayerList
-        eyebrow={category?.shortName ?? ''}
-        title="De baja"
         shown={inactive}
         total={inactive.length}
         emptyText="Nadie de baja en esta categoría."
@@ -629,12 +538,18 @@ export function DetailPanel({
     const isInactive = !!player && 'deactivatedAt' in player;
     if (player) {
       const back = shown.back;
+      const categoryName = categories.find((c) => c.id === player.categoryId)?.name ?? '';
+      header = {
+        eyebrow: categoryName,
+        title: player.name,
+        onBack: back ? () => goBack(back) : undefined,
+        backLabel: back ? `Volver a ${listTitle(back)}` : undefined,
+        action: <CopyLinkButton playerId={player.id} />,
+      };
       body = (
         <PlayerCard
           player={player}
-          categoryName={categories.find((c) => c.id === player.categoryId)?.name ?? ''}
-          back={back}
-          onBack={() => back && goBack(back)}
+          categoryName={categoryName}
           onEdit={
             canEdit
               ? () => {
@@ -659,11 +574,20 @@ export function DetailPanel({
     }
   } else if (shown?.kind === 'coach') {
     const coachCategory = categories.find((c) => c.id === shown.categoryId);
-    if (coachCategory) body = <CoachCard category={coachCategory} />;
+    if (coachCategory) {
+      header = { eyebrow: 'Cuerpo técnico', title: splitCoach(coachCategory.coach ?? '').name };
+      body = <CoachCard category={coachCategory} />;
+    }
   } else if (shown?.kind === 'deactivate') {
     const player = players.find((p) => p.id === shown.playerId);
     const back = shown.back;
     if (player) {
+      header = {
+        eyebrow: 'Dar de baja',
+        title: player.name,
+        onBack: () => goBack(back),
+        backLabel: 'Volver a la ficha',
+      };
       body = (
         <DeactivateForm
           player={player}
@@ -671,9 +595,8 @@ export function DetailPanel({
           onDone={async () => {
             await refreshAfterWrite(player.id);
             toast.success('Jugador dado de baja');
-            close(false);
+            close();
           }}
-          onBack={() => goBack(back)}
         />
       );
     }
@@ -682,98 +605,57 @@ export function DetailPanel({
       ? (players.find((p) => p.id === shown.playerId) ?? allInactive.find((p) => p.id === shown.playerId) ?? null)
       : null;
     const back = shown.back;
+    header = {
+      eyebrow: editing ? 'Editar' : (category?.shortName ?? ''),
+      title: editing ? editing.name : 'Nuevo jugador',
+      onBack: back ? () => goBack(back) : undefined,
+      backLabel: back ? 'Volver sin guardar' : undefined,
+    };
     body = (
-      <>
-        <Header
-          eyebrow={editing ? 'Editar' : (category?.shortName ?? '')}
-          title={editing ? editing.name : 'Nuevo jugador'}
-          onBack={back ? () => goBack(back) : undefined}
-          backLabel={back ? 'Volver sin guardar' : undefined}
-        />
-        <PlayerFormView
-          player={editing}
-          categories={categories}
-          defaultCategoryId={category?.id}
-          onCancel={() => (back ? goBack(back) : close(false))}
-          onDirtyChange={setFormDirty}
-          onSaved={async (id) => {
-            await refreshAfterWrite(id);
-            direction.current = 0;
-            onChange({ kind: 'player', playerId: id, back: null });
-          }}
-        />
-      </>
+      <PlayerFormView
+        player={editing}
+        categories={categories}
+        defaultCategoryId={category?.id}
+        onCancel={() => (back ? goBack(back) : close())}
+        onDirtyChange={setFormDirty}
+        onSaved={async (id) => {
+          await refreshAfterWrite(id);
+          direction.current = 0;
+          onChange({ kind: 'player', playerId: id, back: null });
+        }}
+      />
     );
   }
 
-  const content = (
-    <motion.div
-      key={JSON.stringify(shown)}
-      initial={{ opacity: 0, x: direction.current * 16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.2 }}
-      className="px-5 pb-5 pt-1 md:pt-5"
-    >
-      {body}
-    </motion.div>
-  );
-
-  const discard = (
-    <ConfirmDialog
-      open={confirmDiscard}
-      onOpenChange={setConfirmDiscard}
-      onConfirm={() => {
-        setConfirmDiscard(false);
-        close(false);
-      }}
-      title="¿Descartar lo escrito?"
-      confirmLabel="Descartar"
-      cancelLabel="Seguir editando"
-      variant="warning"
-    />
-  );
-
-  if (isMobile) {
-    return (
-      <>
-        <Dialog open={view !== null} onOpenChange={requestClose}>
-          {/* Siempre mide lo mismo: así volver cae siempre en el mismo sitio y el dedo
-              lo encuentra sin mirar. */}
-          <DialogContent
-            mobileSheet
-            focusPanelOnOpen
-            // Sin `onInteractOutside`: esta hoja ya no se cierra al tocar fuera
-            // (pendiente 15) y la prop caería en un div, no en el diálogo. Arrastrarla
-            // pulsa su X, que pasa por `requestClose` y pregunta.
-            // El formulario, más alto: con el teclado fuera, a la consulta le sobra y a él no.
-            className={cn('p-0', shown?.kind === 'form' ? 'h-[85dvh]' : 'h-[60dvh]')}
-          >
-            {content}
-          </DialogContent>
-        </Dialog>
-        {discard}
-      </>
-    );
-  }
+  // Al dar de baja, el jugador sale de la cartera un momento antes de que el panel se
+  // cierre: mientras tanto se queda el título que había.
+  const lastHeader = useRef<PanelHeader>({ eyebrow: '', title: 'Jugador' });
+  if (header) lastHeader.current = header;
 
   return (
     <>
-      <Sheet open={view !== null} onOpenChange={requestClose}>
-        <SheetContent
-          side="right"
-          className="w-[min(370px,92vw)] p-0 outline-none"
-          onInteractOutside={keepOpenOnOutside}
-          // El foco entra en el panel y no en la X, que estrenaría su anillo sin que
-          // nadie haya tocado el teclado.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            (e.currentTarget as HTMLElement | null)?.focus();
-          }}
-        >
-          {content}
-        </SheetContent>
-      </Sheet>
-      {discard}
+      <SidePanel
+        open={view !== null}
+        onClose={requestClose}
+        header={lastHeader.current}
+        form={inForm}
+        viewKey={JSON.stringify(shown)}
+        direction={direction.current}
+      >
+        {body}
+      </SidePanel>
+      <ConfirmDialog
+        open={confirmDiscard}
+        onOpenChange={setConfirmDiscard}
+        onConfirm={() => {
+          setConfirmDiscard(false);
+          close();
+        }}
+        title="¿Descartar lo escrito?"
+        confirmLabel="Descartar"
+        cancelLabel="Seguir editando"
+        variant="warning"
+      />
     </>
   );
 }

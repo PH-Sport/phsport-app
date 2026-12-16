@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bell, Check, Calendar, AlertCircle, Info, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
@@ -32,6 +32,9 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   // Borrar TODAS es destructivo e irreversible: pide confirmación siempre.
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  // En el ordenador, la pregunta espera a que el menú acabe de cerrarse: al irse, el menú
+  // devuelve el foco a la campana, y con la pregunta ya abierta se lo quitaría.
+  const askClear = useRef(false);
   // Móvil: hoja completa (patrón centro de notificaciones); escritorio: dropdown.
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -160,7 +163,8 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
             <DropdownMenuItem
               onSelect={() => {
                 setOpen(false);
-                setConfirmClearOpen(true);
+                if (isMobile) setConfirmClearOpen(true);
+                else askClear.current = true;
               }}
               className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
@@ -258,6 +262,10 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           align={side === 'right' ? 'start' : 'end'}
           sideOffset={side === 'right' ? 16 : 4}
           className="w-[min(20rem,calc(100vw-1.5rem))] sm:w-96 p-0 z-50"
+          onCloseAutoFocus={() => {
+            if (askClear.current) setConfirmClearOpen(true);
+            askClear.current = false;
+          }}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <h4 className="font-semibold text-sm">Avisos</h4>

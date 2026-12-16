@@ -1,8 +1,6 @@
 'use client';
 
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
+import { Select, TextArea, TextField } from 'mochi-ui';
 import { createMarketPlayer, updateMarketPlayer } from '@/lib/services/market';
 import {
   changedFields,
@@ -15,9 +13,9 @@ import {
   type MarketPlayer,
   type MarketPlayerForm,
 } from '@/lib/utils/mercado';
-import { FormActions, FormField, invalidProps, PositionChecks, useMarketForm, type MarketFormEvents } from './editing';
+import { FormActions, PositionChecks, useMarketForm, type MarketFormEvents } from './editing';
 
-/** Radix no admite un valor vacío en un Select: este es «sin datos» en el pie. */
+/** Con un valor vacío el desplegable parece sin rellenar: este es «Sin datos aún» en el pie. */
 const NO_FOOT = 'sin-datos';
 const FEET: Foot[] = ['right', 'left', 'both'];
 
@@ -63,21 +61,19 @@ export function MarketPlayerFormView({ player, onSaved, onCancel, onDirtyChange,
   return (
     <form
       data-market-player-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <FormField id="fuera-name" label="Nombre" error={errors.name}>
-        <Input
-          id="fuera-name"
-          value={form.name}
-          onChange={(e) => set('name', e.target.value)}
-          autoComplete="off"
-          {...invalidProps('fuera-name', errors.name)}
-        />
-      </FormField>
+      <TextField
+        label="Nombre"
+        value={form.name}
+        onValueChange={(v) => set('name', v)}
+        autoComplete="off"
+        error={errors.name}
+      />
 
       <PositionChecks
         id="fuera-positions"
@@ -87,70 +83,52 @@ export function MarketPlayerFormView({ player, onSaved, onCancel, onDirtyChange,
         error={errors.positions}
       />
 
-      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_6rem] gap-3">
-        <FormField id="fuera-birthYear" label="Año" error={errors.birthYear}>
-          <Input
-            id="fuera-birthYear"
-            value={form.birthYear}
-            onChange={(e) => set('birthYear', e.target.value)}
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="2004"
-            {...invalidProps('fuera-birthYear', errors.birthYear)}
-          />
-        </FormField>
-        <FormField id="fuera-foot" label="Pie">
-          <Select value={form.foot || NO_FOOT} onValueChange={(v) => set('foot', v === NO_FOOT ? '' : (v as Foot))}>
-            <SelectTrigger id="fuera-foot" aria-label="Pie">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_FOOT}>Sin datos aún</SelectItem>
-              {FEET.map((f) => (
-                <SelectItem key={f} value={f}>
-                  {FOOT_LABEL[f]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FormField>
-        <FormField id="fuera-heightCm" label="Altura (cm)" error={errors.heightCm}>
-          <Input
-            id="fuera-heightCm"
-            value={form.heightCm}
-            onChange={(e) => set('heightCm', e.target.value)}
-            inputMode="numeric"
-            maxLength={3}
-            placeholder="180"
-            {...invalidProps('fuera-heightCm', errors.heightCm)}
-          />
-        </FormField>
+      <div className="grid grid-cols-2 items-start gap-3">
+        <TextField
+          label="Año"
+          value={form.birthYear}
+          onValueChange={(v) => set('birthYear', v)}
+          inputMode="numeric"
+          maxLength={4}
+          placeholder="2004"
+          error={errors.birthYear}
+        />
+        <TextField
+          label="Altura (cm)"
+          value={form.heightCm}
+          onValueChange={(v) => set('heightCm', v)}
+          inputMode="numeric"
+          maxLength={3}
+          placeholder="180"
+          error={errors.heightCm}
+        />
       </div>
 
-      <FormField id="fuera-currentClub" label="Club actual">
-        <Input
-          id="fuera-currentClub"
-          value={form.currentClub}
-          onChange={(e) => set('currentClub', e.target.value)}
-          autoComplete="off"
-          placeholder="Sin datos aún"
-        />
-      </FormField>
+      <Select
+        label="Pie"
+        value={form.foot || NO_FOOT}
+        onValueChange={(v) => set('foot', v === NO_FOOT ? '' : (v as Foot))}
+        options={[{ value: NO_FOOT, label: 'Sin datos aún' }, ...FEET.map((f) => ({ value: f, label: FOOT_LABEL[f] }))]}
+      />
 
-      <FormField id="fuera-agent" label="Quién lo lleva">
-        <Input
-          id="fuera-agent"
-          value={form.agent}
-          onChange={(e) => set('agent', e.target.value)}
-          autoComplete="off"
-          placeholder="Sin datos aún"
-        />
-      </FormField>
+      <TextField
+        label="Club actual"
+        value={form.currentClub}
+        onValueChange={(v) => set('currentClub', v)}
+        autoComplete="off"
+        placeholder="Sin datos aún"
+      />
+
+      <TextField
+        label="Quién lo lleva"
+        value={form.agent}
+        onValueChange={(v) => set('agent', v)}
+        autoComplete="off"
+        placeholder="Sin datos aún"
+      />
 
       {/* El tope es el de la base (058): así nunca llega a rechazarlo. */}
-      <FormField id="fuera-notes" label="Anotaciones">
-        <Textarea id="fuera-notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} />
-      </FormField>
+      <TextArea label="Anotaciones" value={form.notes} onValueChange={(v) => set('notes', v)} maxLength={2000} />
 
       <FormActions editing={player !== null} saving={saving} onCancel={onCancel} />
     </form>

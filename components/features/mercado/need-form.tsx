@@ -1,6 +1,6 @@
 'use client';
 
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from 'mochi-ui';
 import { createNeed, updateNeed } from '@/lib/services/market';
 import {
   changedFields,
@@ -11,7 +11,7 @@ import {
   type MarketNeed,
   type NeedForm,
 } from '@/lib/utils/mercado';
-import { FormActions, FormField, PositionChecks, useMarketForm, type MarketFormEvents } from './editing';
+import { FormActions, PositionChecks, useMarketForm, type MarketFormEvents } from './editing';
 
 interface NeedFormProps extends MarketFormEvents {
   clubId: string;
@@ -60,7 +60,7 @@ export function NeedFormView({ clubId, need, sortOrder, onSaved, onCancel, onDir
   return (
     <form
       data-need-form
-      className="mt-4 space-y-4"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
@@ -89,21 +89,17 @@ export function NeedFormView({ clubId, need, sortOrder, onSaved, onCancel, onDir
         </label>
       </PositionChecks>
 
-      <FormField id="need-notes" label="Anotaciones">
-        <Textarea id="need-notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} />
-      </FormField>
+      <TextArea label="Anotaciones" value={form.notes} onValueChange={(v) => set('notes', v)} maxLength={2000} />
 
       {/* Texto y no cifras (058): «Traspaso · Sueldo» es una etiqueta provisional. */}
-      <FormField id="need-conditions" label="Condiciones">
-        <Textarea
-          id="need-conditions"
-          value={form.conditions}
-          onChange={(e) => set('conditions', e.target.value)}
-          maxLength={1000}
-          className="min-h-[60px]"
-          placeholder="Traspaso · Sueldo"
-        />
-      </FormField>
+      <TextArea
+        label="Condiciones"
+        value={form.conditions}
+        onValueChange={(v) => set('conditions', v)}
+        maxLength={1000}
+        minRows={2}
+        placeholder="Traspaso · Sueldo"
+      />
 
       <FormActions editing={need !== null} saving={saving} onCancel={onCancel} />
     </form>

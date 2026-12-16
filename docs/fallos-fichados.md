@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (F3.13, arreglado; F4.14, nuevo). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11 y F4.12, arreglados; F4.14, nuevo). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -59,8 +59,6 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F3.4 | La ventana de Miembros: el fondo oscuro empieza 16 px más abajo y, en el móvil, la campana se pulsa a través | 3 |
-| F3.5 | La ventana de Miembros: Esc no la cierra, el foco se queda detrás y los campos no tienen nombre | 3 |
 | F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
 
 ### Campograma
@@ -75,8 +73,6 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 | F4.8 | El lector de pantalla dice «1 jugadores», y la cuenta no atiende a la búsqueda | — |
 | F4.9 | El botón dice «Sin club» y el panel que abre, «Sin club confirmado» | P4.3 |
 | F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
-| F4.11 | Al cerrar la ficha con Esc, el foco del teclado se pierde | — |
-| F4.12 | El lector de pantalla dice «Close» en la ficha y en las ventanas | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
 
 ### Mercado
@@ -129,6 +125,8 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   base). Falta verlo salir: el primer día con entregas es el 2026-12-17.
 - **2026-12-16** (`718dd9c`): F3.13, el ojo de la contraseña: 40 px y se llega con el
   tabulador.
+- **2026-12-16**, con las ventanas de Mochi (fase 1, paso 4; al hacer el commit, apunta aquí
+  su identificador): F3.4, F3.5, F4.11 y F4.12.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

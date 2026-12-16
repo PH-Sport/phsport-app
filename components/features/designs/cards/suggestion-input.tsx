@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 
-import { Input } from '@/components/ui/input';
+import { TextField } from 'mochi-ui';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
@@ -15,8 +15,9 @@ export interface SuggestionOption {
 
 interface SuggestionInputProps {
   id: string;
+  /** Va dentro del campo. */
+  label: string;
   value: string;
-  placeholder: string;
   /** Nombre de la lista para el lector de pantalla. */
   listLabel: string;
   /** Las sugerencias para el valor actual; sin ninguna, no hay lista. */
@@ -33,8 +34,8 @@ interface SuggestionInputProps {
  */
 export function SuggestionInput({
   id,
+  label,
   value,
-  placeholder,
   listLabel,
   options,
   onChange,
@@ -57,20 +58,19 @@ export function SuggestionInput({
   return (
     <Popover open={open} onOpenChange={(next) => !next && setTyping(false)}>
       <PopoverAnchor asChild>
-        <Input
+        <TextField
           ref={inputRef}
           id={id}
-          className="h-10 md:h-9"
+          label={label}
           value={value}
-          placeholder={placeholder}
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           aria-activedescendant={open ? `${listId}-${active}` : undefined}
-          onChange={(e) => {
-            onChange(e.target.value);
+          onValueChange={(text) => {
+            onChange(text);
             setTyping(true);
             setActive(0);
           }}
@@ -97,7 +97,8 @@ export function SuggestionInput({
         role="listbox"
         aria-label={listLabel}
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] p-1"
+        // Por encima de las ventanas de Mochi, que van en la capa 1000.
+        className="z-[1050] w-[var(--radix-popover-trigger-width)] rounded-2xl p-1"
         // El foco se queda en el campo para seguir escribiendo.
         onOpenAutoFocus={(e) => e.preventDefault()}
         onCloseAutoFocus={(e) => e.preventDefault()}
@@ -113,13 +114,15 @@ export function SuggestionInput({
             role="option"
             aria-selected={i === active}
             // Que el campo no pierda el foco al pulsar: el teclado del móvil
-            // se queda abierto y la lista no se cierra antes de elegir.
-            onPointerDown={(e) => e.preventDefault()}
+            // se queda abierto y la lista no se cierra antes de elegir. En
+            // `mousedown` y no en `pointerdown`: cortar este último deja a WebKit
+            // (iPhone) sin el clic, y tocar una sugerencia no elegía nada.
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => pick(option)}
             onPointerMove={() => setActive(i)}
             className={cn(
               // Táctil: opciones ≥44px en móvil, como las de los desplegables.
-              'flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-md px-2 py-2 text-sm transition-colors duration-200 md:min-h-0 md:py-1.5',
+              'flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-200 md:min-h-0 md:py-1.5',
               i === active && 'bg-accent text-accent-foreground'
             )}
           >

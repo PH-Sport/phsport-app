@@ -356,3 +356,13 @@ html .mochi-field,
 html .mochi-select {
   min-width: 0;
 }
+
+/* La hoja de una ficha en el móvil (`components/ui/side-panel.tsx`) mide siempre lo
+   mismo, y más con un formulario. Aquí y no con una clase de Tailwind: los nombres de
+   Mochi llevan dos guiones bajos, y Tailwind los lee como espacios. */
+.side-panel .mochi-dialog__content {
+  height: 60dvh;
+}
+.side-panel-form .mochi-dialog__content {
+  height: 85dvh;
+}

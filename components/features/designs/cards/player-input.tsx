@@ -32,8 +32,8 @@ export function PlayerInput({ id, value, onChange }: PlayerInputProps) {
   return (
     <SuggestionInput
       id={id}
+      label="Jugador"
       value={value}
-      placeholder="Nombre del jugador"
       listLabel="Jugadores de la cartera"
       options={options}
       onChange={onChange}

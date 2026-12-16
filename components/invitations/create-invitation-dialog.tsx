@@ -1,29 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { logger } from '@/lib/utils/logger';
 import { generateInviteToken, inviteExpiry, inviteUrl } from '@/lib/services/invitations/token';
 import { useRoles } from '@/lib/hooks/use-roles';
 import { useAuth } from '@/lib/auth/auth-context';
 import { defaultInviteRole, departmentsInvitableBy, roleSummary } from '@/lib/utils/access';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from 'mochi-ui';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Button, Select, TextField } from 'mochi-ui';
+import { AppWindow } from '@/components/ui/app-window';
 import { Copy, CheckCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
@@ -63,6 +47,12 @@ export function CreateInvitationDialog({
   const [copied, setCopied] = useState(false);
   // El título dice «Enlace copiado»: si el navegador no deja copiar, sería mentira.
   const [copyFailed, setCopyFailed] = useState(false);
+
+  // El botón de crear desaparece y el foco se quedaría en ningún sitio: pasa al enlace.
+  const linkRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (createdToken) linkRef.current?.focus();
+  }, [createdToken]);
 
   const handleCreate = async () => {
     if (!roleId) {
@@ -131,15 +121,18 @@ export function CreateInvitationDialog({
     }
   };
 
-  const handleClose = (open: boolean) => {
-    if (!open) {
+  // Se vacía al abrir y no al cerrar: al cerrar, la ventana aún se ve un momento y
+  // volvería a «Nueva Invitación» antes de irse.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
       setCreatedToken(null);
       setCopied(false);
       setCopyFailed(false);
       setRoleId('');
     }
-    onOpenChange(open);
-  };
+  }
 
   const getInviteUrl = () => {
     if (!createdToken || typeof window === 'undefined') return '';
@@ -147,85 +140,74 @@ export function CreateInvitationDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md" titleOnly={!!createdToken}>
-        <DialogHeader>
-          <DialogTitle>
-            {!createdToken ? 'Nueva Invitación' : copyFailed ? 'Enlace creado' : 'Enlace copiado'}
-          </DialogTitle>
-          {!createdToken && (
-            <DialogDescription>Vale 24 horas y para una sola persona.</DialogDescription>
-          )}
-        </DialogHeader>
-
-        {createdToken ? (
-          <div className="space-y-4 py-4">
-            <div className="flex items-center gap-2">
-              <Input 
-                value={getInviteUrl()} 
-                readOnly 
-                className="flex-1 font-mono text-sm"
-              />
-              <Button
-                variant="surface"
-                iconOnly
-                onClick={copyToClipboard}
-                aria-label={copied ? 'Enlace copiado' : 'Copiar el enlace'}
-              >
-                {copied ? (
-                  <CheckCircle className="h-4 w-4 text-status-success" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+    <AppWindow
+      open={open}
+      onOpenChange={onOpenChange}
+      // También con el enlace ya creado: si no se copió, aquí es el único sitio donde está.
+      form
+      title={!createdToken ? 'Nueva Invitación' : copyFailed ? 'Enlace creado' : 'Enlace copiado'}
+      description={createdToken ? undefined : 'Vale 24 horas y para una sola persona.'}
+      actions={
+        createdToken ? (
+          <Button variant="accent" fullWidth onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
         ) : (
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Rol</Label>
-              <Select value={roleId} onValueChange={setRoleId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Elige un rol" />
-                </SelectTrigger>
-                <SelectContent>
-                  {roles.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {/* Lo que se da, antes de darlo. */}
-              {selectedRole && (
-                <p className="text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        <DialogFooter>
-          {createdToken ? (
-            <Button variant="accent" fullWidth onClick={() => handleClose(false)}>
-              Cerrar
+          <>
+            <Button variant="surface" onClick={() => onOpenChange(false)}>
+              Cancelar
             </Button>
-          ) : (
-            <>
-              <Button variant="surface" onClick={() => handleClose(false)}>
-                Cancelar
-              </Button>
-              <Button
-                variant="accent"
-                onClick={handleCreate}
-                status={creating ? 'loading' : 'idle'}
-                loadingLabel="Creando"
-              >
-                Crear y Copiar
-              </Button>
-            </>
+            <Button
+              variant="accent"
+              onClick={handleCreate}
+              status={creating ? 'loading' : 'idle'}
+              loadingLabel="Creando"
+            >
+              Crear y Copiar
+            </Button>
+          </>
+        )
+      }
+    >
+      {createdToken ? (
+        <div className="flex items-center gap-2">
+          <TextField
+            ref={linkRef}
+            label="Enlace"
+            value={getInviteUrl()}
+            readOnly
+            className="min-w-0 flex-1"
+            inputClassName="font-mono"
+          />
+          <Button
+            variant="surface"
+            size="lg"
+            iconOnly
+            onClick={copyToClipboard}
+            aria-label={copied ? 'Enlace copiado' : 'Copiar el enlace'}
+          >
+            {copied ? (
+              <CheckCircle className="h-4 w-4 text-status-success" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Select
+            label="Rol"
+            placeholder="Elige un rol"
+            value={roleId}
+            onValueChange={setRoleId}
+            options={roles.map((r) => ({ value: r.id, label: r.name }))}
+          />
+          {/* Lo que se da, antes de darlo. */}
+          {selectedRole && (
+            <p className="px-1 text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      )}
+    </AppWindow>
   );
 }

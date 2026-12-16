@@ -864,7 +864,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await enviada;
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: '¿Descartar lo escrito?' })).toHaveCount(0);
+    await expect(page.getByRole('alertdialog', { name: '¿Descartar lo escrito?' })).toHaveCount(0);
     await expect(formulario).toBeVisible();
 
     soltar();
@@ -877,7 +877,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     const panel = await abrirClub(page, 'Club Uno');
     await panel.getByRole('button', { name: 'Borrar club' }).click();
 
-    const confirmar = page.getByRole('dialog', { name: '¿Borrar Club Uno?' });
+    const confirmar = page.getByRole('alertdialog', { name: '¿Borrar Club Uno?' });
     await expect(confirmar).toContainText('Se borran también sus necesidades y a quién se ofreció. No se puede deshacer.');
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Borrar' }).click();
@@ -892,7 +892,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     const panel = await abrirClub(page, 'Club Uno');
     await panel.getByRole('button', { name: 'Borrar la necesidad de Mediocentro' }).click();
 
-    const confirmar = page.getByRole('dialog', { name: '¿Borrar esta necesidad?' });
+    const confirmar = page.getByRole('alertdialog', { name: '¿Borrar esta necesidad?' });
     await expect(confirmar).toContainText('Se borra también a quién se ofreció para ella. No se puede deshacer.');
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Borrar' }).click();
@@ -908,7 +908,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await page.locator('[data-market-player]').filter({ hasText: 'Jugador De Fuera' }).click();
     await page.getByRole('dialog', { name: 'Jugador De Fuera' }).getByRole('button', { name: 'Borrar jugador' }).click();
 
-    const confirmar = page.getByRole('dialog', { name: '¿Borrar a Jugador De Fuera?' });
+    const confirmar = page.getByRole('alertdialog', { name: '¿Borrar a Jugador De Fuera?' });
     await expect(confirmar).toContainText('Se borra también a qué clubes se ofreció. No se puede deshacer.');
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Borrar' }).click();
@@ -1068,7 +1068,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     const panel = await abrirDePh(page, 'Jugador Prueba Dos');
     await panel.getByRole('button', { name: 'Quitar del mercado' }).click();
 
-    const confirmar = page.getByRole('dialog', { name: '¿Quitar a Jugador Prueba Dos del mercado?' });
+    const confirmar = page.getByRole('alertdialog', { name: '¿Quitar a Jugador Prueba Dos del mercado?' });
     await expect(confirmar).toContainText('Se borra su nota, pero sigue en la cartera.');
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Quitar', exact: true }).click();
@@ -1100,7 +1100,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
 
     // Lo escrito en el lado que no se ve también cuenta: cerrar pregunta.
     await page.keyboard.press('Escape');
-    const aviso = page.getByRole('dialog', { name: '¿Descartar lo escrito?' });
+    const aviso = page.getByRole('alertdialog', { name: '¿Descartar lo escrito?' });
     await expect(aviso).toBeVisible();
     await aviso.getByRole('button', { name: 'Seguir editando' }).click();
 

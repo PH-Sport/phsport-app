@@ -125,8 +125,7 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   base). Falta verlo salir: el primer día con entregas es el 2026-12-17.
 - **2026-12-16** (`718dd9c`): F3.13, el ojo de la contraseña: 40 px y se llega con el
   tabulador.
-- **2026-12-16**, con las ventanas de Mochi (fase 1, paso 4; al hacer el commit, apunta aquí
-  su identificador): F3.4, F3.5, F4.11 y F4.12.
+- **2026-12-16** (`9cee873`), con las ventanas de Mochi: F3.4, F3.5, F4.11 y F4.12.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

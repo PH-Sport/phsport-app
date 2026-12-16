@@ -372,3 +372,69 @@ html .mochi-select {
 .seg-fit .mochi-seg__tab {
   flex: none;
 }
+
+/* La barra de abajo (`components/layout/mobile-tab-bar.tsx`) es la de Mochi con los
+   blancos y las medidas que aprobó Mario: la de Mochi es una píldora negra de 56 px, tan
+   ancha como sus opciones; esta mide 64 y llena el hueco hasta el «+». El `html` de la
+   segunda regla le gana a la de Mochi, que pesa igual y carga después. */
+.tab-bar {
+  --mochi-solid: hsl(var(--card));
+  --mochi-solid-border: hsl(var(--border));
+  --mochi-on-solid: hsl(var(--foreground));
+  --mochi-on-solid-muted: hsl(var(--muted-foreground));
+  --mochi-shadow-surface: var(--mochi-shadow-overlay);
+  --mochi-accent: hsl(var(--primary-deep));
+  --mochi-bottomnav-bubble: hsl(var(--card));
+}
+html .tab-bar[data-variant="bubble"] {
+  --mochi-bottomnav-lift: inset 0 0 0 1px rgb(0 0 0 / 0.06), theme('boxShadow.bubble');
+}
+/* En oscuro la sombra no se ve sobre el carbón: la burbuja se aclara un punto. */
+html.dark .tab-bar[data-variant="bubble"] {
+  --mochi-bottomnav-bubble: hsl(var(--sidebar-hover));
+  --mochi-bottomnav-lift: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.tab-bar .mochi-bottomnav__pill {
+  flex: 1 1 0;
+  height: 64px;
+  padding: 7px;
+}
+.tab-bar .mochi-bottomnav__hi {
+  padding: 7px;
+}
+/* Mochi pinta el nombre de la pestaña actual dos veces: en gris debajo de la burbuja y en
+   negrita encima. Con dos grosores no casan y las letras salían sucias, así que aquí la
+   burbuja tapa el gris. Por eso no recibe toques (son del enlace, que queda debajo) y el
+   anillo de foco va por fuera de ella. */
+.tab-bar .mochi-bottomnav__indicator {
+  top: 7px;
+  bottom: 7px;
+  z-index: 1;
+  pointer-events: none;
+}
+.tab-bar .mochi-bottomnav__item {
+  z-index: auto;
+}
+.tab-bar .mochi-bottomnav__item[aria-current="page"]:focus-visible {
+  outline-offset: 0;
+}
+.tab-bar :is(.mochi-bottomnav__icon, .mochi-bottomnav__icon svg) {
+  width: 20px;
+  height: 20px;
+}
+/* Mochi corta con puntos el nombre que no cabe. Con cinco pestañas a 360 px les pasaba a
+   «Diseños» y «Mercado», que sobresalen un par de píxeles y se leen enteros. */
+.tab-bar .mochi-bottomnav__label {
+  max-width: none;
+  overflow: visible;
+  line-height: 16.5px;
+}
+/* El número de Revisión, como el de la barra lateral (`nav-count.tsx`). */
+.tab-bar .mochi-bottomnav__count {
+  left: calc(50% + 8px);
+  top: -6px;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+}

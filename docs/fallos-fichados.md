@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»; F3.17 y F4.14, nuevos). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -54,18 +54,12 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
-| F3.16 | Guardar la edición de un diseño borra el borrador que hubiera en «Crear Diseños» (leído en el código, sin reproducir) | — |
+| F3.17 | Al guardar la edición de un diseño, la ventana enseña un instante lo de antes mientras se cierra. Lo guardado es lo bueno | — |
 
 ### Campograma
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F4.1 | La ficha se queda abierta y en blanco si el jugador desaparece | — |
-| F4.2 | Al dar de baja, la ficha se queda en blanco y después se cierra | — |
-| F4.4 | Una categoría vacía en Lista no enseña nada, ni un mensaje | — |
-| F4.5 | Después de editar desaparece la flecha «Volver a…» | — |
-| F4.7 | Una foto con el enlace roto sale como imagen rota | — |
-| F4.8 | El lector de pantalla dice «1 jugadores», y la cuenta no atiende a la búsqueda | — |
 | F4.9 | El botón dice «Sin club» y el panel que abre, «Sin club confirmado» | P4.3 |
 | F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
@@ -75,7 +69,6 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F4.14 | Clubes, en una tableta de pie (820 px) con la barra lateral abierta: las posiciones se apilan de una en una y se cortan por la derecha | — |
-| F4.15 | En el móvil, tocar fuera de «Dar de baja» cierra la hoja y pierde el motivo escrito (leído en el código, sin reproducir) | — |
 
 ### Vistos en el código, sin reproducir
 
@@ -132,6 +125,18 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   Inicio sin decir nada). El de confirmar el correo, que pasa por la misma ruta, lo dice en
   la entrada; con la sesión abierta lleva dentro, porque ya está confirmado. Y V12: los errores de entrar, recuperar, contraseña nueva e invitación salen
   en castellano (`lib/utils/auth-copy.ts`).
+- **2026-12-16** (`cdc24dc`), Campograma: F4.1, si otra persona da de baja al
+  jugador que se mira, se vuelve a la lista de la que se venía (o se cierra) y se dice;
+  editándolo, el formulario ya no se convierte en el de un alta, que podía duplicarlo.
+  F4.2, F4.5, F4.7, F4.8 y F4.4 («No hay jugadores en esta categoría»). F4.15, que
+  pasaba también en el ordenador: «Dar de baja» ya no se cierra al tocar fuera y pregunta antes
+  de descartar, como editar; por eso en el móvil su hoja mide ahora lo mismo.
+- **2026-12-16** (`cc50175`): F3.16, guardar la edición de un diseño ya no borra
+  el borrador de «Crear Diseños».
+- **2026-12-16** (`59dea27`), Mercado, dos nuevos: F4.16, un jugador se sugería
+  al club en el que ya juega (se compara el nombre entero, sin tildes ni mayúsculas: si
+  está escrito de otra manera, se sigue sugiriendo); y F4.17, un club sin necesidades pero
+  con nota salía «Sin datos aún»: ahora sale su nota.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un
@@ -157,7 +162,8 @@ Al capturarlos salió esto, que corrige la auditoría:
 
 - **F4.13 no se reproduce:** en Chrome y en Safari, de 1024 a 1440 px de ancho, la
   columna Año se ensancha y «sin confirmar» cabe en una línea. Sigue en su tabla
-  hasta que se vea partido en alguna pantalla o se descarte.
+  hasta que se vea partido en alguna pantalla o se descarte. El 2026-12-16 tampoco:
+  Chromium y WebKit, de 1024 a 1920 px, con la barra lateral abierta y plegada.
 - **F3.4, en el ordenador, ya solo es el velo corto:** desde que la campana está en
   la barra lateral (`21233a3`) queda por debajo de la franja sin cubrir. En el móvil
   sí se pulsa a través, como decía la auditoría.

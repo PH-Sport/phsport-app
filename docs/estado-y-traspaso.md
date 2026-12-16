@@ -3218,8 +3218,10 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    club. Hoy hay que abrir club a club, las posiciones van en siglas y el filtro de
    posición no se ve. Propuesta: quién encaja ya en la lista, posiciones en botones con
    palabras, y primero los clubes donde encaja alguien. Con un boceto antes.
-6. **Dos fallos vistos en pantalla, sin arreglar:** un jugador se sugiere al club en el
-   que ya juega, y un club cuya nota dice que no busca a nadie sale como «Sin datos aún».
+6. ~~**Dos fallos vistos en pantalla.**~~ HECHO el 2026-12-16: un jugador ya no se sugiere a
+   su propio club (F4.16) y un club sin necesidades pero con nota enseña su nota en vez de
+   «Sin datos aún» (F4.17). El club se compara por el nombre entero: si en la ficha está
+   escrito de otra manera, se sigue sugiriendo.
 7. **Rellenar pegando un mensaje o una captura de WhatsApp, con IA** (idea de Mario,
    2026-12-15, sin decidir). Viable. La IA propone y una persona confirma; nunca guarda
    sola. Sirve de base lo retirado el 2026-11-16 (`docs/agente-parseo.md`; el código, en

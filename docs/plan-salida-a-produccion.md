@@ -205,9 +205,10 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 1. **Filtros del campograma** (P4.3, decidido). Arregla F4.9.
 2. **Entrenadores en un solo campo** (P4.8, decidido). Guardarlos como fichas cambia la
    base: pide el «sí» de Mario antes de aplicarlo.
-3. **Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8, F4.11 y F4.13.
-4. **Mercado:** los dos fallos y hacerlo más directo (pendiente 19, puntos 5 y 6). Lo
-   segundo está sin decidir: primero, un boceto.
+3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO
+   el 2026-12-16. F4.13 no se reproduce.
+4. **Mercado:** ~~los dos fallos~~ (hechos el 2026-12-16) y hacerlo más directo (pendiente
+   19, punto 5). Esto está sin decidir: primero, un boceto.
 
 **Hecha cuando:** esos puntos están cerrados en [`fallos-fichados.md`](fallos-fichados.md)
 y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.

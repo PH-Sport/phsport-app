@@ -125,7 +125,7 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   próximas 48 h salen juntos, por días), F1.12 (una sola cifra de pendientes, que cuenta lo
   de la semana en curso), F1.13 (sin el consejo, nada empuja la pantalla vacía) y V3 (los
   entregados son los de la semana que se mira, entera).
-- **2026-12-16** (pendiente de commit), con la entrada nueva: F3.11. Un enlace de
+- **2026-12-16** (`8448ead` y `075be29`), con la entrada nueva: F3.11. Un enlace de
   contraseña caducado o ya usado lleva a «Ese enlace ya no vale», que deja pedir otro, se
   llegue como se llegue: por nuestras rutas, con el error de Supabase detrás de la
   almohadilla, abriendo `/reset-password` sin sesión o con la sesión abierta (antes, a

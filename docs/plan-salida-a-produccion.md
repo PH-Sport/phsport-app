@@ -187,8 +187,9 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 
 1. ~~**Revisión en el portátil.**~~ Hecha el 2026-12-16; falta que Mario la vea en
    staging.
-2. **Entrada y contraseña.** Arregla F3.11. Cambiar la contraseña se prueba con la cuenta
-   de prueba, que después se borra con el «sí» de Mario.
+2. ~~**Entrada y contraseña.**~~ Hecha el 2026-12-16 (§4 de diciembre del estado); falta que
+   Mario la vea en staging. Queda probar de verdad el cambio de contraseña con la cuenta de
+   prueba, que después se borra con el «sí» de Mario.
 3. **Debug apartado.**
 4. **La página del diseñador.** ~~La pantalla~~, hecha el 2026-12-16 (§4 de diciembre del
    estado); falta que Mario la vea en staging. Queda lo que iba

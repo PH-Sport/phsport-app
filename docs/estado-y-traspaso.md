@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **Los rediseños van entrando en staging** uno a uno, el de
-> quien diseña el primero (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
+> **Actualizado:** 2026-12-16. **Los rediseños van entrando en staging** uno a uno: la
+> Semana de quien diseña y la entrada con el cambio de contraseña (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
 > día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
 > diciembre). Antes, ese día (sesión de Campograma y Agentes): los campos de las pantallas y
 > las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
@@ -2014,6 +2014,19 @@ semana son una sola pantalla en `/mi-semana`, que es adonde llevan los avisos ya
 - **Lo devuelto** se busca en las últimas 8 semanas. Más antiguo no saldría.
 - **Faltan** Drive y la casilla «Necesita revisión», a la espera de la cuenta de Google.
 
+**Entrada y contraseña** (P3.5 y P3.6; `8448ead`, `3ab5cee`, `075be29`). Entrar, recuperar,
+contraseña nueva e invitación van en una columna, sin el panel oscuro. Un enlace caducado lo
+dice y deja pedir otro (F3.11).
+
+- **La contraseña se cambia desde Ajustes**, comprobando antes la actual
+  (`lib/auth/change-password.ts`).
+- **Las nuevas piden 8 caracteres; entrar, no:** hay cuentas con 6.
+- **«Mira tu correo» no dice si la cuenta existe** ni promete que el correo vaya a llegar:
+  Supabase contesta «demasiados correos» solo cuando existe.
+- **Cambiar la contraseña ya no vuelve a leer el perfil** (`USER_UPDATED`): si fallaba la red
+  justo después de guardar, echaba a la persona a la entrada.
+- **Falta probarlo** con un correo, un iPhone y un llavero reales.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -2996,7 +3009,7 @@ El orden, tal como quedó hasta entonces:
        vencer con lo atrasado primero, lo devuelto con su motivo, la semana con ◀ ▶ y
        un «Subir» por fila. Con esto desaparece F1.13. Se quedan «Crear Diseños» y el
        aviso «N más a partir del…»; «El resto del equipo» deja de salir al diseñador.
-     - **Entrada y contraseña (P3.5, P3.6):** sin panel oscuro, campos de Mochi, un
+     - **Entrada y contraseña (P3.5, P3.6): hecha el 2026-12-16** (§4 de diciembre). Sin panel oscuro, campos de Mochi, un
        enlace caducado que dice lo que ha pasado (F3.11) y cambiar la contraseña desde
        Ajustes. El mínimo de 8 caracteres es una propuesta (hoy son 6).
      - **Debug apartado (P3.7):** se abre con varios toques en el número de versión, al

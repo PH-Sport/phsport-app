@@ -30,7 +30,9 @@ Nada abierto (F1.6, F1.12 y F1.13, arreglados el 2026-12-16 al juntar Inicio y M
 
 ### Diseños y crear
 
-Nada abierto (F1.1, F1.8 y F1.10, arreglados el 2026-12-08).
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F1.14 | La ficha de un diseño de quien ya no reparte dice «Sin asignar», y al editarlo «Diseñador» sale vacío. Guardar conserva a la persona | — |
 
 ### Semana
 
@@ -59,7 +61,9 @@ Nada abierto (F3.17, arreglado el 2026-12-16).
 
 ### Mercado
 
-Nada abierto (F4.14, arreglado el 2026-12-16).
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F4.19 | Jugadores, en una tableta (768 a 900 px) con la barra lateral abierta: la última columna, el club o la nota, no se ve. La misma causa que F4.14 | — |
 
 ### Vistos en el código, sin reproducir
 
@@ -138,20 +142,23 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   F3.10 (al cargar, Ajustes mide lo mismo que cargado) y F4.10 (al cargar Lista se ve una
   lista, y el campo ya no baja al llegar la barra de categorías). Y uno nuevo, visto al
   juntarlos: en Miembros, los gestores y los de Agentes no tenían círculo tras las iniciales.
-- **2026-12-16** (pendiente de commit), Campograma: F4.18, cerrar la ficha mientras «Recuperar»
+- **2026-12-16** (`179c73b` y `ff4d8ea`), Campograma: F4.18, cerrar la ficha mientras «Recuperar»
   guarda ya no la vuelve a abrir. A editar y al alta les pasaba lo mismo (preguntaban «¿Descartar
   lo escrito?» con lo escrito ya en camino, y la ficha volvía), y dar de baja preguntaba igual:
   ahora, como en el Mercado, mientras se guarda no se cierra. V15, con todos de baja y permiso
   para verlos, se llega a ellos como siempre, por Lista → «Filtros»; sin ese permiso sigue
   saliendo «La cartera está vacía». V16, si los de baja no cargan, el filtro dice «sin cargar» en
   vez de 0, y dentro se puede reintentar.
-- **2026-12-16** (pendiente de commit), Mercado: F4.14, en una tableta cada club va en dos líneas, como
+- **2026-12-16** (`b1d05a4`), Mercado: F4.14, en una tableta cada club va en dos líneas, como
   en el móvil, y las posiciones caben.
-- **2026-12-16** (pendiente de commit), diseños: F3.17, la ventana y la ficha enseñan lo guardado
+- **2026-12-16** (`45b2239` y `6aed30b`), diseños: F3.17, la ventana y la ficha enseñan lo guardado
   desde el primer momento. V2, si la hora no cae en un cuarto, sus minutos salen entre las opciones:
   antes se veía «00», y cambiar solo el día la redondeaba.
-- **2026-12-16** (pendiente de commit), Semana: V6, quien ya no reparte sale, detrás del equipo, las
+- **2026-12-16** (`ff6b9de`), Semana: V6, quien ya no reparte sale, detrás del equipo, las
   semanas en las que tiene algún diseño.
+- **2026-12-16** (`a9825e5`), la campana: F2.17, lo que llegaba no se veía hasta recargar. Hay dos
+  campanas en la página (cabecera del móvil y barra lateral) y compartían canal: el navegador lo
+  cerraba nada más abrirse. El número de Revisión se refresca por esa misma escucha.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

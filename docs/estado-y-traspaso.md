@@ -2072,6 +2072,13 @@ la forma de lo que va a llegar.
   señales, que ya no está.
 - **Faltan** las pestañas de Ajustes y el aviso «otras categorías» del campograma, a mano.
 
+**La campana y siete fallos sueltos** (de `179c73b` a `a9825e5`; detalle en
+[`fallos-fichados.md`](fallos-fichados.md)). La campana ya enseña lo que llega sin recargar.
+Mientras se guarda un formulario de la ficha de un jugador, no se cierra, como en el Mercado. Y
+Semana enseña también a quien ya no reparte si tiene diseños esa semana (`lib/utils/team-week.ts`).
+Que un gestor pueda leer el perfil de esa persona está visto en las políticas, no probado con la
+base real.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel

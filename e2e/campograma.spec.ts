@@ -330,7 +330,10 @@ interface Envio {
   cuerpo: Record<string, unknown> | null;
 }
 
-async function conCarteraEditable(page: Page, { recargaLenta = false, jugadores = JUGADORES } = {}) {
+async function conCarteraEditable(
+  page: Page,
+  { recargaLenta = false, escrituraLenta = false, jugadores = JUGADORES } = {}
+) {
   const filas: Record<string, unknown>[] = jugadores.map((j) => ({ ...j, division: null }));
   const envios: Envio[] = [];
   await conMercadoInventado(page);
@@ -346,6 +349,7 @@ async function conCarteraEditable(page: Page, { recargaLenta = false, jugadores 
     }
     const cuerpo = req.postDataJSON() as Record<string, unknown>;
     envios.push({ metodo: req.method(), url: req.url(), cuerpo });
+    if (escrituraLenta) await new Promise((r) => setTimeout(r, 1500));
     if (req.method() === 'POST') {
       filas.push({ ...JUGADORES[0], ...cuerpo, id: 'nuevo1', division: null });
       return ruta.fulfill({ status: 201, json: [{ id: 'nuevo1' }] });
@@ -522,6 +526,48 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     // Sin nadie, la opción se ve con su cero y apagada.
     await page.getByRole('button', { name: 'Filtros', exact: true }).click();
     await expect(page.getByRole('button', { name: 'De baja, 0 jugadores' })).toBeDisabled();
+  });
+
+  test('cerrar la ficha mientras «Recuperar» guarda no la vuelve a abrir al terminar', async ({ page }) => {
+    const deBaja = { ...JUGADORES[0], deactivated_at: '2026-12-01T10:00:00Z', deactivation_reason: 'Motivo inventado' };
+    const envios = await conCarteraEditable(page, { escrituraLenta: true, jugadores: [deBaja, ...JUGADORES.slice(1)] });
+    await irA(page, '/campograma/lista');
+    await filtrar(page, 'De baja, 1 jugador');
+    await filasDeLista(page).first().click();
+    await page.getByRole('button', { name: 'Recuperar' }).click();
+    await expect.poll(() => envios.length).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await expect(page.getByText('Jugador recuperado')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('mientras se guarda, cerrar el formulario no hace nada y no pregunta', async ({ page }) => {
+    const envios = await conCarteraEditable(page, { escrituraLenta: true });
+    const ficha = page.getByRole('dialog', { name: 'Prueba Alfa' });
+    const pregunta = page.getByRole('alertdialog', { name: '¿Descartar lo escrito?' });
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').first().click();
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByLabel('Club propietario').fill('Club Nuevo');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect.poll(() => envios.length).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect(pregunta).toHaveCount(0);
+    await expect(ficha.getByLabel('Club propietario')).toBeVisible();
+    await expect(ficha.getByRole('button', { name: 'Volver a Mediocentro' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Dar de baja' }).click();
+    await page.getByLabel('Motivo').fill('Se va');
+    await ficha.getByRole('button', { name: 'Dar de baja' }).click();
+    await expect.poll(() => envios.length).toBe(2);
+    await page.keyboard.press('Escape');
+    await expect(pregunta).toHaveCount(0);
+    await expect(page.getByLabel('Motivo')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(envios).toHaveLength(2);
   });
 
   test('con el motivo de la baja escrito, tocar fuera no lo pierde y Esc pregunta', async ({ page }) => {

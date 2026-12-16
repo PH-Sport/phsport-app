@@ -336,12 +336,15 @@ function DeactivateForm({
   player,
   onCancel,
   onDirtyChange,
+  onSavingChange,
   onDone,
 }: {
   player: PortfolioPlayer;
   onCancel: () => void;
   /** Avisa de si hay un motivo escrito, para preguntar antes de cerrar (F4.15). */
   onDirtyChange: (dirty: boolean) => void;
+  /** Avisa de si se está guardando: mientras tanto no se cierra. */
+  onSavingChange: (saving: boolean) => void;
   onDone: () => Promise<void>;
 }) {
   const [reason, setReason] = useState('');
@@ -352,6 +355,10 @@ function DeactivateForm({
   }, [dirty, onDirtyChange]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    onSavingChange(saving);
+    return () => onSavingChange(false);
+  }, [saving, onSavingChange]);
 
   const confirm = async () => {
     if (!reason.trim()) {
@@ -470,9 +477,9 @@ export function DetailPanel({
     try {
       await reactivatePlayer(playerId);
       await refreshAfterWrite(playerId);
+      // Sin cambiar de vista: si la ficha sigue abierta, ya lo enseña recuperado, y si se
+      // cerró mientras tanto, volver a abrirla sería quitar de delante lo que se mira (F4.18).
       toast.success('Jugador recuperado');
-      direction.current = 0;
-      onChange({ kind: 'player', playerId, back: null });
     } catch (e) {
       toast.error(e instanceof PortfolioWriteError ? e.message : 'No se ha podido recuperar. Inténtalo de nuevo.');
     } finally {
@@ -524,8 +531,12 @@ export function DetailPanel({
   // «Volver sin guardar» no preguntan: ya dicen lo que hacen.
   const inForm = shown?.kind === 'form' || shown?.kind === 'deactivate';
   const [formDirty, setFormDirty] = useState(false);
+  // Mientras se guarda no se cierra ni se vuelve, como en el Mercado: la escritura ya va en
+  // camino, «Descartar» no la pararía, y al acabar la ficha se volvía a abrir sola (F4.18).
+  const [formSaving, setFormSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   function requestClose() {
+    if (inForm && formSaving) return;
     if (inForm && formDirty) {
       setConfirmDiscard(true);
       return;
@@ -601,7 +612,7 @@ export function DetailPanel({
       header = {
         eyebrow: 'Dar de baja',
         title: player.name,
-        onBack: () => goBack(back),
+        onBack: () => !formSaving && goBack(back),
         backLabel: 'Volver a la ficha',
       };
       body = (
@@ -609,6 +620,7 @@ export function DetailPanel({
           player={player}
           onCancel={() => goBack(back)}
           onDirtyChange={setFormDirty}
+          onSavingChange={setFormSaving}
           onDone={async () => {
             deactivatedHere.current = player.id;
             await refreshAfterWrite(player.id);
@@ -624,7 +636,7 @@ export function DetailPanel({
     header = {
       eyebrow: editing ? 'Editar' : (category?.shortName ?? ''),
       title: editing ? editing.name : 'Nuevo jugador',
-      onBack: back ? () => goBack(back) : undefined,
+      onBack: back ? () => !formSaving && goBack(back) : undefined,
       backLabel: back ? 'Volver sin guardar' : undefined,
     };
     body = (
@@ -634,6 +646,7 @@ export function DetailPanel({
         defaultCategoryId={category?.id}
         onCancel={() => (back ? goBack(back) : close())}
         onDirtyChange={setFormDirty}
+        onSavingChange={setFormSaving}
         onSaved={async (id) => {
           await refreshAfterWrite(id);
           direction.current = 0;

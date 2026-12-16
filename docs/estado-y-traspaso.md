@@ -2038,6 +2038,17 @@ Mochi. En la campana ya se entra con el teclado (F2.10).
 - **Quedan sin uso seis dependencias de Radix:** dialog, dropdown-menu, select, slot, tabs y
   tooltip. Se quitan con los remates.
 
+**Los filtros de Lista** (P4.3; `f127cc8`). En Campo se van las señales; en Lista, «Filtros»: En
+cesión, Pendiente de movimiento, Sin club y, para quien puede recuperar, De baja. Uno cada vez,
+sumado a la búsqueda. La lógica está en `lib/utils/campograma.ts`.
+
+- **La cifra de cada categoría sigue al filtro,** como ya hacía con la búsqueda. Es lo menos
+  obvio: falta que Mario lo vea.
+- **Se conserva** al cambiar de categoría y al ir a Campo y volver; al recargar, no.
+- **Trampa:** Safari resta la barra de desplazamiento al medir el ancho, y Mochi la quita al
+  abrir un panel. Con el corte justo en 1280, el botón cambiaba de forma al abrirlo y perdía el
+  foco; por eso está en 1150.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -2988,7 +2999,7 @@ El orden, tal como quedó hasta entonces:
        cuántos tiene. Uno cada vez: elegirlo lo aplica y cierra el panel, sin
        «Aplicar», y el filtro puesto se ve arriba con una ✕. Ordenar por columnas
        sigue igual. Consecuencia: a las bajas solo se llega desde Lista → Filtros.
-       Pendiente de hacer.
+       Hecho el 2026-12-16 (§4 de diciembre).
 
      En conversación (2026-12-04): P4.8, cerrada el 2026-12-04 con la versión 2 de la maqueta
      como base, sujeta a cambios: todos los entrenadores en un solo campo de altura

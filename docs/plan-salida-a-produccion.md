@@ -200,7 +200,8 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 
 ## Fase 5 · Campograma y Mercado
 
-1. **Filtros del campograma** (P4.3, decidido). Arregla F4.9.
+1. ~~**Filtros del campograma** (P4.3).~~ HECHO el 2026-12-16 (§4 de diciembre del estado);
+   arregla F4.9. Falta que Mario los vea en staging.
 2. **Entrenadores en un solo campo** (P4.8, decidido). Guardarlos como fichas cambia la
    base: pide el «sí» de Mario antes de aplicarlo.
 3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO

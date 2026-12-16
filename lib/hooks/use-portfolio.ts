@@ -43,11 +43,13 @@ async function fetchPortfolio(): Promise<Portfolio> {
 
 /** La cartera del campograma. La base solo se la da a quien es de Agentes (RLS, 051 y 053). */
 export function usePortfolio() {
-  const { data, error, isLoading, mutate } = useSWR<Portfolio>('portfolio', fetchPortfolio);
+  const { data, error, isLoading, isValidating, mutate } = useSWR<Portfolio>('portfolio', fetchPortfolio);
   return {
     players: data?.players ?? [],
     categories: data?.categories ?? [],
     isLoading,
+    /** Cargada y sin recarga en marcha: quien no esté es que ya no está. */
+    settled: data !== undefined && !isValidating,
     error,
     retry: () => void mutate(),
   };
@@ -67,8 +69,13 @@ async function fetchInactive(): Promise<InactivePlayer[]> {
 
 /** Los de baja, solo para quien puede recuperarlos: a nadie más le sirve la lista. */
 export function useInactivePlayers(enabled: boolean) {
-  const { data, error } = useSWR<InactivePlayer[]>(enabled ? 'portfolio-inactive' : null, fetchInactive);
+  const { data, error, isValidating } = useSWR<InactivePlayer[]>(enabled ? 'portfolio-inactive' : null, fetchInactive);
   // El enlace de un jugador de baja espera a que lleguen antes de decir que no existe.
-  return { inactive: data ?? [], error, isLoading: enabled && data === undefined && !error };
+  return {
+    inactive: data ?? [],
+    error,
+    isLoading: enabled && data === undefined && !error,
+    settled: !isValidating,
+  };
 }
 

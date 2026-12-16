@@ -9,6 +9,7 @@ import {
   POSITION_LINE,
   POSITION_ORDER,
   POSITION_SHORT,
+  positionCountLabel,
   rotate,
   type PortfolioPlayer,
   type Position,
@@ -112,7 +113,7 @@ export function Pitch({ players, query, onOpenPosition }: PitchProps) {
             data-position={position}
             style={placement(position)}
             title={label}
-            aria-label={`${label}, ${inPosition.length} jugadores`}
+            aria-label={positionCountLabel(position, matching)}
             disabled={off}
             onClick={() => onOpenPosition(position)}
             className={cn(

@@ -14,6 +14,7 @@ import {
   clubLabel,
   describeChange,
   matchesSearch,
+  playerPresence,
   POSITION_LABEL,
   POSITION_LINE,
   POSITION_SHORT,
@@ -206,6 +207,23 @@ function History({ playerId, categories }: { playerId: string; categories: Portf
   );
 }
 
+/** Sin hueco de imagen rota: si el enlace no carga, la ficha va como la de quien no tiene foto. */
+function PlayerPhoto({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    // <img> y no next/image: la foto puede venir de cualquier sitio y next/image
+    // solo admite los dominios que tenga apuntados.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt=""
+      onError={() => setFailed(true)}
+      className="mb-4 h-24 w-24 rounded-full object-cover"
+    />
+  );
+}
+
 function PlayerCard({
   player,
   categoryName,
@@ -234,12 +252,7 @@ function PlayerCard({
   const edit = inactive ? undefined : onEdit;
   return (
     <>
-      {player.photoUrl && (
-        // <img> y no next/image: la foto puede venir de cualquier sitio y next/image
-        // solo admite los dominios que tenga apuntados.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={player.photoUrl} alt="" className="mb-4 h-24 w-24 rounded-full object-cover" />
-      )}
+      {player.photoUrl && <PlayerPhoto key={player.photoUrl} url={player.photoUrl} />}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2.5">
         <Field label="Demarcación">
           <span
@@ -334,13 +347,21 @@ function CoachCard({ category }: { category: PortfolioCategory }) {
 function DeactivateForm({
   player,
   onCancel,
+  onDirtyChange,
   onDone,
 }: {
   player: PortfolioPlayer;
   onCancel: () => void;
+  /** Avisa de si hay un motivo escrito, para preguntar antes de cerrar (F4.15). */
+  onDirtyChange: (dirty: boolean) => void;
   onDone: () => Promise<void>;
 }) {
   const [reason, setReason] = useState('');
+  const dirty = reason.trim() !== '';
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -405,6 +426,8 @@ interface DetailPanelProps {
   inactive: InactivePlayer[];
   /** Todos los de baja: una ficha se puede abrir desde cualquier categoría. */
   allInactive: InactivePlayer[];
+  /** Sin recargas en marcha: solo entonces quien no está en ninguna lista se ha ido de verdad. */
+  settled: boolean;
 }
 
 /** El detalle: lo que enseña el panel (`SidePanel`) según lo que se esté mirando. */
@@ -419,6 +442,7 @@ export function DetailPanel({
   canDeactivate,
   inactive,
   allInactive,
+  settled,
 }: DetailPanelProps) {
   const { mutate } = useSWRConfig();
 
@@ -426,6 +450,15 @@ export function DetailPanel({
   const lastView = useRef<DetailView | null>(null);
   if (view) lastView.current = view;
   const shown = view ?? lastView.current;
+
+  // Y al jugador, como se le vio por última vez: puede salir de la cartera con el panel
+  // abierto (su propia baja, o la que da otra persona). Sin esto la ficha se quedaba en
+  // blanco y el formulario de editarlo se convertía en el de un alta (F4.1 y F4.2).
+  const shownId = shown && 'playerId' in shown ? shown.playerId : null;
+  const lastPlayer = useRef<PortfolioPlayer | InactivePlayer | null>(null);
+  const current = players.find((p) => p.id === shownId) ?? allInactive.find((p) => p.id === shownId);
+  if (current) lastPlayer.current = current;
+  const shownPlayer = current ?? (lastPlayer.current?.id === shownId ? lastPlayer.current : null);
 
   const direction = useRef<1 | -1 | 0>(0);
 
@@ -478,14 +511,33 @@ export function DetailPanel({
 
   function close() {
     direction.current = 0;
+    setConfirmDiscard(false);
     onChange(null);
   }
 
-  // Dar de alta o editar no se pierde sin querer (Mario, P4.6 de la auditoría de
-  // cierre, 2026-12-04): tocar fuera no cierra el formulario, y cerrarlo con Esc, la X
-  // o arrastrando la hoja pregunta antes si hay algo escrito. «Cancelar» y «Volver
-  // sin guardar» no preguntan: ya dicen lo que hacen.
-  const inForm = shown?.kind === 'form';
+  // Si otra persona lo da de baja mientras se le mira. Quien no ve las bajas vuelve a la
+  // lista de la que venía, o se cierra el panel; a quien las ve, la ficha le pasa sola a
+  // «De baja», y si estaba escribiendo el motivo, vuelve a ella. Editándolo no se le
+  // corta: al guardar o cancelar se pasa por la ficha, y entonces se dice.
+  const deactivatedHere = useRef<string | null>(null);
+  const presence = view && shownPlayer && settled ? playerPresence(shownPlayer.id, players, allInactive) : 'active';
+  const missing =
+    (view?.kind === 'player' && presence === 'gone') ||
+    (view?.kind === 'deactivate' && presence !== 'active' && deactivatedHere.current !== view.playerId)
+      ? shownPlayer?.name
+      : undefined;
+  useEffect(() => {
+    if (!missing || !view || !('back' in view)) return;
+    toast(view.kind === 'deactivate' ? `${missing} ya está de baja.` : `${missing} ya no está en la cartera.`);
+    direction.current = view.back ? -1 : 0;
+    onChange(view.back);
+  }, [missing, view, onChange]);
+
+  // Dar de alta, editar o dar de baja no se pierde sin querer (Mario, P4.6 de la auditoría
+  // de cierre, 2026-12-04; la baja, F4.15): tocar fuera no cierra el formulario, y cerrarlo
+  // con Esc, la X o arrastrando la hoja pregunta antes si hay algo escrito. «Cancelar» y
+  // «Volver sin guardar» no preguntan: ya dicen lo que hacen.
+  const inForm = shown?.kind === 'form' || shown?.kind === 'deactivate';
   const [formDirty, setFormDirty] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   function requestClose() {
@@ -533,8 +585,7 @@ export function DetailPanel({
       />
     );
   } else if (shown?.kind === 'player') {
-    const player =
-      players.find((p) => p.id === shown.playerId) ?? allInactive.find((p) => p.id === shown.playerId);
+    const player = shownPlayer;
     const isInactive = !!player && 'deactivatedAt' in player;
     if (player) {
       const back = shown.back;
@@ -562,6 +613,7 @@ export function DetailPanel({
             canDeactivate && !isInactive
               ? () => {
                   direction.current = 1;
+                  deactivatedHere.current = null;
                   onChange({ kind: 'deactivate', playerId: player.id, back: shown });
                 }
               : undefined
@@ -579,7 +631,7 @@ export function DetailPanel({
       body = <CoachCard category={coachCategory} />;
     }
   } else if (shown?.kind === 'deactivate') {
-    const player = players.find((p) => p.id === shown.playerId);
+    const player = shownPlayer;
     const back = shown.back;
     if (player) {
       header = {
@@ -592,7 +644,9 @@ export function DetailPanel({
         <DeactivateForm
           player={player}
           onCancel={() => goBack(back)}
+          onDirtyChange={setFormDirty}
           onDone={async () => {
+            deactivatedHere.current = player.id;
             await refreshAfterWrite(player.id);
             toast.success('Jugador dado de baja');
             close();
@@ -601,9 +655,7 @@ export function DetailPanel({
       );
     }
   } else if (shown?.kind === 'form') {
-    const editing = shown.playerId
-      ? (players.find((p) => p.id === shown.playerId) ?? allInactive.find((p) => p.id === shown.playerId) ?? null)
-      : null;
+    const editing = shownPlayer;
     const back = shown.back;
     header = {
       eyebrow: editing ? 'Editar' : (category?.shortName ?? ''),
@@ -621,14 +673,15 @@ export function DetailPanel({
         onSaved={async (id) => {
           await refreshAfterWrite(id);
           direction.current = 0;
-          onChange({ kind: 'player', playerId: id, back: null });
+          // Tras editar, a la ficha de la que se venía, con su flecha (F4.5).
+          onChange(back ?? { kind: 'player', playerId: id, back: null });
         }}
       />
     );
   }
 
-  // Al dar de baja, el jugador sale de la cartera un momento antes de que el panel se
-  // cierre: mientras tanto se queda el título que había.
+  // Si no hay nada que enseñar (un jugador recién creado que aún no ha llegado), el
+  // título que había.
   const lastHeader = useRef<PanelHeader>({ eyebrow: '', title: 'Jugador' });
   if (header) lastHeader.current = header;
 
@@ -647,10 +700,7 @@ export function DetailPanel({
       <ConfirmDialog
         open={confirmDiscard}
         onOpenChange={setConfirmDiscard}
-        onConfirm={() => {
-          setConfirmDiscard(false);
-          close();
-        }}
+        onConfirm={close}
         title="¿Descartar lo escrito?"
         confirmLabel="Descartar"
         cancelLabel="Seguir editando"

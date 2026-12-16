@@ -238,6 +238,41 @@ test.describe('Campograma, con una cartera inventada', () => {
     await expect(mercado).toContainText('1 club busca su posición');
   });
 
+  test('si el jugador que se mira sale de la cartera, se vuelve a su lista y se dice', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
+    await expect(page.getByRole('dialog', { name: 'Prueba Alfa' })).toBeVisible();
+
+    await page.unroute('**/rest/v1/portfolio_players*');
+    // Todos menos Prueba Alfa.
+    await page.route('**/rest/v1/portfolio_players*', (ruta) => ruta.fulfill({ json: JUGADORES.slice(1) }));
+    // SWR no vuelve a pedir nada hasta pasados cinco segundos de la última vez.
+    await page.waitForTimeout(5500);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+    await expect(page.getByText('Prueba Alfa ya no está en la cartera.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Mediocentro' })).toContainText('0 jugadores');
+  });
+
+  test('una categoría sin jugadores lo dice en Lista', async ({ page }) => {
+    await conCarteraInventada(page);
+    await page.unroute('**/rest/v1/portfolio_players*');
+    // Solo Prueba Beta, que es de la otra categoría.
+    await page.route('**/rest/v1/portfolio_players*', (ruta) => ruta.fulfill({ json: JUGADORES.slice(2) }));
+    await page.goto('/campograma/lista');
+    await expect(page.getByText('No hay jugadores en esta categoría')).toBeVisible();
+  });
+
+  test('cada disco dice cuántos jugadores tiene, también buscando', async ({ page }) => {
+    await conCarteraInventada(page);
+    await expect(page.getByRole('button', { name: 'Mediocentro, 1 jugador', exact: true })).toBeVisible();
+    const lupa = page.getByRole('button', { name: 'Buscar', exact: true });
+    if (await lupa.isVisible()) await lupa.click();
+    await page.getByRole('searchbox').fill('sin datos');
+    await expect(page.getByRole('button', { name: 'Mediocentro, 0 jugadores', exact: true })).toBeVisible();
+  });
+
   test('un fallo al revalidar no tapa la cartera ya cargada', async ({ page }) => {
     await conCarteraInventada(page);
     await page.unroute('**/rest/v1/portfolio_players*');
@@ -426,6 +461,8 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
 
     await expect(page.getByRole('dialog').getByText('Club Nuevo')).toBeVisible();
+    // Vuelve a la ficha tal como estaba, con el camino a su lista.
+    await expect(page.getByRole('button', { name: 'Volver a Mediocentro' })).toBeVisible();
     expect(envios).toHaveLength(1);
     expect(envios[0].metodo).toBe('PATCH');
     expect(envios[0].url).toContain('id=eq.a1');
@@ -466,6 +503,25 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     expect(envios[1].cuerpo).toEqual({ deactivated_at: null, deactivation_reason: null });
     // Sin nadie de baja, el botón no sale: un cero no lleva a ninguna parte.
     await expect(deBaja).toBeHidden();
+  });
+
+  test('con el motivo de la baja escrito, tocar fuera no lo pierde y Esc pregunta', async ({ page }) => {
+    const envios = await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await page.locator('[data-player]').first().click();
+    await page.getByRole('button', { name: 'Dar de baja' }).click();
+    const motivo = page.getByLabel('Motivo');
+    await motivo.fill('Se va');
+
+    await page.mouse.click(20, 20);
+    await page.waitForTimeout(500);
+    await expect(motivo).toHaveValue('Se va');
+
+    await page.keyboard.press('Escape');
+    const pregunta = page.getByRole('alertdialog', { name: '¿Descartar lo escrito?' });
+    await pregunta.getByRole('button', { name: 'Seguir editando' }).click();
+    await expect(motivo).toHaveValue('Se va');
+    expect(envios).toHaveLength(0);
   });
 
   test('la ficha cuenta los últimos cambios: qué, quién y de qué a qué', async ({ page }) => {

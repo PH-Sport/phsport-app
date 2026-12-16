@@ -35,8 +35,8 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const canEdit = access.inDepartment('agentes');
   // Dar de baja y recuperar es de Responsable (y de la cuenta de desarrollador): 051.
   const canDeactivate = access.can('dar_de_baja_jugadores');
-  const { inactive, isLoading: inactiveLoading } = useInactivePlayers(canDeactivate);
-  const { players, categories, isLoading, error, retry } = usePortfolio();
+  const { inactive, isLoading: inactiveLoading, settled: inactiveSettled } = useInactivePlayers(canDeactivate);
+  const { players, categories, isLoading, settled, error, retry } = usePortfolio();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<PlayerSort>({ key: 'name', dir: 1 });
@@ -177,6 +177,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
         canDeactivate={canDeactivate}
         inactive={inactiveMatching}
         allInactive={inactive}
+        settled={settled && inactiveSettled}
       />
     </DashboardPage>
   );

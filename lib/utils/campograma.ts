@@ -167,6 +167,14 @@ export function countByCategory(players: PortfolioPlayer[], query: string): Reco
   return counts;
 }
 
+/**
+ * Lo que el lector de pantalla dice de un disco del campo: lo mismo que su cifra, que
+ * buscando es la de las coincidencias.
+ */
+export function positionCountLabel(position: Position, count: number): string {
+  return `${POSITION_LABEL[position]}, ${count} jugador${count === 1 ? '' : 'es'}`;
+}
+
 /** Las demás categorías con coincidencias: a ellas se ofrece saltar. */
 export function otherCategoriesWithHits(
   categories: PortfolioCategory[],
@@ -428,6 +436,19 @@ export function describeChange(
 export interface InactivePlayer extends PortfolioPlayer {
   deactivatedAt: string;
   deactivationReason: string;
+}
+
+/**
+ * Dónde está ahora un jugador que se estaba mirando: puede que otra persona lo haya dado
+ * de baja mientras tanto. Quien no recibe la lista de bajas lo ve como `gone`.
+ */
+export function playerPresence(
+  id: string,
+  players: PortfolioPlayer[],
+  inactive: InactivePlayer[]
+): 'active' | 'inactive' | 'gone' {
+  if (players.some((p) => p.id === id)) return 'active';
+  return inactive.some((p) => p.id === id) ? 'inactive' : 'gone';
 }
 
 export function toInactivePlayer(

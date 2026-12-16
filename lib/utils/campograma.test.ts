@@ -10,7 +10,9 @@ import {
   isPlayerFormDirty,
   isActiveRow,
   matchesSearch,
+  playerPresence,
   portfolioErrorMessage,
+  positionCountLabel,
   toInactivePlayer,
   otherCategoriesWithHits,
   PITCH_XY,
@@ -102,6 +104,26 @@ describe('el campo', () => {
   it('al tumbarlo se ataca a la derecha, con el lateral izquierdo arriba y el derecho abajo', () => {
     expect(rotate(PITCH_XY.DEL)[0]).toBeGreaterThan(rotate(PITCH_XY.POR)[0]);
     expect(rotate(PITCH_XY.LI)[1]).toBeLessThan(rotate(PITCH_XY.LD)[1]);
+  });
+});
+
+describe('positionCountLabel', () => {
+  it('uno va en singular; ninguno y varios, en plural', () => {
+    expect(positionCountLabel('POR', 1)).toBe('Portero, 1 jugador');
+    expect(positionCountLabel('MC', 3)).toBe('Mediocentro, 3 jugadores');
+    expect(positionCountLabel('DEL', 0)).toBe('Delantero, 0 jugadores');
+  });
+});
+
+describe('playerPresence', () => {
+  const inactive = { ...player({ id: 'baja' }), deactivatedAt: '2026-12-16T10:00:00Z', deactivationReason: 'x' };
+  it('en la cartera, de baja o en ninguna de las dos', () => {
+    expect(playerPresence('a', [player({ id: 'a' })], [inactive])).toBe('active');
+    expect(playerPresence('baja', [player({ id: 'a' })], [inactive])).toBe('inactive');
+    expect(playerPresence('otro', [player({ id: 'a' })], [inactive])).toBe('gone');
+  });
+  it('a quien no recibe la lista de bajas, uno de baja le ha desaparecido', () => {
+    expect(playerPresence('baja', [player({ id: 'a' })], [])).toBe('gone');
   });
 });
 

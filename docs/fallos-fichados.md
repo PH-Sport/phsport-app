@@ -127,8 +127,8 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   deslizándose desde la derecha. Al hacer el commit, apunta aquí su identificador.
 - **2026-12-15:** F3.1, el recordatorio de plazos (migración 060, ya en la
   base). Falta verlo salir: el primer día con entregas es el 2026-12-17.
-- **2026-12-16:** F3.13, el ojo de la contraseña: 40 px y se llega con el tabulador. Al
-  hacer el commit, apunta aquí su identificador.
+- **2026-12-16** (`718dd9c`): F3.13, el ojo de la contraseña: 40 px y se llega con el
+  tabulador.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

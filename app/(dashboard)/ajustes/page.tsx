@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { DashboardPage } from '@/components/ui/dashboard-page';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Section } from '@/components/ui/section';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { cn } from '@/lib/utils';
@@ -11,7 +12,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { DebugSection } from '@/components/features/account/debug-section';
+import { VersionLine } from '@/components/features/account/version-line';
 import { AccountTab } from '@/components/features/account/account-tab';
 import { NotificationsTab } from '@/components/features/account/notifications-tab';
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
@@ -29,9 +30,7 @@ const rise = {
 
 function SettingsContent() {
   const { user, profile, access } = useAuth();
-  // La identidad real, no la efectiva: si se está viendo la app como otra persona,
-  // tiene que seguir aquí la salida.
-  const { isDev, simulating } = useViewAs();
+  const { simulating, simulatedDesignerName, exitToManager } = useViewAs();
   // La pestaña Miembros la ve quien invita o reparte roles en algún departamento.
   const canMembers = canSeeMembers(access);
   const searchParams = useSearchParams();
@@ -100,9 +99,16 @@ function SettingsContent() {
 
         {activeTab === 'general' ? (
           <motion.div variants={rise} className="max-w-2xl space-y-xl pb-xl">
-            {/* Viendo como otra persona solo queda Debug: el `user.id` es el de esa persona
-              y la base lo deja pasar, así que guardar escribiría de verdad en su perfil. */}
-            {!simulating && (
+            {/* Viendo la app como otra persona no hay ajustes, solo la salida: el `user.id`
+                es el de esa persona y la base lo deja pasar, así que guardar escribiría de
+                verdad en su perfil. */}
+            {simulating ? (
+              <EmptyState
+                title={`Viendo la app como ${simulatedDesignerName}`}
+                actionLabel="Volver a tu cuenta"
+                onAction={exitToManager}
+              />
+            ) : (
               <>
                 <Section label="Cuenta">
                   <AccountTab
@@ -138,12 +144,10 @@ function SettingsContent() {
                     onReplace={replacePreferences}
                   />
                 </Section>
-
               </>
             )}
 
-            {/* Como todo lo de arriba, se aplica al elegir. */}
-            {isDev && <DebugSection />}
+            <VersionLine />
           </motion.div>
         ) : (
           <MembersPanel />

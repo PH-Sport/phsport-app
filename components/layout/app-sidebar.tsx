@@ -52,7 +52,6 @@ import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavAccess, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
@@ -240,9 +239,6 @@ function SidebarBody({
         <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
         {showToggle && <NotificationsDropdown />}
       </div>
-
-      {/* La vista de la cuenta de desarrollador; plegada no cabe: se despliega para cambiar. */}
-      {expanded && <DevViewSwitch className="mt-4" />}
 
       <nav className="mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
         {items.map((item) => (

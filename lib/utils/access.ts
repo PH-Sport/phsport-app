@@ -56,7 +56,7 @@ export interface ProfileWithRoles {
   roles: ProfileRole[];
   avatar_url?: string | null;
   is_dev?: boolean;
-  /** Rol con el que trabaja una cuenta con `is_dev` (apartado Debug). Sin la marca no cuenta. */
+  /** Rol con el que trabaja una cuenta con `is_dev` (página Debug). Sin la marca no cuenta. */
   dev_role?: ProfileRole | null;
   accent_color?: string | null;
 }
@@ -157,6 +157,16 @@ const NO_ACCESS: Access = {
 };
 
 /**
+ * ¿Es la cuenta de desarrollador? Mira la cuenta y no lo que puede ahora mismo: probando
+ * un rol sigue siéndolo, y por eso puede volver a la página Debug a quitarlo.
+ */
+export function isDevAccount(
+  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev'> | null | undefined
+): boolean {
+  return profile?.is_dev === true && profile.kind === 'AGENCIA';
+}
+
+/**
  * Lo que la cuenta de desarrollador tiene por su marca, sin rol (pendiente 6
  * del estado): todos los departamentos y todos los poderes. Todos menos
  * `recibir_asignaciones`, que no es un poder sino «ser diseñador»: con él la
@@ -170,7 +180,7 @@ const DEV_PERMISSIONS: readonly Permission[] = PERMISSIONS.filter((p) => p !== '
  * Une los permisos de todos los roles, más los de la marca de desarrollador,
  * que suma y nunca quita. Un JUGADOR no obtiene nada, tenga la marca o no.
  *
- * Si la cuenta con la marca está probando un rol (apartado Debug), cuenta ese rol
+ * Si la cuenta con la marca está probando un rol (página Debug), cuenta ese rol
  * y nada más, igual que en la base. Con una diferencia a propósito: aquí
  * `recibir_asignaciones` sí vale, porque es lo que da la cara de diseñador. En la
  * base no, para que la cuenta nunca sirva de destino de una asignación.

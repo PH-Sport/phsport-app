@@ -206,7 +206,7 @@ async function releerPerfil(page: Page): Promise<Fila> {
 }
 
 /**
- * La cuenta de e2e está probando el rol Agente (Ajustes → Debug), que lee el Mercado
+ * La cuenta de e2e está probando el rol Agente (página Debug), que lee el Mercado
  * pero no lo edita. Para ver lo que ve un Responsable, al perfil que lee el navegador
  * se le añade `editar_mercado` en el rol que cuenta: el de prueba si lo hay, y si no,
  * los suyos (con la marca de desarrollador y sin rol de prueba ya lo tiene todo). La
@@ -626,7 +626,7 @@ test.describe('Mercado, con datos inventados', () => {
     const perfil = await releerPerfil(page);
     expect(
       deriveAccess(toProfile(perfil)).can('editar_mercado'),
-      'La cuenta de e2e debe probar un rol sin editar_mercado (Agente, en Ajustes → Debug).'
+      'La cuenta de e2e debe probar un rol sin editar_mercado (Agente, en la página Debug).'
     ).toBe(false);
 
     await expect(page.getByRole('button', { name: 'Nuevo club' })).toHaveCount(0);

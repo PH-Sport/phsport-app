@@ -6,6 +6,7 @@ import {
   departmentsInvitableBy,
   departmentsManagedBy,
   homeFor,
+  isDevAccount,
   membersVisibleTo,
   normalizeProfile,
   roleBadgeLabel,
@@ -366,7 +367,7 @@ describe('la cuenta de desarrollador', () => {
   });
 });
 
-// El apartado Debug (migración 054): la cuenta elige con qué rol trabaja y, mientras
+// La página Debug (migración 054): la cuenta elige con qué rol trabaja y, mientras
 // tanto, cuenta ese rol y nada más, ni los suyos ni el acceso total.
 describe('la cuenta de desarrollador probando un rol', () => {
   const directorConBaja = {
@@ -378,6 +379,13 @@ describe('la cuenta de desarrollador probando un rol', () => {
     is_dev: true,
     roles: [gestor],
     dev_role,
+  });
+
+  it('sigue siendo la cuenta de desarrollador: puede volver a Debug a quitarlo', () => {
+    expect(isDevAccount(probando(agente))).toBe(true);
+    expect(isDevAccount({ ...base, is_dev: false })).toBe(false);
+    expect(isDevAccount({ ...base, kind: 'JUGADOR', is_dev: true })).toBe(false);
+    expect(isDevAccount(null)).toBe(false);
   });
 
   it('como Agente solo hay Agentes: ni sus roles reales ni el acceso total', () => {

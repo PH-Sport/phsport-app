@@ -40,8 +40,16 @@ gestor más. Con acceso total trabaja por **vistas** (Creativo o Agentes, cookie
 `phsport-vista`, `devViewFor` en `navigation.ts`): la vista solo filtra la navegación
 y la pantalla de entrada, nunca permisos.
 
+**Todo lo que es solo de esa cuenta está en `/ajustes/debug`**: la vista, el rol de prueba
+y ver la app como una persona. Se entra con cinco toques seguidos en la versión, al final
+de Ajustes; a los demás los toques no les hacen nada y la dirección les lleva a Ajustes. Lo
+decide `isDevAccount` (`access.ts`), que mira la cuenta real y no lo que puede en ese
+momento: con un rol de prueba puesto o viendo la app como una persona hay que poder
+volver a entrar para quitarlo. La otra salida es la píldora de arriba
+(`view-as-pill.tsx`). Si cambias una, deja siempre la otra.
+
 **Esa cuenta puede estar probando un rol** (`profiles.dev_role_id`, migración 054,
-apartado Debug de Ajustes): mientras tanto cuenta ese rol y nada más, ni sus roles
+se elige en Debug): mientras tanto cuenta ese rol y nada más, ni sus roles
 reales ni el acceso total, en la base y en la app. Por eso una política o una función
 nueva no debe leer `profile_roles` para preguntar por quien llama: tiene que pasar por
 `has_permission` o `in_department`, o la prueba dejará de valer. Para recorrer personas,

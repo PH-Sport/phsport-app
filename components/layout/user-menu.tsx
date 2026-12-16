@@ -14,7 +14,6 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
-import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { cn } from '@/lib/utils';
 
 /**
@@ -192,9 +191,6 @@ export function UserMenu({
         >
           {/* De borde a borde: los márgenes deshacen el relleno de la hoja. */}
           <div className="-mx-[22px] -mb-2 border-t border-border">
-            {/* Solo la cuenta de desarrollador: en móvil no hay barra lateral donde ponerlo. */}
-            <DevViewSwitch className="border-b border-border px-[22px] py-3" onChoose={() => setMenuOpen(false)} />
-
             <ul className="py-1">
               <SheetRow icon={Settings} label="Ajustes" onClick={() => go('/ajustes')} />
               {canMembers && (

@@ -10,6 +10,7 @@ import {
   deriveAccess,
   homeFor,
   homeForProfile,
+  isDevAccount,
   viewModeFor,
   type Department,
   type ProfileRole,
@@ -36,7 +37,7 @@ interface ViewAsContextValue {
   simulatedDesignerName: string | null;
   enterDesignerView: (designer: Designer) => void;
   exitToManager: () => void;
-  /** Rol con el que trabaja la cuenta dev (apartado Debug). Nulo: acceso total. */
+  /** Rol con el que trabaja la cuenta dev (página Debug). Nulo: acceso total. */
   testRole: ProfileRole | null;
   /** Lo guarda en la base y recarga la app en la entrada de ese rol. */
   chooseTestRole: (role: ProfileRole | null) => Promise<void>;
@@ -84,7 +85,7 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
   const realUser = auth.user;
   const realProfile = auth.profile;
 
-  const isDev = realProfile?.is_dev === true && realProfile.kind === 'AGENCIA';
+  const isDev = isDevAccount(realProfile);
 
   const [state, setState] = useState<ViewAsState>(REAL);
 

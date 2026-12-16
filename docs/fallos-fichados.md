@@ -136,7 +136,7 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   al club en el que ya juega (se compara el nombre entero, sin tildes ni mayúsculas: si
   está escrito de otra manera, se sigue sugiriendo); y F4.17, un club sin necesidades pero
   con nota salía «Sin datos aún»: ahora sale su nota.
-- **2026-12-16** (pendiente de commit), con los menús de Mochi: F2.10. Con el teclado se
+- **2026-12-16** (`f231416`), con los menús de Mochi: F2.10. Con el teclado se
   entra en la campana, se recorre, Esc la cierra y el foco vuelve a ella; en la papelera de
   un aviso, Intro lo borra, que antes lo abría. Y con él se acaba «tocar fuera no cierra»
   (pendiente 15 del estado): las dos hojas que quedaban, la campana y el perfil, ya se

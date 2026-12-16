@@ -1870,9 +1870,7 @@ pantalla.
   las seis de FullCalendar y la del interruptor antiguo.
 - **La auditoría se equivocaba en una:** daba por muerta la clase `.mono`, y la usa la
   pantalla de entrada. Se queda.
-- **Se quedan a propósito:** `components/ui/tooltip.tsx`, su `TooltipProvider` (los usa
-  solo la campana) y `components/ui/textarea.tsx`, hasta que sus sitios pasen a Mochi;
-  `reviewStatusLabel` y `tallyVotes`, del feed de revisión, que está en espera.
+- **Se quedan a propósito:** `reviewStatusLabel` y `tallyVotes`, del feed de revisión, que está en espera.
 - **No es toda la fase 6 de la auditoría.** Falta lo que sí se vería: la letra de
   máquina de escribir en fechas y cifras, los fondos teñidos del acento, partir la
   ficha de diseño y el panel del campograma.
@@ -2026,6 +2024,19 @@ dice y deja pedir otro (F3.11).
 - **Cambiar la contraseña ya no vuelve a leer el perfil** (`USER_UPDATED`): si fallaba la red
   justo después de guardar, echaba a la persona a la entrada.
 - **Falta probarlo** con un correo, un iPhone y un llavero reales.
+
+**Debug apartado** (P3.7; `ce2cfab`). Vive en `/ajustes/debug`: la vista Creativo / Agentes, el
+rol de prueba y ver la app como una persona. Cómo se entra y por qué siempre hay dos salidas,
+en `.claude/rules/permisos.md`. Para el equipo, al final de Ajustes solo hay una línea con la
+versión (año y mes, sale sola al compilar).
+
+**Y los menús** (paso 5 de la fase 1; `f231416`, `a00bc57`). Campana, foto, pestañas y «?» son de
+Mochi. En la campana ya se entra con el teclado (F2.10).
+
+- **De las piezas antiguas queda `popover.tsx`,** solo para las sugerencias de jugador: el
+  panel de Mochi le quita el foco al campo mientras se escribe.
+- **Quedan sin uso seis dependencias de Radix:** dialog, dropdown-menu, select, slot, tabs y
+  tooltip. Se quitan con los remates.
 
 ## Qué queda pendiente
 
@@ -2612,8 +2623,7 @@ El orden, tal como quedó hasta entonces:
        `fixed` dentro podía dejar de referirse a la pantalla). Me aparté de la
        maqueta en una cosa: Miembros sigue solo dentro de Ajustes, sin fila propia
        en la barra, para que esté en un solo sitio; se añade si Mario la quiere. El
-       selector Creativo / Agentes sigue en la barra hasta que exista el Debug
-       apartado (P3.7). En el móvil no cambia nada.
+       selector Creativo / Agentes pasó a Debug el 2026-12-16 (§4 de diciembre). En el móvil no cambia nada.
      - P4.1 ya era así (panel lateral en el ordenador, hoja desde abajo en el
        móvil): no se tocó. P4.6: al dar de alta o editar un jugador, tocar fuera no
        cierra el panel del ordenador, y cerrar con Esc, la X o arrastrando la hoja
@@ -2813,8 +2823,8 @@ El orden, tal como quedó hasta entonces:
        Medido con la barra contraída: con 8 px la explicación sale 5 px por dentro
        del borde, montada sobre la barra; con 20 px sale 7 px por fuera. **Resuelto en
        Mochi 0.5.0** (2026-12-15, con el sí de Mario): `Tooltip` acepta `offset`. Las
-       de la barra pasaron con `offset={20}` ese día, y miden 20 px. La campana aún usa
-       `components/ui/tooltip.tsx` y el `TooltipProvider`.
+       de la barra pasaron con `offset={20}` ese día, y miden 20 px. La campana pasó
+       el 2026-12-16, y con ella se fue la pieza antigua.
      - **Aplazado, el campo largo de la tarjeta de diseño** (`design-card-item.tsx`):
        el de Mochi pone la etiqueta dentro y los demás campos de la tarjeta la llevan
        encima; cambiarlo solo descuadraría la tarjeta. Va con los campos, después de
@@ -3012,16 +3022,15 @@ El orden, tal como quedó hasta entonces:
      - **Entrada y contraseña (P3.5, P3.6): hecha el 2026-12-16** (§4 de diciembre). Sin panel oscuro, campos de Mochi, un
        enlace caducado que dice lo que ha pasado (F3.11) y cambiar la contraseña desde
        Ajustes. El mínimo de 8 caracteres es una propuesta (hoy son 6).
-     - **Debug apartado (P3.7):** se abre con varios toques en el número de versión, al
+     - **Debug apartado (P3.7): hecho el 2026-12-16** (§4 de diciembre). Se abre con varios toques en el número de versión, al
        final de Ajustes. El selector Creativo/Agentes pasa ahí: sale de la barra lateral
        y, en el móvil, del menú del perfil.
      - **Revisión en el portátil (P2.2): hecha el 2026-12-16**, en staging y a la espera
        de que Mario la vea (cómo quedó, en el §9 de noviembre).
 
-     Las cuatro van antes de producción, en este orden: Revisión, Entrada y contraseña,
-     Debug y Diseñador (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Esperan
-     a que las piezas comunes pasen a Mochi. Drive entra con la del diseñador y es lo que
-     más trabajo lleva: arranca con la cuenta de Google de Mario.
+     Las cuatro están en staging desde el 2026-12-16, a la espera de que Mario las vea
+     (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Falta Drive, que va en la
+     del diseñador y es lo que más trabajo lleva: arranca con la cuenta de Google de Mario.
 6. ~~**Subir `preview` a `main`.**~~ HECHO el 2026-12-16, antes de acabar Mochi: se sale por
    partes (§3 de diciembre).
 
@@ -3034,10 +3043,9 @@ prueba de la cabina (pendiente 6).
 
 ### 15. Tocar fuera no cierra las hojas de la app
 
-**Casi cerrado (2026-12-16).** Las ventanas que pasaron a Mochi se cierran al tocar fuera,
-menos las que perderían algo escrito (§2 de diciembre, paso 4). Quedan con el fallo la hoja
-del perfil y la de la campana, que pasan a Mochi en el paso 5 de la fase 1. Lo de abajo es
-el diagnóstico de entonces.
+**CERRADO el 2026-12-16.** Todas las ventanas son de Mochi y se cierran al tocar fuera,
+menos las que perderían algo escrito (§2 de diciembre, paso 4). Las últimas fueron la hoja
+del perfil y la de la campana. Lo de abajo es el diagnóstico de entonces.
 
 Encontrado el 2026-11-04 al probar el campograma. **Ya pasaba antes** y no es de esa
 pantalla.

@@ -65,17 +65,14 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
 
 1. ~~**Instalar la 0.5.0**, quitar los dos apaños de ancho y pasar las explicaciones de la
    barra lateral (estado, §2 de diciembre).~~ HECHO el 2026-12-15.
-2. ~~**Botones** (28).~~ HECHO el 2026-12-15 en 26. La campana pasa en el paso 5. El
-   selector de fecha ya es un campo de Mochi (paso 4), pero su calendario sigue usando el
-   antiguo: cuando pasen los dos se borra `components/ui/button.tsx`. Qué variante toca a cada botón, en
+2. ~~**Botones** (28).~~ HECHO el 2026-12-15; los dos últimos, con el paso 5. Qué variante toca a cada botón, en
    `.claude/rules/componentes-ui.md`.
 3. **Campos, los de las pantallas**: ~~entrada, invitación, contraseña, Ajustes, los
    buscadores y los filtros~~. HECHO el 2026-12-16; arregla F3.13.
 4. ~~**Ventanas y confirmaciones**, con sus campos dentro: Ajustes, crear y editar diseños,
-   Campograma y Mercado.~~ HECHO el 2026-12-16; arregla F3.4, F3.5, F4.11 y F4.12. Quedan dos
-   ventanas antiguas, la del perfil y la de la campana en el móvil, que son del paso 5;
-   entonces se borra `components/ui/dialog.tsx`.
-5. **Menús, pestañas, perfil y campana.** Arregla F2.10.
+   Campograma y Mercado.~~ HECHO el 2026-12-16; arregla F3.4, F3.5, F4.11 y F4.12.
+5. ~~**Menús, pestañas, perfil y campana.**~~ HECHO el 2026-12-16 (§4 de diciembre del
+   estado); arregla F2.10.
 6. **Recuadros** (superficies, 20; tarjetas, 6).
 7. **Avisos emergentes.** A los de Mochi les faltan el tono de error y la descripción:
    antes hace falta una versión nueva de Mochi. Arregla F2.12.
@@ -190,7 +187,8 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 2. ~~**Entrada y contraseña.**~~ Hecha el 2026-12-16 (§4 de diciembre del estado); falta que
    Mario la vea en staging. Queda probar de verdad el cambio de contraseña con la cuenta de
    prueba, que después se borra con el «sí» de Mario.
-3. **Debug apartado.**
+3. ~~**Debug apartado.**~~ Hecho el 2026-12-16 (§4 de diciembre del estado); falta que
+   Mario lo vea en staging.
 4. **La página del diseñador.** ~~La pantalla~~, hecha el 2026-12-16 (§4 de diciembre del
    estado); falta que Mario la vea en staging. Queda lo que iba
    dentro, **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado

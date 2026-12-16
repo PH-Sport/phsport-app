@@ -158,7 +158,7 @@ export function DesignDetailSheet({
     },
   });
 
-  // Entregar y volver a pendiente: lo mismo que en Mi semana. Aquí la escritura es
+  // Entregar y volver a pendiente: lo mismo que en la Semana de quien diseña. Aquí la escritura es
   // optimista: la ficha cambia al momento y vuelve atrás si falla.
   const statusActions = useDesignStatusChange({
     confirm,

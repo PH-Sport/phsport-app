@@ -16,7 +16,7 @@ const haySesion = Boolean(process.env.PLAYWRIGHT_USER && process.env.PLAYWRIGHT_
 
 const PAGINAS = [
   { ruta: '/inicio', seccion: 'Inicio' },
-  { ruta: '/mi-semana', seccion: 'Mi semana' },
+  { ruta: '/mi-semana', seccion: 'Semana (quien diseña)' },
   { ruta: '/disenos', seccion: 'Diseños' },
   { ruta: '/semana', seccion: 'Semana' },
   { ruta: '/ajustes', seccion: 'Ajustes' },

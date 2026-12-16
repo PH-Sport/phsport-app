@@ -113,7 +113,7 @@ export default async function RootLayout({
                 <SWRProvider>
                   {children}
                 </SWRProvider>
-                {/* Solo escucha el evento de instalar; lo que se ve está en Inicio y Ajustes. */}
+                {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
                 <InstallCapture />
               </AuthProvider>
             </MotionProvider>

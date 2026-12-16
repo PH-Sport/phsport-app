@@ -50,10 +50,10 @@ import {
 } from 'lucide-react';
 import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
-import { viewModeFor, type Access, type Department, type ViewMode } from '@/lib/utils/access';
+import { viewModeFor, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { DevViewSwitch } from '@/components/layout/dev-view-switch';
-import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavKey } from '@/lib/utils/navigation';
+import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavAccess, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -153,7 +153,7 @@ type NavItem = {
 
 const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
   inicio: () => ({ href: '/inicio', label: 'Inicio', icon: Home }),
-  // Vista semanal de trabajo: el equipo (gestión) o la cola propia (quien recibe diseños).
+  // El equipo (gestión) o lo propio (quien recibe diseños, que no tiene Inicio: ver `navKeysFor`).
   semana: (mode) =>
     mode === 'manager'
       ? { href: '/semana', label: 'Semana', icon: CalendarRange }
@@ -170,7 +170,7 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
 /** Entradas de navegación por departamento. La tab bar se adapta al número. */
 export function buildNavItems(
   mode: ViewMode,
-  access: Pick<Access, 'inDepartment' | 'departments' | 'review'>,
+  access: NavAccess,
   devView?: Department | null
 ): NavItem[] {
   return navKeysFor(access, devView).map((key) => NAV_ITEMS[key](mode));

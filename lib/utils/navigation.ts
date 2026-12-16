@@ -27,6 +27,8 @@ export function routeDepartment(pathname: string): Department | null {
 
 type DepartmentAccess = Pick<Access, 'inDepartment' | 'departments'>;
 type RouteAccess = DepartmentAccess & Pick<Access, 'review'>;
+/** Lo que hace falta para el menú: además de lo de las rutas, si recibe diseños. */
+export type NavAccess = RouteAccess & Pick<Access, 'can'>;
 
 /**
  * Sin ningún departamento —alta a medias, o la sesión aún resolviendo— se
@@ -79,11 +81,18 @@ const KEY_DEPARTMENT: Record<NavKey, Department> = {
   mercado: 'agentes',
 };
 
-/** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
-export function navKeysFor(access: RouteAccess, view?: Department | null): NavKey[] {
+/**
+ * Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento.
+ *
+ * Quien recibe diseños no tiene Inicio: lo que le enseñaba está en su Semana (P1.4 de la
+ * auditoría de cierre), que es también su pantalla de entrada (`homeFor`). Es la misma
+ * regla que decide la cara de diseñador en `viewModeFor`.
+ */
+export function navKeysFor(access: NavAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
   if (showsCreative(access)) {
-    keys.push('inicio', 'semana', 'disenos');
+    if (!access.can('recibir_asignaciones')) keys.push('inicio');
+    keys.push('semana', 'disenos');
     if (access.review) keys.push('revision');
   }
   if (access.inDepartment('agentes')) keys.push('campo', 'lista', 'mercado');

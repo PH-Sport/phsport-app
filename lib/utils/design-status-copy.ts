@@ -1,6 +1,6 @@
 /**
  * Lo que dice la app al entregar un diseño, deshacerlo o devolverlo a pendiente.
- * Un solo sitio para la ficha y Mi semana, que lo decían con palabras distintas
+ * Un solo sitio para la ficha y la Semana de quien diseña, que lo decían con palabras distintas
  * (punto 2 de «Lo común» en la auditoría del 2026-12-02). El diseño va en
  * masculino: «entregado».
  */

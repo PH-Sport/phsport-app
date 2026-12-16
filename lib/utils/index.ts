@@ -29,12 +29,3 @@ const twMerge = extendTailwindMerge({
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
-
-export function getDefaultWeekRange(daysBack = 7, daysForward = 21) {
-  const now = new Date();
-  const weekStart = new Date(now);
-  weekStart.setDate(now.getDate() - daysBack);
-  const weekEnd = new Date(now);
-  weekEnd.setDate(now.getDate() + daysForward);
-  return { weekStart, weekEnd, now };
-}

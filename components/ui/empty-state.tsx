@@ -27,7 +27,7 @@ export function EmptyState({
     <Card className={cn('border-border', className)}>
       <CardContent className="flex h-64 items-center justify-center">
         <div className="text-center space-y-3">
-          {/* Con frase, el título va encima, como en los vacíos de Mi semana y Semana.
+          {/* Con frase, el título va encima, como en los vacíos de Semana.
               Antes solo se pintaba la frase y el título se perdía (F1.8 de la
               auditoría del 2026-12-02), también el de cuando no cargan los diseños. */}
           {description ? (

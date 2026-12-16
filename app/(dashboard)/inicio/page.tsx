@@ -1,18 +1,19 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DashboardSkeleton } from '@/components/skeletons/dashboard-skeleton';
+import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from 'mochi-ui';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { useAuth } from '@/lib/auth/auth-context';
-import { viewModeFor } from '@/lib/utils/access';
-import { DesignerDashboard } from '@/components/features/dashboard/designer-dashboard';
+import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { AdminDashboard } from '@/components/features/dashboard/admin-dashboard';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
@@ -38,13 +39,34 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 // Última variante mostrada, por pestaña: sobrevive a refresco y a navegar-y-volver.
 const GREETING_STORAGE_KEY = 'phsport:greeting:last';
 
-export default function Dashboard() {
+/**
+ * Inicio es de quien reparte. Quien recibe diseños lo tiene todo en su Semana (P1.4 de la
+ * auditoría de cierre) y aquí no se queda, pero a esta dirección llega a menudo: es la que
+ * abren la app instalada y la raíz.
+ *
+ * Se mira en el navegador y no en el servidor porque «ver como» (apartado Debug) solo
+ * existe en el navegador. Y antes de montar la pantalla, para no pedir los diseños de
+ * todo el equipo de camino.
+ */
+export default function InicioPage() {
+  const router = useRouter();
+  const { profile, access } = useAuth();
+  const isDesigner = !!profile && viewModeFor(profile) === 'designer';
+
+  useEffect(() => {
+    if (isDesigner) router.replace(homeFor('designer'));
+  }, [isDesigner, router]);
+
+  return isDesigner ? <MyWeekSkeleton review={access.review} /> : <Dashboard />;
+}
+
+function Dashboard() {
   const { user, profile } = useAuth();
   const { items, isLoading, mutate, error } = useDashboard();
-  // La lista de diseñadores la usan los dos dashboards, pero solo se montan
-  // cuando el esqueleto se ha ido: pedida desde aquí sale a la vez que los
-  // diseños en vez de después (medido: arrancaba medio segundo tarde). SWR la
-  // comparte por clave, así que el dashboard la encuentra ya cargada.
+  // La lista de diseñadores la usa el dashboard, pero solo se monta cuando el
+  // esqueleto se ha ido: pedida desde aquí sale a la vez que los diseños en vez
+  // de después (medido: arrancaba medio segundo tarde). SWR la comparte por
+  // clave, así que el dashboard la encuentra ya cargada.
   useDesigners();
   const [assigning, setAssigning] = useState(false);
 
@@ -160,7 +182,7 @@ export default function Dashboard() {
         />
       }
       loading={showSkeleton}
-      skeleton={<DashboardSkeleton variant={viewModeFor(profile) === 'manager' ? 'admin' : 'designer'} />}
+      skeleton={<DashboardSkeleton />}
     >
       {showError ? (
         <Card>
@@ -181,16 +203,14 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
-      ) : viewModeFor(profile) === 'manager' ? (
+      ) : (
         <AdminDashboard
           items={items}
           onAssign={handleAssign}
           assigning={assigning}
           onDesignClick={openDetail}
         />
-      ) : user ? (
-        <DesignerDashboard items={items} userId={user.id} onDesignClick={openDetail} />
-      ) : null}
+      )}
 
       <DesignDetailSheet
         designId={sheet.designId}
@@ -199,7 +219,7 @@ export default function Dashboard() {
         onDesignUpdated={() => mutate()}
       />
 
-      {/* «Instala PHSPORT», una sola vez y solo aquí (P2.3); el sitio fijo es Ajustes. */}
+      {/* «Instala PHSPORT», una sola vez y en la pantalla de entrada (P2.3); el sitio fijo es Ajustes. */}
       <InstallNotice />
     </DashboardPage>
   );

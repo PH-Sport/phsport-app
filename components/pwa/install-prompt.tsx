@@ -53,7 +53,7 @@ export function InstallCapture() {
   return null;
 }
 
-/** El aviso flotante, una sola vez, en Inicio. */
+/** El aviso flotante, una sola vez, en la pantalla de entrada: Inicio o la Semana de quien diseña. */
 export function InstallNotice() {
   const { mode, install } = useInstall();
   const { device, hasLiveDevice } = usePush();

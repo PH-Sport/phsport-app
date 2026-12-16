@@ -1,32 +1,50 @@
-import { ReactNode } from 'react';
+'use client';
+
+import type { ReactNode } from 'react';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
+import { useAuth } from '@/lib/auth/auth-context';
+import { usePush } from '@/lib/push/push-context';
+import { cn } from '@/lib/utils';
+import { canSeeMembers } from '@/lib/utils/access';
 
-/** Subapartado: rótulo eyebrow + hint + placa (espejo de <Section> en /ajustes). */
+const pill = { borderRadius: 'var(--mochi-radius-full)' };
+
+/** Subapartado: rótulo y tarjeta (espejo de <Section> en /ajustes). */
 function SectionSkeleton({ children }: { children: ReactNode }) {
   return (
     <section>
-      <Skeleton shape="block" width={96} height={16} />
-      <Skeleton shape="block" width={192} height={16} className="mt-1.5" />
+      <Skeleton shape="block" width={96} height={18} />
       <Surface className="mt-3">{children}</Surface>
     </section>
   );
 }
 
+/** Una línea de texto: el sitio de la línea entera y el hueco más bajo, como las letras. */
+function Line({ width, label = false }: { width: number; label?: boolean }) {
+  return (
+    <div className={cn('flex items-center', label ? 'h-6' : 'h-5')}>
+      <Skeleton shape="block" width={width} height={14} />
+    </div>
+  );
+}
+
 /**
- * Skeleton del cuerpo de /ajustes (la cabecera la pinta DashboardPage, así que
- * no se incluye). Espeja la pestaña General: Cuenta + Apariencia + Notificaciones
- * y el botón de guardar. El conmutador de pestañas solo se reserva para admin.
+ * Skeleton del cuerpo de /ajustes (la cabecera la pinta DashboardPage, así que no va
+ * aquí). Espeja la pestaña General, en su orden: Cuenta, Apariencia, Instalar y Avisos.
+ * Todo se guarda al tocarlo: no hay botón de guardar.
  */
-export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
+export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
+  const { access } = useAuth();
+  const { notices } = usePush();
+  // Al navegar lo pinta `loading.tsx`, que no sabe quién entra: sin mirarlo aquí, a quien
+  // ve Miembros le aparecían las pestañas a mitad de carga y empujaban la página.
+  const tabs = isAdmin ?? canSeeMembers(access);
+
   return (
     <div className="space-y-4">
-      {isAdmin && (
-        <div className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised">
-          <Skeleton shape="block" width={80} height={32} />
-          <Skeleton shape="block" width={80} height={32} />
-        </div>
-      )}
+      {/* General · Miembros. El alto lleva `!`: el CSS de Mochi gana a las clases sueltas. */}
+      {tabs && <Skeleton shape="block" width={168} height={42} className="!h-[54px] md:!h-[42px]" />}
 
       <div className="max-w-2xl space-y-xl pb-xl">
         {/* Cuenta */}
@@ -34,12 +52,28 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
           <div className="space-y-6 py-2">
             <div className="flex flex-col items-center gap-4 py-4">
               <Skeleton shape="circle" size={96} />
-              <Skeleton shape="block" width={176} height={16} />
+              <Line width={176} />
             </div>
             <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} shape="block" height={56} />
-              ))}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Skeleton shape="block" height={56} style={pill} />
+                <Skeleton shape="block" height={56} style={pill} />
+              </div>
+              <div>
+                <Skeleton shape="block" height={56} style={pill} />
+                <div className="pl-[22px] pt-1">
+                  <Line width={176} />
+                </div>
+              </div>
+              {/* Correo y rol */}
+              <div className="space-y-3">
+                {[152, 72].map((width) => (
+                  <div key={width} className="flex justify-between">
+                    <Line width={48} />
+                    <Line width={width} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </SectionSkeleton>
@@ -48,64 +82,74 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
         <SectionSkeleton>
           <div className="space-y-lg py-2">
             <div className="space-y-3">
-              <Skeleton shape="block" width={64} height={16} />
-              <div className="grid grid-cols-2 gap-3">
-                <Skeleton shape="block" height={44} />
-                <Skeleton shape="block" height={44} />
-              </div>
-              <Skeleton shape="block" width={224} height={16} />
+              <Line width={40} label />
+              <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+              <Line width={152} />
             </div>
             <div className="space-y-3">
-              <Skeleton shape="block" width={224} height={16} />
-              <Skeleton shape="block" height={40} />
-              <Skeleton shape="block" width={256} height={16} />
+              <Line width={104} label />
+              <div className="flex gap-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} shape="circle" size={32} className="!h-11 !w-11 md:!h-8 md:!w-8" />
+                ))}
+              </div>
+              <Line width={168} />
             </div>
           </div>
         </SectionSkeleton>
 
-        {/* Notificaciones */}
+        {/* Instalar */}
+        <SectionSkeleton>
+          <div className="flex items-center gap-3">
+            <Skeleton shape="block" width={40} height={40} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+            <div>
+              <Line width={128} />
+              <Skeleton shape="block" width={208} height={12} />
+            </div>
+          </div>
+        </SectionSkeleton>
+
+        {/* Avisos */}
         <SectionSkeleton>
           <div className="space-y-6 py-2">
-            <div className="rounded-lg border border-border/50 bg-muted/30 p-4">
-              <Skeleton shape="block" width={160} height={16} />
-              <Skeleton shape="block" height={12} className="mt-1.5" style={{ maxWidth: 320 }} />
-            </div>
-            <div className="space-y-6">
-              {/* Cabecera de canales */}
-              <div className="grid grid-cols-3 gap-4 border-b border-border/50 pb-2">
-                <Skeleton shape="block" width={64} height={16} />
-                <div className="flex flex-col items-center gap-1">
-                  <Skeleton shape="block" width={16} height={16} />
-                  <Skeleton shape="block" width={40} height={12} />
-                </div>
-                <div className="flex flex-col items-center gap-1">
-                  <Skeleton shape="block" width={16} height={16} />
-                  <Skeleton shape="block" width={40} height={12} />
+            <Surface variant="inset">
+              <Line width={240} />
+            </Surface>
+            <Surface variant="inset">
+              <div className="flex items-center gap-3">
+                <Skeleton shape="block" width={36} height={36} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+                <div>
+                  <Line width={160} />
+                  <Skeleton shape="block" width={192} height={12} />
                 </div>
               </div>
-              {/* Filas de eventos */}
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="grid grid-cols-3 items-center gap-4">
-                  <div className="space-y-1.5">
-                    <Skeleton shape="block" width={128} height={16} />
-                    <Skeleton shape="block" width={160} height={12} />
-                  </div>
-                  <div className="flex justify-center">
-                    <Skeleton shape="block" width={44} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-                  </div>
-                  <div className="flex justify-center">
-                    <Skeleton shape="block" width={44} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-                  </div>
+            </Surface>
+            {/* Cada persona ve solo los avisos que le pueden llegar; sin ninguno, no hay tabla. */}
+            {notices.length > 0 && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-[1.6fr_1fr_1fr] gap-2 border-b border-border/50 pb-2">
+                  <Line width={40} />
+                  {[40, 64].map((width) => (
+                    <div key={width} className="flex flex-col items-center gap-1">
+                      <Skeleton shape="block" width={16} height={16} />
+                      <Skeleton shape="block" width={width} height={16} />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+                {notices.map((type) => (
+                  <div key={type} className="grid grid-cols-[1.6fr_1fr_1fr] items-center gap-2">
+                    <Line width={144} />
+                    {[0, 1].map((i) => (
+                      <div key={i} className="flex justify-center">
+                        <Skeleton shape="block" width={52} height={32} style={pill} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </SectionSkeleton>
-
-        {/* Guardar */}
-        <div className="flex justify-end">
-          <Skeleton shape="block" width={150} height={40} />
-        </div>
       </div>
     </div>
   );

@@ -27,6 +27,17 @@ export function formatDeadlineInPhrase(deadline: Date, now: Date = new Date()): 
   return Math.abs(differenceInCalendarDays(deadline, now)) <= 1 ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
+const QUARTERS = [0, 15, 30, 45];
+
+/**
+ * Los minutos que se ofrecen en la hora de entrega: los cuartos y, si la que hay cae en
+ * otro (las 18:10 de un diseño viejo), también el suyo. Sin él, el campo enseñaba «00» y
+ * cambiar solo el día la redondeaba sin avisar (V2).
+ */
+export function minuteOptions(selected: number): number[] {
+  return QUARTERS.includes(selected) ? QUARTERS : [...QUARTERS, selected].sort((a, b) => a - b);
+}
+
 export type UrgencyLevel = 'overdue' | 'h24' | 'h48' | null;
 
 /**

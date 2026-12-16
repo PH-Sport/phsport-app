@@ -708,4 +708,30 @@ test.describe('Campograma, filtrar la Lista con una cartera inventada', () => {
     await expect(filasDeLista(page)).toContainText('Prueba De Baja');
     await expect(filasDeLista(page)).toContainText('1 dic 2026 · Motivo inventado');
   });
+
+  test('si los de baja no cargan, se dice donde se miran y se pueden volver a pedir', async ({ page }) => {
+    let falla = true;
+    await page.route('**/rest/v1/portfolio_players*deactivated_at=not.is.null*', (ruta) =>
+      falla ? ruta.fulfill({ status: 500, json: { message: 'fallo inventado' } }) : ruta.fallback()
+    );
+    await page.reload();
+    await expect(filasDeLista(page)).toHaveCount(5);
+    await filtrar(page, 'De baja, sin cargar');
+    await expect(page.getByText('No se han podido cargar los jugadores de baja')).toBeVisible();
+
+    falla = false;
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await expect(filasDeLista(page)).toContainText('Prueba De Baja');
+  });
+
+  test('con todos de baja, a ellos se llega igual por Lista', async ({ page }) => {
+    await page.unroute('**/rest/v1/portfolio_players*');
+    await conCarteraEditable(page, { jugadores: JUGADORES_PARA_FILTRAR.slice(-1) });
+    await expect(page.getByText('La cartera está vacía')).toHaveCount(0);
+    await irA(page, '/campograma/lista');
+    await expect(page.getByText('No hay jugadores en esta categoría')).toBeVisible();
+    await filtrar(page, 'De baja, 1 jugador');
+    await expect(filasDeLista(page)).toContainText('Prueba De Baja');
+  });
 });

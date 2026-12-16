@@ -38,8 +38,18 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const canEdit = access.inDepartment('agentes');
   // Dar de baja y recuperar es de Responsable (y de la cuenta de desarrollador): 051.
   const canDeactivate = access.can('dar_de_baja_jugadores');
-  const { inactive, isLoading: inactiveLoading, settled: inactiveSettled } = useInactivePlayers(canDeactivate);
+  const {
+    inactive,
+    isLoading: inactiveLoading,
+    failed: inactiveFailed,
+    settled: inactiveSettled,
+    retry: retryInactive,
+  } = useInactivePlayers(canDeactivate);
   const { players, categories, isLoading, settled, error, retry } = usePortfolio();
+  // Con todos de baja, la cartera no está vacía para quien puede recuperarlos: se sigue
+  // enseñando, y a ellos se llega como siempre, por Lista (V15). Si no han cargado, tampoco
+  // se sabe que lo esté.
+  const nobody = players.length === 0 && inactive.length === 0 && !inactiveFailed;
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<PlayerFilter | null>(null);
@@ -57,18 +67,23 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   }, []);
 
   useEffect(() => {
-    if (!linkedId || players.length === 0) return;
+    if (!linkedId || nobody) return;
     const player = players.find((p) => p.id === linkedId) ?? inactive.find((p) => p.id === linkedId);
     if (!player && inactiveLoading) return;
     setLinkedId(null);
     if (!player) {
-      // Sin decir de quién era: puede que lo hayan sacado de la cartera.
-      toast.error('Ese enlace no lleva a ningún jugador de la cartera.');
+      toast.error(
+        inactiveFailed
+          ? // Puede ser uno de ellos: decir que no está sería falso.
+            'No se han podido cargar los jugadores de baja. Revisa la conexión.'
+          : // Sin decir de quién era: puede que lo hayan sacado de la cartera.
+            'Ese enlace no lleva a ningún jugador de la cartera.'
+      );
       return;
     }
     setCategoryId(player.categoryId);
     setDetail({ kind: 'player', playerId: player.id, back: null });
-  }, [linkedId, players, inactive, inactiveLoading]);
+  }, [linkedId, players, inactive, inactiveLoading, inactiveFailed, nobody]);
 
   const category = categories.find((c) => c.id === categoryId) ?? categories[0];
   const inCategory = useMemo(
@@ -89,9 +104,10 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   );
   const counts = useMemo(() => countByCategory(filtered, query), [filtered, query]);
   const filterCounts = useMemo(
-    () => countByFilter(players, inactive, category?.id, query),
-    [players, inactive, category?.id, query]
+    () => countByFilter(players, inactiveFailed ? null : inactive, category?.id, query),
+    [players, inactive, inactiveFailed, category?.id, query]
   );
+  const inactiveMissing = activeFilter === 'inactive' && inactiveFailed;
   const clearFilter = () => {
     setFilter(null);
     filterButtonRef.current?.focus({ preventScroll: true });
@@ -105,7 +121,8 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   return (
     <DashboardPage
       title="Campograma"
-      loading={status === 'INITIALIZING' || isLoading}
+      // Sin nadie activo se espera a los de baja: son los que dicen si está vacía.
+      loading={status === 'INITIALIZING' || isLoading || (players.length === 0 && inactiveLoading)}
       skeleton={<CampogramaSkeleton />}
       actions={
         // En móvil el alta es el «+» de la barra de abajo, como crear diseños en creativo.
@@ -126,7 +143,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
           revalidar, y con mala cobertura taparía una cartera que se está viendo bien. */}
       {error && players.length === 0 ? (
         <ErrorState title="No se ha podido cargar la cartera" onRetry={retry} />
-      ) : players.length === 0 ? (
+      ) : nobody ? (
         <EmptyState title="La cartera está vacía" />
       ) : (
         <>
@@ -150,7 +167,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
                 : undefined
             }
           />
-          {query.trim() !== '' && (
+          {query.trim() !== '' && !inactiveMissing && (
             <SearchElsewhere
               category={category}
               activeHits={matching.length}
@@ -175,6 +192,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
                 query,
                 filter: activeFilter,
                 clearFilter,
+                retryInactive: inactiveMissing ? retryInactive : null,
                 sort,
                 setSort,
                 openDetail: setDetail,

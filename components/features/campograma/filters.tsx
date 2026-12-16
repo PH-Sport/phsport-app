@@ -4,13 +4,13 @@ import { useSyncExternalStore, type Ref } from 'react';
 import { Check, SlidersHorizontal, X } from 'lucide-react';
 import { Button, Popover } from 'mochi-ui';
 import { cn } from '@/lib/utils';
-import { filterCountLabel, filterTitle, type PlayerFilter } from '@/lib/utils/campograma';
+import { filterCountLabel, filterTitle, NOT_LOADED, type PlayerFilter } from '@/lib/utils/campograma';
 
 export interface ListFilters {
   /** Los que puede usar quien mira: «De baja», solo si puede recuperar. */
   options: PlayerFilter[];
-  /** Cuántos se verían al elegir cada uno, en esta categoría y con esta búsqueda. */
-  counts: Record<PlayerFilter, number>;
+  /** Cuántos se verían al elegir cada uno, en esta categoría y con esta búsqueda; nulo si no han cargado. */
+  counts: Record<PlayerFilter, number | null>;
   active: PlayerFilter | null;
   onSelect: (filter: PlayerFilter) => void;
   onClear: () => void;
@@ -65,7 +65,8 @@ export function FilterButton({ options, counts, active, onSelect, onClear, butto
                   data-autofocus={selected ? '' : undefined}
                   aria-label={filterCountLabel(filter, count)}
                   aria-pressed={selected}
-                  // El puesto no se apaga aunque se quede sin nadie: tocarlo lo quita.
+                  // El puesto no se apaga aunque se quede sin nadie: tocarlo lo quita. Y uno sin
+                  // cargar tampoco: en la lista está «Reintentar».
                   disabled={count === 0 && !selected}
                   onClick={() => {
                     close();
@@ -76,7 +77,7 @@ export function FilterButton({ options, counts, active, onSelect, onClear, butto
                 >
                   <span className={cn('flex-1', selected && 'font-semibold')}>{filterTitle(filter)}</span>
                   {selected && <Check aria-hidden className="h-4 w-4 shrink-0" />}
-                  <span className="tabular-nums text-muted-foreground">{count}</span>
+                  <span className="tabular-nums text-muted-foreground">{count ?? NOT_LOADED}</span>
                 </button>
               </li>
             );

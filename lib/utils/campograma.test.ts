@@ -222,6 +222,11 @@ describe('los filtros de Lista', () => {
     expect(filterCountLabel('inactive', 0)).toBe('De baja, 0 jugadores');
   });
 
+  it('si los de baja no han cargado, no dice que sean cero (V16)', () => {
+    expect(countByFilter(todos, null, 'cat_a', '')).toEqual({ loaned: 1, pending: 1, noClub: 1, inactive: null });
+    expect(filterCountLabel('inactive', null)).toBe('De baja, sin cargar');
+  });
+
   it('si se queda sin nadie, lo dice con su nombre', () => {
     expect(emptyFilterText('loaned')).toBe('Nadie en cesión en esta categoría');
     expect(emptyFilterText('pending')).toBe('Nadie pendiente de movimiento en esta categoría');

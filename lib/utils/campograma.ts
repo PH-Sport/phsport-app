@@ -204,6 +204,9 @@ export function filterTitle(filter: PlayerFilter): string {
   return FILTER_TITLE[filter];
 }
 
+/** Lo que va en el sitio de la cuenta cuando no se sabe. */
+export const NOT_LOADED = 'sin cargar';
+
 /** A los de baja solo los ve quien puede recuperarlos. */
 export function availableFilters(canReactivate: boolean): PlayerFilter[] {
   return (Object.keys(FILTER_TITLE) as PlayerFilter[]).filter((f) => f !== 'inactive' || canReactivate);
@@ -220,27 +223,31 @@ export function filterPlayers(
   return players.filter((p) => (filter === 'noClub' ? !p.ownerClub : p.situation === filter));
 }
 
-/** Cuántos se verían al elegir cada filtro: los de la categoría que encajan con la búsqueda. */
+/**
+ * Cuántos se verían al elegir cada filtro: los de la categoría que encajan con la
+ * búsqueda. Sin los de baja (`inactive` nulo: no han cargado), esa cuenta es nula y no
+ * cero, que diría que no hay ninguno (V16).
+ */
 export function countByFilter(
   players: PortfolioPlayer[],
-  inactive: InactivePlayer[],
+  inactive: InactivePlayer[] | null,
   categoryId: string | undefined,
   query: string
-): Record<PlayerFilter, number> {
+): Record<PlayerFilter, number | null> {
   const count = (filter: PlayerFilter) =>
-    filterPlayers(players, inactive, filter).filter((p) => p.categoryId === categoryId && matchesSearch(p, query))
+    filterPlayers(players, inactive ?? [], filter).filter((p) => p.categoryId === categoryId && matchesSearch(p, query))
       .length;
   return {
     loaned: count('loaned'),
     pending: count('pending'),
     noClub: count('noClub'),
-    inactive: count('inactive'),
+    inactive: inactive && count('inactive'),
   };
 }
 
 /** Lo que el lector de pantalla dice de una opción del panel. */
-export function filterCountLabel(filter: PlayerFilter, count: number): string {
-  return withCount(FILTER_TITLE[filter], count);
+export function filterCountLabel(filter: PlayerFilter, count: number | null): string {
+  return count === null ? `${FILTER_TITLE[filter]}, ${NOT_LOADED}` : withCount(FILTER_TITLE[filter], count);
 }
 
 export function emptyFilterText(filter: PlayerFilter): string {

@@ -19,6 +19,8 @@ export interface CampogramaState {
   /** El filtro puesto en Lista. */
   filter: PlayerFilter | null;
   clearFilter: () => void;
+  /** Con el filtro «De baja» puesto y sin que hayan cargado: cómo volver a pedirlos. */
+  retryInactive: (() => void) | null;
   sort: PlayerSort;
   setSort: (sort: PlayerSort) => void;
   openDetail: (view: DetailView) => void;

@@ -12,6 +12,7 @@ import { Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SPRINGS } from '@/components/ui/animations';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { revokeInvitation } from '@/lib/hooks/use-pending-invitations';
 import { invitationExpiryLabel, invitationRoleName, type InvitationRow } from '@/lib/utils/invitations';
@@ -64,12 +65,12 @@ export function PendingInvitations({
       <h2 id="pending-invitations-title" className="px-1 text-eyebrow text-muted-foreground">
         Invitaciones pendientes
       </h2>
-      <div className="overflow-hidden rounded-surface border border-border bg-card p-2 shadow-raised">
+      <Surface padded="rows">
         <ul>
           {invitations.map((inv) => {
             const creator = creatorOf(inv);
             return (
-              <li key={inv.id} className="flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2">
+              <li key={inv.id} className="flex min-h-14 items-center gap-3 px-3 py-2">
                 {/* El hueco de la foto, vacío y discontinuo, como «Invitar miembro»:
                     aquí todavía no hay nadie. */}
                 <span
@@ -89,7 +90,7 @@ export function PendingInvitations({
                 <button
                   type="button"
                   onClick={() => setConfirming(inv)}
-                  className="flex h-11 shrink-0 items-center rounded-xl px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9"
+                  className="flex h-11 shrink-0 items-center rounded-nested px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9"
                 >
                   Anular
                 </button>
@@ -97,7 +98,7 @@ export function PendingInvitations({
             );
           })}
         </ul>
-      </div>
+      </Surface>
 
       <ConfirmDialog
         open={confirming !== null}

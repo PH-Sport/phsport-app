@@ -5,7 +5,6 @@ import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
 import { LinkButton } from 'mochi-ui';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DashboardPage } from '@/components/ui/dashboard-page';
@@ -114,24 +113,18 @@ function DesignerDetailPage() {
       }
     >
       {!designer ? (
-        <Card>
-          <CardContent className="flex h-64 items-center justify-center">
-            {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
-            <p className="text-center text-muted-foreground">
-              No encontramos a esta persona en el equipo.
-            </p>
-          </CardContent>
-        </Card>
+        <Surface className="flex min-h-64 items-center justify-center">
+          {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
+          <p className="text-center text-muted-foreground">
+            No encontramos a esta persona en el equipo.
+          </p>
+        </Surface>
       ) : (
         <>
           {designs.length === 0 ? (
-            <Card>
-              <CardContent className="flex h-40 items-center justify-center">
-                <p className="text-sm text-muted-foreground">
-                  Sin diseños asignados esta semana.
-                </p>
-              </CardContent>
-            </Card>
+            <Surface className="flex min-h-40 items-center justify-center">
+              <p className="text-sm text-muted-foreground">Sin diseños asignados esta semana.</p>
+            </Surface>
           ) : (
             // Las mismas filas que en Semana: los pendientes y, plegados, los entregados.
             <Surface padded={false} className="px-2 py-2 md:p-md">

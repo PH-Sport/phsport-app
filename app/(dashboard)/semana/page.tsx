@@ -6,7 +6,7 @@ import { es } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
+import { Surface } from '@/components/ui/surface';
 import { LinkButton } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { WeekNav } from '@/components/ui/week-nav';
@@ -47,74 +47,73 @@ function DesignerPlate({
   const overloaded = isOverloaded(loadWeight, capacity);
 
   return (
-    <motion.section
-      variants={rise}
-      className="rounded-surface bg-card p-md sm:p-lg border border-border shadow-raised"
-    >
-      <div className="mb-3 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onHeaderClick}
-          className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <UserAvatar
-            name={designer.full_name}
-            src={designer.avatar_url}
-            className="h-9 w-9 shrink-0"
-            fallbackClassName="bg-muted font-mono text-xs font-semibold text-foreground"
-          />
-          <div className="min-w-0 flex-1">
-            <h2 className="flex items-center gap-1 truncate text-base font-semibold">
-              {designer.display_name}
-              {/* Visible siempre: antes solo salía al pasar el ratón y en el
-                  móvil no se sabía que la cabecera lleva a la persona. */}
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
-            </h2>
-            <p className="font-mono tabular text-xs text-muted-foreground">
-              {loadWeight}/{capacity}
-            </p>
-          </div>
-        </button>
-        {/* El «?» solo acompaña a la sobrecarga, que es el término que levanta
-            la pregunta («¿reasigno?»); el 4/8 de arriba se lee solo. Ponerlo en
-            cada placa serían cuatro interrogaciones repitiendo lo mismo. */}
-        {overloaded && (
-          <>
-            <span className="shrink-0 rounded-full bg-status-warning/15 px-2.5 py-1 text-[11px] md:text-[10px] font-semibold uppercase tracking-wider text-status-warning">
-              Sobrecarga
-            </span>
-            <HelpHint tipId="carga-capacidad" align="end" className="-ml-1.5" />
-          </>
-        )}
-      </div>
-
-      {designer.designs.length === 0 ? (
-        <p className="px-3 py-md text-sm text-muted-foreground">Sin asignaciones esta semana.</p>
-      ) : (
-        <div className="-mx-2">
-          {pending.length > 0 ? (
-            <ul>
-              {pending.map((d) => (
-                <li key={d.id}>
-                  <DesignRow design={d} onOpen={onDesignClick} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-3 py-3 text-sm text-muted-foreground">Todo entregado.</p>
+    <motion.div variants={rise}>
+      <Surface as="section">
+        <div className="mb-3 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onHeaderClick}
+            className="group flex min-w-0 flex-1 items-center gap-3 rounded-nested text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <UserAvatar
+              name={designer.full_name}
+              src={designer.avatar_url}
+              className="h-9 w-9 shrink-0"
+              fallbackClassName="bg-muted font-mono text-xs font-semibold text-foreground"
+            />
+            <div className="min-w-0 flex-1">
+              <h2 className="flex items-center gap-1 truncate text-base font-semibold">
+                {designer.display_name}
+                {/* Visible siempre: antes solo salía al pasar el ratón y en el
+                    móvil no se sabía que la cabecera lleva a la persona. */}
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+              </h2>
+              <p className="font-mono tabular text-xs text-muted-foreground">
+                {loadWeight}/{capacity}
+              </p>
+            </div>
+          </button>
+          {/* El «?» solo acompaña a la sobrecarga, que es el término que levanta
+              la pregunta («¿reasigno?»); el 4/8 de arriba se lee solo. Ponerlo en
+              cada placa serían cuatro interrogaciones repitiendo lo mismo. */}
+          {overloaded && (
+            <>
+              <span className="shrink-0 rounded-full bg-status-warning/15 px-2.5 py-1 text-[11px] md:text-[10px] font-semibold uppercase tracking-wider text-status-warning">
+                Sobrecarga
+              </span>
+              <HelpHint tipId="carga-capacidad" align="end" className="-ml-1.5" />
+            </>
           )}
-          <DeliveredFold count={delivered.length}>
-            <ul>
-              {delivered.map((d) => (
-                <li key={d.id}>
-                  <DesignRow design={d} onOpen={onDesignClick} />
-                </li>
-              ))}
-            </ul>
-          </DeliveredFold>
         </div>
-      )}
-    </motion.section>
+
+        {designer.designs.length === 0 ? (
+          <p className="px-3 py-md text-sm text-muted-foreground">Sin asignaciones esta semana.</p>
+        ) : (
+          <div className="-mx-2">
+            {pending.length > 0 ? (
+              <ul>
+                {pending.map((d) => (
+                  <li key={d.id}>
+                    <DesignRow design={d} onOpen={onDesignClick} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-3 py-3 text-sm text-muted-foreground">Todo entregado.</p>
+            )}
+            <DeliveredFold count={delivered.length}>
+              <ul>
+                {delivered.map((d) => (
+                  <li key={d.id}>
+                    <DesignRow design={d} onOpen={onDesignClick} />
+                  </li>
+                ))}
+              </ul>
+            </DeliveredFold>
+          </div>
+        )}
+      </Surface>
+    </motion.div>
   );
 }
 
@@ -135,29 +134,28 @@ function UnassignedPlate({
   if (pending.length === 0) return null;
 
   return (
-    <motion.section
-      variants={rise}
-      className="rounded-surface bg-card p-md sm:p-lg border border-border shadow-raised"
-    >
-      <div className="mb-3 flex items-center gap-3">
-        {/* El hueco de la foto, vacío: se lee como «aquí falta alguien» y alinea el
-            título con el de las placas de al lado. */}
-        <span aria-hidden className="h-9 w-9 shrink-0 rounded-full border border-dashed border-muted-foreground/50" />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-semibold">Sin asignar</h2>
-          <p className="text-xs text-muted-foreground">
-            {pending.length === 1 ? '1 diseño' : `${pending.length} diseños`}
-          </p>
+    <motion.div variants={rise}>
+      <Surface as="section">
+        <div className="mb-3 flex items-center gap-3">
+          {/* El hueco de la foto, vacío: se lee como «aquí falta alguien» y alinea el
+              título con el de las placas de al lado. */}
+          <span aria-hidden className="h-9 w-9 shrink-0 rounded-full border border-dashed border-muted-foreground/50" />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-base font-semibold">Sin asignar</h2>
+            <p className="text-xs text-muted-foreground">
+              {pending.length === 1 ? '1 diseño' : `${pending.length} diseños`}
+            </p>
+          </div>
         </div>
-      </div>
-      <ul className="-mx-2">
-        {pending.map((d) => (
-          <li key={d.id}>
-            <DesignRow design={d} onOpen={onDesignClick} />
-          </li>
-        ))}
-      </ul>
-    </motion.section>
+        <ul className="-mx-2">
+          {pending.map((d) => (
+            <li key={d.id}>
+              <DesignRow design={d} onOpen={onDesignClick} />
+            </li>
+          ))}
+        </ul>
+      </Surface>
+    </motion.div>
   );
 }
 
@@ -229,19 +227,17 @@ function TeamPage() {
       }
     >
       {designers.length === 0 ? (
-        <Card>
-          <CardContent className="flex h-64 items-center justify-center">
-            <div className="space-y-3 text-center">
-              <p className="font-medium text-foreground">Aún no hay diseñadores</p>
-              <p className="text-sm text-muted-foreground">
-                Invítalos y saldrán aquí.
-              </p>
-              <LinkButton as={Link} variant="surface" href="/ajustes?tab=miembros">
-                Invitar al equipo
-              </LinkButton>
-            </div>
-          </CardContent>
-        </Card>
+        <Surface className="flex min-h-64 items-center justify-center">
+          <div className="space-y-3 text-center">
+            <p className="font-medium text-foreground">Aún no hay diseñadores</p>
+            <p className="text-sm text-muted-foreground">
+              Invítalos y saldrán aquí.
+            </p>
+            <LinkButton as={Link} variant="surface" href="/ajustes?tab=miembros">
+              Invitar al equipo
+            </LinkButton>
+          </div>
+        </Surface>
       ) : (
         <motion.div
           initial="hidden"

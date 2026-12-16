@@ -20,8 +20,8 @@ const twMerge = extendTailwindMerge({
       ],
       // Modelo de elevación mate (tailwind.config.ts → boxShadow)
       'shadow': [{ shadow: ['raised', 'overlay'] }],
-      // Superficie agrupada iOS (tailwind.config.ts → borderRadius)
-      'rounded': [{ rounded: ['surface'] }],
+      // Esquinas de Mochi (tailwind.config.ts → borderRadius)
+      'rounded': [{ rounded: ['surface', 'overlay', 'row', 'nested'] }],
     },
   },
 });

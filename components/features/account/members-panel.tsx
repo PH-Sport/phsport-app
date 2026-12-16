@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { AppWindow } from '@/components/ui/app-window';
 import { cn } from '@/lib/utils';
+import { Surface } from '@/components/ui/surface';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { Button, Menu, Select, Skeleton, TextField } from 'mochi-ui';
 import {
@@ -226,71 +227,70 @@ export function MembersPanel() {
       {/* Filas compactas en una tarjeta, y no una tarjeta grande por persona (fase E
           del plan de Mochi, 2026-12-01): con el equipo entero se ve de un vistazo.
           Cada fila abre la ventana de la persona; invitar va al pie. */}
-      <motion.div
-        variants={rise}
-        className="overflow-hidden rounded-surface border border-border bg-card p-2 shadow-raised"
-      >
-        {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
-            «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
-            auditoría del 2026-12-02). */}
-        {users.length === 0 && usersLoading && (
-          <ul aria-label="Cargando el equipo">
-            {[0, 1, 2].map((i) => (
-              <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
-                <Skeleton shape="circle" size={36} />
-                <Skeleton shape="block" width={160} height={16} />
+      <motion.div variants={rise}>
+        <Surface padded="rows">
+          {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
+              «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
+              auditoría del 2026-12-02). */}
+          {users.length === 0 && usersLoading && (
+            <ul aria-label="Cargando el equipo">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
+                  <Skeleton shape="circle" size={36} />
+                  <Skeleton shape="block" width={160} height={16} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {users.length === 0 && !usersLoading && usersError && (
+            <p className="px-3 py-3 text-sm text-muted-foreground">
+              No se ha podido cargar el equipo.{' '}
+              <button
+                type="button"
+                onClick={() => mutate()}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Reintentar
+              </button>
+            </p>
+          )}
+          <ul>
+            {users.map((m) => (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  onClick={() => openMember(m)}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-nested px-3 py-2 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <UserAvatar
+                    name={m.full_name}
+                    src={m.avatar_url}
+                    className="h-9 w-9 shrink-0"
+                    fallbackClassName={cn('font-mono text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
+                    {m.full_name || 'Sin nombre'}
+                  </span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{roleBadgeLabel(m)}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                </button>
               </li>
             ))}
           </ul>
-        )}
-        {users.length === 0 && !usersLoading && usersError && (
-          <p className="px-3 py-3 text-sm text-muted-foreground">
-            No se ha podido cargar el equipo.{' '}
+
+          {departmentsInvitableBy(access).length > 0 && (
             <button
               type="button"
-              onClick={() => mutate()}
-              className="font-medium text-foreground underline underline-offset-2"
+              onClick={() => setInviteOpen(true)}
+              className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-nested px-3 text-left text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              Reintentar
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
+                <Plus className="h-4 w-4" aria-hidden />
+              </span>
+              Invitar miembro
             </button>
-          </p>
-        )}
-        <ul>
-          {users.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                onClick={() => openMember(m)}
-                className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <UserAvatar
-                  name={m.full_name}
-                  src={m.avatar_url}
-                  className="h-9 w-9 shrink-0"
-                  fallbackClassName={cn('font-mono text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
-                />
-                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
-                  {m.full_name || 'Sin nombre'}
-                </span>
-                <span className="shrink-0 text-sm text-muted-foreground">{roleBadgeLabel(m)}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {departmentsInvitableBy(access).length > 0 && (
-          <button
-            type="button"
-            onClick={() => setInviteOpen(true)}
-            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
-              <Plus className="h-4 w-4" aria-hidden />
-            </span>
-            Invitar miembro
-          </button>
-        )}
+          )}
+        </Surface>
       </motion.div>
 
       <PendingInvitations

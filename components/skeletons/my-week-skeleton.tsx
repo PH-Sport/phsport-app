@@ -2,6 +2,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
+import { WeekNavSkeleton } from './week-nav-skeleton';
 
 const pill = { borderRadius: 'var(--mochi-radius-full)' };
 
@@ -41,11 +42,9 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
 
       <div className="space-y-4">
         {/* Cifras */}
-        <div
-          className={cn(
-            'grid divide-x divide-border rounded-3xl border border-border bg-card shadow-raised',
-            review ? 'grid-cols-3' : 'grid-cols-2'
-          )}
+        <Surface
+          padded={false}
+          className={cn('grid divide-x divide-border', review ? 'grid-cols-3' : 'grid-cols-2')}
         >
           {[...Array(review ? 3 : 2)].map((_, i) => (
             <div key={i} className="flex min-h-16 min-w-0 flex-col gap-x-3.5 gap-y-2 px-3 py-3 sm:px-5 lg:flex-row lg:items-center">
@@ -53,7 +52,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
               <Skeleton shape="block" width={136} height={16} />
             </div>
           ))}
-        </div>
+        </Surface>
 
         <div className={cn('grid grid-cols-1 items-start gap-4', review && 'xl:grid-cols-2')}>
           {/* Próximos vencimientos, por días */}
@@ -88,7 +87,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
         <Surface as="section">
           <div className="mb-1 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <Skeleton shape="block" width={96} height={20} />
-            <Skeleton shape="block" width={290} height={42} style={pill} />
+            <WeekNavSkeleton />
           </div>
           <ul className="-mx-2">
             {[160, 120, 144].map((width) => (

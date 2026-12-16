@@ -61,14 +61,13 @@ function KpiPlate({
 }) {
   return (
     // Columna de un bloque compartido en movil: su bg-card tapa el bg-border del
-    // contenedor, y el hueco de 1px entre celdas ES el hairline. Escritorio (md:):
-    // recupera su tarjeta propia, borde + fondo + sombra, como antes.
-    <div className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised">
+    // contenedor, y el hueco de 1px entre celdas ES el hairline. Desde md: es una tarjeta.
+    <Surface variant="plain" padded={false} className="bg-card p-sm sm:p-lg">
       <p className="text-eyebrow text-muted-foreground">{label}</p>
       <p className={cn('mt-2 font-mono tabular text-3xl sm:text-4xl font-semibold leading-none', TONE_TEXT[tone])}>
         {value}
       </p>
-    </div>
+    </Surface>
   );
 }
 
@@ -143,7 +142,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
       {/* El plegado recorta lo que sobresale: el margen negativo con su relleno deja
           sitio a la sombra de la tarjeta sin mover nada de su sitio. */}
       <Collapse open={hasAlerts} className="-mx-3 -mb-6 px-3 pb-6">
-        <section className="flex flex-col gap-4 rounded-surface border border-border bg-card p-md shadow-raised sm:p-lg md:flex-row md:items-center md:justify-between">
+        <Surface as="section" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-eyebrow text-muted-foreground">Avisos</p>
             <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
@@ -196,7 +195,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
               {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
             </button>
           )}
-        </section>
+        </Surface>
       </Collapse>
 
       {/* Dos cifras y no cuatro (fase E del plan de Mochi): «Activos» y «Equipo»
@@ -259,7 +258,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                   <button
                     type="button"
                     onClick={() => onDesignClick(design.id)}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-nested px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
                   >
                     {designerName ? (
                       <UserAvatar

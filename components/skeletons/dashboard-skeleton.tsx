@@ -25,13 +25,10 @@ export function DashboardSkeleton() {
           así el skeleton no da salto al cargar. */}
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border border border-border shadow-raised md:border-0 md:shadow-none md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent">
         {[...Array(2)].map((_, i) => (
-          <div
-            key={i}
-            className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised"
-          >
+          <Surface key={i} variant="plain" padded={false} className="bg-card p-sm sm:p-lg">
             <Skeleton shape="block" width={64} height={16} />
             <Skeleton shape="block" width={56} height={36} className="mt-2" />
-          </div>
+          </Surface>
         ))}
       </section>
 
@@ -48,7 +45,7 @@ export function DashboardSkeleton() {
           </div>
           <ul className="-mx-2">
             {[...Array(4)].map((_, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-xl px-2 py-2">
+              <li key={i} className="flex items-center gap-3 px-2 py-2">
                 <Skeleton shape="circle" size={32} />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Skeleton shape="block" width={160} height={16} />

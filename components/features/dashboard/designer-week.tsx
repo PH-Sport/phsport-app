@@ -114,13 +114,11 @@ export function DesignerWeek({
 
   return (
     <div className="space-y-4">
-      <div
+      <Surface
         role="group"
         aria-label="Tu semana en cifras"
-        className={cn(
-          'grid divide-x divide-border rounded-3xl border border-border bg-card shadow-raised',
-          review ? 'grid-cols-3' : 'grid-cols-2'
-        )}
+        padded={false}
+        className={cn('grid divide-x divide-border', review ? 'grid-cols-3' : 'grid-cols-2')}
       >
         <Figure value={figures.week} label="Pendientes esta semana" onClick={goToWeek} />
         <Figure
@@ -132,7 +130,7 @@ export function DesignerWeek({
         {review && (
           <Figure value={figures.returned} label="Devueltos con cambios" onClick={() => goTo('returned')} />
         )}
-      </div>
+      </Surface>
 
       <div className={cn('grid grid-cols-1 items-start gap-4', review && 'xl:grid-cols-2')}>
         <Surface as="section" className={markClass(marked === 'upcoming')}>
@@ -304,9 +302,9 @@ function Figure({
       type="button"
       onClick={onClick}
       // En fila solo desde `lg`: en una tableta, con la barra lateral abierta, a cada
-      // rótulo le quedaban menos de 60 px. Las esquinas van aquí y no en un recorte del
-      // bloque, que se comería el aro del foco.
-      className="flex min-h-16 min-w-0 flex-col gap-x-3.5 px-3 py-3 text-left outline-none transition-colors first:rounded-l-3xl last:rounded-r-3xl hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5 lg:flex-row lg:items-center"
+      // rótulo le quedaban menos de 60 px. Las esquinas van también aquí y no solo en el
+      // recorte de la tarjeta, que se comería el aro del foco.
+      className="flex min-h-16 min-w-0 flex-col gap-x-3.5 px-3 py-3 text-left outline-none transition-colors first:rounded-l-surface last:rounded-r-surface hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5 lg:flex-row lg:items-center"
     >
       <span
         className={cn(

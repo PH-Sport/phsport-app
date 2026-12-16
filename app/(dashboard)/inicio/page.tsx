@@ -7,7 +7,7 @@ import { es } from 'date-fns/locale';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DashboardSkeleton } from '@/components/skeletons/dashboard-skeleton';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
-import { Card, CardContent } from '@/components/ui/card';
+import { Surface } from '@/components/ui/surface';
 import { Button } from 'mochi-ui';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -185,24 +185,22 @@ function Dashboard() {
       skeleton={<DashboardSkeleton />}
     >
       {showError ? (
-        <Card>
-          <CardContent className="flex h-64 items-center justify-center">
-            <div className="flex flex-col items-center gap-4 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
-                <AlertCircle className="h-7 w-7 text-destructive" />
-              </div>
-              <div className="space-y-1">
-                <p className="font-medium text-foreground">No se ha podido cargar</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Revisa la conexión.
-                </p>
-              </div>
-              <Button variant="surface" icon={<RefreshCw className="h-4 w-4" />} onClick={() => mutate()}>
-                Reintentar
-              </Button>
+        <Surface className="flex min-h-64 items-center justify-center">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
+              <AlertCircle className="h-7 w-7 text-destructive" />
             </div>
-          </CardContent>
-        </Card>
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">No se ha podido cargar</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                Revisa la conexión.
+              </p>
+            </div>
+            <Button variant="surface" icon={<RefreshCw className="h-4 w-4" />} onClick={() => mutate()}>
+              Reintentar
+            </Button>
+          </div>
+        </Surface>
       ) : (
         <AdminDashboard
           items={items}

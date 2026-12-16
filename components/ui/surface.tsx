@@ -1,22 +1,36 @@
-import { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { surfaceClasses, type SurfaceVariant } from '@/lib/ui/surface-variants';
 
-interface SurfaceProps {
-  /** 'grouped' = bloque tonal (grupos con significado). 'plain' = a sangre (misma fila repetida). */
+interface SurfaceProps extends HTMLAttributes<HTMLElement> {
+  /**
+   * 'grouped' = la tarjeta. 'plain' = a sangre en el móvil y tarjeta en el ordenador.
+   * 'inset' = un recuadro dentro de una tarjeta o de una ventana.
+   */
   variant?: SurfaceVariant;
-  /** Padding interior. Desactivalo cuando las filas de dentro ya traigan el suyo. */
-  padded?: boolean;
+  /**
+   * Relleno interior. Desactívalo cuando las filas de dentro ya traigan el suyo.
+   * 'rows' = una lista de filas que se resaltan: 8 px de margen, y la esquina de la fila
+   * comparte centro con la de la tarjeta.
+   */
+  padded?: boolean | 'rows';
   as?: 'div' | 'section';
-  className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
+const PADDING: Record<SurfaceVariant, string> = {
+  grouped: 'p-md sm:p-lg',
+  // Solo en el ordenador: en el móvil el relleno lo pone cada fila.
+  plain: 'md:p-lg',
+  inset: 'p-md',
+};
+
+/** 32 − 8 = 24: la tabla de «Esquinas anidadas» de la guía de Mochi. */
+const ROWS = 'p-xs [--mochi-nested-radius:calc(var(--mochi-radius-xl)_-_0.5rem)]';
+
 /**
- * Superficie de contenido (spec §8.1).
- *
- * Movil: agrupa por tono, sin borde ni sombra — el borde repetiria lo que el
- * tono ya dice. Escritorio (md:): intacto respecto a hoy.
+ * El recuadro de la app, el único: blanco, con filo, sombra suave y la esquina de tarjeta
+ * de Mochi, que no trae un componente de tarjeta propio. Nadie dibuja otro a mano.
  *
  * No lleva NUNCA glass: es capa de contenido, no funcional (spec §3 R1).
  */
@@ -25,26 +39,12 @@ export function Surface({
   padded = true,
   as: Tag = 'div',
   className,
-  children,
+  ...props
 }: SurfaceProps) {
   return (
     <Tag
-      className={cn(
-        surfaceClasses(variant),
-        // grouped: padding en movil y escritorio. plain: solo en escritorio,
-        // porque en movil el padding lo pone cada fila.
-        padded && (variant === 'grouped' ? 'p-md sm:p-lg' : 'md:p-lg'),
-        // La regla de esquinas de Mochi: dentro de una tarjeta, sus botones y pestañas
-        // no son píldoras, toman una esquina acorde con la de fuera. `plain` solo es
-        // tarjeta en escritorio. Va aquí y no en `surface-variants`: Tailwind no mira
-        // dentro de `lib/` y la clase no llegaría a los estilos.
-        variant === 'grouped'
-          ? '[--mochi-nested-radius:var(--mochi-radius-xl-control)]'
-          : 'md:[--mochi-nested-radius:var(--mochi-radius-xl-control)]',
-        className
-      )}
-    >
-      {children}
-    </Tag>
+      className={cn(surfaceClasses(variant), padded === 'rows' ? ROWS : padded && PADDING[variant], className)}
+      {...props}
+    />
   );
 }

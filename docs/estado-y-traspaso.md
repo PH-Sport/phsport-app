@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **Todo lo que había en `preview` está en producción** desde ese
+> **Actualizado:** 2026-12-16. **Los rediseños van entrando en staging** uno a uno, el de
+> quien diseña el primero (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
 > día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
 > diciembre). Antes, ese día (sesión de Campograma y Agentes): los campos de las pantallas y
 > las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
@@ -1997,6 +1998,22 @@ aconseja para después lo tiene Mario: no va aquí porque el repositorio es púb
 
 ---
 
+### 4. Las pantallas rediseñadas (2026-12-16)
+
+Son las del pendiente 14, punto 5 («Cuatro pantallas con decisión»). Suben a staging de una
+en una; a producción, cuando Mario las vea.
+
+**La Semana de quien diseña** (P1.2 a P1.5; `a777c00`, `c44e5e6`), sin Drive. Inicio y Mi
+semana son una sola pantalla en `/mi-semana`, que es adonde llevan los avisos ya mandados;
+`/inicio` redirige. Qué sale en cada sitio se decide en `lib/utils/designer-week.ts`.
+
+- **Con Revisión escondida** son dos cifras y «Entregar». Al abrirla
+  (`REVIEW_OPEN_TO_TEAM`) salen solas la tercera cifra, «Te han pedido cambios» y «Subir».
+- **«Subir» abre la ficha:** hoy solo se sube desde ahí.
+- **«Vencen en 48 h» no cuenta lo atrasado**; si lo hay y nada vence hoy, lo avisa en rojo.
+- **Lo devuelto** se busca en las últimas 8 semanas. Más antiguo no saldría.
+- **Faltan** Drive y la casilla «Necesita revisión», a la espera de la cuenta de Google.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -2974,7 +2991,7 @@ El orden, tal como quedó hasta entonces:
      piezas reales en una copia aparte: no hay nada de eso en este repo. **Las dio por
      buenas como punto de partida el 2026-12-15**; si quiere algún ajuste, lo dirá. La
      página tiene vista de ordenador y de móvil.
-     - **Diseñador (P1.2 a P1.5):** Inicio y Mi semana se funden en «Semana», con tres
+     - **Diseñador (P1.2 a P1.5): hecha el 2026-12-16, sin Drive** (§4 de diciembre). Inicio y Mi semana se funden en «Semana», con tres
        cifras que se pulsan (pendientes, vencen en 48 h, devueltos), lo próximo a
        vencer con lo atrasado primero, lo devuelto con su motivo, la semana con ◀ ▶ y
        un «Subir» por fila. Con esto desaparece F1.13. Se quedan «Crear Diseños» y el

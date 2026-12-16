@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11 y F4.12, arreglados; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11, F4.12, F1.6, F1.12, F1.13 y V3, arreglados; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -24,13 +24,9 @@ resuelve esa decisión de Mario (ver el estado, pendiente 14). «—»: suelto.
 
 ## Abiertos
 
-### Inicio y Mi semana
+### Inicio y la Semana de quien diseña
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F1.6 | Inicio del diseñador: el bloque rojo «Entrega más próxima» desaparece si hay algo atrasado, y su sombra sale cortada | P1.4 |
-| F1.12 | «Pendientes» da números distintos en Inicio y en Mi semana | P1.4 |
-| F1.13 | Mi semana vacía: el consejo de arriba se despliega con animación y empuja la tarjeta «Semana despejada» unos 135 px hacia abajo | — |
+Nada abierto (F1.6, F1.12 y F1.13, arreglados el 2026-12-16 al juntar Inicio y Mi semana).
 
 ### Diseños y crear
 
@@ -92,7 +88,6 @@ y V16 fingiendo los datos: ya no son solo sospechas. Conservan su código.
 | Código | Qué pasaría | Fase |
 |---|---|---|
 | V2 | La hora de entrega solo deja elegir cuartos; editar un diseño con otros minutos los redondearía sin avisar | — |
-| V3 | Mi semana: el grupo más antiguo de «Entregadas» es media semana | P1.5 |
 | V5 | En Android, la barra del navegador sale crema sobre la página blanca | — |
 | V6 | Semana no enseña los diseños de quien ya no reparte | — |
 | V7 | La lista de la campana parpadea «cargando» con cada cambio | — |
@@ -128,6 +123,11 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`718dd9c`): F3.13, el ojo de la contraseña: 40 px y se llega con el
   tabulador.
 - **2026-12-16** (`9cee873`), con las ventanas de Mochi: F3.4, F3.5, F4.11 y F4.12.
+- **2026-12-16** (`c44e5e6`), al juntar Inicio y Mi semana de quien diseña en
+  una sola pantalla, «Semana»: F1.6 (el bloque rojo ya no está; lo atrasado y lo de las
+  próximas 48 h salen juntos, por días), F1.12 (una sola cifra de pendientes, que cuenta lo
+  de la semana en curso), F1.13 (sin el consejo, nada empuja la pantalla vacía) y V3 (los
+  entregados son los de la semana que se mira, entera).
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

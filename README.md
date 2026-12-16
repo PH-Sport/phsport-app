@@ -24,7 +24,7 @@ ni avisa a nadie, para enseñar cómo funciona.
 semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 
 **Vistas por rol.** Mánager: dashboard de equipo, carga y vencimientos. Diseñador:
-«Mi semana», con lo pendiente y lo entregado agrupado por semanas.
+«Semana», una sola pantalla con lo próximo a vencer, lo atrasado y cada semana suya.
 
 **Campograma.** La cartera de jugadores del departamento de Agentes, por demarcación
 y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,

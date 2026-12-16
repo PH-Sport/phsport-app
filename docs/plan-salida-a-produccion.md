@@ -190,8 +190,9 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 2. **Entrada y contraseña.** Arregla F3.11. Cambiar la contraseña se prueba con la cuenta
    de prueba, que después se borra con el «sí» de Mario.
 3. **Debug apartado.**
-4. **La página del diseñador.** La más grande. Arregla F1.6, F1.12 y F1.13. Lleva
-   dentro **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado
+4. **La página del diseñador.** ~~La pantalla~~, hecha el 2026-12-16 (§4 de diciembre del
+   estado); falta que Mario la vea en staging. Queda lo que iba
+   dentro, **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado
    el 2026-12-15). Es provisional: mientras, se resuelve la cuenta de PH o se estudia que
    cada persona conecte la suya. Construirlo de modo que cambiar de cuenta no obligue a
    rehacerlo.

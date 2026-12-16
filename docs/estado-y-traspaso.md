@@ -2060,6 +2060,18 @@ cambia es que la burbuja se estira hasta la pestaña tocada.
   nombres ya se tocaban, y ahora al de la pestaña actual se le recortan las puntas.
 - **Falta** verla en un iPhone.
 
+**Los recuadros** (de `bb189b0` a `1894753`). Toda la app usa uno solo, `Surface`, con la esquina y la
+sombra de Mochi; `card.tsx` ya no existe. Cuándo usar cada variante está en
+[`componentes-ui.md`](../.claude/rules/componentes-ui.md). Con ellos se van la letra de máquina
+(fechas y cifras llevan la de la app) y el dorado flojo de adorno, y Ajustes y Lista cargan con
+la forma de lo que va a llegar.
+
+- **Tailwind no lee `lib/`:** una clase escrita ahí solo se pinta si otro componente la repite.
+  Los dos archivos que tienen se nombran en `tailwind.config.ts`; uno nuevo hay que añadirlo.
+- **El campo podría crecer** unos 48 px en el ordenador: su alto aún descuenta la fila de las
+  señales, que ya no está.
+- **Faltan** las pestañas de Ajustes y el aviso «otras categorías» del campograma, a mano.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel

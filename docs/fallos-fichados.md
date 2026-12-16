@@ -142,10 +142,11 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`f127cc8`), con los filtros de Lista (P4.3): F4.9. Ya no hay
   botón y panel con un nombre cada uno: «Sin club» se llama igual en la opción, en el filtro
   puesto y en el aviso de la lista vacía, y los tres salen del mismo sitio.
-- **2026-12-16** (pendiente de commit), con los recuadros: F2.15 (el cuadrito de «Instala
+- **2026-12-16** (de `bb189b0` a `1894753`), con los recuadros: F2.15 (el cuadrito de «Instala
   PHSPORT», en gris: el dorado flojo que le tocaba no existía en la escala y no se pintaba),
   F3.10 (al cargar, Ajustes mide lo mismo que cargado) y F4.10 (al cargar Lista se ve una
-  lista, y el campo ya no baja al llegar la barra de categorías).
+  lista, y el campo ya no baja al llegar la barra de categorías). Y uno nuevo, visto al
+  juntarlos: en Miembros, los gestores y los de Agentes no tenían círculo tras las iniciales.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

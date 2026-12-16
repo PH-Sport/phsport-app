@@ -304,6 +304,29 @@ test.describe('Mercado, con datos inventados', () => {
     await expect(page.getByRole('heading', { name: 'País Uno' })).toHaveCount(0);
   });
 
+  test('un club sin necesidades pero con nota enseña la nota, no «Sin datos aún»', async ({ page }) => {
+    await conMercadoInventado(page, '/mercado', {
+      datos: { market_clubs: [club({ id: 'club_4', name: 'Club Cuatro', country: 'País Uno', notes: 'No buscan a nadie' })] },
+    });
+    const fila = page.locator('[data-market-club]').filter({ hasText: 'Club Cuatro' });
+    await expect(fila).toContainText('No buscan a nadie');
+    await expect(fila).not.toContainText('Sin datos aún');
+    await expect(await abrirClub(page, 'Club Cuatro')).not.toContainText('Sin datos aún');
+  });
+
+  test('a un club no se le sugieren sus propios jugadores', async ({ page }) => {
+    await conMercadoInventado(page, '/mercado', {
+      datos: {
+        portfolio_players: [jugadorPh({ id: 'ph_1', name: 'Jugador Prueba', position: 'MC', owner_club: 'CLUB UNO' })],
+        market_players: [...DE_FUERA, { ...DE_FUERA[0], id: 'mp_2', name: 'Jugador De Casa', current_club: 'Club Uno' }],
+      },
+    });
+    const panel = await abrirClub(page, 'Club Uno');
+    await expect(panel.locator('[data-suggestion="market"]')).toHaveCount(1);
+    await expect(panel.locator('[data-suggestion="market"]')).toContainText('Jugador De Fuera');
+    await expect(panel.locator('[data-suggestion="ph"]')).toHaveCount(0);
+  });
+
   test('tocar otra pestaña de país cambia la lista, y las flechas también', async ({ page }) => {
     await conMercadoInventado(page);
     const paises = page.getByRole('tablist', { name: 'País' });
@@ -897,7 +920,11 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Borrar' }).click();
 
-    await expect(page.getByRole('dialog', { name: 'Club Uno' })).toContainText('Sin datos aún: no se sabe qué busca.');
+    // Club Uno tiene una nota: sin necesidades, queda ella y no «Sin datos aún».
+    const uno = page.getByRole('dialog', { name: 'Club Uno' });
+    await expect(uno.locator('[data-need]')).toHaveCount(0);
+    await expect(uno).toContainText('Anotación inventada.');
+    await expect(uno).not.toContainText('Sin datos aún');
     expect(escrituras[0]).toMatchObject({ tabla: 'market_needs', metodo: 'DELETE' });
     expect(escrituras[0].url).toContain('id=eq.need_1');
   });

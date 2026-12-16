@@ -8,7 +8,7 @@ import { deleteMarketPlayer } from '@/lib/services/market';
 import {
   FOOT_LABEL,
   marketClubLabel,
-  openNeedsFor,
+  needsSeeking,
   type MarketClub,
   type MarketNeed,
   type MarketOffer,
@@ -96,9 +96,9 @@ export function PlayerPanel({ player, clubs, needs, offers, onOpenClub, canEdit,
   const offeredNeedIds = new Set(
     offers.filter((o) => o.target.kind === 'market' && o.target.playerId === player.id).map((o) => o.needId)
   );
-  // Como en la ficha de PH: a quien ya se le ofreció no se le vuelve a sugerir.
+  // Como en la ficha de PH: ni su club, ni a quien ya se le ofreció.
   const seeking = clubsOf(
-    openNeedsFor(player.positions, needs).filter((n) => !offeredNeedIds.has(n.id)),
+    needsSeeking(player.positions, player.currentClub, needs, clubs).filter((n) => !offeredNeedIds.has(n.id)),
     clubs
   );
   // También las cubiertas: es el historial de a quién se le ofreció.

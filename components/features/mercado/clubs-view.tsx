@@ -33,11 +33,20 @@ const offeredLabel = (n: number) => `${n} ofrecido${n === 1 ? '' : 's'}`;
 
 /**
  * Lo que busca el club de un vistazo. «Sin datos aún» no es un error: del club solo
- * se sabe que existe. «Nada abierto» es otra cosa: buscaba y ya lo tiene.
+ * se sabe que existe. «Nada abierto» es otra cosa: buscaba y ya lo tiene. Y si solo hay
+ * una nota, la nota, en una línea; entera, en su panel.
  */
-function Summary({ needs }: { needs: MarketNeed[] }) {
-  const summary = clubSummary(needs);
+function Summary({ needs, note, query }: { needs: MarketNeed[]; note: string | null; query: string }) {
+  const summary = clubSummary(needs, note);
   if (summary.kind === 'empty') return <span className="text-xs italic text-muted-foreground">Sin datos aún</span>;
+  if (summary.kind === 'note') {
+    return (
+      // En el móvil, en la línea de la categoría si caben 8rem: una nota larga se corta ahí.
+      <span className="min-w-0 flex-1 basis-32 truncate text-xs text-muted-foreground">
+        <HighlightedText text={summary.note} query={query} />
+      </span>
+    );
+  }
   if (summary.kind === 'covered') return <span className="text-xs text-muted-foreground">Nada abierto</span>;
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
@@ -88,7 +97,7 @@ function ClubRow({
         <span className={cn('max-w-full truncate text-xs text-muted-foreground', !club.category && 'hidden md:block')}>
           {club.category && <HighlightedText text={club.category} query={query} />}
         </span>
-        <Summary needs={needs} />
+        <Summary needs={needs} note={club.notes} query={query} />
       </span>
     </button>
   );

@@ -173,6 +173,18 @@ export function needAccepts(need: Pick<MarketNeed, 'positions'>, positions: read
   return need.positions.length === 0 || positions.some((p) => need.positions.includes(p));
 }
 
+const clubKey = (name: string) => normalizeName(name.trim().replace(/\s+/g, ' '));
+
+/**
+ * Si un jugador ya es de ese club: a su club no se le ofrece. El del jugador es texto
+ * escrito a mano, así que se compara sin tildes, mayúsculas ni espacios de más, y ya:
+ * parecerse juntaría clubes distintos (ver `team-suggestions.ts`). El filial y el juvenil
+ * son del mismo club. Dónde está cedido no cuenta: quedárselo sí es un movimiento.
+ */
+export function isOwnClub(club: Pick<MarketClub, 'name'>, playerClub: string | null): boolean {
+  return playerClub !== null && clubKey(playerClub) === clubKey(club.name);
+}
+
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'es');
 
 /** Un jugador de PH que está en el mercado, con su entrada (la nota va en ella). */
@@ -197,6 +209,7 @@ export function listedPhPlayers(portfolio: PortfolioPlayer[], listed: MarketPhPl
 
 /** «De PH» solo trae a los que están en el mercado (`listedPhPlayers`), no la cartera entera. */
 export function suggestionsFor(
+  club: Pick<MarketClub, 'name'>,
   need: MarketNeed,
   ph: ListedPhPlayer[],
   market: MarketPlayer[],
@@ -209,9 +222,14 @@ export function suggestionsFor(
   const offeredMarket = offered('market');
   return {
     ph: ph
-      .filter(({ player }) => !offeredPh.has(player.id) && needAccepts(need, [player.position]))
+      .filter(
+        ({ player }) =>
+          !offeredPh.has(player.id) && needAccepts(need, [player.position]) && !isOwnClub(club, player.ownerClub),
+      )
       .sort((a, b) => byName(a.player, b.player)),
-    market: market.filter((p) => !offeredMarket.has(p.id) && needAccepts(need, p.positions)).sort(byName),
+    market: market
+      .filter((p) => !offeredMarket.has(p.id) && needAccepts(need, p.positions) && !isOwnClub(club, p.currentClub))
+      .sort(byName),
   };
 }
 
@@ -219,10 +237,31 @@ export function openNeedsFor(positions: readonly Position[], needs: MarketNeed[]
   return needs.filter((n) => n.status === 'open' && needAccepts(n, positions));
 }
 
+/** Las necesidades abiertas que le encajan a un jugador, sin las de su propio club. */
+export function needsSeeking(
+  positions: readonly Position[],
+  playerClub: string | null,
+  needs: MarketNeed[],
+  clubs: MarketClub[],
+): MarketNeed[] {
+  const own = new Set(clubs.filter((c) => isOwnClub(c, playerClub)).map((c) => c.id));
+  return openNeedsFor(positions, needs).filter((n) => !own.has(n.clubId));
+}
+
+/**
+ * Lo que busca un club, de un vistazo. Sin necesidades pero con nota, la nota: que no
+ * busca a nadie solo está escrito ahí, a mano («No buscan nada», «solo si venden»), y no
+ * se interpreta.
+ */
 export function clubSummary(
   needs: MarketNeed[],
-): { kind: 'empty' } | { kind: 'covered' } | { kind: 'open'; positions: Position[]; any: boolean } {
-  if (needs.length === 0) return { kind: 'empty' };
+  note: string | null,
+):
+  | { kind: 'empty' }
+  | { kind: 'note'; note: string }
+  | { kind: 'covered' }
+  | { kind: 'open'; positions: Position[]; any: boolean } {
+  if (needs.length === 0) return note ? { kind: 'note', note } : { kind: 'empty' };
   const open = needs.filter((n) => n.status === 'open');
   if (open.length === 0) return { kind: 'covered' };
   const set = new Set(open.flatMap((n) => n.positions));
@@ -398,6 +437,7 @@ export function phPlayerMarket(
   listed: MarketPhPlayer[],
   needs: MarketNeed[],
   offers: MarketOffer[],
+  clubs: MarketClub[],
 ): { listing: MarketPhPlayer | null; seeking: MarketNeed[]; offeredTo: MarketNeed[] } {
   const listing = listed.find((l) => l.portfolioPlayerId === player.id) ?? null;
   const offeredIds = new Set(
@@ -405,7 +445,9 @@ export function phPlayerMarket(
   );
   return {
     listing,
-    seeking: listing ? openNeedsFor([player.position], needs).filter((n) => !offeredIds.has(n.id)) : [],
+    seeking: listing
+      ? needsSeeking([player.position], player.ownerClub, needs, clubs).filter((n) => !offeredIds.has(n.id))
+      : [],
     // También las cubiertas: es el historial de a quién se le ofreció.
     offeredTo: needs.filter((n) => offeredIds.has(n.id)),
   };

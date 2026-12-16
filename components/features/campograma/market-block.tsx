@@ -23,7 +23,7 @@ export function MarketBlock({ player }: { player: PortfolioPlayer }) {
   const { clubs, needs, offers, phPlayers, loaded } = useMarket();
   if (!loaded) return null;
 
-  const { listing, seeking, offeredTo } = phPlayerMarket(player, phPlayers, needs, offers);
+  const { listing, seeking, offeredTo } = phPlayerMarket(player, phPlayers, needs, offers, clubs);
   const clubOf = new Map(clubs.map((c) => [c.id, c]));
   // Una necesidad cuyo club ya no esté (no debería pasar) se omite en vez de pintar un hueco.
   const offered = offeredTo.flatMap((n) => {

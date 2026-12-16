@@ -25,9 +25,11 @@ import {
   filterMarketPlayers,
   FOOT_LABEL,
   groupByCountry,
+  isOwnClub,
   marketClubLabel,
   marketErrorMessage,
   needAccepts,
+  needsSeeking,
   nextNeedSortOrder,
   openNeedsFor,
   phPlayerMarket,
@@ -210,7 +212,7 @@ describe('listedPhPlayers', () => {
 
 describe('suggestionsFor', () => {
   it('separa los de PH de los de fuera', () => {
-    const r = suggestionsFor(need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], []);
+    const r = suggestionsFor(club(), need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], []);
     expect(r.ph.map((x) => x.player.name)).toEqual(['A']);
     expect(r.market.map((p) => p.name)).toEqual(['B']);
   });
@@ -218,16 +220,17 @@ describe('suggestionsFor', () => {
     const enElMercado = ph({ id: 'si', name: 'En Mercado' });
     const fuera = ph({ id: 'no', name: 'Fuera Del Mercado' });
     const lista = listedPhPlayers([enElMercado, fuera], [listing({ portfolioPlayerId: 'si', notes: 'Acaba contrato' })]);
-    const r = suggestionsFor(need(), lista, [], []);
+    const r = suggestionsFor(club(), need(), lista, [], []);
     expect(r.ph.map((x) => x.player.id)).toEqual(['si']);
     expect(r.ph[0].listing.notes).toBe('Acaba contrato');
   });
   it('un jugador de fuera con varias posiciones entra si una encaja', () => {
-    const r = suggestionsFor(need({ positions: ['MCOI', 'MCOD'] }), [], [outside({ positions: ['DEL', 'MCOI'] })], []);
+    const r = suggestionsFor(club(), need({ positions: ['MCOI', 'MCOD'] }), [], [outside({ positions: ['DEL', 'MCOI'] })], []);
     expect(r.market).toHaveLength(1);
   });
   it('no sugiere a quien no encaja', () => {
     const r = suggestionsFor(
+      club(),
       need({ positions: ['POR'] }),
       [listed(ph({ position: 'MC' }))],
       [outside({ positions: ['DEL'] })],
@@ -240,12 +243,24 @@ describe('suggestionsFor', () => {
       offer({ needId: 'n', target: { kind: 'ph', playerId: 'A' } }),
       offer({ id: 'o2', needId: 'otra', target: { kind: 'market', playerId: 'B' } }),
     ];
-    const r = suggestionsFor(need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], offers);
+    const r = suggestionsFor(club(), need(), [listed(ph({ name: 'A' }))], [outside({ name: 'B' })], offers);
     expect(r.ph).toEqual([]);
     expect(r.market.map((p) => p.name)).toEqual(['B']);
   });
+  it('no sugiere a un club a quien ya es suyo, sea de PH o de fuera', () => {
+    const r = suggestionsFor(
+      club({ name: 'Club Águila' }),
+      need(),
+      [listed(ph({ name: 'Suyo', ownerClub: 'Club Águila' })), listed(ph({ name: 'De Otro', ownerClub: 'Club Alfa' }))],
+      [outside({ name: 'Suyo De Fuera', currentClub: 'club aguila' }), outside({ name: 'Sin Club', currentClub: null })],
+      [],
+    );
+    expect(r.ph.map((x) => x.player.name)).toEqual(['De Otro']);
+    expect(r.market.map((p) => p.name)).toEqual(['Sin Club']);
+  });
   it('ordena por nombre en castellano', () => {
     const r = suggestionsFor(
+      club(),
       need(),
       [listed(ph({ name: 'Zeta' })), listed(ph({ name: 'Álvaro' })), listed(ph({ name: 'Beto' }))],
       [],
@@ -312,19 +327,50 @@ describe('openNeedsFor', () => {
   });
 });
 
+describe('isOwnClub', () => {
+  it('compara sin tildes, mayúsculas ni espacios de más', () => {
+    expect(isOwnClub(club({ name: 'Club Águila' }), '  CLUB  aguila ')).toBe(true);
+    expect(isOwnClub(club({ name: 'Club Águila' }), null)).toBe(false);
+  });
+  it('el filial es del mismo club', () => {
+    expect(isOwnClub(club({ name: 'Club Águila', team: 'Filial' }), 'Club Águila')).toBe(true);
+  });
+  it('parecerse no basta', () => {
+    expect(isOwnClub(club({ name: 'Club Águila' }), 'Club Águila del Sur')).toBe(false);
+    expect(isOwnClub(club({ name: 'Club Águila del Sur' }), 'Club Águila')).toBe(false);
+  });
+});
+
+describe('needsSeeking', () => {
+  const clubs = [club({ id: 'suyo', name: 'Club Alfa' }), club({ id: 'otro', name: 'Club Beta' })];
+  const needs = [need({ id: 'a', clubId: 'suyo' }), need({ id: 'b', clubId: 'otro' }), need({ id: 'c', clubId: 'otro', status: 'covered' })];
+  it('las abiertas que le encajan, sin las de su propio club', () => {
+    expect(needsSeeking(['MC'], 'Club Alfa', needs, clubs).map((n) => n.id)).toEqual(['b']);
+  });
+  it('sin club conocido, todas las que le encajan', () => {
+    expect(needsSeeking(['MC'], null, needs, clubs).map((n) => n.id)).toEqual(['a', 'b']);
+  });
+});
+
 describe('clubSummary', () => {
-  it('sin necesidades es empty', () => {
-    expect(clubSummary([])).toEqual({ kind: 'empty' });
+  it('sin necesidades ni nota es empty', () => {
+    expect(clubSummary([], null)).toEqual({ kind: 'empty' });
+  });
+  it('sin necesidades pero con nota, la nota: algo se sabe', () => {
+    expect(clubSummary([], 'No buscan a nadie')).toEqual({ kind: 'note', note: 'No buscan a nadie' });
+  });
+  it('con necesidades manda lo que busca, aunque haya nota', () => {
+    expect(clubSummary([need({ status: 'covered' })], 'Una nota')).toEqual({ kind: 'covered' });
   });
   it('con todas cubiertas es covered', () => {
-    expect(clubSummary([need({ status: 'covered' }), need({ status: 'covered' })])).toEqual({ kind: 'covered' });
+    expect(clubSummary([need({ status: 'covered' }), need({ status: 'covered' })], null)).toEqual({ kind: 'covered' });
   });
   it('junta las posiciones abiertas sin repetir y en orden del campo', () => {
-    const s = clubSummary([need({ positions: ['DEL'] }), need({ positions: ['MC', 'DEL'] }), need({ positions: ['POR'], status: 'covered' })]);
+    const s = clubSummary([need({ positions: ['DEL'] }), need({ positions: ['MC', 'DEL'] }), need({ positions: ['POR'], status: 'covered' })], null);
     expect(s).toEqual({ kind: 'open', positions: ['DEL', 'MC'], any: false });
   });
   it('una abierta sin posiciones marca any', () => {
-    const s = clubSummary([need({ positions: [] }), need({ positions: ['MC'] })]);
+    const s = clubSummary([need({ positions: [] }), need({ positions: ['MC'] })], null);
     expect(s).toEqual({ kind: 'open', positions: ['MC'], any: true });
   });
 });
@@ -448,13 +494,18 @@ describe('phPlayerMarket', () => {
   ];
   it('en el mercado: su entrada; seeking, las abiertas de su posición sin ofrecer; offeredTo, también las cubiertas', () => {
     const entrada = listing({ portfolioPlayerId: 'p', notes: 'Busca cesión' });
-    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' }), entrada], needs, offers);
+    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' }), entrada], needs, offers, []);
     expect(r.listing).toEqual(entrada);
     expect(r.seeking.map((n) => n.id)).toEqual(['libre']);
     expect(r.offeredTo.map((n) => n.id)).toEqual(['ya', 'cubierta']);
   });
+  it('su propio club no cuenta entre los que buscan su posición', () => {
+    const clubs = [club({ id: 'suyo', name: 'Club Alfa' })];
+    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'p' })], [need({ id: 'x', clubId: 'suyo' }), need({ id: 'y' })], [], clubs);
+    expect(r.seeking.map((n) => n.id)).toEqual(['y']);
+  });
   it('fuera del mercado: nadie lo busca, pero lo ofrecido sigue como historial', () => {
-    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' })], needs, offers);
+    const r = phPlayerMarket(p, [listing({ portfolioPlayerId: 'otro' })], needs, offers, []);
     expect(r.listing).toBeNull();
     expect(r.seeking).toEqual([]);
     expect(r.offeredTo.map((n) => n.id)).toEqual(['ya', 'cubierta']);

@@ -51,7 +51,7 @@ export function PhPlayerPanel({
 }: PhPlayerPanelProps) {
   const { run, busy } = useMarketWrite();
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const { seeking, offeredTo } = phPlayerMarket(player, [listing], needs, offers);
+  const { seeking, offeredTo } = phPlayerMarket(player, [listing], needs, offers, clubs);
 
   return (
     <>

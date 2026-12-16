@@ -162,6 +162,7 @@ function CappedList<T>({ items, children }: { items: T[]; children: (item: T) =>
 }
 
 function Fits({
+  club,
   need,
   phListed,
   market,
@@ -170,6 +171,7 @@ function Fits({
   onOpenPlayer,
   actions,
 }: {
+  club: MarketClub;
   need: MarketNeed;
   phListed: ListedPhPlayer[];
   market: MarketPlayer[];
@@ -178,7 +180,7 @@ function Fits({
   onOpenPlayer: (id: string) => void;
   actions: NeedActions | null;
 }) {
-  const suggestions = suggestionsFor(need, phListed, market, offers);
+  const suggestions = suggestionsFor(club, need, phListed, market, offers);
   // Los ya ofrecidos salen de la sugerencia: si los hay, «nadie» sería mentira. En PH
   // se dice que son los del mercado: alguien de la cartera puede encajar sin estar en él.
   const noneLeft = (kind: 'ph' | 'market') =>
@@ -333,6 +335,7 @@ function Need({
   editing,
   ...props
 }: {
+  club: MarketClub;
   need: MarketNeed;
   ph: PortfolioPlayer[];
   phListed: ListedPhPlayer[];
@@ -342,7 +345,7 @@ function Need({
   onOpenPlayer: (id: string) => void;
   editing: NeedEditing | null;
 }) {
-  const { need, ph, phListed, ...shared } = props;
+  const { club, need, ph, phListed, ...shared } = props;
   const covered = need.status === 'covered';
   const busy = editing?.busy ?? null;
   // Los botones de cada necesidad dicen de cuál son: en la lista de botones del lector
@@ -404,7 +407,7 @@ function Need({
         </div>
       )}
       {/* Cubierta ya no busca a nadie: sugerir sería ruido. Lo ofrecido queda como historial. */}
-      {!covered && <Fits need={need} phListed={phListed} {...shared} actions={editing} />}
+      {!covered && <Fits club={club} need={need} phListed={phListed} {...shared} actions={editing} />}
       {/* La cartera entera y no solo los del mercado: un ofrecido que ya se quitó del
           mercado sigue saliendo aquí con su nombre. */}
       <Offered need={need} ph={ph} {...shared} actions={editing} />
@@ -530,13 +533,17 @@ export function ClubPanel({
         </div>
       )}
       {clubNeeds.length === 0 ? (
-        <p className="mt-5 border-t border-border pt-4 text-sm italic text-muted-foreground">
-          Sin datos aún: no se sabe qué busca.
-        </p>
+        // Con una nota, que ya se lee arriba, algo se sabe: puede decir que no busca a nadie.
+        !club.notes && (
+          <p className="mt-5 border-t border-border pt-4 text-sm italic text-muted-foreground">
+            Sin datos aún: no se sabe qué busca.
+          </p>
+        )
       ) : (
         clubNeeds.map((n) => (
           <Need
             key={n.id}
+            club={club}
             need={n}
             ph={ph}
             phListed={phListed}

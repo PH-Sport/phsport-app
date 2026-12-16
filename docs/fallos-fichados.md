@@ -46,20 +46,17 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 |---|---|---|
 | F2.12 | En el móvil, un aviso emergente tapa 5 s el título, la campana y la foto | 3 |
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
-| F2.15 | El cuadrito del aviso «Instala PHSPORT» no tiene fondo | 6 |
 
 ### Ajustes y Miembros
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
 | F3.17 | Al guardar la edición de un diseño, la ventana enseña un instante lo de antes mientras se cierra. Lo guardado es lo bueno | — |
 
 ### Campograma
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
 | F4.18 | Si se cierra la ficha mientras «Recuperar» aún está guardando, se vuelve a abrir sola al terminar | — |
 
@@ -145,6 +142,10 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`f127cc8`), con los filtros de Lista (P4.3): F4.9. Ya no hay
   botón y panel con un nombre cada uno: «Sin club» se llama igual en la opción, en el filtro
   puesto y en el aviso de la lista vacía, y los tres salen del mismo sitio.
+- **2026-12-16** (pendiente de commit), con los recuadros: F2.15 (el cuadrito de «Instala
+  PHSPORT», en gris: el dorado flojo que le tocaba no existía en la escala y no se pintaba),
+  F3.10 (al cargar, Ajustes mide lo mismo que cargado) y F4.10 (al cargar Lista se ve una
+  lista, y el campo ya no baja al llegar la barra de categorías).
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

@@ -56,8 +56,21 @@ En desarrollo el orden puede ser otro y no verse: míralo compilado.
 
 **Las esquinas se heredan.** Dentro de una tarjeta o una ventana, los botones de Mochi
 no son píldoras: toman el radio de `--mochi-nested-radius`. Las ventanas de Mochi ya lo
-ponen; en las nuestras lo ponen `Surface` y `Card`. Una tarjeta nueva hecha a mano tiene
-que ponerlo.
+ponen; en las nuestras lo pone `Surface`.
+
+**El recuadro de la app es `Surface`** (`components/ui/surface.tsx`), con las medidas de
+Mochi. No se dibuja ninguno a mano:
+
+- Sin nada más, una tarjeta de la página (32 px, filo y sombra). `padded="rows"` si dentro
+  van filas que se iluminan al pasar el ratón; `padded={false}` si el contenido llega al borde.
+- `variant="inset"`, un recuadro **dentro** de una tarjeta o una ventana: filo fino, sin
+  sombra, y la esquina más pequeña que la de fuera, que hereda solo. Si no puede ser un
+  `Surface` (un botón, una imagen), `rounded-nested`.
+- Lo que flota junto a un campo (sugerencias, el aviso de instalar): `rounded-overlay` y
+  `shadow-overlay`; sus opciones, `rounded-row`.
+
+Una clase nueva de este tipo hay que declararla en `lib/utils/index.ts`: si no, `cn` no sabe
+que `rounded-nested` y `rounded-lg` se pisan y deja las dos.
 
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).

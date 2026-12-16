@@ -24,10 +24,14 @@ const DAY_MS = 86_400_000;
 
 const EVENTS: readonly NotificationEvent[] = ['assignment', 'review', 'upcomingDeadlines'];
 
-/** Qué avisos le pueden llegar a esta cuenta. Un rol mixto recibe lo de los dos lados. */
-export function noticesFor(access: Pick<Access, 'can'>): NotificationEvent[] {
+/**
+ * Qué avisos le pueden llegar a esta cuenta. Un rol mixto recibe lo de los dos lados.
+ * Los de revisión, solo a quien ve Revisión.
+ */
+export function noticesFor(access: Pick<Access, 'can' | 'review'>): NotificationEvent[] {
   const designer = access.can('recibir_asignaciones');
-  return EVENTS.filter((e) => (e === 'review' ? designer || access.can('aprobar_disenos') : designer));
+  const review = access.review && (designer || access.can('aprobar_disenos'));
+  return EVENTS.filter((e) => (e === 'review' ? review : designer));
 }
 
 /** Los de revisión no salen por correo (la base se los salta): no se le puede prometer a quien solo recibe esos. */

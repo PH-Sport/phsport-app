@@ -76,10 +76,13 @@ Deno.serve(async (req) => {
   // El objetivo debe existir.
   const { data: targetProfile } = await admin
     .from("profiles")
-    .select("id")
+    .select("id, is_dev")
     .eq("id", userId)
     .maybeSingle();
   if (!targetProfile) return json({ error: "Usuario no encontrado" }, 404);
+  // Miembros no enseña la cuenta de desarrollador, pero su id se puede leer y esta
+  // función se puede llamar a mano: sin esto, un Gestor podía borrarla.
+  if (targetProfile.is_dev) return json({ error: "Esta cuenta no se puede eliminar" }, 403);
 
   // Conservar los diseños que creó: reasignar el campo de auditoría (FK RESTRICT)
   // al Mánager que ejecuta el borrado, para no bloquear la cascada.

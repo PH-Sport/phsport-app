@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { LinkButton, TextField } from 'mochi-ui';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle, MailCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/utils/logger';
+import { signUpResult } from '@/lib/utils/invitations';
 import { AuthHeading } from '@/components/features/auth/auth-heading';
 import { AuthSuccess } from '@/components/features/auth/auth-success';
 import { AuthSubmitButton } from '@/components/features/auth/auth-submit-button';
@@ -34,7 +35,7 @@ export default function InvitePage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState<'ready' | 'confirm' | null>(null);
 
   useEffect(() => {
     const validateToken = async () => {
@@ -109,8 +110,13 @@ export default function InvitePage() {
         return;
       }
 
-      if (!authData.user) {
-        toast.error('No se ha podido crear la cuenta. Inténtalo de nuevo.');
+      const result = signUpResult(authData);
+      if (!authData.user || result === 'failed' || result === 'exists') {
+        toast.error(
+          result === 'exists'
+            ? 'Ya hay una cuenta con este correo. Entra con ella.'
+            : 'No se ha podido crear la cuenta. Inténtalo de nuevo.'
+        );
         setSubmitting(false);
         return;
       }
@@ -129,7 +135,10 @@ export default function InvitePage() {
         return;
       }
 
-      setSuccess(true);
+      setSuccess(result);
+      // Hasta que confirme el correo no puede entrar: llevarle al login era mandarle
+      // contra un error. Se queda aquí, con lo que tiene que hacer a la vista.
+      if (result === 'confirm') return;
       toast.success('Cuenta creada');
 
       // Si el alta abrió sesión, el cliente pudo leer el perfil ANTES de que
@@ -166,6 +175,16 @@ export default function InvitePage() {
           Ir al login
         </LinkButton>
       </div>
+    );
+  }
+
+  if (success === 'confirm') {
+    return (
+      <AuthSuccess
+        title="Confirma tu correo"
+        description="Te hemos enviado un enlace. Púlsalo y ya estarás dentro."
+        icon={MailCheck}
+      />
     );
   }
 

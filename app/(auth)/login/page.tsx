@@ -35,7 +35,9 @@ export default function LoginPage() {
         setError(
           authError.message === 'Invalid login credentials'
             ? 'Correo o contraseña incorrectos'
-            : authError.message
+            : authError.code === 'email_not_confirmed'
+              ? 'Te falta confirmar el correo. Pulsa el enlace que te enviamos.'
+              : authError.message
         );
         setLoading(false);
         return;

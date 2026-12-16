@@ -3,7 +3,8 @@
 > **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas y
 > las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
 > cierra las hojas del campograma y del Mercado si solo se está mirando (pendiente 15).
-> Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
+> También ese día: **se sale ya y después por partes**, con Revisión escondida para el
+> equipo (§3 de diciembre). Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
 > (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
 > **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
 > la app en staging. Los del feed solo llegan a Mario (057). Falta probarlos en su iPhone:
@@ -144,7 +145,8 @@ arreglos del alta por invitación. Fue un fast-forward limpio, sin merge commit.
 y `80da24a`: son copias del autocompletado (§1 de noviembre), cuyo contenido
 `preview` ya tiene. Por eso la próxima subida no podrá ser un fast-forward (avance
 directo de la rama, sin commit de unión): tendrá que ser un merge normal. Se
-ensayó ese día sin escribir nada: no choca y el resultado es idéntico a `preview`.
+ensayó ese día sin escribir nada: no choca y el resultado es idéntico a `preview`. **Repetido
+el 2026-12-16, ya chocan cinco archivos:** cómo se resuelven, en el §3 de diciembre.
 
 **Lo que falta por mejorar en la interfaz vive fuera del repo**, en el planeta
 PHSPORT del sistema solar: https://claude.ai/artifact/69ZnDXDpMrrTELAbLNpdXg
@@ -1948,6 +1950,38 @@ cada una, en `.claude/rules/componentes-ui.md`. Borrados `sheet`, `input`, `text
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
 de navegador (§1): ante una pantalla vacía, mirar primero si hay un rol de prueba.
 
+### 3. La primera salida a producción, preparada (2026-12-16)
+
+A Mario le urge tener Agentes en producción, para que entre Isma. No se puede separar del
+resto: comparte roles, navegación y piezas con todo `preview`. Así que sube todo, con
+**Revisión escondida**, y lo que queda del plan sube después por partes.
+
+- **Revisión escondida para el equipo.** Si se enseñara, subirían imágenes sin que nadie se
+  enterase, porque sus avisos solo le llegan a Mario (057). En la ficha de un diseño el botón
+  vuelve a ser «Entregar». Cómo se abre, en `.claude/rules/permisos.md`.
+- **El alta ya dice que hay que confirmar el correo.** Antes ponía «Cuenta creada» y llevaba
+  al login, donde salía un error en inglés. También avisa si ese correo ya tiene cuenta:
+  Supabase no da error en ese caso, devuelve un usuario sin identidades.
+- **Borrar cuentas:** la función rechaza la de desarrollador. Se despliega con la salida.
+- **Arrastrar la hoja ya no cierra lo que se está escribiendo.** Con las ventanas de Mochi, en
+  el móvil, un gesto hacia abajo desde el título cerraba «Editar Diseño» con los cambios
+  dentro. `form` en `AppWindow` corta ahora también ese gesto; la X y Esc siguen cerrando.
+
+**Cómo se comprobó, sin escribir en la base ni avisar a nadie:** las doce pantallas con cada
+rol, en ordenador y en móvil, en una copia que finge el rol al leer el perfil; la ficha de un
+diseño pendiente y de uno entregado; la invitación entera con las respuestas de la base
+inventadas. Y el **cambio de versión**: con lo que hay hoy en `main` abierto y con datos
+guardados, se cambia el servidor por el nuevo. La pestaña abierta pasa a la nueva al pulsar
+en el menú, y lo guardado no rompe nada.
+
+**La unión, ensayada en una copia:** chocan cinco archivos (`design-card-item`,
+`player-input`, `persistent-cache` y su prueba, `player-suggestions`), por los dos commits
+propios de `main`. Se resuelven con la versión de `preview` y el resultado es idéntico a ella.
+
+**Sin comprobar:** el correo de confirmación de verdad, un iPhone y la matriz de navegadores
+entera. La revisión independiente de permisos no encontró nada que impida salir. Lo que
+aconseja para después lo tiene Mario: no va aquí porque el repositorio es público.
+
 ---
 
 ## Qué queda pendiente
@@ -2340,7 +2374,8 @@ merge (pendiente 13).
 **El 2026-12-15 Mario lo cierra:** se sale cuanto antes, pero con los rediseños ya
 decididos y el feed dentro. Las fases, en orden, están en
 [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md), y mandan sobre la lista de
-abajo, que se queda por el detalle y los porqués.
+abajo, que se queda por el detalle y los porqués. **El 2026-12-16 lo cambia:** se sale ya y
+el resto de fases sube después, por partes (§3 de diciembre).
 
 El orden, tal como quedó hasta entonces:
 

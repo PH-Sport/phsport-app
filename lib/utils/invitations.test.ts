@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { invitationExpiryLabel, invitationRoleName } from './invitations';
+import { invitationExpiryLabel, invitationRoleName, signUpResult } from './invitations';
 
 const roles = [
   { id: 'r-dis', name: 'Diseñador' },
@@ -19,6 +19,23 @@ describe('invitationRoleName', () => {
     expect(invitationRoleName({ role: 'ADMIN', role_id: null }, roles)).toBe('Gestor');
     expect(invitationRoleName({ role: 'DESIGNER', role_id: null }, roles)).toBe('Diseñador');
     expect(invitationRoleName({ role: null, role_id: null }, roles)).toBe('Diseñador');
+  });
+});
+
+describe('signUpResult: qué toca después de crear la cuenta', () => {
+  const user = { identities: [{ id: 'i1' }] };
+
+  it('con sesión, la cuenta ya sirve', () => {
+    expect(signUpResult({ user, session: {} })).toBe('ready');
+  });
+  it('sin sesión, falta confirmar el correo', () => {
+    expect(signUpResult({ user, session: null })).toBe('confirm');
+  });
+  it('un correo que ya tiene cuenta llega sin error y sin identidades', () => {
+    expect(signUpResult({ user: { identities: [] }, session: null })).toBe('exists');
+  });
+  it('sin usuario, ha fallado', () => {
+    expect(signUpResult({ user: null, session: null })).toBe('failed');
   });
 });
 

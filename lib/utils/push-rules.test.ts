@@ -19,7 +19,7 @@ import {
 
 const NOW = Date.parse('2026-12-16T10:00:00Z');
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
-const can = (...ps: Permission[]) => ({ can: (p: Permission) => ps.includes(p) });
+const can = (...ps: Permission[]) => ({ can: (p: Permission) => ps.includes(p), review: true });
 const prefs = (email: boolean, push: boolean, emailBackup = false): NotificationPreferences => {
   const all = (v: boolean) => ({ assignment: v, review: v, upcomingDeadlines: v });
   return { email: all(email), in_app: all(true), push: all(push), emailBackup };
@@ -38,6 +38,10 @@ describe('noticesFor: los avisos salen de los permisos, no del rol', () => {
       'review',
       'upcomingDeadlines',
     ]);
+  });
+  it('con Revisión escondida no se ofrecen los suyos', () => {
+    expect(noticesFor({ ...can('recibir_asignaciones'), review: false })).toEqual(['assignment', 'upcomingDeadlines']);
+    expect(noticesFor({ ...can('aprobar_disenos'), review: false })).toEqual([]);
   });
   it('un agente hoy no recibe ninguno', () => {
     expect(noticesFor(can('editar_mercado', 'gestionar_agentes'))).toEqual([]);

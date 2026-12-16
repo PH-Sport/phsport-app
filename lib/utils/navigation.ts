@@ -26,6 +26,7 @@ export function routeDepartment(pathname: string): Department | null {
 }
 
 type DepartmentAccess = Pick<Access, 'inDepartment' | 'departments'>;
+type RouteAccess = DepartmentAccess & Pick<Access, 'review'>;
 
 /**
  * Sin ningún departamento —alta a medias, o la sesión aún resolviendo— se
@@ -36,9 +37,10 @@ export function showsCreative(access: DepartmentAccess): boolean {
   return access.departments.size === 0 || access.inDepartment('creativo');
 }
 
-export function canEnterRoute(pathname: string, access: DepartmentAccess): boolean {
+export function canEnterRoute(pathname: string, access: RouteAccess): boolean {
   const department = routeDepartment(pathname);
   if (!department) return true;
+  if (!access.review && (pathname === '/revision' || pathname.startsWith('/revision/'))) return false;
   if (department === 'creativo') return showsCreative(access);
   return access.inDepartment(department);
 }
@@ -78,9 +80,12 @@ const KEY_DEPARTMENT: Record<NavKey, Department> = {
 };
 
 /** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
-export function navKeysFor(access: DepartmentAccess, view?: Department | null): NavKey[] {
+export function navKeysFor(access: RouteAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
-  if (showsCreative(access)) keys.push('inicio', 'semana', 'disenos', 'revision');
+  if (showsCreative(access)) {
+    keys.push('inicio', 'semana', 'disenos');
+    if (access.review) keys.push('revision');
+  }
   if (access.inDepartment('agentes')) keys.push('campo', 'lista', 'mercado');
   return view ? keys.filter((k) => KEY_DEPARTMENT[k] === view) : keys;
 }

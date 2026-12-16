@@ -11,6 +11,21 @@ estar en espera. Arreglar los avisos al móvil y rehacer los del feed son trabaj
 distintos y van en fases separadas. Isma entra cuando haya más trabajo hecho; si se
 alarga, Mario avisa y entra antes.
 
+**Cambio de orden (Mario, 2026-12-16): se sale ya, y después por partes.** Le urge que
+Agentes esté en producción. La primera salida lleva todo lo que haya en staging, con
+Revisión escondida para el equipo (`.claude/rules/permisos.md`). Desde entonces, cada tarea
+terminada va a staging, Mario la mira y pasa a producción. Las fases siguen valiendo como
+lista de lo que queda, pero ya no frenan la salida.
+
+**La primera salida:**
+
+1. ~~Esconder Revisión.~~ HECHO el 2026-12-16.
+2. ~~Repaso por rol, cambio de versión con la app abierta, invitación ensayada y revisión
+   independiente de permisos.~~ HECHO el 2026-12-16 (estado, §3 de diciembre).
+3. El «sí» final de Mario y los pasos 1 a 4 de la fase 8.
+4. Mario invita a Isma **desde producción**, como Responsable: el enlace lleva al sitio desde
+   el que se crea.
+
 ## De un vistazo
 
 | Fase | Qué es | Depende de |
@@ -38,11 +53,9 @@ cortos con la fase 2. El resto, 79 cambios que Mario aprobó, HECHO el 2026-12-1
 1. ~~Guardar lo suelto: la limpieza de código con las migraciones 055 y 060 (ya
    aplicadas), y el botón único «Añadir jugador».~~ HECHO el 2026-12-15.
 2. ~~Subirlo a staging.~~ HECHO el 2026-12-15.
-3. Mario invita a Isma desde staging, como Responsable. Es la primera invitación
-   completa desde la 055: sirve de prueba. **No frena a las demás fases:** Mario decide
-   cuándo.
+3. La invitación de Isma pasa a la primera salida (arriba, paso 4).
 
-**Hecha cuando:** staging enseña lo último. La invitación queda para cuando diga Mario.
+**Hecha cuando:** staging enseña lo último.
 
 ## Fase 1 · Mochi: las piezas comunes
 
@@ -202,6 +215,8 @@ y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.
 2. Mario decide si Izan y Lluís cierran revisiones, si subir cuenta como entregado y
    cuándo se borran las imágenes.
 3. Se enseña al equipo con la demostración y se recoge qué cambiar.
+4. Se abre al equipo: `REVIEW_OPEN_TO_TEAM` y los avisos, a la vez. Lo segundo es una
+   migración y pide el «sí» de Mario.
 
 **Hecha cuando:** lo que pida el equipo está hecho o anotado para después.
 
@@ -222,7 +237,8 @@ Durante esta fase no entra nada nuevo.
 2. Juntar `preview` con `main`, con merge (`main` tiene dos commits propios).
 3. Desplegar la función de borrar cuentas, cuyo código ya está en el repo.
 4. Comprobar producción con una cuenta de cada rol.
-5. Encender los avisos del feed para el equipo.
+
+Los avisos del feed ya no van aquí: se encienden al abrir Revisión (fase 6, paso 4).
 
 **Hecha cuando:** el equipo lleva un día trabajando en producción sin nada roto.
 

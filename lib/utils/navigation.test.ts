@@ -82,7 +82,7 @@ describe('la cuenta de desarrollador probando un rol', () => {
     expect(canEnterRoute('/disenos', probando('agentes'))).toBe(false);
   });
   it('como creativo no ve el campograma', () => {
-    expect(navKeysFor(probando('creativo'))).toEqual(['inicio', 'semana', 'disenos', 'revision']);
+    expect(navKeysFor(probando('creativo'))).toEqual(['inicio', 'semana', 'disenos']);
     expect(canEnterRoute('/campograma', probando('creativo'))).toBe(false);
   });
 });
@@ -95,8 +95,8 @@ describe('showsCreative', () => {
 });
 
 describe('navKeysFor', () => {
-  it('creativo ve sus cuatro entradas', () => {
-    expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos', 'revision']);
+  it('creativo ve sus tres entradas: Revisión aún no es para el equipo', () => {
+    expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos']);
   });
   it('un agente solo ve el campograma y el Mercado', () => {
     expect(navKeysFor(accessWith(role('agentes')))).toEqual(['campo', 'lista', 'mercado']);
@@ -106,7 +106,6 @@ describe('navKeysFor', () => {
       'inicio',
       'semana',
       'disenos',
-      'revision',
       'campo',
       'lista',
       'mercado',
@@ -114,12 +113,41 @@ describe('navKeysFor', () => {
   });
   it('sin roles (o con la sesión aún cargando) se ve lo de creativo, como hasta ahora', () => {
     expect(showsCreative(accessWith())).toBe(true);
-    expect(navKeysFor(accessWith())).toEqual(['inicio', 'semana', 'disenos', 'revision']);
+    expect(navKeysFor(accessWith())).toEqual(['inicio', 'semana', 'disenos']);
   });
   it('la cuenta de desarrollador ve las siete entradas y entra en todo', () => {
     const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [role('creativo')] });
     expect(navKeysFor(dev)).toEqual(['inicio', 'semana', 'disenos', 'revision', 'campo', 'lista', 'mercado']);
     expect(canEnterRoute('/campograma', dev)).toBe(true);
+  });
+});
+
+describe('Revisión, mientras no se enseña al equipo', () => {
+  const creativo = { kind: 'AGENCIA' as const, roles: [role('creativo')] };
+  const dev = { kind: 'AGENCIA' as const, is_dev: true, roles: [] };
+
+  it('escondida: ni sale en el menú ni se entra por la dirección', () => {
+    const a = deriveAccess(creativo, false);
+    expect(navKeysFor(a)).not.toContain('revision');
+    expect(canEnterRoute('/revision', a)).toBe(false);
+    expect(canEnterRoute('/disenos', a)).toBe(true);
+  });
+  it('la cuenta de desarrollador la sigue viendo', () => {
+    const a = deriveAccess(dev, false);
+    expect(navKeysFor(a)).toContain('revision');
+    expect(canEnterRoute('/revision', a)).toBe(true);
+  });
+  it('probando un rol ve lo mismo que el equipo', () => {
+    const a = deriveAccess({ ...dev, dev_role: role('creativo') }, false);
+    expect(navKeysFor(a)).not.toContain('revision');
+    expect(canEnterRoute('/revision', a)).toBe(false);
+  });
+  it('abierta, la ve todo creativo y nadie más', () => {
+    expect(navKeysFor(deriveAccess(creativo, true))).toEqual(['inicio', 'semana', 'disenos', 'revision']);
+    expect(canEnterRoute('/revision', deriveAccess(creativo, true))).toBe(true);
+    const agente = deriveAccess({ kind: 'AGENCIA', roles: [role('agentes')] }, true);
+    expect(navKeysFor(agente)).not.toContain('revision');
+    expect(canEnterRoute('/revision', agente)).toBe(false);
   });
 });
 

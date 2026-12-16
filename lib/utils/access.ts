@@ -126,10 +126,21 @@ export function toProfile(raw: unknown): ProfileWithRoles {
   return normalizeProfile(raw as RawProfileRoles & Omit<ProfileWithRoles, 'roles'>) as ProfileWithRoles;
 }
 
+/**
+ * Si Revisión es ya para el equipo. La app sale a producción sin ella (Mario,
+ * 2026-12-16): falta probarla con el equipo y decidir sus reglas, y sus avisos solo
+ * le llegan a él (`review_notices_live()` en la base, migración 057). Las dos cosas
+ * se encienden a la vez: con la pestaña puesta y los avisos apagados, los diseñadores
+ * subirían imágenes sin que nadie se enterase.
+ */
+const REVIEW_OPEN_TO_TEAM = false;
+
 export interface Access {
   kind: AccountKind | null;
   permissions: ReadonlySet<Permission>;
   departments: ReadonlySet<Department>;
+  /** Si ve Revisión: la pestaña, subir imágenes desde la ficha y sus avisos. */
+  review: boolean;
   roleNames: string[];
   can: (permission: Permission) => boolean;
   inDepartment: (department: Department) => boolean;
@@ -139,6 +150,7 @@ const NO_ACCESS: Access = {
   kind: null,
   permissions: new Set(),
   departments: new Set(),
+  review: false,
   roleNames: [],
   can: () => false,
   inDepartment: () => false,
@@ -162,9 +174,13 @@ const DEV_PERMISSIONS: readonly Permission[] = PERMISSIONS.filter((p) => p !== '
  * y nada más, igual que en la base. Con una diferencia a propósito: aquí
  * `recibir_asignaciones` sí vale, porque es lo que da la cara de diseñador. En la
  * base no, para que la cuenta nunca sirva de destino de una asignación.
+ *
+ * Revisión, mientras no sea para el equipo, solo la ve la cuenta de desarrollador, y
+ * no cuando prueba un rol: ahí tiene que ver lo mismo que ellos.
  */
 export function deriveAccess(
-  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined
+  profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined,
+  reviewOpenToTeam: boolean = REVIEW_OPEN_TO_TEAM
 ): Access {
   if (!profile) return NO_ACCESS;
   if (profile.kind !== 'AGENCIA') {
@@ -186,6 +202,7 @@ export function deriveAccess(
     kind: profile.kind,
     permissions,
     departments,
+    review: reviewOpenToTeam || (!!profile.is_dev && !testRole),
     roleNames: activeRoles.map((r) => r.name),
     can: (p) => permissions.has(p),
     inDepartment: (d) => departments.has(d),

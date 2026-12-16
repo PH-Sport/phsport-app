@@ -12,6 +12,7 @@
  * - otra con la revisión;
  * - una sola acción principal abajo, según el momento. Si aún no se ha subido nada,
  *   «Entregar sin subir» va a su lado, a la vista (decisión 2: subir es lo principal).
+ *   Mientras Revisión no sea para el equipo (`access.review`), la acción es «Entregar».
  * El «⋯» y cerrar van arriba a la derecha; lo raro (editar, Drive, otra versión,
  * volver a pendiente, eliminar) está en el «⋯».
  *
@@ -48,6 +49,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth/auth-context';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { resolveDesigner } from '@/lib/utils/designer-display';
 import { useDesign } from '@/lib/hooks/use-design';
@@ -98,6 +100,7 @@ export function DesignDetailSheet({
 
   const { design: loaded, error, isLoading, mutate } = useDesign(designId, open);
   const { designers } = useDesigners();
+  const { access } = useAuth();
   const { confirm, isOpen, options, handleConfirm, handleCancel } = useConfirm();
 
   // Las pantallas sueltan el diseño al cerrar, antes de que la ventana de Mochi
@@ -250,8 +253,9 @@ export function DesignDetailSheet({
   };
 
   // La revisión: su acción principal va al pie, junto al «⋯» (paso 3 de la ficha).
+  // Sin diseño no pide nada ni propone subir: así se queda con Revisión escondida.
   const reviewActions = useDesignReviewActions({
-    designId: design?.id ?? null,
+    designId: access.review ? (design?.id ?? null) : null,
     designerId: design?.designer_id,
     onChanged: () => {
       // Subir lo da por entregado: la ficha y la lista de fuera lo tienen que ver.
@@ -259,6 +263,8 @@ export function DesignDetailSheet({
       onDesignUpdated?.();
     },
   });
+
+  const deliverOnly = !access.review && design?.status === 'BACKLOG';
 
   const primaryButton = !design ? null : reviewActions.primary === 'review' ? (
     <LinkButton as={Link} href={`/revision?d=${design.id}`} variant="accent" fullWidth>
@@ -274,6 +280,16 @@ export function DesignDetailSheet({
       onClick={reviewActions.pickFile}
     >
       {reviewActions.primary === 'upload' ? 'Subir a revisión' : 'Subir versión nueva'}
+    </Button>
+  ) : deliverOnly ? (
+    <Button
+      variant="accent"
+      fullWidth
+      icon={<CheckCircle2 className="h-4 w-4" />}
+      disabled={updating}
+      onClick={() => void statusActions.deliver(design)}
+    >
+      Entregar
     </Button>
   ) : null;
 
@@ -331,7 +347,7 @@ export function DesignDetailSheet({
               },
             ]
           : []),
-        ...(design.status === 'BACKLOG' && !deliverAside
+        ...(design.status === 'BACKLOG' && !deliverAside && !deliverOnly
           ? [
               { type: 'separator' as const },
               {

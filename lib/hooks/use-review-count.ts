@@ -18,7 +18,7 @@ async function fetchReviewCount(): Promise<number> {
  */
 export function useReviewCount(): number | undefined {
   const { access } = useAuth();
-  const enabled = access.can('aprobar_disenos');
+  const enabled = access.review && access.can('aprobar_disenos');
   const { data } = useSWR<number>(enabled ? REVIEW_COUNT_KEY : null, fetchReviewCount);
   return enabled ? data : undefined;
 }

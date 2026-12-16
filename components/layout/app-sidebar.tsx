@@ -170,7 +170,7 @@ const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
 /** Entradas de navegación por departamento. La tab bar se adapta al número. */
 export function buildNavItems(
   mode: ViewMode,
-  access: Pick<Access, 'inDepartment' | 'departments'>,
+  access: Pick<Access, 'inDepartment' | 'departments' | 'review'>,
   devView?: Department | null
 ): NavItem[] {
   return navKeysFor(access, devView).map((key) => NAV_ITEMS[key](mode));

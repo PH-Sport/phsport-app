@@ -47,6 +47,13 @@ nueva no debe leer `profile_roles` para preguntar por quien llama: tiene que pas
 `has_permission` o `in_department`, o la prueba dejará de valer. Para recorrer personas,
 sí se leen los roles reales: la cuenta no debe aparecer en listas ajenas.
 
+**Revisión está escondida al equipo** desde la primera salida (Mario, 2026-12-16): solo la
+ve la cuenta de desarrollador, y no mientras prueba un rol. No es un permiso, es un
+interruptor: `REVIEW_OPEN_TO_TEAM` en `access.ts`, que da `access.review`. De él salen la
+pestaña, la ruta, subir desde la ficha, el número y la fila de Ajustes → Avisos: algo nuevo
+de Revisión pregunta por `access.review`. Para abrirla, el interruptor y los avisos
+(`review_notices_live()`, 057) **a la vez**.
+
 **La cartera de Agentes** (`portfolio_*`, migración 051): verla, dar de alta y
 editar es de todo el departamento (`in_department(…, 'agentes')`); dar de baja
 y recuperar es `dar_de_baja_jugadores`, de Responsable. Esa diferencia la guarda un

@@ -40,3 +40,17 @@ export function invitationExpiryLabel(expiresAt: string | null, now: Date = new 
   const days = differenceInCalendarDays(end, now);
   return days === 1 ? 'Caduca mañana' : `Caduca en ${days} días`;
 }
+
+/**
+ * Qué ha pasado al crear la cuenta. Con la confirmación de correo activada (lo está),
+ * Supabase no abre sesión hasta que se pulsa el enlace, y a un correo que ya tiene
+ * cuenta no le da error, para no delatarlo: devuelve un usuario sin identidades.
+ */
+export function signUpResult(data: {
+  user: { identities?: readonly unknown[] } | null;
+  session: unknown;
+}): 'ready' | 'confirm' | 'exists' | 'failed' {
+  if (!data.user) return 'failed';
+  if (data.session) return 'ready';
+  return data.user.identities?.length === 0 ? 'exists' : 'confirm';
+}

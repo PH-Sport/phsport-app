@@ -1,18 +1,34 @@
-import { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface AuthHeadingProps {
   title: ReactNode;
   subtitle?: ReactNode;
+  /**
+   * Para una pantalla que sustituye a otra sin cambiar de página: lo que se pulsó ya no
+   * está, y sin esto el foco se queda en ningún sitio y un lector de pantalla no dice nada.
+   */
+  takeFocus?: boolean;
 }
 
-/** Encabezado consistente para todas las páginas de auth (login, reset, invite). */
-export function AuthHeading({ title, subtitle }: AuthHeadingProps) {
+/** Título y frase de las pantallas de entrada, contraseña e invitación. */
+export function AuthHeading({ title, subtitle, takeFocus = false }: AuthHeadingProps) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (takeFocus) ref.current?.focus();
+  }, [takeFocus]);
+
   return (
-    <>
-      {/* Sin frase debajo, el aire lo pone el título: si no, se pega al primer campo. */}
-      <h1 className={cn('text-2xl font-bold text-foreground', subtitle ? 'mb-2' : 'mb-6')}>{title}</h1>
-      {subtitle ? <p className="mb-8 text-muted-foreground">{subtitle}</p> : null}
-    </>
+    <div className="mb-7">
+      <h1
+        ref={ref}
+        tabIndex={takeFocus ? -1 : undefined}
+        className="text-[28px] font-bold leading-9 tracking-tight text-foreground outline-none"
+      >
+        {title}
+      </h1>
+      {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
+    </div>
   );
 }

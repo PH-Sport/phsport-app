@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { failedLinkPath } from '@/lib/utils/auth-link';
 import { safeNextPath } from '@/lib/utils/safe-redirect';
 
 export async function GET(request: Request) {
@@ -19,6 +20,6 @@ export async function GET(request: Request) {
 
   // If there's an error or no code, redirect to login with error
   return NextResponse.redirect(
-    new URL('/login?error=auth_error', requestUrl.origin)
+    new URL(failedLinkPath(requestUrl.searchParams.get('type')), requestUrl.origin)
   );
 }

@@ -12,10 +12,10 @@ test('el login carga y es usable', async ({ page }) => {
 
   await page.goto('/login');
 
-  await expect(page.getByRole('heading', { name: /iniciar sesión/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Entra en PHSPORT' })).toBeVisible();
   await expect(page.locator('#email')).toBeVisible();
   await expect(page.locator('#password')).toBeVisible();
-  await expect(page.getByRole('button', { name: /iniciar sesión/i })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled();
 
   expect(errores, `errores de JS al cargar: ${errores.join(' | ')}`).toHaveLength(0);
 });
@@ -28,6 +28,22 @@ test('la página no se desborda a lo ancho', async ({ page }) => {
   );
   expect(desborde, 'la página tiene scroll horizontal').toBe(false);
 });
+
+/**
+ * Un enlace de recuperar contraseña caducado llevaba a la entrada sin decir nada (F3.11).
+ * El error llega de tres formas: lo ve nuestra ruta, lo deja Supabase tras la almohadilla,
+ * o se abre la página de la contraseña sin la sesión que da el enlace.
+ */
+for (const ruta of ['/auth/confirm', '/login#error=access_denied&error_code=otp_expired', '/reset-password']) {
+  test(`un enlace que ya no vale lo dice y ofrece otro: ${ruta}`, async ({ page }) => {
+    await page.goto(ruta);
+    await expect(page.getByRole('heading', { name: 'Ese enlace ya no vale' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviarme otro enlace' })).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Volver a la entrada' }).click();
+    await expect(page.getByRole('heading', { name: 'Entra en PHSPORT' })).toBeVisible();
+  });
+}
 
 test('la ruta protegida rebota al login', async ({ page }) => {
   await page.goto('/inicio');

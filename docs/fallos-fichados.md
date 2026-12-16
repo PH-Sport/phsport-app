@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11, F4.12, F1.6, F1.12, F1.13 y V3, arreglados; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -38,9 +38,7 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 
 ### Revisión, entrada y contraseña
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F3.11 | Un enlace de recuperar contraseña caducado lleva a la entrada sin decir por qué | P3.6 |
+Nada abierto (F3.11, arreglado el 2026-12-16).
 
 ### Barra lateral, campana y avisos
 
@@ -94,7 +92,6 @@ y V16 fingiendo los datos: ya no son solo sospechas. Conservan su código.
 | V8 | La barra lateral anuncia «⌘B» también en Windows | — |
 | V10 | Al invitar dice «copiado» aunque no se haya podido copiar | — |
 | V11 | Darse de alta por invitación son tres pasos hechos desde el navegador | — |
-| V12 | Algunos errores de la entrada salen en inglés | — |
 | V13 | El apartado de avisos al móvil se queda callado si el servicio de avisos no arranca | — |
 | V14 | En Ayuda, alguien de Agentes ve el consejo de los avisos al móvil, que no puede usar | — |
 | V15 | Si todos los jugadores estuvieran de baja: «cartera vacía» y sin camino a De baja | — |
@@ -128,6 +125,13 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   próximas 48 h salen juntos, por días), F1.12 (una sola cifra de pendientes, que cuenta lo
   de la semana en curso), F1.13 (sin el consejo, nada empuja la pantalla vacía) y V3 (los
   entregados son los de la semana que se mira, entera).
+- **2026-12-16** (pendiente de commit), con la entrada nueva: F3.11. Un enlace de
+  contraseña caducado o ya usado lleva a «Ese enlace ya no vale», que deja pedir otro, se
+  llegue como se llegue: por nuestras rutas, con el error de Supabase detrás de la
+  almohadilla, abriendo `/reset-password` sin sesión o con la sesión abierta (antes, a
+  Inicio sin decir nada). El de confirmar el correo, que pasa por la misma ruta, lo dice en
+  la entrada. Y V12: los errores de entrar, recuperar, contraseña nueva e invitación salen
+  en castellano (`lib/utils/auth-copy.ts`).
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

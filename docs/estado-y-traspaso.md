@@ -1586,7 +1586,10 @@ la marcha, sin pararse a aprobar un diseño escrito antes.
 la derecha da el visto bueno y a la izquierda pide cambios, con tres motivos
 rápidos (dato erróneo, caras, colores) y una nota, todo opcional. Tocando la
 imagen se abre el original a tamaño real, para mirar las caras retocadas con IA.
-En el ordenador hay botones y flechas del teclado. Al opinar, el diseño sale de
+En el ordenador hay botones y flechas del teclado, y desde el 2026-12-16 (P2.2) la
+imagen va a la izquierda y los datos con los botones a la derecha, todo a la vista
+sin bajar: medido de 1024 × 768 a 1920 × 1080. Si hay muchas notas, desplaza solo la
+columna de datos. Al opinar, el diseño sale de
 tu feed. La ficha enseña quién ha dicho qué, deja subir una versión nueva y
 descargar el original con nombre legible («Jugador - Título v2.jpg»).
 
@@ -2895,9 +2898,8 @@ El orden, tal como quedó hasta entonces:
      - **Debug apartado (P3.7):** se abre con varios toques en el número de versión, al
        final de Ajustes. El selector Creativo/Agentes pasa ahí: sale de la barra lateral
        y, en el móvil, del menú del perfil.
-     - **Revisión en el portátil (P2.2):** imagen a la izquierda, datos y botones a la
-       derecha, sin bajar en 1280 × 720. En el móvil no cambia nada; la maqueta sí se
-       rompía ahí, así que no hay que copiarla tal cual.
+     - **Revisión en el portátil (P2.2): hecha el 2026-12-16**, en staging y a la espera
+       de que Mario la vea (cómo quedó, en el §9 de noviembre).
 
      Las cuatro van antes de producción, en este orden: Revisión, Entrada y contraseña,
      Debug y Diseñador (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Esperan

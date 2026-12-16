@@ -4,10 +4,10 @@ import { forwardRef } from 'react';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
 import { springs } from 'mochi-ui/tokens';
-import { getDesignContext } from '@/lib/types/design';
 import { framerSpring } from '@/lib/utils/mochi-motion';
 import { getDesignName } from '@/lib/utils/design-list';
 import { formatDeadlineInPhrase } from '@/lib/utils/deadline';
+import { reviewContext } from '@/lib/utils/review';
 import type { ReviewFeedItem } from '@/lib/types/review';
 import { ReviewImage } from './review-image';
 import { VoteList } from './vote-list';
@@ -46,6 +46,9 @@ const cardVariants = {
  * quien no quiera deslizar (o esté en el ordenador).
  *
  * La tarjeta solo avisa del gesto; quien decide qué pasa es la página.
+ *
+ * En el ordenador (lg) es solo la imagen, al alto de su hueco, y los datos van al
+ * lado (`review-details.tsx`).
  */
 export const ReviewCard = forwardRef<
   HTMLDivElement,
@@ -66,7 +69,7 @@ export const ReviewCard = forwardRef<
   const { design, version } = item;
   // Como en la ficha y en las filas: el jugador de título y la competición debajo.
   const name = getDesignName(design);
-  const context = [design.player?.trim() ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ');
+  const context = reviewContext(design);
 
   const handleDragEnd = (_e: unknown, info: PanInfo) => {
     if (info.offset.x > SWIPE_DISTANCE || info.velocity.x > SWIPE_VELOCITY) onSwipe('right');
@@ -89,12 +92,12 @@ export const ReviewCard = forwardRef<
       initial="enter"
       animate="center"
       exit="exit"
-      className="relative cursor-grab touch-pan-y overflow-hidden rounded-[var(--mochi-radius-lg)] border border-border bg-card active:cursor-grabbing"
+      className="relative cursor-grab touch-pan-y overflow-hidden rounded-[var(--mochi-radius-lg)] border border-border bg-card active:cursor-grabbing lg:h-full"
     >
       {/* El hueco se reserva con las medidas guardadas al subir: sin esto, la
           tarjeta nace sin imagen y pega un salto cuando llega. */}
       <div
-        className="relative max-h-[46dvh] w-full bg-muted md:max-h-[56vh]"
+        className="relative max-h-[46dvh] w-full bg-muted md:max-h-[56vh] lg:h-full lg:max-h-none"
         style={{ aspectRatio: version.width && version.height ? `${version.width} / ${version.height}` : '4 / 5' }}
       >
         <ReviewImage src={version.preview_url} alt={name} className="h-full w-full object-contain" />
@@ -125,7 +128,7 @@ export const ReviewCard = forwardRef<
         </button>
       </div>
 
-      <div className="space-y-3 p-md sm:p-lg">
+      <div className="space-y-3 p-md sm:p-lg lg:hidden">
         <div>
           <p className="truncate font-heading text-lg font-semibold tracking-tight">{name}</p>
           {context && <p className="truncate text-sm text-muted-foreground">{context}</p>}

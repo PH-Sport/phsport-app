@@ -168,8 +168,8 @@ vez y no diez, y a nadie más.
 Decididos y con maqueta: pendiente 14 del estado, «Cuatro pantallas con decisión y sin
 construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente.
 
-1. **Revisión en el portátil.** Antes iba la última porque el feed estaba en espera;
-   ahora va la primera, porque el equipo lo verá así en la fase 6.
+1. ~~**Revisión en el portátil.**~~ Hecha el 2026-12-16; falta que Mario la vea en
+   staging.
 2. **Entrada y contraseña.** Arregla F3.11. Cambiar la contraseña se prueba con la cuenta
    de prueba, que después se borra con el «sí» de Mario.
 3. **Debug apartado.**

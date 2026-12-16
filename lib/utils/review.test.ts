@@ -21,6 +21,7 @@ import {
   type FeedCandidate,
   newestShown,
   reviewBadge,
+  reviewContext,
 } from './review';
 
 const base = { status: 'pending' as const, isAuthor: false, isLatestVersion: true };
@@ -334,5 +335,19 @@ describe('newestShown', () => {
 
   it('con el feed vacío no hay nada que dar por visto', () => {
     expect(newestShown([])).toBeNull();
+  });
+});
+
+describe('reviewContext', () => {
+  const match = { type: 'matchday' as const, match_home: 'Local', match_away: 'Visitante' };
+
+  it('con jugador de título, debajo van el encargo y el partido', () => {
+    expect(reviewContext({ ...match, title: 'Once inicial', player: 'Jugador de ejemplo' })).toBe(
+      'Once inicial · Local vs Visitante'
+    );
+  });
+
+  it('sin jugador, el encargo ya es el título y no se repite', () => {
+    expect(reviewContext({ ...match, title: 'Once inicial', player: '  ' })).toBe('Local vs Visitante');
   });
 });

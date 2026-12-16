@@ -12,7 +12,7 @@
  *   se tarde en revisar no debe contar en su contra.
  */
 
-import type { DesignStatus } from '@/lib/types/design';
+import { getDesignContext, type DesignStatus, type DesignType } from '@/lib/types/design';
 
 export const REVIEW_REASONS = ['dato', 'cara', 'colores'] as const;
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
@@ -156,6 +156,17 @@ export function afterDecision(status: ReviewStatus, reviewerId: string, now: Dat
   return status === 'approved'
     ? { review_status: status, reviewed_by: reviewerId, approved_at: now.toISOString() }
     : { review_status: status, reviewed_by: null, approved_at: null };
+}
+
+/** Lo que va bajo el nombre: el encargo, si el nombre es el del jugador, y el partido o el tipo. */
+export function reviewContext(design: {
+  title: string;
+  player?: string | null;
+  type?: DesignType;
+  match_home?: string | null;
+  match_away?: string | null;
+}): string {
+  return [design.player?.trim() ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ');
 }
 
 export function nextVersionNumber(versions: ReadonlyArray<{ version: number }>): number {

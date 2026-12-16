@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Smartphone } from 'lucide-react';
 import { Switch } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 import { usePush } from '@/lib/push/push-context';
 import { canReceivePush } from '@/lib/push/device';
 import { VAPID_PUBLIC_KEY } from '@/lib/push/vapid';
@@ -61,7 +62,7 @@ export function PushDeviceToggle({
   }
 
   return (
-    <div className="rounded-lg border border-border/50 bg-muted/30 p-4">
+    <Surface variant="inset">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary-text">
@@ -84,6 +85,6 @@ export function PushDeviceToggle({
           />
         )}
       </div>
-    </div>
+    </Surface>
   );
 }

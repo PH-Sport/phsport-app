@@ -1,4 +1,5 @@
 import { Skeleton } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 
 /**
  * Esqueleto del cuerpo de la ficha de un diseño mientras carga. Espeja la ficha de
@@ -15,13 +16,13 @@ export function DesignDetailSkeleton() {
       </div>
 
       {/* Imagen */}
-      <Skeleton shape="block" height="auto" style={{ aspectRatio: '4 / 5', maxHeight: '46vh', borderRadius: 24 }} />
+      <Skeleton shape="block" height="auto" style={{ aspectRatio: '4 / 5', maxHeight: '46vh', borderRadius: 'var(--mochi-nested-radius)' }} />
 
       {/* Diseñador */}
-      <div className="flex min-h-14 items-center justify-between rounded-[24px] border border-border px-4">
+      <Surface variant="inset" padded={false} className="flex min-h-14 items-center justify-between px-4">
         <Skeleton shape="block" width={80} height={16} />
         <Skeleton shape="block" width={128} height={36} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-      </div>
+      </Surface>
     </div>
   );
 }

@@ -65,7 +65,7 @@ export function CardsPanel({
       <button
         type="button"
         onClick={onAdd}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border py-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-nested border border-dashed border-border py-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
       >
         <Plus className="h-4 w-4" />
         Añadir diseño

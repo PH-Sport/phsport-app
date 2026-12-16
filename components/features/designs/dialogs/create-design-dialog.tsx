@@ -16,6 +16,7 @@ import { useDesignDraft } from '@/lib/hooks/use-design-draft';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Surface } from '@/components/ui/surface';
 
 interface CreateDesignDialogProps {
   open: boolean;
@@ -217,7 +218,11 @@ export function CreateDesignDialog({
       >
         <form id={formId} onSubmit={handleFormSubmit}>
           {outsideWeekCount > 0 && weekRangeLabel && (
-            <div className="mb-3 flex items-start gap-2 rounded-2xl border border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning">
+            <Surface
+              variant="inset"
+              padded={false}
+              className="mb-3 flex items-start gap-2 border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning"
+            >
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <span className="font-medium">
@@ -227,7 +232,7 @@ export function CreateDesignDialog({
                   ? 'son de otra semana. Se crean igual, pero no los verás hasta cambiar de semana.'
                   : 'es de otra semana. Se crea igual, pero no lo verás hasta cambiar de semana.'}
               </div>
-            </div>
+            </Surface>
           )}
 
           {isEditMode ? (

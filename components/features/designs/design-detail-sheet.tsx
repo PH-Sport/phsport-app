@@ -64,6 +64,7 @@ import { designStateBadge } from '@/lib/utils/review';
 import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
+import { Surface } from '@/components/ui/surface';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import {
   DesignReviewHero,
@@ -502,7 +503,7 @@ export function DesignDetailSheet({
 
               {/* Lo que se cambia aquí mismo: el diseñador. Los detalles del encargo
                 van debajo, en la misma tarjeta, porque son de quien lo hace. */}
-              <div className="rounded-[24px] border border-border px-4">
+              <Surface variant="inset" padded={false} className="px-4">
                 <div className="flex min-h-14 items-center justify-between gap-3 py-2">
                   <span className="text-sm text-muted-foreground">Diseñador</span>
                   {/* Un solo control. En el móvil abre el selector del propio teléfono. */}
@@ -521,7 +522,7 @@ export function DesignDetailSheet({
                     <p className="mt-1 whitespace-pre-wrap text-sm">{design.details}</p>
                   </div>
                 )}
-              </div>
+              </Surface>
 
               <DesignReviewSection designId={design.id} actions={reviewActions} />
             </div>

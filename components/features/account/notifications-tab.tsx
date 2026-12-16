@@ -1,6 +1,7 @@
 'use client';
 
 import { Switch } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 import { Mail, Smartphone } from 'lucide-react';
 import type {
   NotificationChannel,
@@ -65,10 +66,10 @@ export function NotificationsTab({ preferences, onToggle, onReplace }: Notificat
 
   return (
     <div className="space-y-6 py-2">
-      <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
+      <Surface variant="inset">
         {/* El espacio guarda el sitio mientras se comprueba el aparato. */}
         <p className="text-sm text-muted-foreground">{channels || '\u00a0'}</p>
-      </div>
+      </Surface>
 
       {/* Activación del push en ESTE dispositivo (permiso + suscripción). */}
       <PushDeviceToggle onPreferencesChange={onReplace} />

@@ -254,7 +254,7 @@ function RevisionContent() {
       maxWidth="5xl"
     >
       {demo && (
-        <p className="mx-auto mb-4 max-w-xl rounded-2xl bg-muted px-4 py-2.5 text-center text-sm text-muted-foreground">
+        <p className="mx-auto mb-4 max-w-xl rounded-nested bg-muted px-4 py-2.5 text-center text-sm text-muted-foreground">
           Demostración con diseños inventados: no se guarda nada ni se avisa a nadie.{' '}
           <Link href="/revision" className="font-medium text-foreground underline underline-offset-2">
             Salir

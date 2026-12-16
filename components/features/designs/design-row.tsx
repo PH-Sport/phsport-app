@@ -48,11 +48,11 @@ export function DesignRow({
   const state = returned ? null : rowState(design);
 
   return (
-    <div className="flex items-center gap-1 rounded-2xl transition-colors hover:bg-muted/50">
+    <div className="flex items-center gap-1 rounded-nested transition-colors hover:bg-muted/50">
       <button
         type="button"
         onClick={() => onOpen(design.id)}
-        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-nested px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {/* El punto dice la prisa (ámbar, rojo) o que ya está entregado (verde). */}
         <span className="flex w-2 shrink-0 justify-center">
@@ -131,7 +131,7 @@ export function DeliveredFold({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-11 w-full items-center gap-2 rounded-nested px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <motion.span initial={false} animate={{ rotate: open ? 0 : -90 }} transition={SPRINGS.snappy}>
           <ChevronDown className="h-4 w-4" aria-hidden />

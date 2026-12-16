@@ -40,7 +40,7 @@ export function ReviewZoomDialog({
     >
       <div
         className={cn(
-          'h-[62dvh] overscroll-contain rounded-[var(--mochi-radius-md)] bg-black md:h-[70vh]',
+          'h-[62dvh] overscroll-contain rounded-nested bg-black md:h-[70vh]',
           actualSize ? 'overflow-auto' : 'overflow-hidden'
         )}
         onClick={() => setActualSize((v) => !v)}

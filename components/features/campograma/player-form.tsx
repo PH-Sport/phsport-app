@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Select, TextField, type SelectProps } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 import { createPlayer, listPlayerNames, PortfolioWriteError, updatePlayer } from '@/lib/services/portfolio';
 import { cn } from '@/lib/utils';
 import {
@@ -208,10 +209,12 @@ export function PlayerFormView({
       />
 
       {duplicates.length > 0 && (
-        <div
+        <Surface
+          variant="inset"
+          padded={false}
           data-duplicate-warning
           role="alert"
-          className="space-y-3 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 text-sm"
+          className="space-y-3 border-status-warning/40 bg-status-warning/10 p-3 text-sm"
         >
           <p>
             Ya hay {duplicates.length === 1 ? 'alguien' : `${duplicates.length} jugadores`} con ese nombre y año
@@ -231,7 +234,7 @@ export function PlayerFormView({
               Revisar
             </Button>
           </div>
-        </div>
+        </Surface>
       )}
 
       <div className="flex justify-end gap-2 pt-1">

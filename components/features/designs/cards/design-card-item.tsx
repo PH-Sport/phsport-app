@@ -8,7 +8,6 @@ import { Collapse } from '@/components/ui/collapse';
 import { SPRINGS } from '@/components/ui/animations';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Button, Select, TextArea, TextField } from 'mochi-ui';
-import { cn } from '@/lib/utils';
 import {
   CREATABLE_DESIGN_TYPES,
   DESIGN_TYPE_LABELS,
@@ -18,6 +17,7 @@ import {
 import { autoTitleFor, effectiveTitle, type DesignCard } from '@/lib/utils/design-cards';
 import type { Designer } from '@/lib/hooks/use-designers';
 import { HelpHint } from '@/components/ui/help-hint';
+import { Surface } from '@/components/ui/surface';
 import { CardSummaryRow } from './card-summary-row';
 import { PlayerInput } from './player-input';
 import { TeamInput } from './team-input';
@@ -69,12 +69,7 @@ export function DesignCardItem({
   }));
 
   return (
-    <div
-      className={cn(
-        'rounded-xl border border-border bg-card transition-shadow hover:shadow-sm',
-        open && 'border-border/80 shadow-sm'
-      )}
-    >
+    <Surface variant="inset" padded={false}>
       <div
         role="button"
         tabIndex={0}
@@ -230,6 +225,6 @@ export function DesignCardItem({
           </Collapse>
         </div>
       </Collapse>
-    </div>
+    </Surface>
   );
 }

@@ -98,7 +98,7 @@ export function SuggestionInput({
         aria-label={listLabel}
         align="start"
         // Por encima de las ventanas de Mochi, que van en la capa 1000.
-        className="z-[1050] w-[var(--radix-popover-trigger-width)] rounded-2xl p-1"
+        className="z-[1050] w-[var(--radix-popover-trigger-width)] rounded-overlay p-xs shadow-overlay"
         // El foco se queda en el campo para seguir escribiendo.
         onOpenAutoFocus={(e) => e.preventDefault()}
         onCloseAutoFocus={(e) => e.preventDefault()}
@@ -122,7 +122,7 @@ export function SuggestionInput({
             onPointerMove={() => setActive(i)}
             className={cn(
               // Táctil: opciones ≥44px en móvil, como las de los desplegables.
-              'flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-200 md:min-h-0 md:py-1.5',
+              'flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-row px-3 py-2 text-sm transition-colors duration-200 md:min-h-0 md:py-1.5',
               i === active && 'bg-accent text-accent-foreground'
             )}
           >

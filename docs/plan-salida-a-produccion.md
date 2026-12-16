@@ -209,8 +209,8 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
    base: pide el «sí» de Mario antes de aplicarlo.
 3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO
    el 2026-12-16. F4.13 no se reproduce.
-4. **Mercado:** ~~los dos fallos~~ (hechos el 2026-12-16) y hacerlo más directo (pendiente
-   19, punto 5). Esto está sin decidir: primero, un boceto.
+4. **Mercado:** ~~los dos fallos~~ y ~~el filtro~~ (hechos el 2026-12-16). Falta decidir si
+   se ve quién encaja ya en la lista (pendiente 19, punto 5).
 
 **Hecha cuando:** esos puntos están cerrados en [`fallos-fichados.md`](fallos-fichados.md)
 y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.

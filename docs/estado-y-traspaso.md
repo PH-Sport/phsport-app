@@ -1,6 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **Los rediseños van entrando en staging** uno a uno: la
+> **Actualizado:** 2026-12-16. **El Mercado se filtra con un solo botón**, también por las
+> categorías de cada país, en staging, y tiene la tercera carga del Excel (§1 de diciembre). Antes,
+> ese día: **los rediseños van entrando en staging** uno a uno: la
 > Semana de quien diseña y la entrada con el cambio de contraseña (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
 > día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
 > diciembre). Antes, ese día (sesión de Campograma y Agentes): los campos de las pantallas y
@@ -1766,6 +1768,19 @@ errata evidente se corrigieron, un club repetido en dos filas se unió en uno, y
 compara igual **y además contra la base**, porque desde ahora puede haber cambios
 hechos a mano en la app.
 
+**Tercera carga, 2026-12-16**, con el Excel que pasó Isma y a petición de Mario. No
+desaparecía nada: 31 clubes nuevos y dos que cambian. Quedan **193 clubes, 354 necesidades
+y 4 «ya ofrecidos»**. A mano solo se había tocado una necesidad, que no cambia en el Excel:
+sigue igual. Mismas reglas, y estas decisiones nuevas:
+
+- Dos clubes repetidos con otro nombre («FC…», «…CF») se unieron al que ya estaba, sin
+  tocarlo: la fila nueva venía vacía o decía lo mismo.
+- «Banda derecha» e «izquierda», sin decir más, van como lateral **y** extremo de ese lado,
+  con el texto en la nota. Es una traducción dudosa: está por confirmar.
+- Un nombre de la columna «Opciones» que no está en la cartera se quedó en la nota, sin
+  enlazar a nadie.
+- Los clubes que vienen sin nada escrito se dan de alta igual: salen como «Sin datos aún».
+
 **Traducciones del Excel que hay que confirmar** (la lista concreta, club a club,
 se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
 
@@ -1780,6 +1795,26 @@ se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
 
 **Rodeo:** el Python del Mac no tiene `openpyxl`; el Excel se leyó con la
 librería estándar (es un zip con XML dentro).
+
+**Un solo botón «Filtros» (Isma y Mario, 2026-12-16).** Sustituye al desplegable de
+posición. Se marcan varias posiciones y categorías, se aplica al momento y lo marcado queda
+debajo del buscador, cada cosa con su ✕, con el número de clubes.
+
+- **Con varias posiciones sale quien busca cualquiera de ellas**, y su fila enseña solo las
+  marcadas, con el nombre entero, y «y N más». Los de «cualquier posición» van al final.
+- **Las categorías son las del país que se mira.** Salen de sus clubes, no de una lista fija:
+  un país nuevo trae las suyas solo. Con una sola no se ofrecen (Croacia, República Checa,
+  Suiza y Bulgaria, hoy), y «Sin categoría» sale si a algún club le falta. Al cambiar de país
+  se sueltan; las posiciones, no. Con una marcada, la búsqueda se queda en ese país: en otro
+  puede haber una que se llame igual.
+- **Se ordenan de la más alta a la más baja** con una lista en `lib/utils/mercado.ts`
+  (`CATEGORY_RANK`); una que no esté sale detrás, por nombre.
+- **Al escribir un club**, la categoría sugiere las de su país y se guarda como ya esté
+  escrita: «primera rfef» habría salido como otra en el filtro.
+- En el móvil el panel es una hoja que tapa la lista, así que lleva abajo «Ver N clubes».
+- **Comprobado** sobre la versión compilada: tipos, lint, pruebas y las de navegador del
+  Mercado en los cuatro motores; en pantalla, claro y oscuro, ordenador, tableta y móvil.
+  **Sin comprobar:** un iPhone de verdad.
 
 **Lo que decidió Mario al verlo, la misma tarde.** Lo vio en local y pidió tres
 cambios; están en el diseño, en «Lo que decidió Mario al verlo»:
@@ -3273,11 +3308,15 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    «Agente» y no ve los botones de editar; las pruebas de navegador lo cubren con el
    rol simulado, pero nadie lo ha usado así con datos reales.
 4. **Un iPhone de verdad**, como el resto de la app.
-5. **Llegar antes a lo que se busca** (propuesto a Mario el 2026-12-15, sin decidir). La
-   prueba la puso él: alguien de 70 años tiene que saber en dos toques quién encaja en un
-   club. Hoy hay que abrir club a club, las posiciones van en siglas y el filtro de
-   posición no se ve. Propuesta: quién encaja ya en la lista, posiciones en botones con
-   palabras, y primero los clubes donde encaja alguien. Con un boceto antes.
+5. **Llegar antes a lo que se busca** (propuesto a Mario el 2026-12-15). La prueba la puso
+   él: alguien de 70 años tiene que saber en dos toques quién encaja en un club. **El
+   filtro, HECHO el 2026-12-16** con su boceto (§1 de diciembre). Queda sin decidir: ver
+   quién encaja ya en la lista, sin abrir club a club, y sin filtrar las posiciones siguen
+   en siglas.
+   **Cambio de rumbo (Isma y Mario, 2026-12-16):** toda la cartera de PH se puede ofrecer,
+   sin ponerla antes «en el mercado». Deshace lo decidido el 2026-12-14. Condición de Mario:
+   que no abrume, sobre todo en el móvil. Sin montar: primero, que elija cómo. El dato: una
+   necesidad encaja con unos 20 jugadores de la cartera (mediana), y con 6 si se mira solo su nivel.
 6. ~~**Dos fallos vistos en pantalla.**~~ HECHO el 2026-12-16: un jugador ya no se sugiere a
    su propio club (F4.16) y un club sin necesidades pero con nota enseña su nota en vez de
    «Sin datos aún» (F4.17). El club se compara por el nombre entero: si en la ficha está
@@ -3287,5 +3326,5 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    sola. Sirve de base lo retirado el 2026-11-16 (`docs/agente-parseo.md`; el código, en
    `4148ffe^`), que leía texto y no imágenes. Pide una clave de Anthropic nueva, decidir si
    los mensajes con datos de jugadores pueden salir a un proveedor externo y no guardar las
-   capturas. Para medir si acierta están las dos cargas del Excel, ya traducidas a mano:
+   capturas. Para medir si acierta están las tres cargas del Excel, ya traducidas a mano:
    se cotejan fuera del repo.

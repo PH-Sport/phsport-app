@@ -7,9 +7,11 @@ const config: Config = {
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
-    // Las clases del recuadro de la app. Antes llegaban a los estilos solo porque alguien
-    // las repetía a mano en otro componente.
+    // Los únicos dos archivos de `lib/` con clases: el recuadro de la app y el color de cada
+    // rol. Sin nombrarlos, llegaban a los estilos solo si alguien las repetía a mano en otro
+    // componente; en Miembros, gestores y agentes salían sin círculo tras las iniciales.
     './lib/ui/surface-variants.ts',
+    './lib/utils/access.ts',
   ],
   theme: {
     extend: {

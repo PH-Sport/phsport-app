@@ -14,7 +14,7 @@
 >
 > **Al arreglar uno:** pásalo a «Arreglados» con fecha y commit, y actualiza la
 > página de capturas (abajo, «Capturas») con su «después». Uno nuevo entra con el siguiente
-> número de su capa (F1.15, F2.18…) o, si no se ha podido reproducir, como V17,
+> número de su capa (F1.17, F2.18…) o, si no se ha podido reproducir, como V17,
 > V18…
 
 **Fase** es la del orden de trabajo del
@@ -30,7 +30,9 @@ Nada abierto (F1.6, F1.12 y F1.13, arreglados el 2026-12-16 al juntar Inicio y M
 
 ### Diseños y crear
 
-Nada abierto (F1.1, F1.8 y F1.10, arreglados el 2026-12-08; F1.14, el 2026-12-16).
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F1.16 | El filtro por diseñador no ofrece a quien ya no reparte, aunque lo suyo sale en la lista | — |
 
 ### Semana
 
@@ -45,6 +47,7 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
+| F2.19 | En Chrome, en el ordenador, al abrir una ventana el fondo se oscurece menos los 11 px de la derecha, los de la barra de desplazamiento | — |
 
 ### Ajustes y Miembros
 
@@ -58,7 +61,9 @@ Nada abierto (F3.17, arreglado el 2026-12-16).
 
 ### Mercado
 
-Nada abierto (F4.14 y F4.19, arreglados el 2026-12-16).
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F4.20 | En una tableta de pie, con la barra lateral abierta, el título se corta («Merca…») | — |
 
 ### Vistos en el código, sin reproducir
 
@@ -154,13 +159,15 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`a9825e5`), la campana: F2.17, lo que llegaba no se veía hasta recargar. Hay dos
   campanas en la página (cabecera del móvil y barra lateral) y compartían canal: el navegador lo
   cerraba nada más abrirse. El número de Revisión se refresca por esa misma escucha.
-- **2026-12-16** (pendiente de commit), diseños: F1.14, el diseño de quien ya no reparte lleva su
+- **2026-12-16** (`c6d5651`), diseños: F1.14, el diseño de quien ya no reparte lleva su
   nombre en la ficha y al editarlo. Pasaba también en la lista de Diseños y en «Vencimientos», en
   Inicio. Esa persona solo sale como opción en lo que ya tiene: en cuanto pasa a otra, deja de salir.
-- **2026-12-16** (pendiente de commit), Mercado: F4.19, en una tableta cada jugador va en dos líneas,
+- **2026-12-16** (`01f331c`), diseños: F1.15, con la cuenta borrada la ficha dice «Nombre (exmiembro)», como
+  la lista, y no «Sin asignar».
+- **2026-12-16** (`981e655`), Mercado: F4.19, en una tableta cada jugador va en dos líneas,
   como los clubes. En una sola (desde 1024 px), la última columna tiene un ancho mínimo: a 1024
   tampoco cabía.
-- **2026-12-16** (pendiente de commit), con los avisos emergentes de Mochi: F2.12. En el
+- **2026-12-16** (`4928bc0`), con los avisos emergentes de Mochi: F2.12. En el
   móvil salen abajo, sobre la barra, y el título, la campana y la foto quedan a mano. Con
   una ventana abierta salen arriba, para no tapar «Guardar»; con el teclado fuera, por
   encima de él. Se quitan tocándolos. El teclado se probó simulado: falta verlo en un iPhone.

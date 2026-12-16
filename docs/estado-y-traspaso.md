@@ -42,7 +42,7 @@
 > la app en cinco fases (base blanca, navegación, ficha desde cero, listas y el
 > resto de pantallas), subido a `preview` en `da22a45`. Antes, ese mismo
 > día: Mochi pasa delante de producción (pendiente 14,
-> punto 5). La app tiene Mochi 0.5.0 desde el 2026-12-15 y el feed de revisión es la primera pantalla
+> punto 5). La app tiene Mochi 0.6.0 desde el 2026-12-16 y el feed de revisión es la primera pantalla
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
 > encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
 > tocar la base (pendiente 18). Hay propuesta para
@@ -2076,6 +2076,17 @@ la forma de lo que va a llegar.
 [`fallos-fichados.md`](fallos-fichados.md)). La campana ya enseña lo que llega sin recargar.
 Mientras se guarda un formulario de la ficha de un jugador, no se cierra, como en el Mercado. Y
 Semana enseña también a quien ya no reparte si tiene diseños esa semana (`lib/utils/team-week.ts`).
+Su nombre sale también en la ficha, al editar, en Diseños y en Inicio (`useOutsideDesigners`; F1.14), y
+en tableta se lee la última columna de Mercado → Jugadores (F4.19).
+
+**Mochi 0.6.0 y los avisos emergentes** (`4928bc0`; F2.12). Publicada con el sí de Mario, en GitHub, con la
+etiqueta `v0.6.0`; `sonner` ya no está. Los avisos salen abajo, sobre la barra; con una ventana abierta,
+arriba, para no tapar «Guardar». Se quitan tocándolos y se ve uno cada vez. Se usan con `toast` de
+`components/ui/toast.tsx`.
+
+- **La página ya no encoge** 11 px al abrir una ventana en Chrome, en el ordenador: era de la 0.5.0, que
+  contaba dos veces el hueco de `scrollbar-gutter: stable`. En producción sigue pasando hasta que suba.
+- **Falta** ver los avisos con el teclado fuera en un iPhone.
 Que un gestor pueda leer el perfil de esa persona está visto en las políticas, no probado con la
 base real.
 
@@ -2501,8 +2512,8 @@ El orden, tal como quedó hasta entonces:
    merge. Mario cambió de idea al ver el feed: es la ocasión de reordenar la
    interfaz para que sea «más cómoda, pulida y profesional, sin necesidad de tener
    mil botones por doquier». El feed es la primera pantalla que pasa a Mochi.
-   - **Instalación.** Desde GitHub por etiqueta: la 0.5.0 desde el 2026-12-15
-     (`github:RodzCantCode/mochi#v0.5.0`, nunca por nombre: en npm hay otro
+   - **Instalación.** Desde GitHub por etiqueta: la 0.6.0 desde el 2026-12-16
+     (`github:RodzCantCode/mochi#v0.6.0`, nunca por nombre: en npm hay otro
      `mochi-ui` de otra persona). Sus estilos se cargan en toda la app y el tema va
      también en `data-theme`. Comprobado el 2026-11-30 que no cambia nada visible
      (estilos calculados idénticos en 24 vistas). En `preview` desde el 2026-12-01.

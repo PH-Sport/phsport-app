@@ -75,8 +75,8 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
    estado); arregla F2.10.
 6. ~~**Recuadros** (superficies, 20; tarjetas, 6).~~ HECHO el 2026-12-16 (§4 de diciembre
    del estado).
-7. **Avisos emergentes.** A los de Mochi les faltan el tono de error y la descripción:
-   antes hace falta una versión nueva de Mochi. Arregla F2.12.
+7. ~~**Avisos emergentes.**~~ HECHO el 2026-12-16, con Mochi 0.6.0 (§4 de diciembre del
+   estado); arregla F2.12.
 8. ~~**Barra de abajo** (P2.9).~~ HECHO el 2026-12-16 (§4 de diciembre del estado). La
    barra lateral se queda en la app: Mochi no tiene esa pieza.
 9. **Remates:** ~~la letra de máquina en fechas y cifras, los fondos teñidos del acento,

@@ -609,6 +609,26 @@ test.describe('Mercado, con datos inventados', () => {
     expect(caja && caja.x >= 0 && caja.x + caja.width <= 375).toBe(true);
   });
 
+  test('en una tableta de pie, con la barra lateral abierta, las posiciones de un club caben', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'En el móvil no hay barra lateral que quite ancho.');
+    await page.setViewportSize({ width: 820, height: 1180 });
+    const positions = ['DEL', 'EI', 'ED', 'MCOI', 'MCOD', 'MC', 'LI', 'DFCI'];
+    await conMercadoInventado(page, '/mercado', {
+      datos: { market_needs: [{ ...NECESIDADES[0], positions }, NECESIDADES[1]] },
+    });
+    const fila = page.locator('[data-market-club]').filter({ hasText: 'Club Uno' });
+    await expect(fila).toContainText('MCO-I');
+    const { filas, seSale } = await fila.evaluate((boton) => {
+      const chips = [...boton.querySelectorAll('span.border')].map((c) => c.getBoundingClientRect());
+      return {
+        filas: new Set(chips.map((c) => c.top)).size,
+        seSale: Math.max(...chips.map((c) => c.right)) > boton.getBoundingClientRect().right,
+      };
+    });
+    expect(filas).toBeLessThanOrEqual(2);
+    expect(seSale).toBe(false);
+  });
+
   test('si no carga, se puede reintentar', async ({ page }) => {
     await servirMercado(page);
     await page.unroute('**/rest/v1/market_clubs*');

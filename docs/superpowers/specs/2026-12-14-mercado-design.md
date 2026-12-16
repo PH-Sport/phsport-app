@@ -1,6 +1,6 @@
 # Mercado: necesidades de clubes y jugadores de fuera, junto al campograma
 
-**Fecha:** 2026-12-14 · **Estado:** aprobado por Mario el mismo día, con tres decisiones más tras verlo en marcha (abajo, «Lo que decidió Mario al verlo»); construido ese día y subido a staging en el commit `feat(mercado)` (lo que queda, en el pendiente 19 de `docs/estado-y-traspaso.md`) · **Tamaño:** proyecto pequeño, primera versión
+**Fecha:** 2026-12-14 · **Estado:** aprobado por Mario el mismo día, con tres decisiones más tras verlo en marcha (abajo, «Lo que decidió Mario al verlo»); construido ese día y en producción desde el 2026-12-16 (lo que queda, en el pendiente 19 de `docs/estado-y-traspaso.md`) · **Tamaño:** proyecto pequeño, primera versión
 
 ## Por qué
 

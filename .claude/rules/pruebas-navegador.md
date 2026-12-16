@@ -45,6 +45,10 @@ de verdad, porque de ellas sale el nivel de un club; ahí no se escribe en la ca
 **Lo que pliega un `Accordion` de Mochi sigue en la página**, con `hidden="until-found"`, y en
 Safari `:visible` lo da por visible. Para contar solo lo abierto: `:not([hidden] *)`.
 
+**Si muchas pruebas de navegador fallan a la vez en la pantalla de entrada**, no es la app: la
+sesión guardada está caducada, cada prueba la renueva por su cuenta y Supabase acaba frenando
+(`over_request_rate_limit`, en el registro del servidor). Con `--workers=1` no pasa.
+
 **`test` y `expect` se importan de `./prueba`**, no de Playwright, en toda prueba con
 sesión. Deja en pausa la ventana que invita a activar los avisos, que sale sola en Inicio,
 Mi semana y Campograma y tapa la pantalla. Una prueba de esa ventana sí importa el de

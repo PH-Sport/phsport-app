@@ -27,6 +27,9 @@ lista de lo que queda, pero ya no frenan la salida.
 4. Mario invita a Isma **desde producción**, como Responsable: el enlace lleva al sitio desde
    el que se crea.
 
+**La segunda, el mismo día:** solo el Mercado (`eb33d63`), sin el resto de staging. Cómo se
+separó, en el estado, §3 de diciembre.
+
 ## De un vistazo
 
 | Fase | Qué es | Depende de |
@@ -209,8 +212,8 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
    base: pide el «sí» de Mario antes de aplicarlo.
 3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO
    el 2026-12-16. F4.13 no se reproduce.
-4. **Mercado:** ~~los dos fallos~~, ~~el filtro~~ y ~~ofrecer a toda la cartera~~ (hechos el
-   2026-12-16; falta que Mario e Isma prueben lo último en staging).
+4. ~~**Mercado:** los dos fallos, el filtro y ofrecer a toda la cartera.~~ HECHO el
+   2026-12-16 y en producción desde ese día (estado, §3 de diciembre).
 
 **Hecha cuando:** esos puntos están cerrados en [`fallos-fichados.md`](fallos-fichados.md)
 y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.

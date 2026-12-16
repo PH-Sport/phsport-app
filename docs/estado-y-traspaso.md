@@ -1,8 +1,9 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **En el Mercado se puede ofrecer a toda la cartera de PH**, en
-> staging (§1 de diciembre). Antes, ese día: **el Mercado se filtra con un solo botón**, también por las
-> categorías de cada país, en staging, y tiene la tercera carga del Excel (§1 de diciembre). Antes,
+> **Actualizado:** 2026-12-16. **El Mercado nuevo está en producción** (`eb33d63`): se ofrece a
+> toda la cartera de PH y se filtra con un solo botón, también por las categorías de cada país. Ha
+> subido solo, sin el resto de staging (§3 de diciembre). La tercera carga del Excel ya se veía
+> allí, porque la base es la misma (§1 de diciembre). Antes,
 > ese día: **los rediseños van entrando en staging** uno a uno: la
 > Semana de quien diseña y la entrada con el cambio de contraseña (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
 > día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
@@ -1870,8 +1871,8 @@ podía tocar; qué se decidió y qué se descartó está en el diseño, en «El 
   uno de PH: no había ninguna escrita.
 - **Los botones de cada necesidad** (editar, cubrir, borrar) van en «…»: con el de ofrecer
   eran cuatro por necesidad.
-- **La tabla `market_ph_players` se queda, sin uso** y con tres filas. Producción la lee
-  hasta que suba esto; retirarla después pide una migración y el «sí» de Mario.
+- **La tabla `market_ph_players` se queda, sin uso** y con tres filas. Desde el 2026-12-16
+  tampoco la lee producción; retirarla pide una migración y el «sí» de Mario.
 
 Una revisión aparte encontró nueve cosas, todas cerradas. Las que enseñan algo: entre marcar y
 ofrecer, otra persona puede borrar al jugador o cubrir la necesidad, así que lo marcado se
@@ -1881,8 +1882,8 @@ cerraba la hoja abierta con lo escrito dentro (ya pasaba antes).
 **Comprobado:** las 650 pruebas unitarias, tipos, lint y compilación; las de navegador de
 Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los datos
 reales y las escrituras cortadas, en móvil, tableta y ordenador. La de Lista con el teclado
-falla de vez en cuando por Mochi (F2.20). **Sin comprobar:** un iPhone de verdad y guardar de
-verdad en staging.
+falla de vez en cuando por Mochi (F2.20). Mario le dio el visto bueno ese día. **Sin
+comprobar:** un iPhone de verdad y guardar un ofrecimiento real.
 
 **Por mirar:** un mediocentro tiene casi sesenta clubes que lo buscan. Salen seis, los de su
 nivel primero, y un botón para el resto, que es una lista larga. Si cansa, se agruparía por país.
@@ -2043,6 +2044,25 @@ propios de `main`. Se resuelven con la versión de `preview` y el resultado es i
 **Sin comprobar:** el correo de confirmación de verdad, un iPhone y la matriz de navegadores
 entera. La revisión independiente de permisos no encontró nada que impida salir. Lo que
 aconseja para después lo tiene Mario: no va aquí porque el repositorio es público.
+
+**La segunda salida: solo el Mercado (2026-12-16, `eb33d63`).** La pidió Mario al dar por
+bueno lo de ofrecer. No es una unión con `preview`: es un commit sobre `main` con los
+archivos del Mercado, porque el resto de staging (la Semana de quien diseña, la entrada, Mochi
+0.6.0 y los avisos emergentes) todavía no lo ha visto él. No hay cambios de base.
+
+- **Producción sigue con Mochi 0.5.0 y los avisos emergentes de antes**, así que esos dos
+  `import` del Mercado son distintos allí. La próxima salida entera se lo lleva por delante:
+  `main` toma el árbol de `preview`.
+- **Separar una pantalla no es solo copiar sus archivos.** Tipos, pruebas y compilación daban
+  bien y aun así faltaban dos reglas de `globals.css` (`seg-fit` y el icono de «Borrar»): una
+  clase sin estilo no da error. Se vio al comparar las capturas con las de staging. Para la
+  próxima, comparar también qué clases de la pantalla existen en el CSS de cada compilación.
+
+**Comprobado:** tipos, lint, compilación y las 548 pruebas unitarias de esa versión; las de
+navegador de Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los
+datos reales y las escrituras cortadas. En `phsport.app`, ya publicado: se sirve esa versión y
+sin sesión se llega a la entrada sin errores. **Sin comprobar:** entrar allí con una cuenta.
+**Para volver atrás:** en Vercel, la publicación de `9bdc8f6`; la base sirve para las dos.
 
 ---
 
@@ -3328,8 +3348,8 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    filtro, HECHO el 2026-12-16** con su boceto (§1 de diciembre). Queda sin decidir: ver
    quién encaja ya en la lista, sin abrir club a club, y sin filtrar las posiciones siguen
    en siglas.
-   **Ofrecer a toda la cartera, HECHO el 2026-12-16** (§1 de diciembre), en staging. Falta
-   que Mario e Isma lo prueben y subirlo a producción.
+   **Ofrecer a toda la cartera, HECHO el 2026-12-16** (§1 de diciembre). Las dos cosas, en
+   producción desde ese día (§3 de diciembre). Falta ver cómo le va a Isma con ellas.
 6. ~~**Dos fallos vistos en pantalla.**~~ HECHO el 2026-12-16: un jugador ya no se sugiere a
    su propio club (F4.16) y un club sin necesidades pero con nota enseña su nota en vez de
    «Sin datos aún» (F4.17). El club se compara por el nombre entero: si en la ficha está

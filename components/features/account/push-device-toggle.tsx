@@ -65,7 +65,7 @@ export function PushDeviceToggle({
     <Surface variant="inset">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary-text">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground">
             <Smartphone className="h-4 w-4" />
           </span>
           <div>

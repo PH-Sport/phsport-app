@@ -102,7 +102,7 @@ export function InstallNotice() {
           <div className="flex items-start gap-3 p-4">
             <span
               aria-hidden
-              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-primary/12 text-primary-text"
+              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground"
             >
               <Download className="h-5 w-5" />
             </span>

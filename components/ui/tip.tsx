@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Lightbulb, X } from 'lucide-react';
 import { Collapse } from '@/components/ui/collapse';
+import { Surface } from '@/components/ui/surface';
 import { findTip } from '@/lib/help/select';
 import { useDismissedTips } from '@/lib/help/use-dismissed-tips';
 import { cn } from '@/lib/utils';
@@ -21,8 +22,9 @@ interface TipProps {
  * leerse a la segunda vez. Se descarta con la equis y no vuelve; para
  * recuperarlos todos hay un botón en /ayuda.
  *
- * Tono: hairline y fondo del acento al 5 %. Ni caja de error ni de peligro —
- * esto no avisa de que algo va mal, explica por qué se ve lo que se ve.
+ * Tono: el recuadro de siempre, sin teñir (el acento queda para la acción principal).
+ * Ni caja de error ni de peligro — esto no avisa de que algo va mal, explica por qué
+ * se ve lo que se ve.
  */
 export function Tip({ tipId, className }: TipProps) {
   const { ready, isDismissed, dismiss } = useDismissedTips();
@@ -35,13 +37,10 @@ export function Tip({ tipId, className }: TipProps) {
   if (!tip) return null;
 
   return (
-    <Collapse open={open}>
-      <div
-        className={cn(
-          'flex items-start gap-3 rounded-surface border border-primary/20 bg-primary/5 p-md md:rounded-surface md:p-lg',
-          className
-        )}
-      >
+    // El plegado recorta lo que sobresale: el margen negativo con su relleno deja sitio a
+    // la sombra, como en los avisos de Inicio.
+    <Collapse open={open} className="-mx-3 -mb-6 px-3 pb-6">
+      <Surface className={cn('flex items-start gap-3', className)}>
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden />
 
         <div className="min-w-0 flex-1">
@@ -67,7 +66,7 @@ export function Tip({ tipId, className }: TipProps) {
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
-      </div>
+      </Surface>
     </Collapse>
   );
 }

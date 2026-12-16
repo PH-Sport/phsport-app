@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11 y F4.12, arreglados; F4.14, nuevo). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11 y F4.12, arreglados; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -60,6 +60,7 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
+| F3.16 | Guardar la edición de un diseño borra el borrador que hubiera en «Crear Diseños» (leído en el código, sin reproducir) | — |
 
 ### Campograma
 
@@ -80,6 +81,7 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F4.14 | Clubes, en una tableta de pie (820 px) con la barra lateral abierta: las posiciones se apilan de una en una y se cortan por la derecha | — |
+| F4.15 | En el móvil, tocar fuera de «Dar de baja» cierra la hoja y pierde el motivo escrito (leído en el código, sin reproducir) | — |
 
 ### Vistos en el código, sin reproducir
 

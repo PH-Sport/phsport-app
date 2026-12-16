@@ -16,7 +16,7 @@ export function AppWindow({
   form = false,
   ...props
 }: Omit<ComponentProps<typeof Dialog>, 'closeLabel' | 'className'> & {
-  /** Con algo escrito que se perdería: tocar fuera no la cierra. */
+  /** Con algo escrito que se perdería: ni tocar fuera ni arrastrarla la cierran. */
   form?: boolean;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ export function AppWindow({
     if (props.open && document.activeElement === document.body) contentRef.current?.focus({ preventScroll: true });
   });
   return (
-    <KeepOpenOutside active={form}>
+    <KeepOpenOutside active={form} lockDrag>
       <Dialog
         {...props}
         className={KEEP_OPEN_CLASS}

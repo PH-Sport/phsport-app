@@ -9,9 +9,16 @@ instalable (PWA), en castellano.
 
 ## Qué hace
 
-**Diseños.** Lista con filtros y vista de calendario. Estado binario: pendiente →
+**Diseños.** Lista con filtros, semana a semana o buscando en todas las fechas. Estado binario: pendiente →
 entregado. Alta en lote desde un taller de tarjetas, con un agente conversacional
 que interpreta el encargo en lenguaje natural y lo convierte en tarjetas.
+
+**Revisión.** El diseñador sube la imagen desde la ficha del diseño y el equipo la
+revisa en `/revision`, una tarjeta tras otra: a la derecha si vale, a la izquierda
+para pedir cambios, con motivo opcional. Lo da por aprobado un responsable; el
+original se descarga desde la ficha. Sustituye a las revisiones por WhatsApp.
+`/revision?demo=1` es una demostración con diseños inventados que no guarda nada
+ni avisa a nadie, para enseñar cómo funciona.
 
 **Reparto.** Asignación automática ponderada por la carga de cada diseñador en la
 semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
@@ -19,18 +26,31 @@ semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 **Vistas por rol.** Mánager: dashboard de equipo, carga y vencimientos. Diseñador:
 «Mi semana», con lo pendiente y lo entregado agrupado por semanas.
 
+**Campograma.** La cartera de jugadores del departamento de Agentes, por demarcación
+y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,
+dan de baja y recuperan jugadores, con aviso de duplicado e historial de cambios.
+
+**Mercado.** Junto al campograma: qué busca cada club (un país cada vez), los
+jugadores de PH que están en el mercado, jugadores de fuera de la agencia y el cruce
+por posición entre unos y otros, con registro de a quién se ha ofrecido cada uno. Lo
+consulta todo Agentes; lo editan los Responsables.
+
 **Avisos.** Notificaciones dentro de la app, por correo y push, cuando te asignan
 trabajo o se acerca una entrega.
 
 **Equipo y ajustes.** Alta por invitación, roles, perfil, preferencias de aviso y
 tema claro/oscuro que sigue al dispositivo.
 
+**Ayuda.** Consejos sobre lo que la app hace por debajo y la pantalla no puede
+decir sola —el alcance de cada vista, cómo pondera el reparto, qué se guarda por
+dispositivo—. Salen donde surge la duda, con un «?» o un aviso descartable, y se
+leen seguidos en `/ayuda`.
+
 ## Stack
 
 - **Frontend:** Next.js 15 (App Router), React 18, TypeScript
 - **Estilos:** Tailwind CSS, shadcn/ui, Framer Motion
 - **Backend:** Supabase — PostgreSQL con RLS, Auth, Realtime, Storage, Edge Functions
-- **IA:** Claude (Anthropic) para el agente de alta de diseños
 - **Tests:** Vitest (unidad) y Playwright (navegador)
 
 ## Puesta en marcha
@@ -71,7 +91,7 @@ Medir rendimiento o pintado **siempre** sobre `build` + `start`, nunca sobre
 ```
 app/
   (auth)/           login, invitación, restablecer contraseña
-  (dashboard)/      inicio · mi-semana · disenos · equipo · ajustes
+  (dashboard)/      inicio · mi-semana · disenos · revision · semana · ajustes · ayuda
   api/designs/      rutas de servidor (validación zod en lib/api/schemas.ts)
 components/
   ui/               sistema de diseño propio (Surface, Row, PulseDot…) + shadcn
@@ -79,8 +99,9 @@ components/
   features/         componentes de negocio por dominio
 lib/
   hooks/            datos vía SWR
+  help/             catálogo de consejos (fuente única) + su lógica pura
   utils/            lógica pura — aquí viven los tests
-  services/designs/ reparto, agente de alta
+  services/designs/ reparto
   supabase/         clientes de navegador y servidor
 supabase/
   migrations/       SQL numerado
@@ -93,7 +114,7 @@ docs/               estado del proyecto, planes y auditorías
 
 | Documento | Para qué |
 |---|---|
-| `CLAUDE.md` | Convenciones y trampas conocidas |
+| `CLAUDE.md` | Convenciones y trampas que valen para todo el repo; las de cada zona, en `.claude/rules/` |
 | `docs/estado-y-traspaso.md` | Dónde está cada cosa, decisiones y pendientes |
 | `docs/operaciones-y-entorno.md` | Cuentas, claves, correo y DNS: lo que no vive en el código |
 | `docs/testing-navegadores.md` | Matriz de Playwright y lo que **no** cubre |

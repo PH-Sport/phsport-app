@@ -1,9 +1,9 @@
 import { PageContainer } from '@/components/ui/page-container';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 
 interface DashboardSkeletonProps {
-  /** 'admin' → 4 KPIs + carga del equipo; 'designer' → 3 KPIs + compañeros. */
+  /** 'admin' → 2 KPIs + carga del equipo; 'designer' → 3 KPIs + compañeros. */
   variant?: 'admin' | 'designer';
 }
 
@@ -19,10 +19,10 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
       {/* Header: saludo + subtítulo · acción (solo admin) */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <Skeleton className="mb-2 h-9 w-56" />
-          <Skeleton className="h-5 w-40" />
+          <Skeleton shape="block" width={224} height={36} className="mb-2" />
+          <Skeleton shape="block" width={160} height={20} />
         </div>
-        {isAdmin && <Skeleton className="h-10 w-36" />}
+        {isAdmin && <Skeleton shape="block" width={144} height={40} />}
       </div>
 
       {/* KPIs */}
@@ -30,26 +30,26 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
           gap-px sobre bg-border), rejilla de tarjetas sueltas a partir de md —
           así el skeleton no da salto al cargar. */}
       {isAdmin ? (
-        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent xl:grid-cols-4">
-          {[...Array(4)].map((_, i) => (
+        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border border border-border shadow-raised md:border-0 md:shadow-none md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent">
+          {[...Array(2)].map((_, i) => (
             <div
               key={i}
-              className="bg-card p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised"
+              className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised"
             >
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="mt-2 h-9 w-14" />
+              <Skeleton shape="block" width={64} height={16} />
+              <Skeleton shape="block" width={56} height={36} className="mt-2" />
             </div>
           ))}
         </section>
       ) : (
-        <section className="flex rounded-surface bg-card divide-x divide-border md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
+        <section className="flex rounded-surface bg-card divide-x divide-border border border-border shadow-raised md:border-0 md:shadow-none md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
           {[...Array(3)].map((_, i) => (
             <div
               key={i}
-              className="flex-1 p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised"
+              className="flex-1 p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised"
             >
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="mt-2 h-9 w-14" />
+              <Skeleton shape="block" width={64} height={16} />
+              <Skeleton shape="block" width={56} height={36} className="mt-2" />
             </div>
           ))}
         </section>
@@ -61,24 +61,24 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
         <Surface as="section" variant="grouped">
           <div className="mb-3 flex items-end justify-between gap-4">
             <div className="space-y-2">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-5 w-32" />
+              <Skeleton shape="block" width={112} height={16} />
+              <Skeleton shape="block" width={128} height={20} />
             </div>
-            <Skeleton className="h-3 w-16" />
+            <Skeleton shape="block" width={64} height={12} />
           </div>
           <ul className="-mx-2">
             {[...Array(4)].map((_, i) => (
               <li key={i} className="flex items-center gap-3 rounded-xl px-2 py-2">
                 {isAdmin ? (
-                  <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                  <Skeleton shape="circle" size={32} />
                 ) : (
-                  <Skeleton className="h-2 w-2 shrink-0 rounded-full" />
+                  <Skeleton shape="circle" size={8} />
                 )}
                 <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-4 w-40" />
-                  <Skeleton className="h-3 w-28" />
+                  <Skeleton shape="block" width={160} height={16} />
+                  <Skeleton shape="block" width={112} height={12} />
                 </div>
-                <Skeleton className="h-3 w-20 shrink-0" />
+                <Skeleton shape="block" width={80} height={12} />
               </li>
             ))}
           </ul>
@@ -87,8 +87,8 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
         {/* Derecha: carga del equipo / compañeros — solo lectura, 'plain' en ambos roles */}
         <Surface as="section" variant="plain">
           <div className="space-y-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-5 w-32" />
+            <Skeleton shape="block" width={112} height={16} />
+            <Skeleton shape="block" width={128} height={20} />
           </div>
           {isAdmin ? (
             <ul className="mt-4 space-y-4">
@@ -96,12 +96,12 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
                 <li key={i} className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Skeleton className="h-6 w-6 rounded-full" />
-                      <Skeleton className="h-4 w-24" />
+                      <Skeleton shape="circle" size={24} />
+                      <Skeleton shape="block" width={96} height={16} />
                     </div>
-                    <Skeleton className="h-3 w-6" />
+                    <Skeleton shape="block" width={24} height={12} />
                   </div>
-                  <Skeleton className="h-1 w-full rounded-full" />
+                  <Skeleton shape="block" height={4} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
                 </li>
               ))}
             </ul>
@@ -110,10 +110,10 @@ export function DashboardSkeleton({ variant = 'designer' }: DashboardSkeletonPro
               {[...Array(4)].map((_, i) => (
                 <li key={i} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Skeleton className="h-6 w-6 rounded-full" />
-                    <Skeleton className="h-4 w-24" />
+                    <Skeleton shape="circle" size={24} />
+                    <Skeleton shape="block" width={96} height={16} />
                   </div>
-                  <Skeleton className="h-3 w-16" />
+                  <Skeleton shape="block" width={64} height={12} />
                 </li>
               ))}
             </ul>

@@ -68,7 +68,7 @@ export function useAccentColor(): UseAccentColorResult {
         .then(({ error }) => {
           if (error) {
             logger.error('[Accent] No se pudo guardar el color de acento:', error);
-            toast.error('No se pudo guardar el color en tu cuenta. Se aplicó solo en este dispositivo.');
+            toast.error('El color solo ha cambiado en este dispositivo.');
           }
         });
     },

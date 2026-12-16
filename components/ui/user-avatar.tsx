@@ -18,7 +18,7 @@ interface UserAvatarProps {
   src?: string | null;
   /** Clases para la burbuja (tamaño/forma): p.ej. "h-8 w-8". */
   className?: string;
-  /** Clases para el fallback (color de fondo/texto): p.ej. "bg-primary/10 text-primary". */
+  /** Clases para el fallback (color de fondo/texto): p.ej. "bg-primary/10 text-primary-text". */
   fallbackClassName?: string;
   /** Contenido de fallback personalizado (icono, "?", etc.). Si se omite, se usan las iniciales. */
   fallback?: React.ReactNode;

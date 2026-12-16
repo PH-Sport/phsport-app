@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**
@@ -18,7 +18,7 @@ const PAGINAS = [
   { ruta: '/inicio', seccion: 'Inicio' },
   { ruta: '/mi-semana', seccion: 'Mi semana' },
   { ruta: '/disenos', seccion: 'Diseños' },
-  { ruta: '/equipo', seccion: 'Equipo' },
+  { ruta: '/semana', seccion: 'Semana' },
   { ruta: '/ajustes', seccion: 'Ajustes' },
 ];
 
@@ -39,7 +39,7 @@ test.describe('Títulos de página', () => {
 
       // Los controles ocupan la esquina derecha de la barra. El título tiene que
       // terminar antes de que empiecen, o se pinta debajo de ellos.
-      const controles = await page.getByRole('button', { name: /notificaciones/i }).boundingBox();
+      const controles = await page.getByRole('button', { name: /^avisos/i }).boundingBox();
       expect(controles, 'sin caja para la campana').not.toBeNull();
       expect(
         caja!.x + caja!.width,

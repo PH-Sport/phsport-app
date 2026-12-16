@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './prueba';
 import { RUTA_SESION } from './sesion-ruta';
 
 /**
@@ -54,6 +54,23 @@ test.describe('Cabecera móvil', () => {
     // esta flota sobre el contenido en vez de empujarlo hacia abajo. Si alguien
     // devuelve el hueco, el título caería por debajo y esto salta.
     expect(h1!.y).toBeLessThan(barra!.y + barra!.height);
+  });
+
+  test('la campana y el perfil hidratan igual que los pinta el servidor', async ({ page }) => {
+    // Hasta el 2026-12-14, `useIsMobile` leía el ancho real ya al hidratar: en el móvil
+    // la campana y el perfil salían del servidor como menú y del navegador como
+    // ventana. React daba error de hidratación y el globo de Next tapaba la tab bar.
+    const hidratacion: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' && /hydrat/i.test(m.text())) hidratacion.push(m.text().split('\n')[0]);
+    });
+    await page.goto('/inicio');
+    // Cuando la campana ya es una ventana, la hidratación ha terminado.
+    await expect(page.getByRole('button', { name: /^avisos/i })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    );
+    expect(hidratacion, hidratacion.join(' | ')).toHaveLength(0);
   });
 
   test('al recogerse, tapa lo que le pasa por debajo', async ({ page }) => {

@@ -1,13 +1,13 @@
 import { ReactNode } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 
 /** Subapartado: rótulo eyebrow + hint + placa (espejo de <Section> en /ajustes). */
 function SectionSkeleton({ children }: { children: ReactNode }) {
   return (
     <section>
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="mt-1.5 h-4 w-48" />
+      <Skeleton shape="block" width={96} height={16} />
+      <Skeleton shape="block" width={192} height={16} className="mt-1.5" />
       <Surface className="mt-3">{children}</Surface>
     </section>
   );
@@ -23,8 +23,8 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
     <div className="space-y-4">
       {isAdmin && (
         <div className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised">
-          <Skeleton className="h-8 w-20 rounded-lg" />
-          <Skeleton className="h-8 w-20 rounded-lg" />
+          <Skeleton shape="block" width={80} height={32} />
+          <Skeleton shape="block" width={80} height={32} />
         </div>
       )}
 
@@ -33,15 +33,12 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
         <SectionSkeleton>
           <div className="space-y-6 py-2">
             <div className="flex flex-col items-center gap-4 py-4">
-              <Skeleton className="h-24 w-24 rounded-full" />
-              <Skeleton className="h-4 w-44" />
+              <Skeleton shape="circle" size={96} />
+              <Skeleton shape="block" width={176} height={16} />
             </div>
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="h-4 w-28" />
-                  <Skeleton className="h-10 w-full rounded-md" />
-                </div>
+                <Skeleton key={i} shape="block" height={56} />
               ))}
             </div>
           </div>
@@ -51,17 +48,17 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
         <SectionSkeleton>
           <div className="space-y-lg py-2">
             <div className="space-y-3">
-              <Skeleton className="h-4 w-16" />
+              <Skeleton shape="block" width={64} height={16} />
               <div className="grid grid-cols-2 gap-3">
-                <Skeleton className="h-11 w-full rounded-md" />
-                <Skeleton className="h-11 w-full rounded-md" />
+                <Skeleton shape="block" height={44} />
+                <Skeleton shape="block" height={44} />
               </div>
-              <Skeleton className="h-4 w-56" />
+              <Skeleton shape="block" width={224} height={16} />
             </div>
             <div className="space-y-3">
-              <Skeleton className="h-4 w-56" />
-              <Skeleton className="h-10 w-full rounded-md" />
-              <Skeleton className="h-4 w-64" />
+              <Skeleton shape="block" width={224} height={16} />
+              <Skeleton shape="block" height={40} />
+              <Skeleton shape="block" width={256} height={16} />
             </div>
           </div>
         </SectionSkeleton>
@@ -70,34 +67,34 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
         <SectionSkeleton>
           <div className="space-y-6 py-2">
             <div className="rounded-lg border border-border/50 bg-muted/30 p-4">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="mt-1.5 h-3 w-full max-w-xs" />
+              <Skeleton shape="block" width={160} height={16} />
+              <Skeleton shape="block" height={12} className="mt-1.5" style={{ maxWidth: 320 }} />
             </div>
             <div className="space-y-6">
               {/* Cabecera de canales */}
               <div className="grid grid-cols-3 gap-4 border-b border-border/50 pb-2">
-                <Skeleton className="h-4 w-16" />
+                <Skeleton shape="block" width={64} height={16} />
                 <div className="flex flex-col items-center gap-1">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-3 w-10" />
+                  <Skeleton shape="block" width={16} height={16} />
+                  <Skeleton shape="block" width={40} height={12} />
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-3 w-10" />
+                  <Skeleton shape="block" width={16} height={16} />
+                  <Skeleton shape="block" width={40} height={12} />
                 </div>
               </div>
               {/* Filas de eventos */}
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="grid grid-cols-3 items-center gap-4">
                   <div className="space-y-1.5">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-40" />
+                    <Skeleton shape="block" width={128} height={16} />
+                    <Skeleton shape="block" width={160} height={12} />
                   </div>
                   <div className="flex justify-center">
-                    <Skeleton className="h-6 w-11 rounded-full" />
+                    <Skeleton shape="block" width={44} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
                   </div>
                   <div className="flex justify-center">
-                    <Skeleton className="h-6 w-11 rounded-full" />
+                    <Skeleton shape="block" width={44} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
                   </div>
                 </div>
               ))}
@@ -107,7 +104,7 @@ export function SettingsSkeleton({ isAdmin = false }: { isAdmin?: boolean }) {
 
         {/* Guardar */}
         <div className="flex justify-end">
-          <Skeleton className="h-10 w-[150px] rounded-md" />
+          <Skeleton shape="block" width={150} height={40} />
         </div>
       </div>
     </div>

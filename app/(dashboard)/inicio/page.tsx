@@ -6,15 +6,19 @@ import { es } from 'date-fns/locale';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DashboardSkeleton } from '@/components/skeletons/dashboard-skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { useAuth } from '@/lib/auth/auth-context';
+import { viewModeFor } from '@/lib/utils/access';
 import { DesignerDashboard } from '@/components/features/dashboard/designer-dashboard';
 import { AdminDashboard } from '@/components/features/dashboard/admin-dashboard';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
+import { InstallNotice } from '@/components/pwa/install-prompt';
 import { useDashboard } from '@/lib/hooks/use-dashboard';
+import { useDesigners } from '@/lib/hooks/use-designers';
 import { useUpcomingWork } from '@/lib/hooks/use-upcoming-work';
 import { upcomingLabel } from '@/lib/utils/upcoming-work';
 import { PulseDot } from '@/components/ui/pulse-dot';
@@ -37,15 +41,16 @@ const GREETING_STORAGE_KEY = 'phsport:greeting:last';
 export default function Dashboard() {
   const { user, profile } = useAuth();
   const { items, isLoading, mutate, error } = useDashboard();
+  // La lista de diseñadores la usan los dos dashboards, pero solo se montan
+  // cuando el esqueleto se ha ido: pedida desde aquí sale a la vez que los
+  // diseños en vez de después (medido: arrancaba medio segundo tarde). SWR la
+  // comparte por clave, así que el dashboard la encuentra ya cargada.
+  useDesigners();
   const [assigning, setAssigning] = useState(false);
 
   // Detalle de diseño al tocar una fila del dashboard (mismo patrón que Equipo).
-  const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const openDetail = (id: string) => {
-    setSelectedDesignId(id);
-    setDetailOpen(true);
-  };
+  const sheet = useDesignSheet();
+  const openDetail = sheet.openDesign;
 
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
@@ -110,14 +115,14 @@ export default function Dashboard() {
 
       if (!response.ok) {
         const err = await response.json();
-        throw new Error(err.error || 'Error al repartir diseños');
+        throw new Error(err.error || 'No se han podido repartir los diseños');
       }
 
       const result = await response.json();
-      toast.success(result.message || 'Diseños repartidos exitosamente');
+      toast.success(result.message || 'Diseños repartidos');
       mutate();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al repartir diseños');
+      toast.error(err instanceof Error ? err.message : 'No se han podido repartir los diseños');
     } finally {
       setAssigning(false);
     }
@@ -150,12 +155,12 @@ export default function Dashboard() {
       actions={
         <CreateDesignButton
           onDesignCreated={() => mutate()}
-          variant="outline"
-          className="hidden md:inline-flex"
+          variant="surface"
+          className="hidden md:block"
         />
       }
       loading={showSkeleton}
-      skeleton={<DashboardSkeleton variant={profile?.role === 'ADMIN' ? 'admin' : 'designer'} />}
+      skeleton={<DashboardSkeleton variant={viewModeFor(profile) === 'manager' ? 'admin' : 'designer'} />}
     >
       {showError ? (
         <Card>
@@ -165,19 +170,18 @@ export default function Dashboard() {
                 <AlertCircle className="h-7 w-7 text-destructive" />
               </div>
               <div className="space-y-1">
-                <p className="font-medium text-foreground">No se pudo cargar el dashboard</p>
+                <p className="font-medium text-foreground">No se ha podido cargar</p>
                 <p className="max-w-sm text-sm text-muted-foreground">
-                  Comprueba tu conexión e inténtalo de nuevo.
+                  Revisa la conexión.
                 </p>
               </div>
-              <Button variant="outline" onClick={() => mutate()}>
-                <RefreshCw className="mr-2 h-4 w-4" />
+              <Button variant="surface" icon={<RefreshCw className="h-4 w-4" />} onClick={() => mutate()}>
                 Reintentar
               </Button>
             </div>
           </CardContent>
         </Card>
-      ) : profile?.role === 'ADMIN' ? (
+      ) : viewModeFor(profile) === 'manager' ? (
         <AdminDashboard
           items={items}
           onAssign={handleAssign}
@@ -189,14 +193,14 @@ export default function Dashboard() {
       ) : null}
 
       <DesignDetailSheet
-        designId={selectedDesignId}
-        open={detailOpen}
-        onOpenChange={(open) => {
-          setDetailOpen(open);
-          if (!open) setTimeout(() => setSelectedDesignId(null), 300);
-        }}
+        designId={sheet.designId}
+        open={sheet.open}
+        onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />
+
+      {/* «Instala PHSPORT», una sola vez y solo aquí (P2.3); el sitio fijo es Ajustes. */}
+      <InstallNotice />
     </DashboardPage>
   );
 }

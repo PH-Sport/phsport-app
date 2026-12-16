@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { Azeret_Mono } from 'next/font/google';
+// No te fíes de este orden: compilada, la app carga los estilos de Mochi DESPUÉS de
+// los suyos (medido el 2026-12-15), así que una clase suelta de Tailwind en una pieza
+// de Mochi (`hidden`, `ml-auto`) pierde. Va en un envoltorio: ver
+// `.claude/rules/componentes-ui.md`. Su fuente ya es la de la app (lee
+// --font-geist-sans, que pone GeistSans en <html>).
+import 'mochi-ui/styles.css';
 import './globals.css';
 
 const fontMono = Azeret_Mono({
@@ -17,7 +23,7 @@ import { getServerAuth } from '@/lib/auth/get-server-auth';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
-import { InstallPrompt } from '@/components/pwa/install-prompt';
+import { InstallCapture } from '@/components/pwa/install-prompt';
 import {
   accentThemeCss,
   accentInitScript,
@@ -94,8 +100,11 @@ export default async function RootLayout({
       </head>
       <body className="font-sans antialiased">
         {/* Por defecto manda el dispositivo; quien quiera fijarlo lo elige en
-            el menú de perfil o en Ajustes → Apariencia. */}
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            el menú de perfil o en Ajustes → Apariencia.
+            Dos marcas en <html>: la clase `dark`, que lee Tailwind, y
+            `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
+            Quitar cualquiera de las dos deja media app en el tema equivocado. */}
+        <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
           <TooltipProvider delayDuration={200}>
             <MotionProvider>
               <AuthProvider initialUser={user} initialProfile={profile}>
@@ -104,7 +113,8 @@ export default async function RootLayout({
                 <SWRProvider>
                   {children}
                 </SWRProvider>
-                <InstallPrompt />
+                {/* Solo escucha el evento de instalar; lo que se ve está en Inicio y Ajustes. */}
+                <InstallCapture />
               </AuthProvider>
             </MotionProvider>
           </TooltipProvider>

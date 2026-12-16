@@ -35,7 +35,12 @@ export function Header() {
         // El -mb-14 se come los 56px de la fila de controles pero NO la
         // safe-area, que el propio header sigue reservando: así el contenido
         // sube hasta el borde de la barra sin meterse bajo el notch.
-        'sticky top-0 -mb-14 md:mb-0',
+        'sticky top-0 -mb-14',
+        // En el ordenador no hay franja (Mario, P2.5 de la auditoría de cierre,
+        // 2026-12-04): solo repetía el nombre de la sección. La campana y la foto
+        // viven en la barra lateral, y el aviso de «ver como» flota arriba a la
+        // derecha (`MainArea`, en app-layout.tsx).
+        'md:hidden',
         // Scroll edge effect: arriba del todo va desnuda del todo — sin fondo ni
         // línea — y al desplazar recoge ambos, que es lo que mantiene legible el
         // contenido cuando le pasa por debajo.
@@ -52,7 +57,15 @@ export function Header() {
         // ese 1% de transparencia es invisible y sale gratis, así que se queda
         // como red de seguridad. https://1ar.io/updates/safari-26-liquid-glass-web/
         'transition-colors duration-200 ease-out-expo md:border-border md:bg-background/90 md:backdrop-blur-sm',
-        collapsed ? 'border-border bg-background/[0.99]' : 'border-transparent bg-transparent'
+        //
+        // Y el 2 % de abajo tampoco. iOS 26 (app instalada) mira el elemento
+        // pegado al borde superior y lee su fondo: si es transparente, aplica
+        // un velo de cristal que desenfoca los primeros ~24 px (la burbuja del
+        // avatar salía «borrosa»); con cualquier fondo, aunque sea al 30 %, usa
+        // borde duro. Un hilo de 1 px aparte no le sirvió: mira a la cabecera.
+        // Al 2 % del color de la página es invisible —el título se sigue viendo
+        // a través— pero para iOS ya «tiene fondo». Medido con Mario, 2026-09-21.
+        collapsed ? 'border-border bg-background/[0.99]' : 'border-transparent bg-background/[0.02]'
       )}
     >
       {/* Móvil: 56px de alto — aire para los controles de 44px (como las apps nativas). */}
@@ -73,7 +86,8 @@ export function Header() {
 
         <div className="flex shrink-0 items-center gap-2">
           {/* El rol ya no se anuncia aquí: no cambia, y vive en el menú de perfil
-              junto al nombre y el correo. Solo queda el aviso de «Ver como». */}
+              junto al nombre y el correo. Solo queda el aviso de ver como otra
+              persona o de trabajar con un rol de prueba. */}
           <ViewAsPill />
           {/* El tema vive ahora en el menú de perfil, no en la primera vista. */}
           <NotificationsDropdown />

@@ -1,7 +1,9 @@
 # Operaciones y entorno
 
-> **Actualizado:** 2026-09-07, al preparar el salto de la máquina de Windows a un
-> Mac.
+> **Actualizado:** 2026-09-22: las trampas que este documento citaba en
+> `CLAUDE.md` viven ahora en `.claude/rules/`, que pasa a viajar con el repo; y
+> el paso 2 de «Mudarse» gana el matiz de Node en Vercel. Antes, el 2026-09-07,
+> al preparar el salto de la máquina de Windows a un Mac.
 > **Para qué sirve:** lo que hace falta para operar el proyecto y **no se puede
 > deducir leyendo el código**: qué servicios hay detrás, qué clave vive en qué
 > panel, cómo está montado el correo y qué trampas ya se pisaron. Hasta hoy esto
@@ -20,19 +22,30 @@ Seis piezas, y ninguna se deduce del repositorio:
 
 | Servicio | Qué hace aquí | Dónde se administra |
 |---|---|---|
-| **GitHub** | El repositorio | `PH-Sport/ph-sport-dashboard` |
+| **GitHub** | El repositorio | `PH-Sport/phsport-app` |
 | **Vercel** | Construye y despliega la app | Panel de Vercel (ojo con el scope, abajo) |
-| **Supabase** | Base de datos, auth, realtime, storage y edge functions | Proyecto «Dashboard - PH Sport» |
+| **Supabase** | Base de datos, auth, realtime, storage y edge functions | Proyecto «Dashboard - PHSPORT» |
 | **Cloudflare** | DNS de `phsport.app` (SPF, DKIM, DMARC) | Panel de Cloudflare |
 | **Resend** | Envío de correo, para los dos emisores | Panel de Resend |
-| **Anthropic** | El agente que interpreta el encargo al crear diseños | Consola de Anthropic |
 
-### GitHub: el repositorio se movió
+### GitHub: el repositorio se movió, y luego se renombró
 
-Vive en **`PH-Sport/ph-sport-dashboard`**, dentro de la organización. Antes estaba
-en la cuenta personal (`RodzCantCode/ph-sport-dev`) y **la URL antigua sigue
-redirigiendo**, así que un clon viejo funciona pero apunta a donde no debe. En un
-equipo nuevo, clonar de la dirección buena y no de un enlace guardado.
+Vive en **`PH-Sport/phsport-app`**, dentro de la organización. Arrastra nombres
+viejos que siguen redirigiendo: `RodzCantCode/ph-sport-dev`, de cuando estaba en
+la cuenta personal, y `PH-Sport/ph-sport-dashboard`, hasta el 2026-09-07.
+
+Dos motivos para el nombre nuevo. El proyecto dejó de ser solo el dashboard de
+diseño —la idea es que acabe siendo la app general de la casa—, y la marca pasó
+de «PH Sport» a **PHSPORT**, sin espacio ni guion. De ahí `phsport-app`, a juego
+con el proyecto de Vercel. **La organización de GitHub sigue llamándose
+`PH-Sport` y se queda así a propósito:** renombrarla movería la URL de los cuatro
+repositorios a la vez.
+
+**Las redirecciones de GitHub son cómodas y traicioneras.** Un clon viejo sigue
+funcionando, así que nada se rompe y nadie se entera de que apunta al nombre
+antiguo — que es exactamente cómo un proyecto de Vercel se quedó enganchado al
+repositorio de la cuenta personal. En un equipo nuevo, clonar de la dirección
+buena y no de un enlace guardado; en un clon existente, `git remote set-url`.
 
 ### Vercel: el proyecto que se ve desde las herramientas no es el bueno
 
@@ -56,13 +69,13 @@ commit.
 
 ### Supabase: no hay CI, las migraciones se aplican a mano
 
-Proyecto **«Dashboard - PH Sport»**, referencia `zhuluiqpakuwehibjyva`. Es la
+Proyecto **«Dashboard - PHSPORT»**, referencia `zhuluiqpakuwehibjyva`. Es la
 única organización y el único proyecto. **No hay `supabase/config.toml` ni
 ninguna automatización**: cada migración se aplica a mano, por el editor SQL o
 por la herramienta.
 
-Eso explica la trampa que ya está avisada en `CLAUDE.md` y conviene entender, no
-solo obedecer:
+Eso explica la trampa que ya está avisada en `.claude/rules/migraciones.md` y
+conviene entender, no solo obedecer:
 
 - El historial que Supabase registra usa **marcas de tiempo**, y **no coincide
   uno a uno con los archivos numerados del repo**. Al revisarlo en junio de 2026,
@@ -92,7 +105,6 @@ Cuatro sitios distintos, y confundirlos es la forma habitual de perder una tarde
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` y Vercel | Pública |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` y Vercel | Pública; la protección real es RLS |
 | `NEXT_PUBLIC_VAPID_KEY` | `.env.local` y Vercel | Solo la **pública** del par VAPID |
-| `ANTHROPIC_API_KEY` | `.env.local` y Vercel | **Secreta.** Sin ella el agente no responde |
 | `RESEND_API_KEY` | Supabase → Edge Functions → Secrets | **Secreta**, y hay una por consumidor |
 | `RESEND_FROM_EMAIL` | Supabase → Edge Functions → Secrets | |
 | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | Supabase → Edge Functions → Secrets | La privada, **secreta** |
@@ -101,11 +113,10 @@ Cuatro sitios distintos, y confundirlos es la forma habitual de perder una tarde
 `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` **los inyecta Supabase solo** en las
 edge functions: no hay que configurarlos.
 
-**La clave de Anthropic degrada en silencio.** Si falta, la ruta del chat
-responde `200` con un aviso de reserva y el taller de creación sigue funcionando
-a mano. Eso permitió publicar sin confirmarla, pero significa que **puede estar
-apagada en producción sin que salte ninguna alarma**. Está anotado como pendiente
-en `docs/estado-y-traspaso.md`.
+**Ya no hay clave de Anthropic.** El chat de IA para crear diseños se retiró
+el 2026-11-16 (ver `docs/estado-y-traspaso.md`, §7 de noviembre). Si
+`ANTHROPIC_API_KEY` sigue en Vercel o en un `.env.local`, no la lee nadie: se
+puede borrar, y anularla en la consola de Anthropic si no se usa para otra cosa.
 
 ### El `.env.local` de la máquina de Windows está incompleto
 
@@ -116,14 +127,14 @@ porque copiarlo tal cual arrastra el agujero:
 - **`NEXT_PUBLIC_APP_URL` no la lee nadie.** Está ahí de una etapa anterior, y de
   ahí venía la confusión: la documentación la declaraba obligatoria porque
   aparecía en el fichero real, no porque el código la usara. Se puede borrar.
-- **Faltan `ANTHROPIC_API_KEY` y `NEXT_PUBLIC_VAPID_KEY`.** Las dos degradan en
-  silencio, así que la app arranca igual y nadie se entera: en local **el agente
-  de creación de diseños no responde** y **las notificaciones push no se pueden
-  probar**. No es un fallo del código; es una configuración a medias.
+- **Falta `NEXT_PUBLIC_VAPID_KEY`.** Degrada en silencio, así que la app arranca
+  igual y nadie se entera: en local **las notificaciones push no se pueden
+  probar**. No es un fallo del código; es una configuración a medias. (También
+  faltaba la clave de Anthropic, que dejó de hacer falta al retirarse el chat
+  de IA el 2026-11-16.)
 
-Al montar el equipo nuevo, la ocasión es buena para dejarlo completo: la de
-Anthropic se saca de la consola de Anthropic (o se copia de Vercel, si ya está
-puesta allí), y la pública de VAPID tiene que ser **la misma** que la del par
+Al montar el equipo nuevo, la ocasión es buena para dejarlo completo: la
+pública de VAPID tiene que ser **la misma** que la del par
 guardado en los secretos de Supabase — si se genera un par nuevo, las
 suscripciones push existentes dejan de valer.
 
@@ -206,7 +217,7 @@ actuales solo leen, así que es aceptable; **en cuanto haya uno que cree o borre
 diseños, hace falta una cuenta aparte**.
 
 Las capturas de referencia son **específicas del sistema operativo**: ver la
-trampa correspondiente en `CLAUDE.md`.
+trampa correspondiente en `.claude/rules/pruebas-navegador.md`.
 
 ---
 
@@ -214,18 +225,19 @@ trampa correspondiente en `CLAUDE.md`.
 
 En orden, porque el orden importa:
 
-1. **Clonar de la dirección buena:** `PH-Sport/ph-sport-dashboard`. Si reutilizas
+1. **Clonar de la dirección buena:** `PH-Sport/phsport-app`. Si reutilizas
    un clon antiguo, comprueba a dónde apunta el remoto.
-2. **Node 22.18** — `nvm use` lo coge de `.nvmrc`. No instales Node 24 aunque lo
-   diga algún documento viejo.
+2. **Node 22.18 y npm 10** — `nvm use` lo coge de `.nvmrc`. No instales Node 24 aunque lo
+   diga algún documento viejo: el proyecto nunca se ha construido sobre esa
+   versión en local. En Vercel manda lo que tenga configurado el proyecto, que
+   no tiene por qué coincidir; mirar el panel antes de culpar a la versión.
 3. **`npm install`.** No copies `node_modules` de la otra máquina: hay
    dependencias con binarios compilados que son distintos por sistema y
    arquitectura.
 4. **Llevarte `.env.local` a mano.** No está en git y no se puede reconstruir
    desde el repositorio. **No lo copies tal cual**: el de la máquina de Windows
-   tiene tres variables, una de ellas inútil y dos que faltan (ver arriba). Lo
-   correcto son cuatro: las dos de Supabase, la de Anthropic y la pública de
-   VAPID. La de Anthropic es secreta — cópiala por un canal decente, no por chat.
+   tiene tres variables, una de ellas inútil y otra que falta (ver arriba). Lo
+   correcto son tres: las dos de Supabase y la pública de VAPID.
 5. **`npx playwright install`**, si vas a ejecutar tests de navegador: los motores
    no viajan con el repositorio.
 6. **`npm run dev`** y comprobar que entras. Si la app arranca pero no hay datos,
@@ -233,7 +245,8 @@ En orden, porque el orden importa:
 7. **Contar con que los dos tests de captura fallarán** en un sistema que no sea
    Windows. No es una regresión.
 8. **La configuración de Claude Code no viaja**: `.claude/` está excluido a
-   propósito. En el equipo nuevo hay que volver a instalar plugins y dar
+   propósito, salvo `.claude/rules/`, que sí va en git porque son instrucciones
+   del repositorio. En el equipo nuevo hay que volver a instalar plugins y dar
    permisos.
 
 **Lo que no hace falta llevarse:** nada de la base de datos ni de los paneles.

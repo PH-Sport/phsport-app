@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth/auth-context';
+import { usePush } from '@/lib/push/push-context';
 import { createClient } from '@/lib/supabase/client';
+import { toggleEmail } from '@/lib/utils/push-rules';
 import { logger } from '@/lib/utils/logger';
 import {
   type NotificationChannel,
@@ -15,8 +17,6 @@ import {
   uiToDb,
 } from '@/lib/utils/notification-preferences';
 
-export type DefaultView = 'list' | 'calendar';
-
 interface UseUserPreferencesResult {
   givenName: string;
   setGivenName: (v: string) => void;
@@ -24,15 +24,17 @@ interface UseUserPreferencesResult {
   setFamilyName: (v: string) => void;
   alias: string;
   setAlias: (v: string) => void;
-  defaultView: DefaultView;
-  setDefaultView: (v: DefaultView) => void;
   preferences: NotificationPreferences;
+  /** Cambia un aviso y lo guarda en el momento; si falla, vuelve atrás y lo dice. */
   togglePreference: (channel: NotificationChannel, type: NotificationEvent) => void;
+  /** Pone las que ya se han guardado en otro sitio (al activar o apagar el móvil). */
+  replacePreferences: (next: NotificationPreferences) => void;
   saving: boolean;
   uploading: boolean;
   /** True hasta que el perfil y las preferencias de notificación están cargados. */
   loading: boolean;
-  save: () => Promise<void>;
+  /** Guarda nombre, apellido y alias si han cambiado. Se llama al salir del campo. */
+  saveNames: () => Promise<void>;
   /** Sube el JPEG ya recortado/comprimido. Devuelve true si tuvo éxito. */
   uploadAvatar: (blob: Blob) => Promise<boolean>;
 }
@@ -61,23 +63,23 @@ function avatarErrorMessage(error: unknown): string {
     msg.includes('403') ||
     msg.includes('permission')
   ) {
-    return 'No tienes permiso para subir el avatar. Cierra sesión, vuelve a entrar e inténtalo de nuevo.';
+    return 'No se ha podido subir la foto. Cierra sesión y vuelve a entrar.';
   }
   if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed to')) {
-    return 'Error de conexión al subir el avatar. Revisa tu conexión e inténtalo de nuevo.';
+    return 'No se ha podido subir la foto. Revisa la conexión.';
   }
-  return 'No se pudo actualizar el avatar. Inténtalo de nuevo.';
+  return 'No se ha podido subir la foto. Inténtalo de nuevo.';
 }
 
 export function useUserPreferences(): UseUserPreferencesResult {
   const { user, profile, refreshSession } = useAuth();
+  const { hasLiveDevice } = usePush();
   const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [givenName, setGivenName] = useState('');
   const [familyName, setFamilyName] = useState('');
   const [alias, setAlias] = useState('');
-  const [defaultView, setDefaultView] = useState<DefaultView>('list');
   const [preferences, setPreferences] = useState<NotificationPreferences>(
     DEFAULT_NOTIFICATION_PREFERENCES
   );
@@ -112,19 +114,41 @@ export function useUserPreferences(): UseUserPreferencesResult {
     };
 
     loadPreferences();
-
-    const storedView = localStorage.getItem('defaultView');
-    if (storedView) setDefaultView(storedView as DefaultView);
   }, [profile, user, supabase]);
 
+  // Ajustes guarda cada cosa al tocarla (2026-12-01). Antes los avisos esperaban a
+  // «Guardar cambios», muy abajo en el móvil, y se perdían sin aviso al salir.
+  // La referencia lleva lo último marcado, para que dos toques seguidos no se pisen.
+  const preferencesRef = useRef(preferences);
+  useEffect(() => {
+    preferencesRef.current = preferences;
+  }, [preferences]);
+
+  const flip = (prefs: NotificationPreferences, channel: NotificationChannel, type: NotificationEvent) =>
+    channel === 'email'
+      ? toggleEmail(prefs, type, { hasLiveDevice })
+      : { ...prefs, [channel]: { ...prefs[channel], [type]: !prefs[channel][type] } };
+
+  const replacePreferences = (next: NotificationPreferences) => {
+    preferencesRef.current = next;
+    setPreferences(next);
+  };
+
   const togglePreference = (channel: NotificationChannel, type: NotificationEvent) => {
-    setPreferences((prev) => ({
-      ...prev,
-      [channel]: {
-        ...prev[channel],
-        [type]: !prev[channel][type],
-      },
-    }));
+    if (!user) return;
+    const next = flip(preferencesRef.current, channel, type);
+    replacePreferences(next);
+    void (async () => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ notification_preferences: uiToDb(next), updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+      if (error) {
+        logger.error('Error saving notification preference:', error);
+        replacePreferences(flip(preferencesRef.current, channel, type));
+        toast.error('No se ha podido guardar el cambio del aviso');
+      }
+    })();
   };
 
   const uploadAvatar = async (blob: Blob): Promise<boolean> => {
@@ -173,31 +197,46 @@ export function useUserPreferences(): UseUserPreferencesResult {
     }
   };
 
-  const save = async () => {
+  const saveNames = async () => {
     if (!user) return;
+    // Vaciar el nombre no se guarda: vuelve el que había. Antes se guardaba en su
+    // lugar el principio del correo, y la persona pasaba a llamarse así para todo
+    // el equipo (F3.8 de la auditoría del 2026-12-02).
+    if (!givenName.trim()) {
+      const previous = profile?.given_name || '';
+      setGivenName(previous);
+      if (previous) toast.error('El nombre no puede quedar vacío');
+      return;
+    }
+    const next = {
+      given_name: givenName.trim(),
+      family_name: familyName.trim() || null,
+      alias: alias.trim() || null,
+    };
+    // Salir de un campo sin tocar nada no escribe en la base.
+    if (
+      profile &&
+      next.given_name === (profile.given_name || '') &&
+      next.family_name === (profile.family_name || null) &&
+      next.alias === (profile.alias || null)
+    ) {
+      return;
+    }
     setSaving(true);
 
     try {
-      localStorage.setItem('defaultView', defaultView);
-
       const { error } = await supabase
         .from('profiles')
-        .update({
-          given_name: givenName.trim() || (user.email ? user.email.split('@')[0] : 'Usuario'),
-          family_name: familyName.trim() || null,
-          alias: alias.trim() || null,
-          notification_preferences: uiToDb(preferences),
-          updated_at: new Date().toISOString(),
-        })
+        .update({ ...next, updated_at: new Date().toISOString() })
         .eq('id', user.id);
 
       if (error) throw error;
 
       await refreshSession();
-      toast.success('Configuración guardada correctamente');
+      toast.success('Nombre guardado');
     } catch (error) {
-      logger.error('Error saving settings:', error);
-      toast.error('Error al guardar la configuración');
+      logger.error('Error saving name:', error);
+      toast.error('No se ha podido guardar el nombre');
     } finally {
       setSaving(false);
     }
@@ -210,14 +249,13 @@ export function useUserPreferences(): UseUserPreferencesResult {
     setFamilyName,
     alias,
     setAlias,
-    defaultView,
-    setDefaultView,
     preferences,
     togglePreference,
+    replacePreferences,
     saving,
     uploading,
     loading,
-    save,
+    saveNames,
     uploadAvatar,
   };
 }

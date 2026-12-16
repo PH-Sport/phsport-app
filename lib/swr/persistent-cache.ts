@@ -32,11 +32,20 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h
  * La cartera de jugadores nunca se guarda en el equipo: lleva datos de menores, y
  * lo que hay en localStorage sigue ahí legible aunque la sesión caduque (el TTL
  * impide hidratarlo, pero no lo borra). Cuesta un esqueleto al abrir en frío.
+ * Toda clave que empiece por `portfolio` queda fuera: la cartera, los nombres del
+ * autocompletado, los de baja y el historial de cada jugador.
+ *
+ * El Mercado (`market`, 058 y 059), por lo mismo: trae jugadores de fuera, que
+ * pueden ser menores, y notas sobre por qué se mueve cada jugador de PH.
+ *
+ * Y `review-count`, por otro motivo: es el número de la barra de navegación, que sale ya
+ * pintada del servidor. Recordarlo aquí haría que los dos no coincidieran al cargar.
  */
-const NEVER_PERSISTED = new Set(['portfolio', 'portfolio-names']);
+const neverPersisted = (key: string) =>
+  key.startsWith('portfolio') || key.startsWith('market') || key === 'review-count';
 
 export function persistableEntries(map: Map<string, unknown>): [string, unknown][] {
-  return Array.from(map.entries()).filter(([key]) => !NEVER_PERSISTED.has(key));
+  return Array.from(map.entries()).filter(([key]) => !neverPersisted(key));
 }
 
 function cacheKey(ownerId: string) {
@@ -101,7 +110,7 @@ export function localStorageProvider(): Cache {
         const entries = JSON.parse(raw) as [string, unknown][];
         // El filtro también aquí: una caché guardada antes de existir esta regla
         // no vuelve a la memoria, y se reescribe sin ella en cuanto se persista.
-        for (const [k, v] of entries) if (!NEVER_PERSISTED.has(k)) map.set(k, v);
+        for (const [k, v] of entries) if (!neverPersisted(k)) map.set(k, v);
       }
     }
   } catch {

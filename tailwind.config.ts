@@ -43,10 +43,15 @@ const config: Config = {
         // viewport sin duplicarlo, y duplicarlo sería peor.
         eyebrow: ['0.8125rem', { lineHeight: '1.125rem', letterSpacing: '0', fontWeight: '600' }],
       },
-      // Elevación — modelo mate border-led: flat (sin sombra) / raised / overlay
+      // Elevación — las sombras de Mochi (shadow-surface y shadow-overlay), para
+      // que las tarjetas de la app y las piezas de Mochi se levanten igual.
       boxShadow: {
-        raised: '0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 8px -4px rgb(0 0 0 / 0.12)',
-        overlay: '0 2px 24px -12px rgb(0 0 0 / 0.22)',
+        raised: '0 1px 1.5px rgb(0 0 0 / 0.06), 0 10px 28px -10px rgb(0 0 0 / 0.18)',
+        overlay: '0 24px 60px -12px rgb(0 0 0 / 0.30), 0 2px 6px rgb(0 0 0 / 0.08)',
+        // La pestaña activa de la navegación: blanca sobre blanco, se levanta solo
+        // con esta sombra en capas (la «burbuja» que eligió Mario).
+        bubble:
+          '0 1px 1px rgb(0 0 0 / 0.06), 0 4px 10px rgb(0 0 0 / 0.12), 0 12px 24px -8px rgb(0 0 0 / 0.22)',
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
@@ -60,6 +65,10 @@ const config: Config = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+          // El acento como texto: legible sobre blanco (ver --primary-text).
+          text: 'hsl(var(--primary-text))',
+          // El acento como relleno o icono suelto sobre blanco (ver --primary-deep).
+          deep: 'hsl(var(--primary-deep))',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -108,59 +117,36 @@ const config: Config = {
           info: 'hsl(var(--status-info))',
         },
         'role-designer': 'hsl(var(--role-designer))',
+        pitch: {
+          a: 'hsl(var(--pitch-a))',
+          b: 'hsl(var(--pitch-b))',
+        },
+        position: {
+          por: 'hsl(var(--position-por))',
+          def: 'hsl(var(--position-def))',
+          med: 'hsl(var(--position-med))',
+          ata: 'hsl(var(--position-ata))',
+        },
+        situation: {
+          loaned: 'hsl(var(--situation-loaned))',
+          pending: 'hsl(var(--situation-pending))',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
-        // Superficie agrupada iOS — exterior del modelo concentrico (22px).
-        // El interior se deriva restando el padding: ver concentricRadius().
-        surface: '22px',
+        // Tarjeta — el radio de tarjeta de Mochi (radius-xl, 32 px).
+        surface: '32px',
       },
       keyframes: {
-        'accordion-down': {
-          from: { height: '0' },
-          to: { height: 'var(--radix-accordion-content-height)' },
-        },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: '0' },
-        },
-        'fade-in': {
-          from: { opacity: '0' },
-          to: { opacity: '1' },
-        },
-        'fade-out': {
-          from: { opacity: '1' },
-          to: { opacity: '0' },
-        },
-        'slide-up': {
-          from: { opacity: '0', transform: 'translateY(10px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
         'page-enter': {
           from: { opacity: '0', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
-        'blink': {
-          '0%': { transform: 'scaleY(1)' },
-          '50%': { transform: 'scaleY(0.1)' },
-          '100%': { transform: 'scaleY(1)' },
-        },
-        'pulse-slow': {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.6' },
-        },
       },
       animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
         'page-enter': 'page-enter 0.3s ease-out',
-        'fade-in': 'fade-in 0.3s ease-out',
-        'fade-out': 'fade-out 0.2s ease-out forwards',
-        'slide-up': 'slide-up 0.4s ease-out',
-        'blink': 'blink 0.3s ease-in-out',
-        'pulse-slow': 'pulse-slow 3s ease-in-out infinite',
       },
     },
   },

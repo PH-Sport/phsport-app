@@ -1,54 +1,89 @@
 'use client';
 
 /**
- * Detalle de un diseño — modal CENTRADO (lenguaje del concepto D), no el sheet
- * lateral anterior. Usa el primitivo Dialog (Radix: focus-trap, escape, scrim
- * de cristal, scale animado). Incluye asignación de diseñador en un clic.
- * Datos vía useDesign (SWR), mutaciones optimistas con rollback.
+ * Detalle de un diseño, hecho desde cero con Mochi (2026-12-01, fase C de
+ * `docs/mochi-reorganizacion-plan.md`). Es su ventana: hoja desde abajo en el móvil
+ * y ventana centrada en el ordenador (decisión 3: se queda la ventana, no un panel).
+ * De arriba abajo:
+ * - el jugador como título, y la competición y el partido debajo;
+ * - una línea con el estado y la entrega;
+ * - la imagen en grande, si ya hay versión (se toca para verla entera);
+ * - una tarjeta con el diseñador (un solo control) y los detalles;
+ * - otra con la revisión;
+ * - una sola acción principal abajo, según el momento. Si aún no se ha subido nada,
+ *   «Entregar sin subir» va a su lado, a la vista (decisión 2: subir es lo principal).
+ *   Mientras Revisión no sea para el equipo (`access.review`), la acción es «Entregar».
+ * El «⋯» y cerrar van arriba a la derecha; lo raro (editar, Drive, otra versión,
+ * volver a pendiente, eliminar) está en el «⋯».
+ *
+ * Todo lo que abre encima es también de Mochi (el zoom de la imagen y las preguntas),
+ * porque dos capas de sistemas distintos se pelean por el foco. Editar no se abre
+ * encima: la ficha se aparta mientras se edita y vuelve al terminar. Datos vía
+ * useDesign (SWR), mutaciones optimistas con rollback.
  */
 
-import { useState } from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  Badge,
+  Button,
+  Dialog,
+  LinkButton,
+  Menu,
+  Select,
+  type MenuEntry,
+  type SelectOption,
+} from 'mochi-ui';
 import { toast } from 'sonner';
-import { SPRINGS } from '@/components/ui/animations';
-import { Collapse } from '@/components/ui/collapse';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DesignDetailSkeleton } from '@/components/skeletons/design-detail-skeleton';
 import {
   Pencil,
   ExternalLink,
-  ChevronDown,
   AlertCircle,
   SearchX,
   RefreshCw,
   CheckCircle2,
   Undo2,
-  Loader2,
   Trash2,
+  MoreHorizontal,
+  Upload,
+  X,
 } from 'lucide-react';
-import { UserAvatar } from '@/components/ui/user-avatar';
+import { useAuth } from '@/lib/auth/auth-context';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { resolveDesigner } from '@/lib/utils/designer-display';
 import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
+import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
+import { DESIGN_STATUS_COPY } from '@/lib/utils/design-status-copy';
 import { ApiError } from '@/lib/utils/api-fetcher';
 import { cn } from '@/lib/utils';
-import type { Design, DesignStatus } from '@/lib/types/design';
-import { STATUS_LABELS, getDesignContext } from '@/lib/types/design';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import type { Design } from '@/lib/types/design';
+import { getDesignContext } from '@/lib/types/design';
+import { designStateBadge } from '@/lib/utils/review';
+import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
+import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
+import {
+  DesignReviewHero,
+  DesignReviewSection,
+  useDesignReviewActions,
+} from '@/components/features/review/design-review-section';
+
+/**
+ * Hueco a la derecha del título para el «⋯» y cerrar, que van encima en la esquina:
+ * la cabecera de Mochi no admite botones (pedido a la sesión de Mochi). Dos botones
+ * pequeños de 36 px y su separación.
+ */
+const CORNER_GAP = 'block pr-[84px]';
 
 interface DesignDetailSheetProps {
   designId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** También se llama al eliminar el diseño: la pantalla de debajo vuelve a cargar. */
   onDesignUpdated?: () => void;
-  /** Conecta con el flujo de borrado de la página (cierra el modal y confirma allí). */
-  onRequestDelete?: (design: Design) => void;
 }
 
 export function DesignDetailSheet({
@@ -56,15 +91,31 @@ export function DesignDetailSheet({
   open,
   onOpenChange,
   onDesignUpdated,
-  onRequestDelete,
 }: DesignDetailSheetProps) {
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // Al abrir, el foco va al contenido y no al primer botón: si no, «Cerrar» salía
+  // con su anillo de foco cada vez, sin haber tocado el teclado.
+  const contentRef = useRef<HTMLDivElement>(null);
   const [updating, setUpdating] = useState(false);
-  const [assignOpen, setAssignOpen] = useState(false);
 
-  const { design, error, isLoading, mutate } = useDesign(designId, open);
+  const { design: loaded, error, isLoading, mutate } = useDesign(designId, open);
   const { designers } = useDesigners();
+  const { access } = useAuth();
   const { confirm, isOpen, options, handleConfirm, handleCancel } = useConfirm();
+
+  // Las pantallas sueltan el diseño al cerrar, antes de que la ventana de Mochi
+  // acabe de irse: sin esto se vaciaría a media salida. Se queda el último.
+  const [lastDesign, setLastDesign] = useState<Design | null>(null);
+  useEffect(() => {
+    if (loaded) setLastDesign(loaded);
+  }, [loaded]);
+  const design = loaded ?? (open ? undefined : (lastDesign ?? undefined));
+
+  // La pregunta también se va con animación: guarda su texto mientras se cierra.
+  const [shownOptions, setShownOptions] = useState(options);
+  useEffect(() => {
+    if (options) setShownOptions(options);
+  }, [options]);
 
   const dz: ReturnType<typeof resolveDesigner> = design
     ? resolveDesigner(design, designers)
@@ -77,98 +128,330 @@ export function DesignDetailSheet({
     onDesignUpdated?.();
   };
 
-  const handleStatusChange = async (newStatus: DesignStatus) => {
+  // Criterio 2 del plan (paso 3 de la ficha, 2026-12-01): solo se pregunta lo que no
+  // se deshace en un toque. Reasignar se hace al momento y el aviso trae «Deshacer».
+  const patchAssignee = async (id: string, designerId: string | null) => {
+    const response = await fetch(`/api/designs/${id}/assignee`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ designer_id: designerId }),
+    });
+    if (!response.ok) throw new Error('No se ha podido asignar');
+  };
+
+  const refreshAll = () => {
+    mutate();
+    onDesignUpdated?.();
+  };
+
+  // «Deshacer» va contra el diseño de entonces, no contra el que esté abierto al
+  // pulsarlo: por eso escribe directamente y después refresca ficha y listas.
+  const undoAction = (done: string, run: () => Promise<void>) => ({
+    label: DESIGN_STATUS_COPY.undo,
+    onClick: () => {
+      run()
+        .then(() => {
+          refreshAll();
+          toast.success(done);
+        })
+        .catch(() => toast.error(DESIGN_STATUS_COPY.undoFailed));
+    },
+  });
+
+  // Entregar y volver a pendiente: lo mismo que en Mi semana. Aquí la escritura es
+  // optimista: la ficha cambia al momento y vuelve atrás si falla.
+  const statusActions = useDesignStatusChange({
+    confirm,
+    write: async (target, newStatus) => {
+      setUpdating(true);
+      try {
+        await mutate(
+          async () => {
+            await patchDesignStatus(target.id, newStatus);
+            return { ...target, status: newStatus };
+          },
+          {
+            optimisticData: { ...target, status: newStatus },
+            rollbackOnError: true,
+            revalidate: true,
+          }
+        );
+        onDesignUpdated?.();
+      } finally {
+        setUpdating(false);
+      }
+    },
+    onUndone: refreshAll,
+  });
+
+  // Eliminar vive aquí, en el «⋯» de la ficha, y no en cada pantalla: así es igual
+  // la abras desde donde la abras (Mario, P1.6 de la auditoría de cierre,
+  // 2026-12-04). Hasta entonces solo se podía desde Diseños. Puede quien puede
+  // abrir la ficha: la base deja borrar a todo el departamento creativo.
+  const handleDelete = async () => {
     if (!design) return;
-    const toDelivered = newStatus === 'DELIVERED';
+    const target = design;
     const confirmed = await confirm({
-      title: toDelivered ? '¿Marcar como entregado?' : '¿Volver a pendiente?',
-      description: toDelivered
-        ? `«${design.title}» pasará a entregados.`
-        : `¿Seguro que quieres cambiar «${design.title}» de ${STATUS_LABELS[design.status]} a ${STATUS_LABELS[newStatus]}?`,
-      confirmText: toDelivered ? 'Sí, entregar' : 'Sí, cambiar',
+      title: '¿Eliminar este diseño?',
+      description: `«${getDesignName(target)}» se borra para todo el equipo. No se puede deshacer.`,
+      confirmText: 'Eliminar',
       cancelText: 'Cancelar',
-      variant: toDelivered ? 'info' : 'warning',
+      variant: 'danger',
     });
     if (!confirmed) return;
-
     setUpdating(true);
     try {
-      await mutate(
-        async () => {
-          const response = await fetch(`/api/designs/${design.id}/status`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: newStatus }),
-          });
-          if (!response.ok) throw new Error('Error al actualizar estado');
-          return { ...design, status: newStatus };
-        },
-        { optimisticData: { ...design, status: newStatus }, rollbackOnError: true, revalidate: true }
-      );
-      toast.success('Estado actualizado');
+      const res = await fetch(`/api/designs/${target.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'No se ha podido eliminar el diseño');
+      }
+      toast.success('Diseño eliminado');
+      onOpenChange(false);
       onDesignUpdated?.();
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al actualizar estado');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'No se ha podido eliminar el diseño');
     } finally {
       setUpdating(false);
     }
   };
 
   const handleAssign = async (designerId: string) => {
-    if (!design) return;
-    setAssignOpen(false);
-    if (design.designer_id === designerId) return;
-    const targetName = designers.find((u) => u.id === designerId)?.displayName ?? 'Sin asignar';
-    const confirmed = await confirm({
-      title: 'Reasignar diseño',
-      description: `¿Asignar «${design.title}» a ${targetName}?`,
-      confirmText: 'Reasignar',
-      cancelText: 'Cancelar',
-      variant: 'info',
-    });
-    if (!confirmed) return;
+    if (!design || design.designer_id === designerId) return;
+    const target = design;
+    const previous = target.designer_id ?? null;
+    const targetName = designers.find((u) => u.id === designerId)?.displayName ?? 'otra persona';
     try {
       await mutate(
         async () => {
-          const response = await fetch(`/api/designs/${design.id}/assignee`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ designer_id: designerId }),
-          });
-          if (!response.ok) throw new Error('Error al asignar');
-          return { ...design, designer_id: designerId };
+          await patchAssignee(target.id, designerId);
+          return { ...target, designer_id: designerId };
         },
         {
-          optimisticData: { ...design, designer_id: designerId },
+          optimisticData: { ...target, designer_id: designerId },
           rollbackOnError: true,
           revalidate: true,
         }
       );
-      toast.success('Diseño reasignado');
       onDesignUpdated?.();
+      // Se deshace devolviéndolo a quien lo tenía. A un exmiembro no se puede: la
+      // API solo asigna a quien recibe asignaciones.
+      const canUndo = previous === null || designers.some((d) => d.id === previous);
+      toast.success(
+        `Asignado a ${targetName}`,
+        canUndo
+          ? {
+              action: undoAction('Vuelve a quien lo tenía', () =>
+                patchAssignee(target.id, previous)
+              ),
+            }
+          : undefined
+      );
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al asignar');
+      toast.error(err instanceof Error ? err.message : 'No se ha podido asignar');
     }
   };
 
+  // La revisión: su acción principal va al pie, junto al «⋯» (paso 3 de la ficha).
+  // Sin diseño no pide nada ni propone subir: así se queda con Revisión escondida.
+  const reviewActions = useDesignReviewActions({
+    designId: access.review ? (design?.id ?? null) : null,
+    designerId: design?.designer_id,
+    onChanged: () => {
+      // Subir lo da por entregado: la ficha y la lista de fuera lo tienen que ver.
+      mutate();
+      onDesignUpdated?.();
+    },
+  });
+
+  const deliverOnly = !access.review && design?.status === 'BACKLOG';
+
+  const primaryButton = !design ? null : reviewActions.primary === 'review' ? (
+    <LinkButton as={Link} href={`/revision?d=${design.id}`} variant="accent" fullWidth>
+      Revisar
+    </LinkButton>
+  ) : reviewActions.primary ? (
+    <Button
+      variant="accent"
+      fullWidth
+      icon={<Upload className="h-4 w-4" />}
+      status={reviewActions.uploading ? 'loading' : 'idle'}
+      loadingLabel="Subiendo"
+      onClick={reviewActions.pickFile}
+    >
+      {reviewActions.primary === 'upload' ? 'Subir a revisión' : 'Subir versión nueva'}
+    </Button>
+  ) : deliverOnly ? (
+    <Button
+      variant="accent"
+      fullWidth
+      icon={<CheckCircle2 className="h-4 w-4" />}
+      disabled={updating}
+      onClick={() => void statusActions.deliver(design)}
+    >
+      Entregar
+    </Button>
+  ) : null;
+
+  // Decisión 2 (2026-12-01): mientras no se ha subido nada, subir es lo principal y
+  // entregar sin subir va al lado, a la vista. Con versión, entregar ya no tiene
+  // sentido como botón (subir lo da por entregado) y vive en el «⋯».
+  const deliverAside = design?.status === 'BACKLOG' && reviewActions.primary === 'upload';
+  // Subir otra versión cuando no es lo que toca (ya está en revisión o aprobada):
+  // pasa poco, así que va al «⋯».
+  const uploadInMenu = !!reviewActions.latest && reviewActions.primary !== 'new_version';
+
+  const state = design ? designStateBadge(design.status, design.review_status) : null;
+  const late = urgency === 'overdue';
+
+  // Quien ya no está en el equipo sigue saliendo (sin poder elegirlo) para que la
+  // ficha diga a quién estaba asignado.
+  const designerOptions: SelectOption[] = designers.map((m) => ({
+    value: m.id,
+    label: m.displayName,
+  }));
+  if (design?.designer_id && dz.kind === 'former') {
+    designerOptions.push({
+      value: design.designer_id,
+      label: `${dz.name} · exmiembro`,
+      disabled: true,
+    });
+  }
+
+  const menuItems: MenuEntry[] = design
+    ? [
+        {
+          id: 'editar',
+          label: 'Editar',
+          icon: <Pencil className="h-4 w-4" />,
+          onSelect: () => setEditing(true),
+        },
+        ...(design.folder_url
+          ? [
+              {
+                id: 'drive',
+                label: 'Abrir carpeta de Drive',
+                icon: <ExternalLink className="h-4 w-4" />,
+                onSelect: () => window.open(design.folder_url!, '_blank', 'noopener,noreferrer'),
+              },
+            ]
+          : []),
+        ...(uploadInMenu
+          ? [
+              {
+                id: 'version',
+                label: 'Subir otra versión',
+                icon: <Upload className="h-4 w-4" />,
+                disabled: reviewActions.uploading,
+                onSelect: reviewActions.pickFile,
+              },
+            ]
+          : []),
+        ...(design.status === 'BACKLOG' && !deliverAside && !deliverOnly
+          ? [
+              { type: 'separator' as const },
+              {
+                id: 'entregar',
+                label: 'Entregar sin subir',
+                icon: <CheckCircle2 className="h-4 w-4" />,
+                disabled: updating,
+                onSelect: () => void statusActions.deliver(design),
+              },
+            ]
+          : []),
+        ...(design.status === 'DELIVERED'
+          ? [
+              { type: 'separator' as const },
+              {
+                id: 'pendiente',
+                label: 'Volver a pendiente',
+                icon: <Undo2 className="h-4 w-4" />,
+                disabled: updating,
+                onSelect: () => void statusActions.backToPending(design),
+              },
+            ]
+          : []),
+        { type: 'separator' as const },
+        {
+          id: 'eliminar',
+          label: 'Eliminar diseño',
+          icon: <Trash2 className="h-4 w-4" />,
+          destructive: true,
+          disabled: updating,
+          onSelect: () => void handleDelete(),
+        },
+      ]
+    : [];
+
+  // El jugador es el título: es por lo que el equipo busca y nombra cada diseño.
+  // Sin jugador (una pieza de club, un cartel), el título del diseño.
+  const heading = design ? getDesignName(design) : null;
+  const subtitle = design
+    ? [design.player ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ')
+    : '';
+
+  const footer =
+    design && primaryButton ? (
+      <div className="flex w-full items-center gap-2.5">
+        {deliverAside && (
+          <Button
+            variant="surface"
+            disabled={updating}
+            onClick={() => void statusActions.deliver(design)}
+          >
+            Entregar sin subir
+          </Button>
+        )}
+        <div className="min-w-0 flex-1">{primaryButton}</div>
+      </div>
+    ) : undefined;
+
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        {/* Móvil: bottom sheet con asa y swipe (patrón nativo); escritorio: modal centrado. */}
-        <DialogContent
-          mobileSheet
-          className="max-w-md gap-0 overflow-hidden overflow-y-auto rounded-2xl p-0 sm:rounded-2xl"
-        >
+      <Dialog
+        // Mientras se edita, la ficha se aparta (no se apila otra ventana encima).
+        open={open && !editing}
+        onOpenChange={onOpenChange}
+        width={480}
+        title={
+          <span className={CORNER_GAP}>
+            {heading ??
+              (error ? (notFound ? 'Diseño no encontrado' : 'No se ha podido cargar') : 'Diseño')}
+          </span>
+        }
+        description={subtitle ? <span className={CORNER_GAP}>{subtitle}</span> : undefined}
+        actions={footer}
+        initialFocus={contentRef}
+      >
+        <div ref={contentRef} tabIndex={-1} className="outline-none">
+          {/* La esquina: «⋯» y cerrar. Se cuelga de la ventana (no del cuerpo, que se
+            desplaza) y se alinea con la primera línea del título; en la hoja del
+            móvil el título baja por el tirador. */}
+          <div className="absolute right-[22px] top-[21px] z-10 flex items-center gap-2 [[data-presentation=sheet]_&]:right-[18px] [[data-presentation=sheet]_&]:top-[26px]">
+            {design && (
+              <Menu items={menuItems} label="Más acciones" placement="bottom-end">
+                <Button variant="surface" size="sm" iconOnly aria-label="Más acciones">
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </Menu>
+            )}
+            <Button
+              variant="surface"
+              size="sm"
+              iconOnly
+              aria-label="Cerrar"
+              onClick={() => onOpenChange(false)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {reviewActions.fileInput}
+
           {isLoading ? (
-            <>
-              <DialogTitle className="sr-only">Cargando diseño</DialogTitle>
-              <DesignDetailSkeleton />
-            </>
+            <DesignDetailSkeleton />
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-5 px-6 py-12 text-center">
-              <DialogTitle className="sr-only">
-                {notFound ? 'Diseño no encontrado' : 'Error al cargar'}
-              </DialogTitle>
               <div
                 className={cn(
                   'flex h-14 w-14 items-center justify-center rounded-full',
@@ -181,232 +464,97 @@ export function DesignDetailSheet({
                   <AlertCircle className="h-7 w-7 text-destructive" />
                 )}
               </div>
-              <div className="space-y-1">
-                <h3 className="font-heading text-lg font-semibold">
-                  {notFound ? 'Diseño no encontrado' : 'Error al cargar'}
-                </h3>
-                <p className="mx-auto max-w-xs text-sm text-muted-foreground">
-                  {notFound
-                    ? 'Este diseño puede haber sido eliminado o el enlace es incorrecto.'
-                    : 'No se pudo cargar la información. Comprueba tu conexión e inténtalo de nuevo.'}
-                </p>
-              </div>
+              <p className="mx-auto max-w-xs text-sm text-muted-foreground">
+                {notFound
+                  ? 'Puede que alguien lo haya borrado.'
+                  : 'Revisa la conexión.'}
+              </p>
               {!notFound && (
-                <button
-                  onClick={() => mutate()}
-                  className="flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:bg-muted/40 md:h-9"
+                <Button
+                  variant="surface"
+                  icon={<RefreshCw className="h-4 w-4" />}
+                  onClick={() => void mutate()}
                 >
-                  <RefreshCw className="h-4 w-4" />
                   Reintentar
-                </button>
+                </Button>
               )}
             </div>
-          ) : design ? (
-            <>
-              {/* Cabecera */}
-              <div className="border-b border-border/60 p-lg">
-                <p className="text-eyebrow text-muted-foreground">Diseño</p>
-                <DialogTitle className="mt-1 truncate font-heading text-xl font-semibold tracking-tight">
-                  {design.title}
-                </DialogTitle>
-                <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="truncate">
-                    {[design.player, getDesignContext(design)].filter(Boolean).join(' · ')}
-                  </span>
-                </p>
-              </div>
-
-              {/* Cuerpo */}
-              <div className="space-y-5 p-lg">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Estado</span>
-                  <motion.div
-                    key={design.status}
-                    initial={{ scale: 0.9, opacity: 0.5 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={SPRINGS.snappy}
-                  >
-                    <Badge status={design.status}>{STATUS_LABELS[design.status]}</Badge>
-                  </motion.div>
-                </div>
-
-                {/* Diseñador — reasignable en un clic */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Diseñador</span>
-                    <button
-                      onClick={() => setAssignOpen((v) => !v)}
-                      className="-mr-2 flex min-h-11 items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium transition-colors hover:bg-muted/40 md:min-h-0"
-                    >
-                      {dz.kind === 'active' ? (
-                        <>
-                          <UserAvatar
-                            name={dz.name}
-                            src={dz.avatarUrl}
-                            className="h-6 w-6"
-                            fallbackClassName="bg-primary/10 font-mono text-[10px] font-semibold text-primary"
-                          />
-                          {dz.displayName}
-                        </>
-                      ) : dz.kind === 'former' ? (
-                        <>
-                          <UserAvatar
-                            name={dz.name}
-                            className="h-6 w-6"
-                            fallbackClassName="bg-muted font-mono text-[10px] font-semibold text-muted-foreground"
-                          />
-                          <span className="text-muted-foreground">{dz.name} · exmiembro</span>
-                        </>
-                      ) : (
-                        <span className="text-status-warning">Sin asignar</span>
-                      )}
-                      <motion.span
-                        initial={false}
-                        animate={{ rotate: assignOpen ? 180 : 0 }}
-                        transition={SPRINGS.snappy}
-                      >
-                        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                      </motion.span>
-                    </button>
-                  </div>
-                  <Collapse open={assignOpen}>
-                    <div className="flex flex-wrap gap-2 pt-3 md:gap-1.5">
-                      {designers.map((m) => (
-                        <button
-                          key={m.id}
-                          onClick={() => handleAssign(m.id)}
-                          className={cn(
-                            'h-10 rounded-full border px-3.5 text-xs font-medium transition-colors md:h-8 md:px-3',
-                            design.designer_id === m.id
-                              ? 'border-primary/40 bg-primary/10 text-foreground'
-                              : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                          )}
-                        >
-                          {m.displayName}
-                        </button>
-                      ))}
-                    </div>
-                  </Collapse>
-                </div>
-
-                {/* Entrega */}
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Entrega</span>
-                  <span className="flex items-center gap-2">
-                    <UrgencyDot level={urgency} />
-                    <span
-                      className={cn(
-                        'font-mono tabular text-sm',
-                        urgency === 'h24' || urgency === 'overdue'
-                          ? 'font-semibold text-destructive'
-                          : 'text-foreground'
-                      )}
-                    >
-                      {format(new Date(design.deadline_at), "d MMM yyyy, HH:mm", { locale: es })}
-                    </span>
-                  </span>
-                </div>
-
-                {/* Detalles — texto libre específico del tipo de pieza */}
-                {design.details && (
-                  <div>
-                    <span className="text-sm text-muted-foreground">Detalles</span>
-                    <p className="mt-1 text-sm whitespace-pre-wrap">{design.details}</p>
-                  </div>
-                )}
-
-                {/* Acción principal de estado */}
-                {design.status === 'BACKLOG' ? (
-                  <button
-                    onClick={() => handleStatusChange('DELIVERED')}
-                    disabled={updating}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
-                  >
-                    {updating ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4" />
+          ) : design && state ? (
+            <div className="space-y-4">
+              {/* Estado y entrega en una sola línea: una etiqueta que junta la entrega
+                y la revisión, y cuándo vence. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <Badge variant={state.variant}>{state.label}</Badge>
+                <span className="flex items-center gap-1.5 text-sm">
+                  <UrgencyDot level={urgency} />
+                  <span
+                    className={cn(
+                      late ? 'font-semibold text-destructive' : 'text-muted-foreground'
                     )}
-                    Marcar como entregado
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => handleStatusChange('BACKLOG')}
-                    disabled={updating}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground disabled:opacity-60"
                   >
-                    {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}
-                    Volver a pendiente
-                  </button>
-                )}
-
-                {/* Editar / Drive */}
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setIsEditDialogOpen(true)}
-                    className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium transition-colors hover:bg-muted/40 md:h-10"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Editar
-                  </button>
-                  {design.folder_url ? (
-                    <a
-                      href={design.folder_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-medium transition-colors hover:bg-muted/40 md:h-10"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Drive
-                    </a>
-                  ) : (
-                    <span className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border/60 text-sm font-medium text-muted-foreground/50 md:h-10">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Sin Drive
-                    </span>
-                  )}
-                </div>
+                    {late ? 'Atrasado · ' : 'Entrega '}
+                    {formatDeadlineInPhrase(new Date(design.deadline_at))}
+                  </span>
+                </span>
               </div>
 
-              {/* Eliminar */}
-              {onRequestDelete && (
-                <div className="border-t border-border/60 p-lg pt-md">
-                  <button
-                    onClick={() => {
-                      onOpenChange(false);
-                      onRequestDelete(design);
-                    }}
-                    className="flex h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10 md:h-9"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Eliminar diseño
-                  </button>
+              <DesignReviewHero designTitle={heading ?? design.title} actions={reviewActions} />
+
+              {/* Lo que se cambia aquí mismo: el diseñador. Los detalles del encargo
+                van debajo, en la misma tarjeta, porque son de quien lo hace. */}
+              <div className="rounded-[24px] border border-border px-4">
+                <div className="flex min-h-14 items-center justify-between gap-3 py-2">
+                  <span className="text-sm text-muted-foreground">Diseñador</span>
+                  {/* Un solo control. En el móvil abre el selector del propio teléfono. */}
+                  <Select
+                    size="sm"
+                    label="Diseñador"
+                    placeholder="Sin asignar"
+                    value={design.designer_id ?? undefined}
+                    options={designerOptions}
+                    onValueChange={(id) => void handleAssign(id)}
+                  />
                 </div>
-              )}
-            </>
-          ) : (
-            <DialogTitle className="sr-only">Diseño</DialogTitle>
-          )}
-        </DialogContent>
+                {design.details && (
+                  <div className="border-t border-border py-3">
+                    <span className="text-sm text-muted-foreground">Detalles</span>
+                    <p className="mt-1 whitespace-pre-wrap text-sm">{design.details}</p>
+                  </div>
+                )}
+              </div>
+
+              <DesignReviewSection designId={design.id} actions={reviewActions} />
+            </div>
+          ) : null}
+        </div>
       </Dialog>
 
-      {options && (
-        <ConfirmDialog
-          open={isOpen}
-          onOpenChange={handleCancel}
-          onConfirm={handleConfirm}
-          title={options.title}
-          description={options.description}
-          confirmLabel={options.confirmText || 'Confirmar'}
-          cancelLabel={options.cancelText || 'Cancelar'}
-          variant={options.variant || 'warning'}
-        />
-      )}
+      {/* La pregunta, ventana de Mochi encima de la ficha (Mochi las apila bien). */}
+      <Dialog
+        open={isOpen}
+        onOpenChange={(next) => {
+          if (!next) handleCancel();
+        }}
+        role="alertdialog"
+        title={shownOptions?.title ?? ''}
+        description={shownOptions?.description}
+        // Confirmar un borrado lleva el botón rojo; lo demás, el principal de siempre.
+        actions={
+          <>
+            <Button variant="surface" onClick={handleCancel}>
+              {shownOptions?.cancelText || 'Cancelar'}
+            </Button>
+            <Button variant={shownOptions?.variant === 'danger' ? 'danger' : 'accent'} onClick={handleConfirm}>
+              {shownOptions?.confirmText || 'Confirmar'}
+            </Button>
+          </>
+        }
+      />
 
       {design && (
         <CreateDesignDialog
-          open={isEditDialogOpen}
-          onOpenChange={setIsEditDialogOpen}
+          open={editing}
+          onOpenChange={setEditing}
           onDesignCreated={handleEditComplete}
           design={design}
         />

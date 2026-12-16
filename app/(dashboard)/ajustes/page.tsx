@@ -3,17 +3,19 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Save, Loader2 } from 'lucide-react';
 import { DashboardPage } from '@/components/ui/dashboard-page';
-import { Surface } from '@/components/ui/surface';
-import { Button } from '@/components/ui/button';
+import { Section } from '@/components/ui/section';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
+import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
+import { useViewAs } from '@/lib/auth/view-as-context';
+import { DebugSection } from '@/components/features/account/debug-section';
 import { AccountTab } from '@/components/features/account/account-tab';
 import { NotificationsTab } from '@/components/features/account/notifications-tab';
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
+import { InstallSettingsRow } from '@/components/pwa/install-prompt';
 import { MembersPanel } from '@/components/features/account/members-panel';
 import { PageTransition } from '@/components/ui/page-transition';
 import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
@@ -25,32 +27,16 @@ const rise = {
   show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
 };
 
-/** Subapartado del concepto D: rótulo eyebrow + descripción, placa debajo. */
-function Section({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section>
-      <p className="text-eyebrow text-primary">{label}</p>
-      <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>
-      <Surface variant="grouped" className="mt-3">
-        {children}
-      </Surface>
-    </section>
-  );
-}
-
 function SettingsContent() {
-  const { user, profile } = useAuth();
-  const isAdmin = profile?.role === 'ADMIN';
+  const { user, profile, access } = useAuth();
+  // La identidad real, no la efectiva: si se está viendo la app como otra persona,
+  // tiene que seguir aquí la salida.
+  const { isDev, simulating } = useViewAs();
+  // La pestaña Miembros la ve quien invita o reparte roles en algún departamento.
+  const canMembers = canSeeMembers(access);
   const searchParams = useSearchParams();
-  const initialTab: Tab = isAdmin && searchParams.get('tab') === 'miembros' ? 'miembros' : 'general';
+  const initialTab: Tab =
+    canMembers && searchParams.get('tab') === 'miembros' ? 'miembros' : 'general';
   const [tab, setTab] = useState<Tab>(initialTab);
 
   const {
@@ -60,31 +46,28 @@ function SettingsContent() {
     setFamilyName,
     alias,
     setAlias,
-    defaultView,
-    setDefaultView,
     preferences,
     togglePreference,
-    saving,
+    replacePreferences,
     uploading,
     loading,
-    save,
+    saveNames,
     uploadAvatar,
   } = useUserPreferences();
 
-  const tabs: { id: Tab; label: string }[] = isAdmin
+  const tabs: { id: Tab; label: string }[] = canMembers
     ? [
         { id: 'general', label: 'General' },
         { id: 'miembros', label: 'Miembros' },
       ]
     : [{ id: 'general', label: 'General' }];
 
-  const activeTab: Tab = isAdmin ? tab : 'general';
+  const activeTab: Tab = canMembers ? tab : 'general';
 
   return (
     <PageTransition
       loading={loading}
-      skeleton={<SettingsSkeleton isAdmin={isAdmin} />}
-      variant="fadeSlide"
+      skeleton={<SettingsSkeleton isAdmin={canMembers} />}
     >
       <motion.div
         initial="hidden"
@@ -92,74 +75,79 @@ function SettingsContent() {
         variants={{ show: { transition: { staggerChildren: STAGGER } } }}
         className="space-y-4"
       >
-      {isAdmin && (
-        <motion.div
-          variants={rise}
-          className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised"
-        >
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={cn(
-                'h-11 rounded-lg px-4 text-xs font-medium transition-colors md:h-8 md:px-3.5',
-                activeTab === t.id
-                  ? 'bg-muted text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </motion.div>
-      )}
+        {canMembers && (
+          <motion.div
+            variants={rise}
+            className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised"
+          >
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={cn(
+                  'h-11 rounded-lg px-4 text-xs font-medium transition-colors md:h-8 md:px-3.5',
+                  activeTab === t.id
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
 
-      {activeTab === 'general' ? (
-        <motion.div variants={rise} className="max-w-2xl space-y-xl pb-xl">
-          <Section label="Cuenta" hint="Tu nombre y datos de acceso">
-            <AccountTab
-              givenName={givenName}
-              onGivenNameChange={setGivenName}
-              familyName={familyName}
-              onFamilyNameChange={setFamilyName}
-              alias={alias}
-              onAliasChange={setAlias}
-              email={user?.email}
-              role={profile?.role}
-              avatarUrl={profile?.avatar_url}
-              uploading={uploading}
-              onAvatarConfirm={uploadAvatar}
-            />
-          </Section>
+        {activeTab === 'general' ? (
+          <motion.div variants={rise} className="max-w-2xl space-y-xl pb-xl">
+            {/* Viendo como otra persona solo queda Debug: el `user.id` es el de esa persona
+              y la base lo deja pasar, así que guardar escribiría de verdad en su perfil. */}
+            {!simulating && (
+              <>
+                <Section label="Cuenta">
+                  <AccountTab
+                    givenName={givenName}
+                    onGivenNameChange={setGivenName}
+                    familyName={familyName}
+                    onFamilyNameChange={setFamilyName}
+                    alias={alias}
+                    onAliasChange={setAlias}
+                    onNamesCommit={() => void saveNames()}
+                    email={user?.email}
+                    roleLabel={roleBadgeLabel(profile)}
+                    avatarUrl={profile?.avatar_url}
+                    uploading={uploading}
+                    onAvatarConfirm={uploadAvatar}
+                  />
+                </Section>
 
-          <Section label="Apariencia" hint="Cómo se ve la app en este dispositivo">
-            <AppearanceTab defaultView={defaultView} onDefaultViewChange={setDefaultView} />
-          </Section>
+                <Section label="Apariencia">
+                  <AppearanceTab />
+                </Section>
 
-          <Section label="Notificaciones" hint="Qué te avisa la app y por dónde">
-            <NotificationsTab preferences={preferences} onToggle={togglePreference} />
-          </Section>
+                {/* El sitio fijo para instalar (P2.3, 2026-12-04): el aviso de Inicio sale
+                    una sola vez y luego hay que poder encontrarlo. */}
+                <Section label="Instalar">
+                  <InstallSettingsRow />
+                </Section>
 
-          <div className="flex justify-end">
-            <Button onClick={save} disabled={saving} className="min-w-[150px]">
-              {saving ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Guardando
-                </>
-              ) : (
-                <>
-                  <Save className="mr-2 h-4 w-4" />
-                  Guardar cambios
-                </>
-              )}
-            </Button>
-          </div>
-        </motion.div>
-      ) : (
-        <MembersPanel />
-      )}
+                <Section label="Avisos">
+                  <NotificationsTab
+                    preferences={preferences}
+                    onToggle={togglePreference}
+                    onReplace={replacePreferences}
+                  />
+                </Section>
+
+              </>
+            )}
+
+            {/* Como todo lo de arriba, se aplica al elegir. */}
+            {isDev && <DebugSection />}
+          </motion.div>
+        ) : (
+          <MembersPanel />
+        )}
       </motion.div>
     </PageTransition>
   );
@@ -167,12 +155,7 @@ function SettingsContent() {
 
 export default function SettingsPage() {
   return (
-    <DashboardPage
-      title="Ajustes"
-      maxWidth="4xl"
-      loading={false}
-      skeleton={null}
-    >
+    <DashboardPage title="Ajustes" maxWidth="4xl" loading={false} skeleton={null}>
       <Suspense fallback={<SettingsSkeleton />}>
         <SettingsContent />
       </Suspense>

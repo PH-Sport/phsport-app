@@ -1,7 +1,21 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { AuthContext, useAuth, type Profile } from '@/lib/auth/auth-context';
+import type { Designer } from '@/lib/hooks/use-designers';
+import { createClient } from '@/lib/supabase/client';
+import { clearSwrCache } from '@/lib/swr/persistent-cache';
+import {
+  deriveAccess,
+  homeFor,
+  homeForProfile,
+  viewModeFor,
+  type Department,
+  type ProfileRole,
+  type ViewMode,
+} from '@/lib/utils/access';
+import { DEV_VIEW_COOKIE, devViewFor, parseDevView, routeDepartment } from '@/lib/utils/navigation';
 
 const STORAGE_KEY = 'phsport:view-as';
 
@@ -9,23 +23,37 @@ interface ViewAsState {
   mode: 'real' | 'designer';
   designerId: string | null;
   designerName: string | null;
+  /** Roles reales de la persona simulada: la simulación enseña SU cara, no una inventada. */
+  designerRoles: ProfileRole[];
 }
 
 interface ViewAsContextValue {
-  /** La cuenta real es dev (is_dev en Supabase) y su rol real es ADMIN. */
+  /** La cuenta real es dev (is_dev en Supabase) y es de la agencia. */
   isDev: boolean;
-  /** Hay una simulación de diseñador activa. */
+  /** Hay una simulación activa. */
   simulating: boolean;
   simulatedDesignerId: string | null;
   simulatedDesignerName: string | null;
-  enterDesignerView: (designerId: string, designerName: string) => void;
+  enterDesignerView: (designer: Designer) => void;
   exitToManager: () => void;
+  /** Rol con el que trabaja la cuenta dev (apartado Debug). Nulo: acceso total. */
+  testRole: ProfileRole | null;
+  /** Lo guarda en la base y recarga la app en la entrada de ese rol. */
+  chooseTestRole: (role: ProfileRole | null) => Promise<void>;
+  /**
+   * Vista con la que trabaja la cuenta dev con acceso total: qué departamento
+   * tiene delante. Nula para cualquier otra cuenta y probando un rol.
+   */
+  devView: Department | null;
+  /** Cambia de vista y lleva a su pantalla de entrada. */
+  chooseDevView: (view: Department) => void;
   /** Identidad REAL (para el menú de cuenta y la píldora). */
   realName: string | null;
   /** Nombre corto real (display_name) para el día a día. */
   realDisplayName: string | null;
   realEmail: string | null;
-  realRole: Profile['role'] | null;
+  realProfile: Profile | null;
+  realViewMode: ViewMode;
   realAvatarUrl: string | null;
 }
 
@@ -36,12 +64,19 @@ const ViewAsContext = createContext<ViewAsContextValue>({
   simulatedDesignerName: null,
   enterDesignerView: () => {},
   exitToManager: () => {},
+  testRole: null,
+  chooseTestRole: async () => {},
+  devView: null,
+  chooseDevView: () => {},
   realName: null,
   realDisplayName: null,
   realEmail: null,
-  realRole: null,
+  realProfile: null,
+  realViewMode: 'designer',
   realAvatarUrl: null,
 });
+
+const REAL: ViewAsState = { mode: 'real', designerId: null, designerName: null, designerRoles: [] };
 
 export function ViewAsProvider({ children }: { children: React.ReactNode }) {
   // useAuth() aquí resuelve al AuthProvider de la raíz => identidad REAL.
@@ -49,13 +84,9 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
   const realUser = auth.user;
   const realProfile = auth.profile;
 
-  const isDev = realProfile?.is_dev === true && realProfile?.role === 'ADMIN';
+  const isDev = realProfile?.is_dev === true && realProfile.kind === 'AGENCIA';
 
-  const [state, setState] = useState<ViewAsState>({
-    mode: 'real',
-    designerId: null,
-    designerName: null,
-  });
+  const [state, setState] = useState<ViewAsState>(REAL);
 
   // Cargar estado persistido (solo cliente, tras montar para evitar mismatch SSR).
   useEffect(() => {
@@ -63,9 +94,9 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as ViewAsState;
+      const parsed = JSON.parse(raw) as Partial<ViewAsState>;
       if (parsed && (parsed.mode === 'real' || parsed.mode === 'designer')) {
-        setState(parsed);
+        setState({ ...REAL, ...parsed, designerRoles: parsed.designerRoles ?? [] });
       }
     } catch {
       // storage corrupto: ignorar
@@ -78,35 +109,98 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, isDev]);
 
-  const enterDesignerView = useCallback((designerId: string, designerName: string) => {
-    setState({ mode: 'designer', designerId, designerName });
+  const enterDesignerView = useCallback((designer: Designer) => {
+    setState({
+      mode: 'designer',
+      designerId: designer.id,
+      designerName: designer.displayName,
+      designerRoles: designer.roles,
+    });
   }, []);
 
   const exitToManager = useCallback(() => {
-    setState({ mode: 'real', designerId: null, designerName: null });
+    setState(REAL);
   }, []);
 
-  // Solo dev+admin puede simular; en cualquier otro caso, identidad real.
-  const simulating = isDev && state.mode === 'designer' && !!state.designerId;
+  const testRole = isDev ? (realProfile?.dev_role ?? null) : null;
+
+  // Vista de trabajo (navigation.ts, `DEV_VIEW_COOKIE`). Sigue a la pantalla: en
+  // una de creativo es Creativo, en el campograma es Agentes, y eso se guarda. Solo
+  // en las comunes (Ajustes, Ayuda) se usa lo guardado. Derivarla de la ruta hace
+  // que el servidor y el navegador pinten lo mismo sin leer la cookie al pintar.
+  const pathname = usePathname() ?? '';
+  const router = useRouter();
+  const [storedView, setStoredView] = useState<Department>('creativo');
+  const routeView = routeDepartment(pathname);
+
+  const saveView = useCallback((view: Department) => {
+    setStoredView(view);
+    document.cookie = `${DEV_VIEW_COOKIE}=${view}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  useEffect(() => {
+    const raw = document.cookie
+      .split('; ')
+      .find((c) => c.startsWith(`${DEV_VIEW_COOKIE}=`))
+      ?.split('=')[1];
+    setStoredView(parseDevView(raw));
+  }, []);
+
+  const devView = devViewFor(realProfile, routeView ?? storedView);
+
+  useEffect(() => {
+    if (devView && routeView && routeView !== storedView) saveView(routeView);
+  }, [devView, routeView, storedView, saveView]);
+
+  const chooseDevView = useCallback(
+    (view: Department) => {
+      saveView(view);
+      router.push(homeForProfile(realProfile, view));
+    },
+    [saveView, router, realProfile]
+  );
+
+  const chooseTestRole = useCallback(
+    async (role: ProfileRole | null) => {
+      const { error } = await createClient().rpc('set_dev_role', { p_role_id: role?.id ?? null });
+      if (error) throw error;
+      // Recarga entera: lo guardado en caché es de la cara anterior, y la persona que
+      // se estuviera viendo no tiene sentido con otro rol.
+      window.localStorage.removeItem(STORAGE_KEY);
+      clearSwrCache();
+      window.location.href = homeFor(
+        viewModeFor({ kind: 'AGENCIA', is_dev: true, roles: realProfile?.roles ?? [], dev_role: role })
+      );
+    },
+    [realProfile?.roles]
+  );
+
+  // Solo dev puede simular; en cualquier otro caso, identidad real. Tampoco probando
+  // un rol: la base le negaría los datos de esa persona y parecería un fallo.
+  const simulating = isDev && !testRole && state.mode === 'designer' && !!state.designerId;
 
   // Identidad EFECTIVA inyectada en el AuthContext para todos los consumidores.
+  // Es un disfraz de solo frontend: servidor y RLS siguen viendo la cuenta real.
   const effectiveAuth = useMemo(() => {
     if (!simulating || !realUser) return auth;
+    const profile: Profile = {
+      id: state.designerId!,
+      given_name: state.designerName ?? 'Diseñador',
+      family_name: null,
+      alias: null,
+      full_name: state.designerName ?? 'Diseñador',
+      display_name: state.designerName ?? 'Diseñador',
+      kind: 'AGENCIA',
+      roles: state.designerRoles,
+      avatar_url: undefined,
+    };
     return {
       ...auth,
       user: { ...realUser, id: state.designerId! },
-      profile: {
-        id: state.designerId!,
-        given_name: state.designerName ?? 'Diseñador',
-        family_name: null,
-        alias: null,
-        full_name: state.designerName ?? 'Diseñador',
-        display_name: state.designerName ?? 'Diseñador',
-        role: 'DESIGNER' as const,
-        avatar_url: undefined,
-      } satisfies Profile,
+      profile,
+      access: deriveAccess(profile),
     };
-  }, [auth, simulating, realUser, state.designerId, state.designerName]);
+  }, [auth, simulating, realUser, state.designerId, state.designerName, state.designerRoles]);
 
   const viewAsValue = useMemo<ViewAsContextValue>(
     () => ({
@@ -116,25 +210,19 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
       simulatedDesignerName: simulating ? state.designerName : null,
       enterDesignerView,
       exitToManager,
+      testRole,
+      chooseTestRole,
+      // Viendo la app como una persona, manda la cara de esa persona.
+      devView: simulating ? null : devView,
+      chooseDevView,
       realName: realProfile?.full_name ?? null,
       realDisplayName: realProfile?.display_name ?? null,
       realEmail: realUser?.email ?? null,
-      realRole: realProfile?.role ?? null,
+      realProfile,
+      realViewMode: viewModeFor(realProfile),
       realAvatarUrl: realProfile?.avatar_url ?? null,
     }),
-    [
-      isDev,
-      simulating,
-      state.designerId,
-      state.designerName,
-      enterDesignerView,
-      exitToManager,
-      realProfile?.full_name,
-      realProfile?.display_name,
-      realProfile?.role,
-      realProfile?.avatar_url,
-      realUser?.email,
-    ]
+    [isDev, simulating, state.designerId, state.designerName, enterDesignerView, exitToManager, testRole, chooseTestRole, devView, chooseDevView, realProfile, realUser?.email]
   );
 
   return (

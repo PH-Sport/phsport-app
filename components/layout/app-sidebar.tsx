@@ -6,8 +6,13 @@
  * Movimiento estilo Apple: el ancho de la placa se anima con MUELLE
  * (SPRINGS.smooth), el contenido principal se desplaza con el mismo muelle
  * (ver MainArea en app-layout), y las etiquetas hacen FADE de opacidad —
- * nunca aparecen/desaparecen de golpe. La pill activa se desliza entre items
+ * nunca aparecen/desaparecen de golpe. La pestaña activa se desliza entre items
  * (layoutId compartido).
+ *
+ * Desde el 2026-12-01 (fase B del plan de Mochi) habla el mismo idioma que la
+ * píldora del móvil: placa blanca con el filo y la sombra de las tarjetas, y la
+ * sección en la que estás como una burbuja blanca levantada con sombra, con el
+ * icono en el acento hondo y la etiqueta en negro y negrita.
  *
  * Uso:
  *   <SidebarProvider>
@@ -22,7 +27,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -31,11 +35,31 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { SPRINGS, TWEENS } from '@/components/ui/animations';
-import { CalendarRange, Home, Palette, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
-import { Hint } from '@/components/ui/tooltip';
+import {
+  ArrowLeftRight,
+  CalendarRange,
+  Goal,
+  HelpCircle,
+  Home,
+  List,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ScanEye,
+  Settings,
+} from 'lucide-react';
+import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
+import { viewModeFor, type Access, type Department, type ViewMode } from '@/lib/utils/access';
+import { useViewAs } from '@/lib/auth/view-as-context';
+import { DevViewSwitch } from '@/components/layout/dev-view-switch';
+import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
+import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
+import { UserMenu } from '@/components/layout/user-menu';
 import { cn } from '@/lib/utils';
+import { useReviewCount } from '@/lib/hooks/use-review-count';
+import { NavCount } from './nav-count';
 
 // ─── Constantes (px, como el concepto D) ─────────────────────
 const W_EXPANDED = 224;   // placa expandida
@@ -43,7 +67,6 @@ const W_COLLAPSED = 64;   // placa colapsada (solo iconos)
 const SIDE_INSET = 12;    // margen de la placa a los bordes (left/top/bottom-3)
 const GAP = 12;           // hueco entre placa y contenido
 const MOBILE_MAX = 767;   // breakpoint móvil
-const COOKIE_KEY = 'phsp-sb';
 
 // ─── Context API ──────────────────────────────────────────────
 
@@ -70,17 +93,11 @@ export function SidebarProvider({
   children: ReactNode;
   defaultExpanded?: boolean;
 }) {
+  // Abierta o plegada llega ya leída de la cookie por el servidor (el layout del
+  // panel): leerla aquí, en un efecto, pintaba la barra abierta y la plegaba
+  // después, y el contenido la seguía (F2.9).
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [isMobile, setIsMobile] = useState(false);
-  const restored = useRef(false);
-
-  // Restaurar de cookie una sola vez
-  useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
-    const m = document.cookie.match(new RegExp(`${COOKIE_KEY}=([^;]+)`));
-    if (m) setExpanded(m[1] === '1');
-  }, []);
 
   // Track viewport
   useEffect(() => {
@@ -96,7 +113,7 @@ export function SidebarProvider({
     if (isMobile) return;
     setExpanded((prev) => {
       const next = !prev;
-      document.cookie = `${COOKIE_KEY}=${next ? '1' : '0'}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+      document.cookie = `${SIDEBAR_COOKIE}=${next ? '1' : '0'}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
       return next;
     });
   }, [isMobile]);
@@ -134,15 +151,29 @@ type NavItem = {
   icon: ComponentType<{ className?: string }>;
 };
 
-export function buildNavItems(role: 'ADMIN' | 'DESIGNER' | undefined): NavItem[] {
-  return [
-    { href: '/inicio', label: 'Inicio', icon: Home },
-    // Vista semanal de trabajo: el equipo (mánager) o la cola propia (diseñador).
-    role === 'ADMIN'
-      ? { href: '/equipo', label: 'Semana', icon: CalendarRange }
+const NAV_ITEMS: Record<NavKey, (mode: ViewMode) => NavItem> = {
+  inicio: () => ({ href: '/inicio', label: 'Inicio', icon: Home }),
+  // Vista semanal de trabajo: el equipo (gestión) o la cola propia (quien recibe diseños).
+  semana: (mode) =>
+    mode === 'manager'
+      ? { href: '/semana', label: 'Semana', icon: CalendarRange }
       : { href: '/mi-semana', label: 'Semana', icon: CalendarRange },
-    { href: '/disenos', label: 'Diseños', icon: Palette },
-  ];
+  disenos: () => ({ href: '/disenos', label: 'Diseños', icon: Palette }),
+  // Feed de revisión (migración 056): lo que el equipo tiene pendiente de mirar.
+  revision: () => ({ href: '/revision', label: 'Revisión', icon: ScanEye }),
+  campo: () => ({ href: '/campograma', label: 'Campo', icon: Goal }),
+  lista: () => ({ href: '/campograma/lista', label: 'Lista', icon: List }),
+  // Necesidades de clubes, jugadores de PH en el mercado y de fuera (058 y 059), junto a la cartera.
+  mercado: () => ({ href: '/mercado', label: 'Mercado', icon: ArrowLeftRight }),
+};
+
+/** Entradas de navegación por departamento. La tab bar se adapta al número. */
+export function buildNavItems(
+  mode: ViewMode,
+  access: Pick<Access, 'inDepartment' | 'departments' | 'review'>,
+  devView?: Department | null
+): NavItem[] {
+  return navKeysFor(access, devView).map((key) => NAV_ITEMS[key](mode));
 }
 
 export function isItemActive(pathname: string, href: string): boolean {
@@ -153,9 +184,11 @@ export function isItemActive(pathname: string, href: string): boolean {
 
 export function AppSidebar() {
   const { expanded } = useSidebar();
-  const { profile } = useAuth();
+  const { profile, access } = useAuth();
+  const { devView } = useViewAs();
   const pathname = usePathname() ?? '';
-  const items = buildNavItems(profile?.role);
+  const items = buildNavItems(viewModeFor(profile), access, devView);
+  const reviewCount = useReviewCount();
 
   // Solo escritorio (hidden md:flex): en móvil la navegación es la MobileTabBar.
   return (
@@ -166,11 +199,14 @@ export function AppSidebar() {
       data-state={expanded ? 'expanded' : 'collapsed'}
       aria-label="Navegación principal"
       className={cn(
-        'glass-sidebar fixed bottom-3 left-3 top-3 z-30 hidden flex-col overflow-hidden',
-        'rounded-2xl shadow-overlay md:flex'
+        'fixed bottom-3 left-3 top-3 z-30 hidden flex-col overflow-hidden',
+        'border border-border bg-card text-sidebar-foreground',
+        // 32 px: el radio de las tarjetas, y concéntrico con las filas redondas
+        // (20 px de radio + los 12 px de margen de la placa).
+        'rounded-surface shadow-raised md:flex'
       )}
     >
-      <SidebarBody items={items} pathname={pathname} expanded={expanded} showToggle />
+      <SidebarBody items={items} pathname={pathname} expanded={expanded} reviewCount={reviewCount} showToggle />
     </motion.aside>
   );
 }
@@ -181,32 +217,55 @@ function SidebarBody({
   items,
   pathname,
   expanded,
+  reviewCount,
   onItemClick,
   showToggle,
 }: {
   items: NavItem[];
   pathname: string;
   expanded: boolean;
+  reviewCount: number | undefined;
   onItemClick?: () => void;
   showToggle: boolean;
 }) {
+  const activeHref = activeNavHref(
+    items.map((i) => i.href),
+    pathname
+  );
   return (
     <div className="flex h-full flex-col p-3">
-      <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
+      {/* En el ordenador ya no hay franja arriba (P2.5, 2026-12-04): la campana vive
+          aquí, junto al logo; plegada la barra, debajo de él. */}
+      <div className={cn('flex', expanded ? 'items-center justify-between' : 'flex-col items-start gap-1.5')}>
+        <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
+        {showToggle && <NotificationsDropdown side="right" />}
+      </div>
+
+      {/* La vista de la cuenta de desarrollador; plegada no cabe: se despliega para cambiar. */}
+      {expanded && <DevViewSwitch className="mt-4" />}
 
       <nav className="mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
         {items.map((item) => (
           <NavRow
             key={item.href}
             item={item}
-            active={isItemActive(pathname, item.href)}
+            active={item.href === activeHref}
             expanded={expanded}
+            count={item.href === '/revision' ? reviewCount : undefined}
             onClick={onItemClick}
           />
         ))}
       </nav>
 
       <div className="flex flex-col gap-1.5 border-t border-sidebar-border/60 pt-3">
+        {/* Ayuda vive en el pie, no entre las secciones de arriba: se consulta
+            de uvas a peras y no compite con el trabajo del día. */}
+        <NavRow
+          item={{ href: '/ayuda', label: 'Ayuda', icon: HelpCircle }}
+          active={isItemActive(pathname, '/ayuda')}
+          expanded={expanded}
+          onClick={onItemClick}
+        />
         <NavRow
           item={{ href: '/ajustes', label: 'Ajustes', icon: Settings }}
           active={isItemActive(pathname, '/ajustes')}
@@ -214,6 +273,8 @@ function SidebarBody({
           onClick={onItemClick}
         />
         {showToggle && <ToggleRow expanded={expanded} />}
+        {/* Tu foto y tu nombre, al pie: su menú lleva quién eres y «Cerrar sesión». */}
+        {showToggle && <UserMenu variant="sidebar" expanded={expanded} />}
       </div>
     </div>
   );
@@ -227,7 +288,7 @@ function SidebarBrand({ expanded, onLinkClick }: { expanded: boolean; onLinkClic
       href="/inicio"
       onClick={onLinkClick}
       aria-label="PHSPORT — Inicio"
-      className="flex h-10 items-center overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset"
+      className="flex h-10 items-center overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         <PhSportMark decorative className="h-6 text-sidebar-foreground" />
@@ -250,48 +311,56 @@ function NavRow({
   item,
   active,
   expanded,
+  count,
   onClick,
 }: {
   item: NavItem;
   active: boolean;
   expanded: boolean;
+  count?: number;
   onClick?: () => void;
 }) {
   const Icon = item.icon;
   return (
-    <Hint label={!expanded ? item.label : undefined} side="right" sideOffset={20}>
+    <Tooltip content={item.label} disabled={expanded} side="right" offset={20}>
     <Link
       href={item.href}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
         // h-11 en táctil (objetivo ≥44px); h-10 con puntero de escritorio
-        'relative flex h-11 items-center overflow-hidden rounded-xl px-[10px] outline-none transition-colors md:h-10',
-        'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset',
+        'relative flex h-11 items-center rounded-full px-[10px] outline-none transition-colors md:h-10',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         active
-          ? 'text-primary'
-          : 'text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground'
+          ? 'text-foreground'
+          : 'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground'
       )}
     >
       {active && (
+        // Sin overflow-hidden en la fila: recortaría la sombra de la burbuja.
         <motion.span
           layoutId="nav-active-pill"
           transition={SPRINGS.smooth}
-          className="absolute inset-0 rounded-xl bg-primary/15"
+          className="absolute inset-0 rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none"
           aria-hidden
         />
       )}
-      <Icon className="relative z-10 h-5 w-5 shrink-0" aria-hidden />
+      <Icon className={cn('relative z-10 h-5 w-5 shrink-0', active && 'text-primary-deep')} aria-hidden />
       <motion.span
         initial={false}
         animate={{ opacity: expanded ? 1 : 0 }}
         transition={TWEENS.fast}
-        className="relative z-10 ml-3 truncate whitespace-nowrap text-sm font-medium"
+        className={cn(
+          'relative z-10 ml-3 truncate whitespace-nowrap text-sm',
+          active ? 'font-semibold' : 'font-medium'
+        )}
       >
         {item.label}
       </motion.span>
+      {/* Plegada la barra, el número se sube a la esquina del icono. */}
+      <NavCount count={count} className={expanded ? 'relative ml-auto' : 'absolute -right-0.5 -top-0.5'} />
     </Link>
-    </Hint>
+    </Tooltip>
   );
 }
 
@@ -302,15 +371,15 @@ function ToggleRow({ expanded }: { expanded: boolean }) {
   const Icon = expanded ? PanelLeftClose : PanelLeftOpen;
   const label = expanded ? 'Contraer' : 'Expandir';
   return (
-    <Hint label={!expanded ? `${label} (⌘B)` : undefined} side="right" sideOffset={20}>
+    <Tooltip content={`${label} (⌘B)`} disabled={expanded} side="right" offset={20}>
     <button
       type="button"
       onClick={toggle}
       aria-label={`${label} barra lateral`}
       className={cn(
-        'flex h-10 items-center overflow-hidden rounded-xl px-[10px] outline-none transition-colors',
-        'text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground',
-        'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset'
+        'flex h-10 items-center overflow-hidden rounded-full px-[10px] outline-none transition-colors',
+        'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
       )}
     >
       <Icon className="h-5 w-5 shrink-0" aria-hidden />
@@ -323,6 +392,6 @@ function ToggleRow({ expanded }: { expanded: boolean }) {
         Contraer
       </motion.span>
     </button>
-    </Hint>
+    </Tooltip>
   );
 }

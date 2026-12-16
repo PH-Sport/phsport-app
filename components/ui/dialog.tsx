@@ -13,8 +13,6 @@ const DialogTrigger = DialogPrimitive.Trigger;
 
 const DialogPortal = DialogPrimitive.Portal;
 
-const DialogClose = DialogPrimitive.Close;
-
 // Use centralized animations from animations.ts
 const overlayAnimation = animations.fade;
 const contentAnimation = animations.scale;
@@ -53,6 +51,8 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
      * el foco en su propio panel: el anillo se reserva para quien navegue con
      * Tab de verdad. */
     focusPanelOnOpen?: boolean;
+  /** La ventana no lleva frase bajo el título: sin decirlo, anuncia una que no existe. */
+  titleOnly?: boolean;
   };
 
 const DialogContent = React.forwardRef<
@@ -65,6 +65,7 @@ const DialogContent = React.forwardRef<
     fullscreenOnMobile = false,
     mobileSheet = false,
     focusPanelOnOpen = false,
+    titleOnly = false,
     ...props
   },
   ref
@@ -97,6 +98,7 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         asChild
         onOpenAutoFocus={focusPanelOnOpen ? handleOpenAutoFocus : undefined}
+        {...(titleOnly && { 'aria-describedby': undefined })}
       >
         <div
           tabIndex={-1}
@@ -115,6 +117,8 @@ const DialogContent = React.forwardRef<
             className={cn(
               // max-h + scroll interno: en pantallas bajas (o con teclado) el modal no se corta
               'pointer-events-auto relative max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-overlay',
+              // Esquinas de los botones de Mochi dentro de la ventana (ver `surface.tsx`).
+              '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
               className,
               // Hoja: full-bleed abajo, esquinas solo arriba, aire para el home indicator.
               // Van tras className para ganar los merges (p. ej. rounded/max-w del consumidor).
@@ -215,6 +219,4 @@ const DialogDescription = React.forwardRef<
 ));
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
-export { Dialog, DialogPortal, DialogOverlay, DialogTrigger, DialogClose, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription };
-
-
+export { Dialog, DialogPortal, DialogOverlay, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription };

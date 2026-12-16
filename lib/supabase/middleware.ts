@@ -2,6 +2,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { config } from '@/lib/config'
 import { logger } from '@/lib/utils/logger'
+import { homeForProfile, toProfile, PROFILE_WITH_ROLES_SELECT } from '@/lib/utils/access'
+import { DEV_VIEW_COOKIE, parseDevView } from '@/lib/utils/navigation'
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -38,7 +40,13 @@ export async function updateSession(request: NextRequest) {
     error: userError,
   } = await supabase.auth.getUser()
 
-  if (userError) {
+  // Sin cookie de sesión, getUser() no devuelve «usuario nulo» sin más: devuelve
+  // también un error (AuthSessionMissingError). Tratarlo como fallo salía caro:
+  // el anónimo se servía la página protegida entera y era el cliente quien lo
+  // mandaba a /login (revisión del 2026-09-21). Sin sesión es «sin sesión»; el
+  // retorno temprano se reserva para errores de verdad (red, Auth caído).
+  const noSession = !user && (!userError || userError.name === 'AuthSessionMissingError')
+  if (userError && !noSession) {
     logger.serverError('[Auth] getUser error in middleware:', userError)
     return response
   }
@@ -61,24 +69,22 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (user) {
-    // Si hay usuario y trata de ir a login/register -> redirigir según rol
-    if (isPublicRoute && !isAuthHandler) {
-       // Obtener perfil para saber rol
-       const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single()
-      
-      const url = request.nextUrl.clone()
-      if (profile?.role === 'ADMIN') {
-        url.pathname = '/inicio'
-      } else {
-        url.pathname = '/mi-semana'
-      }
-      return NextResponse.redirect(url)
-    }
+  if (user && isPublicRoute && !isAuthHandler) {
+    // Solo en el caso raro —entrar en /login o en una invitación con sesión
+    // abierta— hace falta saber qué cara toca (mánager, diseñador o agente), y
+    // eso sí exige leer el perfil. El camino normal no pasa por aquí ni toca
+    // la base: cada consulta de este archivo la paga cada navegación.
+    const { data: raw } = await supabase
+      .from('profiles')
+      .select(PROFILE_WITH_ROLES_SELECT)
+      .eq('id', user.id)
+      .maybeSingle()
+    const url = request.nextUrl.clone()
+    url.pathname = homeForProfile(
+      raw ? toProfile(raw) : null,
+      parseDevView(request.cookies.get(DEV_VIEW_COOKIE)?.value)
+    )
+    return NextResponse.redirect(url)
   }
 
   return response

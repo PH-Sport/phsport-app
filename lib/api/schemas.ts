@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DESIGN_TYPES } from '@/lib/types/design';
+import { ACCEPTED_MIME_TYPES, MAX_UPLOAD_BYTES, REVIEW_REASONS } from '@/lib/utils/review';
 
 const DESIGN_STATUS_VALUES = ['BACKLOG', 'DELIVERED'] as const;
 
@@ -14,15 +15,23 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
 
 const uuid = z.string().uuid({ message: 'UUID inválido' });
 
-/** GET /api/designs?weekStart=...&weekEnd=...&status=...&designerId=... */
-export const weekFiltersSchema = z.object({
-  weekStart: isoDate,
-  weekEnd: isoDate,
-  status: z.enum(DESIGN_STATUS_VALUES).optional(),
-  designerId: uuid.optional(),
-  formerDesignerId: uuid.optional(),
-});
-export type WeekFiltersInput = z.infer<typeof weekFiltersSchema>;
+/**
+ * GET /api/designs?weekStart=...&weekEnd=...&status=...&designerId=...
+ * o GET /api/designs?q=...: el buscador de Diseños mira en todas las fechas
+ * (fase D del plan de Mochi, 2026-12-01), así que con `q` la semana sobra.
+ */
+export const weekFiltersSchema = z
+  .object({
+    weekStart: isoDate.optional(),
+    weekEnd: isoDate.optional(),
+    q: z.string().max(100).optional(),
+    status: z.enum(DESIGN_STATUS_VALUES).optional(),
+    designerId: uuid.optional(),
+    formerDesignerId: uuid.optional(),
+  })
+  .refine((v) => (v.weekStart && v.weekEnd) || v.q, {
+    message: 'Hace falta la semana (weekStart y weekEnd) o una búsqueda (q)',
+  });
 
 /** POST /api/designs/bulk — input por diseño dentro del array */
 const bulkDesignItemSchema = z
@@ -51,7 +60,6 @@ const bulkDesignItemSchema = z
 export const bulkCreateDesignsSchema = z.object({
   designs: z.array(bulkDesignItemSchema).min(1, 'Debe incluir al menos un diseño').max(100),
 }).strict();
-export type BulkCreateDesignsInput = z.infer<typeof bulkCreateDesignsSchema>;
 
 /** PUT /api/designs/:id — whitelist explícita de campos modificables */
 export const updateDesignSchema = z
@@ -68,7 +76,6 @@ export const updateDesignSchema = z
     details: z.string().trim().max(2000).nullable().optional(),
   })
   .strict();
-export type UpdateDesignInput = z.infer<typeof updateDesignSchema>;
 
 /** PATCH /api/designs/:id/status */
 export const updateStatusSchema = z
@@ -76,7 +83,6 @@ export const updateStatusSchema = z
     status: z.enum(DESIGN_STATUS_VALUES),
   })
   .strict();
-export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 
 /** PATCH /api/designs/:id/assignee */
 export const updateAssigneeSchema = z
@@ -84,39 +90,31 @@ export const updateAssigneeSchema = z
     designer_id: z.union([uuid, z.literal('auto')]).nullable(),
   })
   .strict();
-export type UpdateAssigneeInput = z.infer<typeof updateAssigneeSchema>;
 
-/**
- * POST /api/designs/chat — un turno de conversación con el agente de alta.
- * Llega autocontenido: el hilo (texto plano) y la foto del taller. El servidor
- * no guarda estado entre turnos, así que estos topes son también su defensa.
- */
-export const designChatSchema = z
+// ─── Feed de revisión (migración 056) ─────────────────────────────────────────
+
+/** POST /api/designs/:id/versions — el navegador ya subió los archivos al cubo. */
+export const createVersionSchema = z
   .object({
-    messages: z
-      .array(
-        z.object({
-          role: z.enum(['user', 'assistant']),
-          text: z.string().max(8000),
-        })
-      )
-      .min(1)
-      .max(40),
-    cards: z
-      .array(
-        z.object({
-          id: z.string().min(1).max(64),
-          type: z.string().max(64).nullable(),
-          player: z.string().max(200),
-          match_home: z.string().max(200),
-          match_away: z.string().max(200),
-          deadline_at: z.string().max(32).nullable(),
-          designer_name: z.string().max(200).nullable(),
-          details: z.string().max(2000),
-          warnings: z.array(z.string().max(64)).max(20),
-        })
-      )
-      .max(40),
+    version_id: uuid,
+    storage_path: z.string().min(1).max(300),
+    preview_path: z.string().min(1).max(300),
+    mime_type: z.enum(ACCEPTED_MIME_TYPES),
+    size_bytes: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+    width: z.number().int().positive().max(30000),
+    height: z.number().int().positive().max(30000),
   })
   .strict();
-export type DesignChatInput = z.infer<typeof designChatSchema>;
+
+/** POST /api/designs/:id/reviews — el motivo es opcional (decisión de Mario). */
+export const createReviewSchema = z
+  .object({
+    version_id: uuid,
+    verdict: z.enum(['approve', 'changes']),
+    reasons: z.array(z.enum(REVIEW_REASONS)).max(REVIEW_REASONS.length).optional(),
+    note: z.string().trim().max(1000).nullable().optional(),
+  })
+  .strict();
+
+/** POST /api/push/received — el móvil confirma un aviso. Lo manda public/sw.js, sin sesión. */
+export const pushReceiptSchema = z.object({ notification: uuid, device: uuid, code: uuid }).strict();

@@ -1,5 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,7 +13,7 @@ interface ErrorStateProps {
 
 export function ErrorState({
   title = 'Error',
-  message = 'Ha ocurrido un error. Por favor, intenta de nuevo.',
+  message = 'Algo ha fallado. Inténtalo de nuevo.',
   onRetry,
   retryLabel = 'Reintentar',
   className,
@@ -28,7 +28,7 @@ export function ErrorState({
             <p className="text-sm text-muted-foreground mt-1">{message}</p>
           </div>
           {onRetry && (
-            <Button variant="outline" onClick={onRetry} className="mt-4">
+            <Button variant="surface" onClick={onRetry} className="mt-4">
               {retryLabel}
             </Button>
           )}

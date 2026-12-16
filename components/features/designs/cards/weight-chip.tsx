@@ -7,14 +7,11 @@ import {
 } from '@/lib/types/design';
 import { cn } from '@/lib/utils';
 
-/**
- * Colores por peso — única fuente de verdad, compartida entre la píldora de
- * abajo y el puntito de cada `SelectItem` de tipo en `DesignCardItem`.
- */
-export const WEIGHT_COLORS: Record<DesignWeight, { pill: string; dot: string }> = {
-  RAPIDA: { pill: 'text-status-success bg-status-success/10', dot: 'bg-status-success' },
-  MEDIA: { pill: 'text-status-warning bg-status-warning/10', dot: 'bg-status-warning' },
-  PESADA: { pill: 'text-status-error bg-status-error/10', dot: 'bg-status-error' },
+/** Colores por peso. */
+const WEIGHT_COLORS: Record<DesignWeight, string> = {
+  RAPIDA: 'text-status-success bg-status-success/10',
+  MEDIA: 'text-status-warning bg-status-warning/10',
+  PESADA: 'text-status-error bg-status-error/10',
 };
 
 /**
@@ -37,7 +34,7 @@ export function WeightChip({ type }: { type: DesignType | null }) {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
-        WEIGHT_COLORS[weight].pill
+        WEIGHT_COLORS[weight]
       )}
     >
       {DESIGN_TYPE_LABELS[type]}

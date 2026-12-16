@@ -8,13 +8,17 @@ describe('sectionLabelFor', () => {
     expect(sectionLabelFor('/ajustes')).toBe('Ajustes');
   });
 
+  it('rotula el campograma, la entrada del departamento de Agentes', () => {
+    expect(sectionLabelFor('/campograma')).toBe('Campograma');
+  });
+
   it('mapea las dos vistas de semana al mismo rótulo', () => {
-    expect(sectionLabelFor('/equipo')).toBe('Semana');
+    expect(sectionLabelFor('/semana')).toBe('Semana');
     expect(sectionLabelFor('/mi-semana')).toBe('Semana');
   });
 
   it('ignora los segmentos posteriores', () => {
-    expect(sectionLabelFor('/equipo/abc-123')).toBe('Semana');
+    expect(sectionLabelFor('/semana/abc-123')).toBe('Semana');
   });
 
   it('devuelve cadena vacía en rutas desconocidas o vacías', () => {

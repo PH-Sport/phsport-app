@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buttonVariants } from '@/components/ui/button';
+import { LinkButton } from 'mochi-ui';
 
 export const metadata: Metadata = {
   title: 'Sin conexión · PHSPORT',
@@ -19,7 +19,7 @@ export default function OfflinePage() {
         viewBox="0 0 259.8 206.1"
         role="img"
         aria-label="PHSPORT"
-        className="h-16 w-auto text-primary"
+        className="h-16 w-auto text-primary-text"
       >
         <polyline
           fill="currentColor"
@@ -34,18 +34,21 @@ export default function OfflinePage() {
       <div className="space-y-1.5">
         <h1 className="text-xl font-semibold text-foreground">Sin conexión</h1>
         <p className="max-w-xs text-sm text-muted-foreground">
-          No hemos podido conectar. Revisa tu red e inténtalo de nuevo.
+          Revisa la conexión.
         </p>
       </div>
 
       {/* Anchor real (no <Link>) a propósito: «Reintentar» debe forzar una
           navegación de documento completa para que el service worker pueda
           re-servir /offline si seguimos sin red. Un <Link> haría un fetch RSC
-          que fallaría offline y daría peor experiencia. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/" className={buttonVariants({ variant: 'default' })}>
+          que fallaría offline y daría peor experiencia.
+          `href=""` es «esta misma dirección»: el service worker pinta esta
+          pantalla en la dirección que se pidió (/disenos, por ejemplo), así que
+          reintentar vuelve a ella y no a Inicio (F3.12 de la auditoría del
+          2026-12-02). Sin JS, como el resto de la página. */}
+      <LinkButton href="" variant="accent">
         Reintentar
-      </a>
+      </LinkButton>
     </main>
   );
 }

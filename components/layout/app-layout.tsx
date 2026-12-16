@@ -10,12 +10,15 @@ import { AppSidebar, SidebarProvider, useSidebar } from './app-sidebar';
 import { MobileTabBar } from './mobile-tab-bar';
 import { PageTitleProvider } from './page-title-context';
 import { Header } from './header';
+import { ViewAsPill } from './view-as-pill';
 
 interface AppLayoutProps {
   children: React.ReactNode;
+  /** Barra lateral abierta o plegada, leída de la cookie en el servidor. */
+  sidebarExpanded?: boolean;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, sidebarExpanded }: AppLayoutProps) {
   const { status } = useAuth();
   const router = useRouter();
   const hydrated = useHydrated();
@@ -36,7 +39,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultExpanded={sidebarExpanded}>
       {/* Abarca Header y contenido: el <h1> de la página publica aquí si ha
           pasado bajo la barra, y el Header lo lee. */}
       <PageTitleProvider>
@@ -47,6 +50,15 @@ export function AppLayout({ children }: AppLayoutProps) {
           Saltar al contenido principal
         </a>
         <AppSidebar />
+        {/* Sin franja en el ordenador, el aviso de «ver como» o de rol de prueba (solo
+            la cuenta de desarrollador) flota arriba a la derecha. Va fuera de MainArea a
+            propósito: es un motion.div, y un ancestro animado puede hacer que `fixed`
+            deje de referirse a la pantalla (ver la regla de cabecera y PWA). */}
+        <div className="pointer-events-none fixed right-4 top-4 z-30 hidden md:block">
+          <div className="pointer-events-auto">
+            <ViewAsPill />
+          </div>
+        </div>
         {/* El shell se renderiza en SSR; el contenido de datos (SWR persistido,
             solo-cliente) se difiere a la hidratación para evitar mismatches. */}
         <MainArea>{hydrated ? children : null}</MainArea>
@@ -64,7 +76,11 @@ function MainArea({ children }: { children: React.ReactNode }) {
       initial={false}
       animate={{ paddingLeft: contentPadLeft }}
       transition={SPRINGS.smooth}
-      className="min-h-svh"
+      // El `!` no sobra: el hueco de la barra lo pone framer-motion en línea, y
+      // en el móvil hay que ganarle desde el primer fotograma. La app solo sabe
+      // que es un móvil tras arrancar, y hasta entonces el contenido salía 248 px
+      // a la derecha y entraba deslizándose (F2.16).
+      className="min-h-svh max-md:!pl-0"
     >
       <Header />
       <main id="main-content" className="animate-page-enter">

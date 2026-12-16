@@ -1,0 +1,149 @@
+/**
+ * Qué pantallas son de qué departamento, y qué entradas de navegación ve cada
+ * cuenta. Lógica pura: la usan la barra lateral, la tab bar y la puerta de
+ * `app/(dashboard)/layout.tsx`.
+ *
+ * Hasta la fase 1 del campograma toda cuenta de la agencia era de creativo y
+ * nada de esto hacía falta (spec 2026-10-11, «Lo que hay que cambiar»).
+ */
+
+import type { Access, Department, ProfileWithRoles } from './access';
+
+const ROUTE_DEPARTMENTS: ReadonlyArray<readonly [string, Department]> = [
+  ['/inicio', 'creativo'],
+  ['/mi-semana', 'creativo'],
+  ['/semana', 'creativo'],
+  ['/disenos', 'creativo'],
+  ['/revision', 'creativo'],
+  ['/campograma', 'agentes'],
+  ['/mercado', 'agentes'],
+];
+
+/** El departamento dueño de una ruta, o null si es de todos (ajustes, ayuda). */
+export function routeDepartment(pathname: string): Department | null {
+  const hit = ROUTE_DEPARTMENTS.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
+  return hit ? hit[1] : null;
+}
+
+type DepartmentAccess = Pick<Access, 'inDepartment' | 'departments'>;
+type RouteAccess = DepartmentAccess & Pick<Access, 'review'>;
+
+/**
+ * Sin ningún departamento —alta a medias, o la sesión aún resolviendo— se
+ * comporta como antes: ve lo de creativo y la base no le da datos. Sin esto,
+ * una cuenta sin roles quedaba en blanco o rebotando hacia /inicio.
+ */
+export function showsCreative(access: DepartmentAccess): boolean {
+  return access.departments.size === 0 || access.inDepartment('creativo');
+}
+
+export function canEnterRoute(pathname: string, access: RouteAccess): boolean {
+  const department = routeDepartment(pathname);
+  if (!department) return true;
+  if (!access.review && (pathname === '/revision' || pathname.startsWith('/revision/'))) return false;
+  if (department === 'creativo') return showsCreative(access);
+  return access.inDepartment(department);
+}
+
+/**
+ * El enlace propio de un jugador de la cartera (P4.7 de la auditoría de cierre,
+ * 2026-12-04). Lleva su identificador y no su nombre: el enlace se reenvía por
+ * WhatsApp o por correo y no debe decir de quién es, que en la cartera hay menores.
+ */
+export function playerLinkPath(playerId: string): string {
+  return `/campograma/j/${encodeURIComponent(playerId)}`;
+}
+
+/**
+ * Si la ruta es el enlace de un jugador. A quien no es de Agentes, la puerta del
+ * panel no lo manda a su casa sin más: le dice que no tiene acceso a esa ficha.
+ */
+export function isPlayerLink(pathname: string): boolean {
+  return /^\/campograma\/j\/[^/]+\/?$/.test(pathname);
+}
+
+/**
+ * Campo y Lista son dos entradas, como Semana y Diseños en creativo (Mario,
+ * 2026-11-10): son dos maneras de ver la cartera, y así la pantalla no lleva su
+ * propio selector.
+ */
+export type NavKey = 'inicio' | 'semana' | 'disenos' | 'revision' | 'campo' | 'lista' | 'mercado';
+
+const KEY_DEPARTMENT: Record<NavKey, Department> = {
+  inicio: 'creativo',
+  semana: 'creativo',
+  disenos: 'creativo',
+  revision: 'creativo',
+  campo: 'agentes',
+  lista: 'agentes',
+  mercado: 'agentes',
+};
+
+/** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
+export function navKeysFor(access: RouteAccess, view?: Department | null): NavKey[] {
+  const keys: NavKey[] = [];
+  if (showsCreative(access)) {
+    keys.push('inicio', 'semana', 'disenos');
+    if (access.review) keys.push('revision');
+  }
+  if (access.inDepartment('agentes')) keys.push('campo', 'lista', 'mercado');
+  return view ? keys.filter((k) => KEY_DEPARTMENT[k] === view) : keys;
+}
+
+/**
+ * La vista de la cuenta de desarrollador (Mario, 2026-11-16): con acceso total lo
+ * ve todo, pero trabaja en un departamento cada vez, y ver las cinco entradas
+ * juntas era incómodo. Se guarda en una cookie por aparato, porque el servidor
+ * también la necesita para saber a qué pantalla mandarte al entrar.
+ */
+export const DEV_VIEW_COOKIE = 'phsport-vista';
+
+/** Lo guardado se lee con cuidado: si no es una vista, Creativo. */
+export function parseDevView(raw: string | null | undefined): Department {
+  return raw === 'agentes' ? 'agentes' : 'creativo';
+}
+
+/**
+ * Barra lateral del ordenador abierta o plegada: la escribe el navegador al
+ * plegarla y la lee el servidor, para pintarla ya como estaba (F2.9).
+ */
+export const SIDEBAR_COOKIE = 'phsp-sb';
+
+/** Sin nada guardado, abierta; con algo, solo «1» es abierta. */
+export function parseSidebarExpanded(raw: string | null | undefined): boolean {
+  return raw == null ? true : raw === '1';
+}
+
+/**
+ * La vista que cuenta para este perfil, o null si no le toca: solo la cuenta de
+ * desarrollador con acceso total. Probando un rol manda el rol, y cualquier otra
+ * cuenta ve lo de sus departamentos como siempre.
+ */
+export function devViewFor(
+  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev' | 'dev_role'> | null | undefined,
+  stored: Department
+): Department | null {
+  return profile?.is_dev && profile.kind === 'AGENCIA' && !profile.dev_role ? stored : null;
+}
+
+/**
+ * La entrada que se enciende: la de la ruta más larga que encaje. Por prefijo a
+ * secas, en /campograma/lista se encenderían Campo y Lista a la vez.
+ */
+export function activeNavHref(hrefs: readonly string[], pathname: string): string | undefined {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(href + '/'))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+/**
+ * La parte `?…` de una dirección sin una de sus claves, lista para pegar detrás de
+ * la ruta: `?q=copa`, o vacía si no queda nada. La usa la ficha para quitar el
+ * `?open=` de los avisos al cerrarse (F1.1 de la auditoría del 2026-12-02).
+ */
+export function searchWithout(search: string, key: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(key);
+  const rest = params.toString();
+  return rest ? `?${rest}` : '';
+}

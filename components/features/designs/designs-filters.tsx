@@ -1,22 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { SearchField } from '@/components/ui/search-field';
 import { Surface } from '@/components/ui/surface';
 import { Collapse } from '@/components/ui/collapse';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { DatePicker } from '@/components/ui/date-picker';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Button, SegmentedControl, Select } from 'mochi-ui';
+import { WeekNav } from '@/components/ui/week-nav';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import type { DesignStatus } from '@/lib/types/filters';
@@ -30,38 +20,51 @@ interface Designer {
 interface DesignsFiltersProps {
   searchQuery: string;
   onSearchQueryChange: (q: string) => void;
+  /** Hay texto bastante para buscar: se busca en todas las fechas y la semana no pinta. */
+  searching: boolean;
   statusFilter: DesignStatus | 'all';
   onStatusFilterChange: (v: DesignStatus | 'all') => void;
   designerFilter: string | 'all';
   onDesignerFilterChange: (v: string | 'all') => void;
-  weekStartFilter: Date | undefined;
-  onWeekStartChange: (date: Date | undefined) => void;
-  weekEndFilter: Date | undefined;
-  onWeekEndChange: (date: Date | undefined) => void;
+  weekLabel: string;
+  isCurrentWeek: boolean;
+  onPrevWeek: () => void;
+  onNextWeek: () => void;
+  onCurrentWeek: () => void;
   designers: Designer[];
   formerDesigners: { id: string; name: string }[];
   hasActiveFilters: boolean;
   onReset: () => void;
 }
 
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'Todos' },
+  { value: 'BACKLOG', label: 'Pendientes' },
+  { value: 'DELIVERED', label: 'Entregados' },
+];
+
 /**
- * Barra de filtros única — búsqueda + selectores en una sola superficie.
+ * Filtros de Diseños (fase D del plan de Mochi, 2026-12-01): el buscador, la
+ * semana con ◀ ▶ (como en Semana; antes eran «Desde» y «Hasta»), el estado como
+ * control segmentado y el diseñador.
  *
- * Móvil: la búsqueda queda siempre a mano y los selectores se pliegan tras el
- * botón de filtros (con punto dorado si hay filtros activos) — la pantalla es
- * de los diseños, no de los controles. Escritorio: todo visible, como siempre.
+ * El buscador mira en todas las fechas; mientras busca, la semana se aparta y lo
+ * dice. Móvil: búsqueda, semana y estado a la vista; el diseñador, tras el botón
+ * de filtros (con punto si hay uno puesto).
  */
 export function DesignsFilters({
   searchQuery,
   onSearchQueryChange,
+  searching,
   statusFilter,
   onStatusFilterChange,
   designerFilter,
   onDesignerFilterChange,
-  weekStartFilter,
-  onWeekStartChange,
-  weekEndFilter,
-  onWeekEndChange,
+  weekLabel,
+  isCurrentWeek,
+  onPrevWeek,
+  onNextWeek,
+  onCurrentWeek,
   designers,
   formerDesigners,
   hasActiveFilters,
@@ -70,117 +73,92 @@ export function DesignsFilters({
   const isMobile = useIsMobile();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const selectorsVisible = !isMobile || mobileFiltersOpen;
+  const designerActive = designerFilter !== 'all';
 
   return (
     <Surface variant="plain" padded={false} className="md:p-md">
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-        {/* Búsqueda + toggle de filtros (el toggle solo existe en móvil) */}
-        <div className="flex items-center gap-2 xl:min-w-0 xl:flex-1">
-          <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Buscar por título, jugador o partido…"
-              value={searchQuery}
-              onChange={(e) => onSearchQueryChange(e.target.value)}
-              className="pl-9"
-              aria-label="Buscar diseños"
-            />
-          </div>
+      <div className="flex flex-col gap-3">
+        {/* Búsqueda + toggle del diseñador (el toggle solo existe en móvil) */}
+        <div className="flex items-center gap-2">
+          {/* Sin aspa: ya está «Limpiar». */}
+          <SearchField
+            className="flex-1"
+            label="Buscar en todas las fechas"
+            placeholder="Jugador, competición o equipo"
+            value={searchQuery}
+            onValueChange={onSearchQueryChange}
+          />
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((v) => !v)}
             aria-expanded={mobileFiltersOpen}
-            aria-label={mobileFiltersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
+            aria-label={mobileFiltersOpen ? 'Ocultar filtro de diseñador' : 'Filtrar por diseñador'}
             className={cn(
-              'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border outline-none transition-colors md:hidden',
+              'relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border outline-none transition-colors md:hidden',
               'focus-visible:ring-2 focus-visible:ring-ring',
               mobileFiltersOpen
-                ? 'border-primary/40 bg-primary/10 text-primary'
+                ? 'border-foreground/20 bg-muted text-foreground'
                 : 'border-border text-muted-foreground hover:text-foreground'
             )}
           >
             <SlidersHorizontal className="h-4 w-4" />
-            {hasActiveFilters && (
+            {designerActive && (
               <span
-                className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary"
+                className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-primary-deep"
                 aria-hidden
               />
             )}
           </button>
         </div>
 
-        {/* Selectores — siempre visibles en escritorio; plegados en móvil */}
-        <Collapse open={selectorsVisible}>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:flex xl:items-center">
-            <Select
-              value={statusFilter}
-              onValueChange={(v) => onStatusFilterChange(v as DesignStatus | 'all')}
-            >
-              <SelectTrigger className="shrink-0 xl:w-[150px]" aria-label="Filtrar por estado">
-                <span>
-                  <span className="text-muted-foreground">Estado:</span> <SelectValue />
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="BACKLOG">Pendiente</SelectItem>
-                <SelectItem value="DELIVERED">Entregado</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={designerFilter} onValueChange={(v) => onDesignerFilterChange(v)}>
-              <SelectTrigger className="shrink-0 xl:w-[185px]" aria-label="Filtrar por diseñador">
-                <span>
-                  <span className="text-muted-foreground">Diseñador:</span> <SelectValue />
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                {designers.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.displayName}
-                  </SelectItem>
-                ))}
-                {formerDesigners.length > 0 && (
-                  <>
-                    <SelectSeparator />
-                    <SelectGroup>
-                      <SelectLabel className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Exmiembros
-                      </SelectLabel>
-                      {formerDesigners.map((f) => (
-                        <SelectItem key={`former:${f.id}`} value={`former:${f.id}`}>
-                          {f.name} (exmiembro)
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </>
-                )}
-              </SelectContent>
-            </Select>
-
-            <DatePicker value={weekStartFilter} onChange={onWeekStartChange} placeholder="Desde" />
-            <DatePicker
-              value={weekEndFilter}
-              onChange={onWeekEndChange}
-              placeholder="Hasta"
-              minDate={weekStartFilter}
+        <div className="flex flex-wrap items-center gap-3">
+          {searching ? (
+            // Mientras se busca, la semana no cuenta: se dice en vez de dejar el
+            // navegador a la vista como si filtrara.
+            <p className="flex h-11 items-center text-sm text-muted-foreground md:h-9">
+              Buscando en todas las fechas
+            </p>
+          ) : (
+            <WeekNav
+              label={weekLabel}
+              isCurrent={isCurrentWeek}
+              onPrev={onPrevWeek}
+              onNext={onNextWeek}
+              onCurrent={onCurrentWeek}
             />
-          </div>
-        </Collapse>
+          )}
 
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
+          <SegmentedControl
+            aria-label="Estado"
             size="sm"
-            onClick={onReset}
-            className="shrink-0 self-start text-muted-foreground xl:self-auto"
-          >
-            <X className="mr-1.5 h-4 w-4" />
-            Limpiar
-          </Button>
-        )}
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onValueChange={(v) => onStatusFilterChange(v as DesignStatus | 'all')}
+          />
+
+          {/* Diseñador — siempre visible en escritorio; plegado en móvil */}
+          {/* El margen negativo con su relleno: `Collapse` recorta, y la sombra de la
+              píldora saldría cortada. */}
+          <Collapse open={selectorsVisible} className="-m-3 p-3">
+            <Select
+              size="sm"
+              label="Filtrar por diseñador"
+              value={designerFilter}
+              onValueChange={onDesignerFilterChange}
+              options={[
+                { value: 'all', label: 'Todos los diseñadores' },
+                ...designers.map((d) => ({ value: d.id, label: d.displayName })),
+                ...formerDesigners.map((f) => ({ value: `former:${f.id}`, label: `${f.name} (exmiembro)` })),
+              ]}
+            />
+          </Collapse>
+
+          {hasActiveFilters && (
+            <Button variant="surface" size="sm" icon={<X className="h-3.5 w-3.5" />} onClick={onReset}>
+              Limpiar
+            </Button>
+          )}
+        </div>
       </div>
     </Surface>
   );

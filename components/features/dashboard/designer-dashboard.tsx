@@ -1,17 +1,17 @@
 'use client';
 
 import { useMemo } from 'react';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { UrgencyDot, getUrgency } from '@/components/ui/urgency-dot';
+import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { Collapse } from '@/components/ui/collapse';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
 import { useDesigners } from '@/lib/hooks/use-designers';
+import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
+import { getDesignName } from '@/lib/utils/design-list';
 
 interface DesignerDashboardProps {
   items: Design[];
@@ -23,10 +23,12 @@ interface DesignerDashboardProps {
 const UPCOMING_LIMIT = 5;
 const TEAMMATE_LIMIT = 4;
 
+// Sin tono de acento a propósito (P1.8 de la auditoría de cierre, 2026-12-03): el
+// acento queda para el botón principal y lo que pide actuar ya; una cifra se lee
+// en negro.
 const TONE_TEXT = {
   default: 'text-foreground',
   success: 'text-status-success',
-  primary: 'text-primary',
 } as const;
 
 function KpiPlate({
@@ -43,7 +45,7 @@ function KpiPlate({
     // propios. El separador vertical lo pone `divide-x` del contenedor (spec §7.1).
     // Escritorio (md:): recupera su tarjeta propia, borde + fondo + sombra,
     // igual que antes de la migracion a movil.
-    <div className="flex-1 p-sm sm:p-lg md:rounded-2xl md:border md:border-border md:bg-card md:shadow-raised">
+    <div className="flex-1 p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised">
       <p className="text-eyebrow text-muted-foreground">
         {label}
       </p>
@@ -99,17 +101,17 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
       {/* Hero de urgencia — la entrega más próxima manda cuando vence en <24 h */}
       <Collapse open={isUrgent}>
         {nextDeadline && (
-          <section className="flex flex-col gap-4 rounded-surface bg-destructive/[0.06] p-md sm:p-lg md:flex-row md:items-center md:justify-between md:rounded-2xl md:border md:border-destructive/30 md:shadow-raised">
+          <section className="flex flex-col gap-4 rounded-surface bg-destructive/[0.06] p-md sm:p-lg md:flex-row md:items-center md:justify-between md:rounded-surface md:border md:border-destructive/30 md:shadow-raised">
             <div className="flex items-center gap-5">
               <span className="font-mono tabular text-4xl sm:text-5xl font-semibold leading-none text-destructive">
                 {Math.floor(hoursUntilNext!)} h
               </span>
               <div>
                 <p className="text-eyebrow text-destructive">Entrega más próxima</p>
-                <p className="mt-0.5 text-sm font-medium">{nextDeadline.title}</p>
+                <p className="mt-0.5 text-sm font-medium">{getDesignName(nextDeadline)}</p>
                 <p className="text-xs text-muted-foreground">
-                  {nextDeadline.player} ·{' '}
-                  {format(new Date(nextDeadline.deadline_at), "d 'de' MMM 'a las' HH:mm", { locale: es })}
+                  {nextDeadline.player?.trim() && `${nextDeadline.title} · `}
+                  {formatDeadline(new Date(nextDeadline.deadline_at))}
                 </p>
               </div>
             </div>
@@ -132,18 +134,14 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
           NO se usa <Surface> aqui: Surface asume que el bloque es la superficie
           en ambos tamanos, y en los KPI la superficie cambia de sitio segun el
           ancho (contenedor en movil, cada tarjeta en escritorio). */}
-      <section className="flex rounded-surface bg-card divide-x divide-border md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
-        <KpiPlate
-          label="Pendientes"
-          value={activeDesigns}
-          tone={activeDesigns > 0 ? 'primary' : 'default'}
-        />
+      <section className="flex rounded-surface bg-card divide-x divide-border border border-border shadow-raised md:border-0 md:shadow-none md:grid md:grid-cols-3 md:gap-4 md:rounded-none md:bg-transparent md:divide-x-0">
+        <KpiPlate label="Pendientes" value={activeDesigns} />
         <KpiPlate
           label="Entregados"
           value={completedThisWeek}
           tone={completedThisWeek > 0 ? 'success' : 'default'}
         />
-        <KpiPlate label="Completado" value={`${completionPct}%`} tone="primary" />
+        <KpiPlate label="Completado" value={`${completionPct}%`} />
       </section>
 
       {/* Dos columnas: tu cola + compañeros (secundario a propósito) */}
@@ -157,7 +155,7 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
             </div>
             <Link
               href="/mi-semana"
-              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary md:min-h-0"
+              className="flex min-h-11 shrink-0 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-primary-text md:min-h-0"
             >
               Ver mi semana →
             </Link>
@@ -165,17 +163,15 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
 
           {upcoming.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Sin entregas pendientes. Buen trabajo.
+              Vas al día. Buen trabajo.
             </p>
           ) : (
             <ul className="-mx-2">
               {upcoming.map((design) => {
                 const urgency = getUrgency(design.deadline_at, false);
-                const deadline = new Date(design.deadline_at);
+                // La misma fecha y la misma palabra que las filas de Diseños y Mi semana.
                 const label =
-                  urgency === 'overdue'
-                    ? 'Atrasada'
-                    : `${format(deadline, 'd MMM', { locale: es })} · ${format(deadline, 'HH:mm')}`;
+                  urgency === 'overdue' ? 'Atrasado' : formatDeadline(new Date(design.deadline_at));
                 return (
                   <li key={design.id}>
                   {/* Fila-botón: el hover ya prometía interacción; ahora abre el detalle. */}
@@ -186,8 +182,10 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
                   >
                     <UrgencyDot level={urgency} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{design.title}</p>
-                      <p className="truncate text-xs text-muted-foreground">{design.player}</p>
+                      <p className="truncate text-sm font-medium">{getDesignName(design)}</p>
+                      {design.player?.trim() && (
+                        <p className="truncate text-xs text-muted-foreground">{design.title}</p>
+                      )}
                     </div>
                     <span
                       className={cn(

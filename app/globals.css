@@ -4,10 +4,12 @@
 
 @layer base {
   /*
-    PHSPORT — Charcoal Authority
-    Light: cream warm body, sidebar cream casi-blanco, item activo charcoal invertido.
-    Dark: charcoal warm body (no negro puro), sidebar más oscura que el body.
-    Acento dorado Champions reservado: CTAs, focus, item activo, badges premium.
+    PHSPORT con Mochi (2026-12-01, fase A de docs/mochi-reorganizacion-plan.md).
+    Claro: fondo blanco, tarjetas blancas separadas por un filo fino y la sombra
+    de Mochi, tinta casi negra y grises neutros (Mario: los cremas y grises
+    cálidos parecían «sucios»). Oscuro: el carbón de siempre, que ya pasaba el
+    contraste. El dorado (o el acento de cada persona) lo ponen las reglas de
+    lib/theme/accent-colors.ts; aquí solo el valor por defecto.
   */
   :root {
     /* Tipografía — Geist (display + body) + Azeret Mono (datos y textos técnicos).
@@ -15,16 +17,16 @@
     --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
     --font-mono: var(--font-mono-base), ui-monospace, SFMono-Regular, monospace;
 
-    /* Body — light cream (warm), charcoal text */
-    --background: 36 24% 97%;
-    --foreground: 220 14% 11%;
+    /* Fondo blanco y tinta de Mochi (#0D0D0E) */
+    --background: 0 0% 100%;
+    --foreground: 240 4% 5%;
 
-    /* Surfaces — card tintada hacia warm (no blanco puro) para coherencia con body */
-    --card: 36 30% 99%;
-    --card-foreground: 220 14% 11%;
+    /* Tarjetas también blancas: las separa el filo (--border) y la sombra */
+    --card: 0 0% 100%;
+    --card-foreground: 240 4% 5%;
 
-    --popover: 36 30% 99%;
-    --popover-foreground: 220 14% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 4% 5%;
 
     /* Panel flotante — superficies elevadas (sidebar, command palette, etc).
        Light: charcoal authority panel (decisión de marca: panel oscuro sobre
@@ -41,30 +43,37 @@
        se funde con el body (estilo sidebar macOS: vibrancy translúcida, no un
        bloque de alto contraste). Texto charcoal, hover gris sutil; el pill
        activo sigue siendo dorado (bg-primary/15 + text-primary en el componente). */
-    --sidebar: 36 30% 98%;
-    --sidebar-foreground: 220 14% 11%;
-    --sidebar-hover: 220 14% 91%;
-    --sidebar-border: 220 14% 88%;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 240 4% 5%;
+    --sidebar-hover: 240 5% 95%;
+    --sidebar-border: 240 4% 90%;
 
     /* Acento Champions — dorado más saturado y un punto más cálido */
     --primary: 41 70% 52%;
     --primary-foreground: 220 14% 11%;
+    /* El acento cuando es texto o un filo suelto sobre blanco: el dorado claro se
+       queda en 2:1 y no se lee. Lo redefine cada acento en accent-colors.ts. */
+    --primary-text: 38 80% 32%;
+    /* El acento como relleno o icono que tiene que destacar sobre blanco (3:1). */
+    --primary-deep: 41 83% 41%;
 
-    --secondary: 220 14% 95%;
-    --secondary-foreground: 220 14% 11%;
+    /* Grises neutros, sin tinte */
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 4% 5%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 2% 40%;
 
-    --accent: 220 14% 94%;
-    --accent-foreground: 220 14% 11%;
+    --accent: 240 5% 95%;
+    --accent-foreground: 240 4% 5%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 91%;
-    --input: 220 14% 91%;
-    --ring: 41 70% 52%;
+    /* El filo de Mochi (8–10 % de tinta sobre blanco), ya mezclado */
+    --border: 240 4% 90%;
+    --input: 240 4% 88%;
+    --ring: 38 80% 32%;
 
     --radius: 0.625rem;
 
@@ -75,6 +84,19 @@
     --status-info: 217 80% 42%;
     /* Color por rol — Diseñador (azul); Mánager usa --primary (dorado) */
     --role-designer: 217 80% 42%;
+
+    /* Campograma. El césped y las líneas del campo; los colores de demarcación y
+       de situación son DATO, no marca: se leen de un vistazo en el campo y por eso
+       no siguen la paleta dorada. Salen del campograma suelto, que PH dio por bueno. */
+    --pitch-a: 100 23% 92%;
+    --pitch-b: 104 19% 88%;
+    --pitch-line-opacity: 0.9;
+    --position-por: 262 35% 47%;
+    --position-def: 207 58% 40%;
+    --position-med: 153 47% 33%;
+    --position-ata: 7 55% 45%;
+    --situation-loaned: 39 85% 36%;
+    --situation-pending: 185 81% 29%;
   }
 
   .dark {
@@ -108,6 +130,8 @@
     /* Acento dorado igual de visible en charcoal */
     --primary: 41 70% 56%;
     --primary-foreground: 220 14% 8%;
+    --primary-text: 41 70% 56%;
+    --primary-deep: 41 70% 56%;
 
     --secondary: 220 12% 15%;
     --secondary-foreground: 36 12% 96%;
@@ -130,6 +154,16 @@
     --status-error: 0 65% 56%;
     --status-info: 217 80% 60%;
     --role-designer: 217 80% 60%;
+
+    --pitch-a: 150 17% 9%;
+    --pitch-b: 154 20% 7%;
+    --pitch-line-opacity: 0.13;
+    --position-por: 262 53% 74%;
+    --position-def: 208 46% 65%;
+    --position-med: 148 38% 64%;
+    --position-ata: 9 61% 69%;
+    --situation-loaned: 37 72% 56%;
+    --situation-pending: 185 55% 55%;
   }
 }
 
@@ -140,6 +174,12 @@
   html {
     /* Táctil: sin flash gris de WebKit al tocar; el feedback lo dan los estados propios */
     -webkit-tap-highlight-color: transparent;
+    /* Safari 26 tiñe su barra superior muestreando los elementos pegados al
+       borde; si el que hay (la cabecera, transparente arriba del todo) no le da
+       color, cae al fondo de html, y sin fondo pinta una banda BLANCA sobre la
+       cabecera, más clara que la página. Con el mismo fondo que el body la banda
+       sigue ahí pero es invisible. Ver https://1ar.io/updates/safari-26-liquid-glass-web/ */
+    @apply bg-background;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -180,16 +220,6 @@
     -webkit-backdrop-filter: blur(12px) saturate(120%);
     backdrop-filter: blur(12px) saturate(120%);
   }
-  /* Sidebar esmerilada — material estilo macOS. Superficie propia (--sidebar),
-     más blur/saturación que glass-panel para la sensación de vibrancy. En claro
-     se funde con el body cream; en oscuro mantiene la placa elevada charcoal. */
-  .glass-sidebar {
-    background-color: hsl(var(--sidebar) / 0.72);
-    color: hsl(var(--sidebar-foreground));
-    border: 1px solid hsl(var(--sidebar-border) / 0.7);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-  }
   /* Velo tras dialogs/sheets — oscurece y desenfoca el contenido de fondo */
   .glass-scrim {
     background-color: rgb(0 0 0 / 0.45);
@@ -200,9 +230,6 @@
   @supports not (backdrop-filter: blur(12px)) {
     .glass-panel {
       background-color: hsl(var(--panel));
-    }
-    .glass-sidebar {
-      background-color: hsl(var(--sidebar));
     }
     .glass-scrim {
       background-color: rgb(0 0 0 / 0.6);
@@ -275,204 +302,67 @@
   }
 }
 
-/* Variante aún más fina (gutter más ajustado) para contenedores densos. */
-@layer utilities {
-  .scrollbar-thin {
-    scrollbar-gutter: stable;
-  }
-  /* Mismo gate que la global: scrollbar-* solo en Firefox para no desactivar
-     ::-webkit-scrollbar en Chromium/Safari. */
-  @supports not selector(::-webkit-scrollbar-thumb) {
-    .scrollbar-thin {
-      scrollbar-width: thin;
-      scrollbar-color: hsl(var(--primary) / 0.4) transparent;
-    }
-  }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track,
-  .scrollbar-thin::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--primary) / 0.4);
-    border-radius: 9999px;
-    border: 3px solid transparent;          /* 9 − 3·2 = 3px visibles */
-    background-clip: padding-box;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover,
-  .scrollbar-thin::-webkit-scrollbar-thumb:active {
-    background-color: hsl(var(--primary) / 0.6);
-    border-width: 2px;                      /* 9 − 2·2 = 5px visibles */
-  }
-  .scrollbar-thin::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-}
-
 /* ───────────────────────────────────────────────────────────────────────────
-   FullCalendar — piel PHSPORT. FullCalendar trae su propio tema (botones
-   rellenos, tipografías propias); aquí se re-viste con los tokens del sistema
-   para que el calendario hable el mismo idioma que el resto de la app:
-   botones tipo placa (como el WeekNav), título en mono tabular, cabeceras de
-   día estilo eyebrow y celdas sobre --border/--muted.
-   ─────────────────────────────────────────────────────────────────────────── */
-.fc {
-  --fc-border-color: hsl(var(--border));
-  --fc-button-text-color: hsl(var(--muted-foreground));
-  --fc-button-bg-color: hsl(var(--card));
-  --fc-button-border-color: hsl(var(--border));
-  --fc-button-hover-bg-color: hsl(var(--muted) / 0.6);
-  --fc-button-hover-border-color: hsl(var(--border));
-  --fc-button-active-bg-color: hsl(var(--primary) / 0.15);
-  --fc-button-active-border-color: hsl(var(--primary) / 0.35);
-  --fc-today-bg-color: hsl(var(--primary) / 0.06);
-  --fc-page-bg-color: hsl(var(--background));
-  --fc-neutral-bg-color: hsl(var(--muted));
-  --fc-list-event-hover-bg-color: hsl(var(--accent));
-  font-size: 0.875rem;
+   Mochi en PHSPORT, modo claro (2026-12-01, fase A del plan de Mochi).
+   Fuera de capas y con `html:not(.dark)` para pesar más que las reglas de Mochi
+   (`:root` y `[data-theme]`), sin depender del orden de carga.
+   · Lienzo blanco, como la app.
+   · Lo que Mochi pinta en negro (`solid`: lo marcado, una casilla, la etiqueta
+     de «Entregado») pasa a carbón: a Mario el negro puro le chirría en claro.
+   · El velo de las ventanas, un gris neutro: el de Mochi es crema.
+   El acento y su anillo de foco los pone accent-colors.ts, por acento. */
+html:not(.dark) {
+  --mochi-canvas: #ffffff;
+  --mochi-solid: #2e2f35;
+  --mochi-scrim: rgba(13, 13, 14, 0.18);
 }
 
-.fc-theme-standard .fc-scrollgrid {
-  border-color: hsl(var(--border));
+/* Dentro de una ventana, un panel o un cajón, Mochi pinta los botones claros y los
+   campos con el color del lienzo y sin sombra, para que se distingan de la
+   superficie. Con el lienzo en blanco (bloque de arriba) quedarían blanco sobre
+   blanco y sin borde: «Cancelar» o la nota de «Pedir cambios» no se verían. Llevan
+   el filo de Mochi, como las tarjetas. `:where` deja el peso justo para ganar a esa
+   regla de Mochi y perder ante la suya de error (borde rojo de un campo inválido).
+   El foco no se toca: Mochi lo pinta con `outline` o con un anillo aparte. */
+html:not(.dark) :where(.mochi-dialog, .mochi-popover, .mochi-drawer) :is(.mochi-morph[data-tone="surface"], .mochi-field__box) {
+  box-shadow: inset 0 0 0 1px var(--mochi-surface-border-strong);
 }
 
-/* Toolbar — el título habla el idioma del WeekNav (mono, tabular, eyebrow) */
-.fc .fc-toolbar-title {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: hsl(var(--muted-foreground));
-}
-.fc .fc-toolbar.fc-header-toolbar {
-  flex-wrap: wrap;
-  row-gap: 0.5rem;
-  margin-bottom: 0.75rem;
+/* El control segmentado de Mochi es una pista negra con lo elegido en blanco. En
+   claro va al revés, como eligió Mario (plan de Mochi, «Dirección visual»): la
+   pista en los mismos blancos que las tarjetas, con su filo, y lo elegido en
+   carbón, porque blanco sobre blanco no diría cuál está marcado. Solo cambia aquí:
+   el resto de lo «sólido» de Mochi sigue en carbón. */
+html:not(.dark) .mochi-seg {
+  --mochi-solid: #ffffff;
+  --mochi-solid-border: rgba(13, 13, 14, 0.1);
+  --mochi-on-solid-muted: rgba(13, 13, 14, 0.58);
+  --mochi-thumb: #2e2f35;
+  --mochi-on-thumb: #ffffff;
 }
 
-/* Botones — placa neutra con acento dorado solo en el estado activo.
-   Táctil: ≥44px en móvil; a partir de md vuelve la placa compacta. */
-.fc .fc-button,
-.fc .fc-button-primary {
-  height: 2.75rem;
-  padding: 0 0.875rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1;
-  text-transform: capitalize;
-  box-shadow: none !important;
-  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
-}
-@media (min-width: 768px) {
-  .fc .fc-button,
-  .fc .fc-button-primary {
-    height: 2rem;
-    padding: 0 0.6rem;
-  }
-}
-.fc .fc-button-primary:hover:not(:disabled) {
-  color: hsl(var(--foreground));
-}
-.fc .fc-button-primary:not(:disabled).fc-button-active,
-.fc .fc-button-primary:not(:disabled):active {
-  color: hsl(var(--primary));
-  background-color: hsl(var(--primary) / 0.15);
-  border-color: hsl(var(--primary) / 0.35);
-}
-.fc .fc-button-primary:disabled {
-  color: hsl(var(--muted-foreground) / 0.5);
-  background-color: hsl(var(--card));
-  border-color: hsl(var(--border) / 0.6);
-  opacity: 1;
-}
-.fc .fc-button:focus-visible {
-  outline: 2px solid hsl(var(--ring) / 0.6);
-  outline-offset: 1px;
-}
-.fc .fc-icon {
-  font-size: 1.1em;
-  vertical-align: -0.12em;
+/* Los esqueletos de carga de Mochi traen `flex: none`: en una fila no ceden aunque
+   no quepan, y si suman más que la pantalla, el móvil se aleja para que quepan y la
+   barra de abajo desaparece mientras carga (F3.15, Revisión). Los de antes cedían,
+   así que aquí ceden también. El círculo no, que se ovalaría. */
+.mochi-skeleton:not([data-shape="circle"]) {
+  flex-shrink: 1;
 }
 
-/* Rejilla mensual (escritorio) */
-.fc .fc-col-header-cell-cushion {
-  padding: 0.5rem 0.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: hsl(var(--muted-foreground));
-}
-.fc .fc-daygrid-day-number {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground));
-}
-.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
-  color: hsl(var(--primary));
-  font-weight: 600;
-}
-.fc .fc-daygrid-more-link {
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground));
+/* Los campos y desplegables de Mochi no bajan de 200 px de ancho. En el móvil, dos en
+   una fila (nombre y apellido de la invitación) se salían de la pantalla: aquí el ancho
+   lo decide la rejilla. `html` da el peso que falta, que Mochi carga después. */
+html .mochi-field,
+html .mochi-select {
+  min-width: 0;
 }
 
-.fc-event {
-  cursor: pointer;
-  border-radius: 0.375rem;
-  font-size: 0.75rem;
+/* La hoja de una ficha en el móvil (`components/ui/side-panel.tsx`) mide siempre lo
+   mismo, y más con un formulario. Aquí y no con una clase de Tailwind: los nombres de
+   Mochi llevan dos guiones bajos, y Tailwind los lee como espacios. */
+.side-panel .mochi-dialog__content {
+  height: 60dvh;
 }
-
-/* Vista agenda (móvil) — cabeceras de día como eyebrows, horas en mono */
-.fc-theme-standard .fc-list {
-  border-color: hsl(var(--border));
-  border-radius: 0.75rem;
-  overflow: hidden;
-}
-.fc .fc-list-day-cushion {
-  background: hsl(var(--muted) / 0.55);
-  padding: 0.5rem 0.875rem;
-}
-.fc .fc-list-day-text,
-.fc .fc-list-day-side-text {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: hsl(var(--muted-foreground));
-}
-.fc .fc-list-event td {
-  /* Táctil: filas de agenda ≥48px en móvil; compactas a partir de md */
-  padding: 0.875rem;
-}
-@media (min-width: 768px) {
-  .fc .fc-list-event td {
-    padding: 0.625rem 0.875rem;
-  }
-}
-.fc .fc-list-event-time {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground));
-}
-.fc .fc-list-event-title {
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.fc .fc-list-empty {
-  background: hsl(var(--muted) / 0.4);
-  font-size: 0.875rem;
-  color: hsl(var(--muted-foreground));
+.side-panel-form .mochi-dialog__content {
+  height: 85dvh;
 }

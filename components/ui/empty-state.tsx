@@ -1,6 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Hint } from '@/components/ui/tooltip';
+import { Button, LinkButton, Tooltip } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
@@ -28,21 +27,35 @@ export function EmptyState({
     <Card className={cn('border-border', className)}>
       <CardContent className="flex h-64 items-center justify-center">
         <div className="text-center space-y-3">
-          <p className="text-muted-foreground">{description || title}</p>
+          {/* Con frase, el título va encima, como en los vacíos de Mi semana y Semana.
+              Antes solo se pintaba la frase y el título se perdía (F1.8 de la
+              auditoría del 2026-12-02), también el de cuando no cargan los diseños. */}
+          {description ? (
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">{title}</p>
+              <p className="text-sm text-muted-foreground">{description}</p>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">{title}</p>
+          )}
           {(actionLabel && onAction) || actionHref ? (
             <div>
               {onAction ? (
-                <Hint label={actionDisabled ? actionDisabledReason : undefined}>
+                <Tooltip
+                  content={actionDisabledReason}
+                  disabled={!actionDisabled || !actionDisabledReason}
+                >
+                  {/* El span recibe el ratón: un botón desactivado no lo recibe. */}
                   <span className="inline-flex">
-                    <Button onClick={onAction} disabled={actionDisabled}>
+                    <Button variant="accent" onClick={onAction} disabled={actionDisabled}>
                       {actionLabel}
                     </Button>
                   </span>
-                </Hint>
+                </Tooltip>
               ) : actionHref ? (
-                <Button asChild>
-                  <a href={actionHref}>{actionLabel}</a>
-                </Button>
+                <LinkButton variant="accent" href={actionHref}>
+                  {actionLabel}
+                </LinkButton>
               ) : null}
             </div>
           ) : null}

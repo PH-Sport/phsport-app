@@ -44,12 +44,6 @@ export const TRANSITIONS = {
 
   /** Para diálogos, modales y overlays */
   modal: TWEENS.base,
-
-  /** Para cambios de layout y redimensionado */
-  layout: SPRINGS.smooth,
-
-  /** Para redimensionado de contenedores */
-  layoutSpring: SPRINGS.smooth,
 } as const;
 
 // ============================================
@@ -76,12 +70,5 @@ export const animations = {
     initial: { opacity: 0, scale: 0.96 },
     animate: { opacity: 1, scale: 1 },
     exit: { opacity: 0, scale: 0.96 },
-  },
-  
-  /** Movimiento horizontal (tabs/cambio de opciones) */
-  slideHorizontal: {
-    initial: { opacity: 0, x: 10 },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -10 },
   },
 } as const;

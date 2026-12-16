@@ -3,11 +3,17 @@
 /**
  * MobileTabBar — navegación inferior para móvil (<md) + acción de crear.
  *
- * Patrón iOS 26 (Liquid Glass): píldora de pestañas flotante y, separado a su
- * derecha (zona del pulgar), el círculo de acción — como Apple Music (buscar),
- * Fitness o Teléfono (teclado). La píldora es glass-sidebar (el material de
- * marca) con pill dorada que se desliza entre pestañas con muelle sin rebote;
- * el círculo es el CTA primario de la app (crear diseños) en dorado reservado.
+ * Píldora de pestañas flotante y, separado a su derecha (zona del pulgar), el
+ * círculo de acción — como Apple Music (buscar), Fitness o Teléfono (teclado).
+ *
+ * Desde el 2026-12-01 (fase B del plan de Mochi) es la «burbuja blanca» que eligió
+ * Mario en el lienzo: la píldora es blanca, con el filo y la sombra de las
+ * tarjetas, y la pestaña en la que estás es otra burbuja blanca que se levanta
+ * solo con sombra. Como blanco sobre blanco no se distingue por color, la marcan
+ * el icono en el acento hondo (3:1 sobre blanco) y la etiqueta en negro y negrita
+ * frente al gris de las demás. El «+» va en el mismo acento hondo: es lo único
+ * relleno de color en la barra. Mochi 0.5.0 traerá esta pieza; hasta entonces es
+ * de la app.
  *
  * Crear aquí es GLOBAL: abre el diálogo desde cualquier sección y revalida
  * las listas de diseños vivas vía SWR. En escritorio nada de esto existe:
@@ -26,14 +32,21 @@ import { useSWRConfig } from 'swr';
 import { Plus } from 'lucide-react';
 import { SPRINGS } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
+import { useViewAs } from '@/lib/auth/view-as-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
-import { buildNavItems, isItemActive } from './app-sidebar';
+import { viewModeFor } from '@/lib/utils/access';
+import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
+import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
+import { buildNavItems } from './app-sidebar';
+import { NavCount } from './nav-count';
+import { useReviewCount } from '@/lib/hooks/use-review-count';
 import { cn } from '@/lib/utils';
 
 export function MobileTabBar() {
-  const { profile } = useAuth();
+  const { profile, access } = useAuth();
   const pathname = usePathname() ?? '';
   const { mutate } = useSWRConfig();
+  const reviewCount = useReviewCount();
 
   // Destino tocado, antes de que Next termine de navegar: la pastilla no
   // espera a la ruta. Sin esto arranca tarde y el gesto se siente perezoso.
@@ -44,18 +57,35 @@ export function MobileTabBar() {
   // (useDesigners) en cada página para quien nunca toca el «+».
   const [createMounted, setCreateMounted] = useState(false);
 
-  // Solo las 3 secciones principales: Ajustes ya vive en el dropdown del perfil.
-  const items = buildNavItems(profile?.role);
+  // Solo las secciones principales: Ajustes ya vive en el dropdown del perfil.
+  const { devView } = useViewAs();
+  const items = buildNavItems(viewModeFor(profile), access, devView);
+  // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
+  // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
+  // y eso es de Agentes.
+  const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
+  const createsPlayer = onCampograma && access.inDepartment('agentes');
+  // En la vista Agentes de la cuenta de desarrollador, fuera del campograma (Ajustes,
+  // Ayuda), el «+» de diseños no pinta nada: esa vista no tiene diseños delante.
+  const canCreateDesigns = !onCampograma && showsCreative(access) && devView !== 'agentes';
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
-  const activeHref =
-    items.find(({ href }) => isItemActive(pathname, href))?.href ?? items[0]?.href;
-  const shownHref = pendingHref ?? activeHref;
-  // Posición de la pastilla, en celdas. Nunca -1: sin coincidencia, la primera.
-  const activeIndex = Math.max(
-    0,
-    items.findIndex(({ href }) => href === shownHref)
+  const routeHref = activeNavHref(
+    items.map(({ href }) => href),
+    pathname
   );
+  const shownHref = pendingHref ?? routeHref;
+  // Posición de la pastilla, en celdas. En una pantalla que no es ninguna pestaña
+  // (Ajustes, Ayuda) no se marca ninguna: antes caía en la primera y parecía que
+  // estabas en Inicio. La pastilla se apaga, pero recuerda dónde estaba para volver
+  // a salir desde ahí.
+  const foundIndex = items.findIndex(({ href }) => href === shownHref);
+  const lastIndex = useRef(0);
+  useEffect(() => {
+    if (foundIndex >= 0) lastIndex.current = foundIndex;
+  }, [foundIndex]);
+  const activeIndex = foundIndex >= 0 ? foundIndex : lastIndex.current;
+  const pillVisible = foundIndex >= 0;
 
   // Cualquier cambio de ruta suelta el optimismo y devuelve el mando a la
   // realidad — tanto si llegamos al destino tocado como si acabamos en otro.
@@ -98,13 +128,13 @@ export function MobileTabBar() {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(env(safe-area-inset-bottom)+6.5rem)] bg-gradient-to-t from-background via-background to-transparent md:hidden"
       />
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-3 md:hidden">
+      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 md:hidden">
         <nav
           aria-label="Navegación principal"
-          className="glass-sidebar min-w-0 flex-1 rounded-2xl shadow-overlay"
+          className="h-16 min-w-0 flex-1 rounded-full border border-border bg-card p-1.5 shadow-overlay"
         >
           <ul
-            className="relative grid"
+            className="relative grid h-full"
             style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
           >
             {/* La pastilla NO se monta y desmonta entre pestañas: es una sola,
@@ -116,18 +146,20 @@ export function MobileTabBar() {
             <motion.span
               aria-hidden
               initial={false}
-              animate={{ x: `${activeIndex * 100}%` }}
+              animate={{ x: `${activeIndex * 100}%`, opacity: pillVisible ? 1 : 0 }}
               transition={SPRINGS.smooth}
               // El ancho sale del número real de secciones, no de un w-1/3
               // fijo: si algún día son dos o cuatro, la pastilla sigue casando.
               style={{ width: `${100 / items.length}%` }}
-              className="pointer-events-none absolute inset-y-1.5 left-0 px-1.5"
+              className="pointer-events-none absolute inset-y-0 left-0"
             >
-              <span className="block h-full w-full rounded-xl border border-primary/25 bg-primary/25 shadow-sm" />
+              {/* En oscuro la sombra no se ve sobre el carbón: la burbuja se aclara un
+                  punto para levantarse. */}
+              <span className="block h-full w-full rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none" />
             </motion.span>
 
             {items.map(({ href, label, icon: Icon }) => {
-              const active = isItemActive(pathname, href);
+              const active = href === routeHref;
               const shown = shownHref === href;
               return (
                 <li key={href}>
@@ -136,13 +168,24 @@ export function MobileTabBar() {
                     onClick={() => setPendingHref(href)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl outline-none transition-colors duration-200',
-                      'focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset',
-                      shown ? 'text-primary' : 'text-sidebar-foreground/70'
+                      'relative flex h-full flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-colors duration-200',
+                      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                      shown ? 'text-foreground' : 'text-muted-foreground'
                     )}
                   >
-                    <Icon className="relative z-10 h-5 w-5" aria-hidden />
-                    <span className="relative z-10 text-[11px] font-medium">{label}</span>
+                    <Icon
+                      className={cn('relative z-10 h-5 w-5 transition-colors duration-200', shown && 'text-primary-deep')}
+                      aria-hidden
+                    />
+                    <span
+                      className={cn(
+                        'relative z-10 text-[11px]',
+                        shown ? 'font-semibold' : 'font-medium'
+                      )}
+                    >
+                      {label}
+                    </span>
+                    {href === '/revision' && <NavCount count={reviewCount} className="absolute left-1/2 top-0 ml-2" />}
                   </Link>
                 </li>
               );
@@ -150,20 +193,24 @@ export function MobileTabBar() {
           </ul>
         </nav>
 
-        {/* Acción separada (trailing) — el CTA primario de la app. Misma esquina
-            2xl que la píldora: pieza de la misma familia, no un círculo ajeno. */}
-        <button
-          type="button"
-          onClick={openCreate}
-          aria-label="Crear diseños"
-          className={cn(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-overlay',
-            'outline-none transition-transform duration-200 ease-out-expo active:scale-95',
-            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-          )}
-        >
-          <Plus className="h-6 w-6" aria-hidden />
-        </button>
+        {/* Acción separada (trailing) — el CTA primario de la app. Redonda y de la
+            misma altura que la píldora: pieza de la misma familia, no un círculo
+            ajeno. En el acento hondo: el dorado de siempre se perdería contra el
+            blanco (2,3:1). */}
+        {(canCreateDesigns || createsPlayer) && (
+          <button
+            type="button"
+            onClick={createsPlayer ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
+            aria-label={createsPlayer ? 'Nuevo jugador' : 'Crear diseños'}
+            className={cn(
+              'flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-deep text-primary-foreground shadow-overlay',
+              'outline-none transition-transform duration-200 ease-out-expo active:scale-95',
+              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+            )}
+          >
+            <Plus className="h-6 w-6" aria-hidden />
+          </button>
+        )}
       </div>
 
       {createMounted && (

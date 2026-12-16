@@ -1,26 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { logger } from '@/lib/utils/logger';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Loader2, Copy, CheckCircle } from 'lucide-react';
+import { generateInviteToken, inviteExpiry, inviteUrl } from '@/lib/services/invitations/token';
+import { useRoles } from '@/lib/hooks/use-roles';
+import { useAuth } from '@/lib/auth/auth-context';
+import { defaultInviteRole, departmentsInvitableBy, roleSummary } from '@/lib/utils/access';
+import { Button, Select, TextField } from 'mochi-ui';
+import { AppWindow } from '@/components/ui/app-window';
+import { Copy, CheckCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
@@ -35,44 +23,65 @@ export function CreateInvitationDialog({
   onOpenChange,
   onCreated 
 }: CreateInvitationDialogProps) {
-  const [role, setRole] = useState<'ADMIN' | 'DESIGNER'>('DESIGNER');
+  const { roles: allRoles } = useRoles();
+  const { access } = useAuth();
+  // Solo los roles de los departamentos a los que esta cuenta puede invitar:
+  // un responsable no invita a nadie como Gestor (y la base tampoco le dejaría).
+  const departments = useMemo(() => departmentsInvitableBy(access), [access]);
+  const roles = useMemo(
+    () => allRoles.filter((r) => departments.includes(r.department)),
+    [allRoles, departments]
+  );
+  const [roleId, setRoleId] = useState<string>('');
+  const selectedRole = roles.find((r) => r.id === roleId);
   const [creating, setCreating] = useState(false);
+
+  // Por defecto, el rol de menos permisos del primer departamento: «Diseñador»
+  // en creativo, «Agente» en Agentes. Sin comparar nombres.
+  useEffect(() => {
+    if (!roleId && roles.length) {
+      setRoleId(defaultInviteRole(roles, departments)?.id ?? roles[0].id);
+    }
+  }, [roles, roleId, departments]);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // El título dice «Enlace copiado»: si el navegador no deja copiar, sería mentira.
+  const [copyFailed, setCopyFailed] = useState(false);
 
-  const generateToken = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    const bytes = new Uint8Array(16);
-    crypto.getRandomValues(bytes);
-    let token = '';
-    for (let i = 0; i < 16; i++) {
-      token += chars.charAt(bytes[i] % chars.length);
-    }
-    return token;
-  };
+  // El botón de crear desaparece y el foco se quedaría en ningún sitio: pasa al enlace.
+  const linkRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (createdToken) linkRef.current?.focus();
+  }, [createdToken]);
 
   const handleCreate = async () => {
+    if (!roleId) {
+      toast.error('Elige un rol');
+      return;
+    }
     setCreating(true);
 
     try {
       const supabase = createClient();
-      const token = generateToken();
-      
-      // Caducidad corta: 24h, 1 uso (evita invitaciones "flotando")
-      const expiresAt = new Date();
-      expiresAt.setHours(expiresAt.getHours() + 24);
+      const token = generateInviteToken();
 
+      // Caducidad corta: 24h, 1 uso (evita invitaciones "flotando")
+      const expiresAt = inviteExpiry();
+
+      // `role_id` es el rol de verdad; la columna antigua `role` se queda en su
+      // valor por defecto hasta que la migración 046 la retire. `created_by` lo
+      // pone la base.
       const { error } = await supabase
         .from('invitations')
         .insert({
           token,
-          role,
+          role_id: roleId,
           max_uses: 1,
           expires_at: expiresAt.toISOString(),
         });
 
       if (error) {
-        toast.error('Error al crear la invitación');
+        toast.error('No se ha podido crear la invitación');
         logger.error('Error creating invitation:', error);
         setCreating(false);
         return;
@@ -81,18 +90,17 @@ export function CreateInvitationDialog({
       setCreatedToken(token);
       
       // Auto-copy to clipboard
-      const url = `${window.location.origin}/invite/${token}`;
+      const url = inviteUrl(token);
       try {
         await navigator.clipboard.writeText(url);
         setCopied(true);
-        toast.success('¡Invitación creada y copiada al portapapeles!');
       } catch {
-        toast.success('Invitación creada');
+        setCopyFailed(true);
       }
       
       onCreated();
     } catch {
-      toast.error('Error al crear la invitación');
+      toast.error('No se ha podido crear la invitación');
     } finally {
       setCreating(false);
     }
@@ -101,108 +109,105 @@ export function CreateInvitationDialog({
   const copyToClipboard = async () => {
     if (!createdToken) return;
     
-    const url = `${window.location.origin}/invite/${createdToken}`;
+    const url = inviteUrl(createdToken);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success('Link copiado');
+      setCopyFailed(false);
+      toast.success('Enlace copiado');
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Error al copiar');
+      toast.error('No se ha podido copiar el enlace');
     }
   };
 
-  const handleClose = (open: boolean) => {
-    if (!open) {
+  // Se vacía al abrir y no al cerrar: al cerrar, la ventana aún se ve un momento y
+  // volvería a «Nueva Invitación» antes de irse.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
       setCreatedToken(null);
       setCopied(false);
-      setRole('DESIGNER');
+      setCopyFailed(false);
+      setRoleId('');
     }
-    onOpenChange(open);
-  };
+  }
 
   const getInviteUrl = () => {
     if (!createdToken || typeof window === 'undefined') return '';
-    return `${window.location.origin}/invite/${createdToken}`;
+    return inviteUrl(createdToken);
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {createdToken ? '¡Link creado!' : 'Nueva Invitación'}
-          </DialogTitle>
-          <DialogDescription>
-            {createdToken 
-              ? 'El link ha sido copiado al portapapeles.'
-              : 'La invitación expira en 24 horas y es de un solo uso.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        {createdToken ? (
-          <div className="space-y-4 py-4">
-            <div className="flex items-center gap-2">
-              <Input 
-                value={getInviteUrl()} 
-                readOnly 
-                className="flex-1 font-mono text-sm"
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={copyToClipboard}
-                aria-label={copied ? 'Link copiado' : 'Copiar link de invitación'}
-              >
-                {copied ? (
-                  <CheckCircle className="h-4 w-4 text-status-success" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+    <AppWindow
+      open={open}
+      onOpenChange={onOpenChange}
+      // También con el enlace ya creado: si no se copió, aquí es el único sitio donde está.
+      form
+      title={!createdToken ? 'Nueva Invitación' : copyFailed ? 'Enlace creado' : 'Enlace copiado'}
+      description={createdToken ? undefined : 'Vale 24 horas y para una sola persona.'}
+      actions={
+        createdToken ? (
+          <Button variant="accent" fullWidth onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
         ) : (
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Rol</Label>
-              <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DESIGNER">Diseñador</SelectItem>
-                  <SelectItem value="ADMIN">Mánager</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        )}
-
-        <DialogFooter>
-          {createdToken ? (
-            <Button onClick={() => handleClose(false)} className="w-full">
-              Cerrar
+          <>
+            <Button variant="surface" onClick={() => onOpenChange(false)}>
+              Cancelar
             </Button>
-          ) : (
-            <>
-              <Button variant="outline" onClick={() => handleClose(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate} disabled={creating}>
-                {creating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creando...
-                  </>
-                ) : (
-                  'Crear y Copiar'
-                )}
-              </Button>
-            </>
+            <Button
+              variant="accent"
+              onClick={handleCreate}
+              status={creating ? 'loading' : 'idle'}
+              loadingLabel="Creando"
+            >
+              Crear y Copiar
+            </Button>
+          </>
+        )
+      }
+    >
+      {createdToken ? (
+        <div className="flex items-center gap-2">
+          <TextField
+            ref={linkRef}
+            label="Enlace"
+            value={getInviteUrl()}
+            readOnly
+            className="min-w-0 flex-1"
+            inputClassName="font-mono"
+          />
+          <Button
+            variant="surface"
+            size="lg"
+            iconOnly
+            onClick={copyToClipboard}
+            aria-label={copied ? 'Enlace copiado' : 'Copiar el enlace'}
+          >
+            {copied ? (
+              <CheckCircle className="h-4 w-4 text-status-success" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Select
+            label="Rol"
+            placeholder="Elige un rol"
+            value={roleId}
+            onValueChange={setRoleId}
+            options={roles.map((r) => ({ value: r.id, label: r.name }))}
+          />
+          {/* Lo que se da, antes de darlo. */}
+          {selectedRole && (
+            <p className="px-1 text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      )}
+    </AppWindow>
   );
 }

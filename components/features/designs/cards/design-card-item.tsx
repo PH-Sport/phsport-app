@@ -7,30 +7,20 @@ import { ChevronRight, Link2, Pencil, Trash2 } from 'lucide-react';
 import { Collapse } from '@/components/ui/collapse';
 import { SPRINGS } from '@/components/ui/animations';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Button, Select, TextArea, TextField } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 import {
-  DESIGN_TYPES,
+  CREATABLE_DESIGN_TYPES,
   DESIGN_TYPE_LABELS,
-  DESIGN_TYPE_WEIGHT,
   getDesignWeightValue,
   type DesignType,
 } from '@/lib/types/design';
 import { autoTitleFor, effectiveTitle, type DesignCard } from '@/lib/utils/design-cards';
 import type { Designer } from '@/lib/hooks/use-designers';
-import { WEIGHT_COLORS } from './weight-chip';
+import { HelpHint } from '@/components/ui/help-hint';
 import { CardSummaryRow } from './card-summary-row';
 import { PlayerInput } from './player-input';
+import { TeamInput } from './team-input';
 
 export interface DesignCardItemProps {
   card: DesignCard;
@@ -67,6 +57,16 @@ export function DesignCardItem({
     ? (designers.find((d) => d.id === card.designer_id)?.displayName ?? 'Auto')
     : 'Auto';
   const titleInputValue = card.titleEdited ? card.title : effectiveTitle(card);
+  // Solo los tipos que se usan (P1.9). Si la tarjeta trae otro (editar uno antiguo), se
+  // añade para que no se quede el campo en blanco.
+  const types: readonly DesignType[] =
+    card.type && !(CREATABLE_DESIGN_TYPES as readonly DesignType[]).includes(card.type)
+      ? [...CREATABLE_DESIGN_TYPES, card.type]
+      : CREATABLE_DESIGN_TYPES;
+  const typeOptions = types.map((t) => ({
+    value: t,
+    label: `${DESIGN_TYPE_LABELS[t]} · ${getDesignWeightValue(t)}`,
+  }));
 
   return (
     <div
@@ -105,175 +105,123 @@ export function DesignCardItem({
 
       <Collapse open={open}>
         <div className="space-y-4 border-t border-border/60 px-4 py-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs">Tipo</Label>
+          {/* Las columnas salen del ancho de la ventana y no de la pantalla: la de editar
+              es más estrecha que la de crear, y con tres se cortaban la fecha y el tipo. */}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,210px),1fr))] gap-3">
+            {/* El desplegable ya enseña un número por tipo (el peso). El «?» de al lado
+                explica de dónde sale y por qué decide a quién le toca. */}
+            <div className="flex items-center gap-1">
               <Select
+                className="flex-1"
+                label="Tipo"
                 value={card.type ?? ''}
                 onValueChange={(value) => onChange({ type: value as DesignType })}
-              >
-                <SelectTrigger className="h-10 md:h-9">
-                  <SelectValue placeholder="Elegir tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {DESIGN_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      <span className="inline-flex items-center gap-2">
-                        <span
-                          className={cn(
-                            'h-1.5 w-1.5 shrink-0 rounded-full',
-                            WEIGHT_COLORS[DESIGN_TYPE_WEIGHT[t]].dot
-                          )}
-                        />
-                        {DESIGN_TYPE_LABELS[t]}
-                        <span className="font-mono text-[11px] md:text-[10px] text-muted-foreground">
-                          · {getDesignWeightValue(t)}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={typeOptions}
+              />
+              <HelpHint tipId="peso-por-tipo" align="end" />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`player-${card.id}`} className="text-xs">Jugador</Label>
-              <PlayerInput
-                id={`player-${card.id}`}
-                value={card.player}
-                onChange={(player) => onChange({ player })}
-              />
-            </div>
+            <PlayerInput
+              id={`player-${card.id}`}
+              value={card.player}
+              onChange={(player) => onChange({ player })}
+            />
 
             {hasMatch && (
               <>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`local-${card.id}`} className="text-xs">Local</Label>
-                  <Input
-                    id={`local-${card.id}`}
-                    className="h-10 md:h-9"
-                    value={card.match_home}
-                    onChange={(e) => onChange({ match_home: e.target.value })}
-                    placeholder="Equipo local"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor={`away-${card.id}`} className="text-xs">Visitante</Label>
-                  <Input
-                    id={`away-${card.id}`}
-                    className="h-10 md:h-9"
-                    value={card.match_away}
-                    onChange={(e) => onChange({ match_away: e.target.value })}
-                    placeholder="Equipo visitante"
-                  />
-                </div>
+                <TeamInput
+                  id={`local-${card.id}`}
+                  label="Equipo local"
+                  value={card.match_home}
+                  onChange={(match_home) => onChange({ match_home })}
+                />
+                <TeamInput
+                  id={`away-${card.id}`}
+                  label="Equipo visitante"
+                  value={card.match_away}
+                  onChange={(match_away) => onChange({ match_away })}
+                />
               </>
             )}
 
-            <div className="space-y-1.5">
-              <Label className="text-xs">Entrega</Label>
-              <DateTimePicker
-                className="h-10 md:h-9"
-                value={card.deadline_at}
-                onChange={(date) => onChange({ deadline_at: date })}
-                placeholder="Fecha y hora"
-              />
-            </div>
+            <DateTimePicker
+              label="Entrega"
+              value={card.deadline_at}
+              onChange={(date) => onChange({ deadline_at: date })}
+            />
 
-            <div className="space-y-1.5">
-              <Label className="text-xs">Diseñador</Label>
-              <Select
-                value={card.designer_id ?? 'auto'}
-                onValueChange={(value) =>
-                  onChange({ designer_id: value === 'auto' ? null : value })
-                }
-              >
-                <SelectTrigger className="h-10 md:h-9">
-                  <SelectValue placeholder="Automático" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="auto">Automático</SelectItem>
-                  {loadingDesigners ? (
-                    <SelectItem value="loading" disabled>
-                      Cargando…
-                    </SelectItem>
-                  ) : (
-                    designers.map((d) => (
-                      <SelectItem key={d.id} value={d.id}>
-                        {d.displayName}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={`details-${card.id}`} className="text-xs">Detalles</Label>
-            <Textarea
-              id={`details-${card.id}`}
-              rows={2}
-              value={card.details}
-              onChange={(e) => onChange({ details: e.target.value })}
-              placeholder="Rival, motivo, detalle de la pieza…"
+            <Select
+              label="Diseñador"
+              value={card.designer_id ?? 'auto'}
+              onValueChange={(value) => onChange({ designer_id: value === 'auto' ? null : value })}
+              options={[
+                { value: 'auto', label: 'Automático' },
+                ...(loadingDesigners
+                  ? [{ value: 'loading', label: 'Cargando…', disabled: true }]
+                  : designers.map((d) => ({ value: d.id, label: d.displayName }))),
+              ]}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1">
+          <TextArea
+            id={`details-${card.id}`}
+            label="Detalles"
+            minRows={2}
+            value={card.details}
+            onValueChange={(details) => onChange({ details })}
+            placeholder="Rival, motivo, detalle de la pieza…"
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              type="button"
-              variant="ghost"
+              variant="surface"
               size="sm"
+              icon={<Link2 className="h-3.5 w-3.5" />}
               onClick={() => setDriveOpen((v) => !v)}
-              className="text-muted-foreground"
             >
-              <Link2 className="mr-1.5 h-3.5 w-3.5" />
               Carpeta de Drive
             </Button>
             <Button
-              type="button"
-              variant="ghost"
+              variant="surface"
               size="sm"
+              icon={<Pencil className="h-3.5 w-3.5" />}
               onClick={() => setTitleOpen((v) => !v)}
-              className="text-muted-foreground"
             >
-              <Pencil className="mr-1.5 h-3.5 w-3.5" />
               Título
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onRemove}
-              disabled={!canRemove}
-              className="ml-auto text-destructive hover:text-destructive"
-            >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              Quitar
-            </Button>
+            {/* El margen va en un envoltorio: el botón de Mochi escribe sus propios
+                márgenes en línea (lo hace al cargar) y pisaría el `ml-auto`. */}
+            <div className="ml-auto">
+              <Button
+                variant="surface"
+                size="sm"
+                icon={<Trash2 className="h-3.5 w-3.5 text-destructive" />}
+                onClick={onRemove}
+                disabled={!canRemove}
+              >
+                <span className="text-destructive">Quitar</span>
+              </Button>
+            </div>
           </div>
 
           <Collapse open={driveOpen}>
-            <Input
+            <TextField
               type="url"
-              className="h-10 md:h-9"
+              label="Carpeta de Drive"
               value={card.folder_url}
-              onChange={(e) => onChange({ folder_url: e.target.value })}
+              onValueChange={(folder_url) => onChange({ folder_url })}
               placeholder="https://drive.google.com/..."
             />
           </Collapse>
 
           <Collapse open={titleOpen}>
             <div className="flex items-center gap-2">
-              <Input
-                className="h-10 md:h-9"
+              <TextField
+                className="flex-1"
+                label="Título"
                 value={titleInputValue}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  onChange({ title: value, titleEdited: value.trim() !== '' });
-                }}
-                placeholder={autoTitleFor(card) || 'Título'}
+                onValueChange={(title) => onChange({ title, titleEdited: title.trim() !== '' })}
+                placeholder={autoTitleFor(card)}
               />
               <span className="shrink-0 font-mono text-[11px] md:text-[10px] text-muted-foreground">
                 {card.titleEdited ? 'editado' : 'auto'}

@@ -3,9 +3,8 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Search } from 'lucide-react';
-import { Button, Select } from 'mochi-ui';
+import { Button, SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
-import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { SIGNALS, type PortfolioCategory, type Signal } from '@/lib/utils/campograma';
 
@@ -96,28 +95,27 @@ export function Toolbar({
           transición la suma de anchos se pasaba y los controles bajaban de línea y
           volvían a subir. */}
       <div className="flex flex-nowrap items-center gap-2">
-        <Tabs value={categoryId} onValueChange={onCategoryChange} className="hidden lg:block">
-          <TabsList>
-            {categories.map((c) => (
-              <TabsTriggerSliding
-                key={c.id}
-                value={c.id}
-                active={c.id === categoryId}
-                indicatorId="campograma-categoria"
-              >
-                {c.shortName}
-                <span
-                  className={cn(
-                    'ml-1.5 text-xs tabular-nums text-muted-foreground',
-                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-foreground'
-                  )}
-                >
-                  {counts[c.id] ?? 0}
-                </span>
-              </TabsTriggerSliding>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="hidden shrink-0 lg:block">
+          <SegmentedControl
+            aria-label="Categoría"
+            className="seg-fit"
+            value={categoryId}
+            onValueChange={onCategoryChange}
+            options={categories.map((c) => ({
+              value: c.id,
+              label: (
+                <>
+                  {c.shortName}
+                  <span
+                    className={cn('ml-1.5 text-xs tabular-nums', filtering && (counts[c.id] ?? 0) > 0 && 'font-bold')}
+                  >
+                    {counts[c.id] ?? 0}
+                  </span>
+                </>
+              ),
+            }))}
+          />
+        </div>
 
         {/* En táctil, el de Mochi abre la rueda del sistema. */}
         <div className={cn('min-w-0 flex-1 lg:hidden', searchOpen && 'hidden')}>

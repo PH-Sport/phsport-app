@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Skeleton } from 'mochi-ui';
+import { Button, SegmentedControl, Skeleton } from 'mochi-ui';
 import { AddPlayerFormView } from '@/components/features/mercado/add-player-form';
 import { ClubFormView } from '@/components/features/mercado/club-form';
 import { ClubPanel } from '@/components/features/mercado/club-panel';
@@ -23,7 +23,6 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { SidePanel } from '@/components/ui/side-panel';
-import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useMarket } from '@/lib/hooks/use-market';
@@ -44,6 +43,11 @@ import {
 } from '@/lib/utils/mercado';
 
 type Tab = 'clubes' | 'jugadores';
+
+const VIEWS: { value: Tab; label: string }[] = [
+  { value: 'clubes', label: 'Clubes' },
+  { value: 'jugadores', label: 'Jugadores' },
+];
 
 /**
  * Lo que enseña el panel. `back` es de dónde se llegó: club y jugador se enlazan entre
@@ -464,26 +468,17 @@ function MercadoContent() {
         (hasData || newButton) && (
           <>
             {hasData && (
-              <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="w-full md:w-auto">
-                <TabsList className="w-full md:w-auto">
-                  <TabsTriggerSliding
-                    value="clubes"
-                    active={tab === 'clubes'}
-                    indicatorId="mercado-vista"
-                    className="flex-1 md:flex-none"
-                  >
-                    Clubes
-                  </TabsTriggerSliding>
-                  <TabsTriggerSliding
-                    value="jugadores"
-                    active={tab === 'jugadores'}
-                    indicatorId="mercado-vista"
-                    className="flex-1 md:flex-none"
-                  >
-                    Jugadores
-                  </TabsTriggerSliding>
-                </TabsList>
-              </Tabs>
+              <div className="w-full md:w-auto">
+                <SegmentedControl
+                  aria-label="Qué se ve"
+                  options={VIEWS}
+                  value={tab}
+                  // También avisa al tocar la ya elegida, y cambiar de vista borra la búsqueda.
+                  onValueChange={(v) => {
+                    if (v !== tab) changeTab(v as Tab);
+                  }}
+                />
+              </div>
             )}
             {newButton}
           </>

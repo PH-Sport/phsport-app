@@ -20,7 +20,6 @@ import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { getServerAuth } from '@/lib/auth/get-server-auth';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { InstallCapture } from '@/components/pwa/install-prompt';
@@ -105,19 +104,17 @@ export default async function RootLayout({
             `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
             Quitar cualquiera de las dos deja media app en el tema equivocado. */}
         <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
-          <TooltipProvider delayDuration={200}>
-            <MotionProvider>
-              <AuthProvider initialUser={user} initialProfile={profile}>
-                <AccentSync />
-                <ServiceWorkerRegister />
-                <SWRProvider>
-                  {children}
-                </SWRProvider>
-                {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
-                <InstallCapture />
-              </AuthProvider>
-            </MotionProvider>
-          </TooltipProvider>
+          <MotionProvider>
+            <AuthProvider initialUser={user} initialProfile={profile}>
+              <AccentSync />
+              <ServiceWorkerRegister />
+              <SWRProvider>
+                {children}
+              </SWRProvider>
+              {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
+              <InstallCapture />
+            </AuthProvider>
+          </MotionProvider>
           <Toaster />
         </ThemeProvider>
       </body>

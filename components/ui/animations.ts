@@ -35,40 +35,14 @@ export const TWEENS = {
 export const STAGGER = 0.04;
 
 // ============================================
-// Transitions legacy (API estable — internals re-apuntados al sistema nuevo)
-// ============================================
-
-export const TRANSITIONS = {
-  /** Para contenido que carga/descarga rápidamente */
-  fade: TWEENS.fast,
-
-  /** Para diálogos, modales y overlays */
-  modal: TWEENS.base,
-} as const;
-
-// ============================================
 // Animations (movimientos: initial → animate → exit)
 // ============================================
 
 export const animations = {
-  /** Solo opacidad */
-  fade: {
-    initial: { opacity: 0 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0 },
-  },
-  
   /** Opacidad + movimiento vertical sutil (contenido que aparece) */
   fadeSlide: {
     initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: -4 },
-  },
-  
-  /** Opacidad + escala (modales/dialogs) */
-  scale: {
-    initial: { opacity: 0, scale: 0.96 },
-    animate: { opacity: 1, scale: 1 },
-    exit: { opacity: 0, scale: 0.96 },
   },
 } as const;

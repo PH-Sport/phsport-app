@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Select } from 'mochi-ui';
+import { SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
-import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { POSITION_LABEL, POSITIONS, type Position } from '@/lib/utils/campograma';
 import type { CountryTab } from '@/lib/utils/mercado';
 
@@ -57,12 +56,15 @@ export function MarketToolbar({
 
 /**
  * Un país a la vez en Clubes (Mario, 2026-12-14): con todos juntos la lista era un
- * desplazamiento sin fin. Son pestañas de verdad (Radix): dicen cuál está elegida, se
+ * desplazamiento sin fin. Son pestañas de verdad: dicen cuál está elegida, se
  * recorren con las flechas y siempre hay una elegida; no hay «Todos», porque para
  * encontrar un club sin saber su país está la búsqueda.
  *
  * En el móvil la fila se desplaza de lado y no salta de línea: el envoltorio corta lo
- * que sobra (`overflow-x-auto`) y la lista mide lo que miden sus pestañas (`w-max`).
+ * que sobra (`overflow-x-auto`) y la lista mide lo que miden sus pestañas (`w-max`, y
+ * `seg-fit` para que cada una mida lo suyo). Los márgenes negativos con su relleno dejan
+ * sitio a la sombra, que si no saldría cortada; abajo no más, o la barra de desplazamiento
+ * se monta sobre la lista.
  */
 export function CountryTabs({
   tabs,
@@ -89,22 +91,23 @@ export function CountryTabs({
   }, [value]);
 
   return (
-    <Tabs value={value} onValueChange={onChange}>
-      <div ref={rowRef} className="min-w-0 overflow-x-auto">
-        <TabsList aria-label="País" className="w-max justify-start">
-          {tabs.map((t) => (
-            <TabsTriggerSliding
-              key={t.country}
-              value={t.country}
-              active={t.country === value}
-              indicatorId="mercado-pais"
-              onClick={() => onChange(t.country)}
-            >
-              {t.country} <span className="ml-1 tabular-nums text-muted-foreground">{t.count}</span>
-            </TabsTriggerSliding>
-          ))}
-        </TabsList>
+    <div ref={rowRef} className="-mb-4 -ml-3 -mt-2 min-w-0 overflow-x-auto pb-4 pl-3 pt-2">
+      <div className="w-max">
+        <SegmentedControl
+          aria-label="País"
+          className="seg-fit"
+          value={value}
+          onValueChange={onChange}
+          options={tabs.map((t) => ({
+            value: t.country,
+            label: (
+              <>
+                {t.country} <span className="ml-1 tabular-nums">{t.count}</span>
+              </>
+            ),
+          }))}
+        />
       </div>
-    </Tabs>
+    </div>
   );
 }

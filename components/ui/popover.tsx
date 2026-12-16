@@ -5,9 +5,10 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 
 import { cn } from '@/lib/utils';
 
+// Solo para la lista de sugerencias (`suggestion-input.tsx`), que se abre bajo un campo
+// sin quitarle el foco. El `Popover` de Mochi, que es el de todo lo demás, siempre lo
+// mete en el panel, y entonces no se podría seguir escribiendo.
 const Popover = PopoverPrimitive.Root;
-
-const PopoverTrigger = PopoverPrimitive.Trigger;
 
 const PopoverAnchor = PopoverPrimitive.Anchor;
 
@@ -30,4 +31,4 @@ const PopoverContent = React.forwardRef<
 ));
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };
+export { Popover, PopoverContent, PopoverAnchor };

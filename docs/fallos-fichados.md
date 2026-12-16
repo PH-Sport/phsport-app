@@ -59,7 +59,6 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F4.9 | El botón dice «Sin club» y el panel que abre, «Sin club confirmado» | P4.3 |
 | F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
 
@@ -142,6 +141,9 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   (pendiente 15 del estado): las dos hojas que quedaban, la campana y el perfil, ya se
   cierran. También arreglado, nuevo: con la ventana estrecha y ratón, la opción de un «⋯»
   en la cabecera de una hoja («Eliminar usuario», en Miembros) no respondía. Con el dedo, sí.
+- **2026-12-16** (pendiente de commit), con los filtros de Lista (P4.3): F4.9. Ya no hay
+  botón y panel con un nombre cada uno: «Sin club» se llama igual en la opción, en el filtro
+  puesto y en el aviso de la lista vacía, y los tres salen del mismo sitio.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

@@ -23,31 +23,39 @@ export function CampogramaSkeleton() {
       <div className="pb-3 md:flex md:h-11 md:items-center md:pb-0">
         <Skeleton shape="block" width={192} height={36} />
       </div>
-      <Toolbar />
+      <Toolbar filters={list} />
       {list ? <List /> : <Pitch />}
     </PageContainer>
   );
 }
 
-/** En el ordenador, las categorías en fila y el buscador; en el móvil, un desplegable y la lupa. */
-function Toolbar() {
+/**
+ * En el ordenador, las categorías en fila y el buscador; en el móvil, un desplegable y la
+ * lupa. En Lista, además, «Filtros», que es solo un círculo donde no le cabe la palabra
+ * (los cortes son los de `campograma/filters.tsx`).
+ */
+function Toolbar({ filters }: { filters: boolean }) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <div className="hidden lg:block">
-          <Skeleton shape="block" width={211} height={40} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <Skeleton shape="block" height={56} style={pill} />
-        </div>
-        <div className="lg:hidden">
-          <Skeleton shape="circle" size={56} />
-        </div>
+    <div className="flex items-center gap-2">
+      <div className="hidden lg:block">
+        <Skeleton shape="block" width={211} height={40} />
       </div>
-      <div className="flex gap-2">
-        <Skeleton shape="block" width={106} height={36} style={pill} />
-        <Skeleton shape="block" width={207} height={36} style={pill} />
+      <div className="min-w-0 flex-1">
+        <Skeleton shape="block" height={56} style={pill} />
       </div>
+      <div className="lg:hidden">
+        <Skeleton shape="circle" size={56} />
+      </div>
+      {filters && (
+        <>
+          <div className="md:max-lg:hidden min-[1150px]:hidden">
+            <Skeleton shape="circle" size={56} />
+          </div>
+          <div className="hidden md:max-lg:block min-[1150px]:block">
+            <Skeleton shape="block" width={126} height={56} style={pill} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

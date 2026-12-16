@@ -5,7 +5,6 @@ import { Button } from 'mochi-ui';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -16,7 +15,6 @@ import { cn } from '@/lib/utils';
 
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
-import { getDesignName } from '@/lib/utils/design-list';
 import { isCardValid, isCardEmpty, cardsWeight } from '@/lib/utils/design-cards';
 import { DesignCardItem } from '@/components/features/designs/cards/design-card-item';
 import { CardsPanel } from '@/components/features/designs/cards/cards-panel';
@@ -92,8 +90,7 @@ export function CreateDesignDialog({
     e.preventDefault();
     if (isEditMode) {
       const ok = await confirm({
-        title: 'Guardar cambios',
-        description: `¿Guardar los cambios en «${design ? getDesignName(design) : 'este diseño'}»?`,
+        title: '¿Guardar los cambios?',
         confirmText: 'Guardar cambios',
         cancelText: 'Cancelar',
         variant: 'info',
@@ -103,8 +100,7 @@ export function CreateDesignDialog({
       if (validCount === 0) return;
       const plural = validCount !== 1;
       const ok = await confirm({
-        title: 'Confirmar creación',
-        description: `Se ${plural ? 'crearán' : 'creará'} ${validCount} diseño${plural ? 's' : ''}. ¿Continuar?`,
+        title: `¿Crear ${validCount} diseño${plural ? 's' : ''}?`,
         confirmText: `Crear ${validCount} diseño${plural ? 's' : ''}`,
         cancelText: 'Cancelar',
         variant: 'info',
@@ -148,6 +144,7 @@ export function CreateDesignDialog({
           fullscreenOnMobile={!isEditMode}
           // Sin esto, el primer control abre con el anillo de foco puesto.
           focusPanelOnOpen
+          titleOnly
           className={cn(
             isEditMode
               ? 'max-h-[90dvh] max-w-2xl overflow-y-auto'
@@ -176,12 +173,6 @@ export function CreateDesignDialog({
                     </>
                   )}
                 </DialogTitle>
-                {/* El subtítulo repite el título: en móvil no gana su sitio. */}
-                <DialogDescription className="hidden md:block">
-                  {isEditMode
-                    ? 'Modifica los datos del diseño.'
-                    : 'Añade uno o varios diseños al equipo.'}
-                </DialogDescription>
               </div>
 
               {!isEditMode && hasDraft && (
@@ -214,11 +205,9 @@ export function CreateDesignDialog({
                   <span className="font-medium">
                     {outsideWeekCount} diseño{outsideWeekCount !== 1 ? 's' : ''}
                   </span>{' '}
-                  con fecha fuera de la semana visible ({weekRangeLabel}).{' '}
-                  <span className="text-status-warning/90">
-                    Se crearán correctamente, pero no aparecerán en la vista actual hasta que
-                    cambies el filtro de semana.
-                  </span>
+                  {outsideWeekCount !== 1
+                    ? 'son de otra semana. Se crean igual, pero no los verás hasta cambiar de semana.'
+                    : 'es de otra semana. Se crea igual, pero no lo verás hasta cambiar de semana.'}
                 </div>
               </div>
             )}

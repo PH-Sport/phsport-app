@@ -105,7 +105,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
       {/* Solo sin datos: SWR conserva lo cargado y marca el error si falla al
           revalidar, y con mala cobertura taparía una cartera que se está viendo bien. */}
       {error && players.length === 0 ? (
-        <ErrorState title="No se pudo cargar la cartera" onRetry={retry} />
+        <ErrorState title="No se ha podido cargar la cartera" onRetry={retry} />
       ) : players.length === 0 ? (
         <EmptyState title="La cartera está vacía" />
       ) : (

@@ -34,7 +34,7 @@ export default function OfflinePage() {
       <div className="space-y-1.5">
         <h1 className="text-xl font-semibold text-foreground">Sin conexión</h1>
         <p className="max-w-xs text-sm text-muted-foreground">
-          No hemos podido conectar. Revisa tu red e inténtalo de nuevo.
+          Revisa la conexión.
         </p>
       </div>
 

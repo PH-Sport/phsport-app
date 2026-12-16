@@ -37,7 +37,7 @@ export default function ResetPasswordPage() {
       return;
     }
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres');
+      setError('Al menos 6 caracteres.');
       return;
     }
 
@@ -59,7 +59,7 @@ export default function ResetPasswordPage() {
         router.push('/login');
       }, 2000);
     } catch {
-      setError('Error al actualizar la contraseña. Intenta de nuevo.');
+      setError('No se ha podido cambiar la contraseña. Inténtalo de nuevo.');
       setLoading(false);
     }
   };
@@ -77,7 +77,6 @@ export default function ResetPasswordPage() {
     <div>
       <AuthHeading
         title="Nueva contraseña"
-        subtitle="Introduce tu nueva contraseña para acceder a tu cuenta"
       />
 
       <form className="space-y-5" onSubmit={handleResetPassword}>

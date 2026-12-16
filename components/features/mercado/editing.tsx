@@ -15,7 +15,7 @@ import { POSITION_LABEL, POSITION_ORDER, type Position } from '@/lib/utils/campo
  * pinta quien tiene `editar_mercado`; la base lo vuelve a comprobar (RLS de la 058).
  */
 
-export const SAVE_FAILED = 'No se pudo guardar. Inténtalo de nuevo.';
+export const SAVE_FAILED = 'No se ha podido guardar. Inténtalo de nuevo.';
 
 export const writeErrorText = (e: unknown) => (e instanceof MarketWriteError ? e.message : SAVE_FAILED);
 

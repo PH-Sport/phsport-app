@@ -126,7 +126,7 @@ export function PlayerFormView({
       toast.success(player ? 'Cambios guardados' : 'Jugador dado de alta');
       await onSaved(id);
     } catch (e) {
-      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo guardar. Inténtalo de nuevo.');
+      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se ha podido guardar. Inténtalo de nuevo.');
       setSaving(false);
     }
   };

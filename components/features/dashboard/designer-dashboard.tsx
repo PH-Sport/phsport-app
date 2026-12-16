@@ -163,7 +163,7 @@ export function DesignerDashboard({ items, userId, onDesignClick }: DesignerDash
 
           {upcoming.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Sin entregas pendientes. Buen trabajo.
+              Vas al día. Buen trabajo.
             </p>
           ) : (
             <ul className="-mx-2">

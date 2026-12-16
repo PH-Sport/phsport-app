@@ -14,7 +14,7 @@ describe('textos de entregar y volver a pendiente', () => {
   it('la pregunta nombra el diseño y el botón dice lo que hace', () => {
     const q = backToPendingQuestion('Nico Paz');
     expect(q.title).toBe('¿Volver a pendiente?');
-    expect(q.description).toBe('«Nico Paz» dejará de contar como entregado y volverá a pendientes.');
+    expect(q.description).toBe('«Nico Paz» dejará de contar como entregado.');
     expect(q.confirmText).toBe('Volver a pendiente');
     expect(q.cancelText).toBe('Cancelar');
   });

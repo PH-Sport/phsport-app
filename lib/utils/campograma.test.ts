@@ -380,7 +380,7 @@ describe('portfolioErrorMessage', () => {
   });
   it('un dato que la base no acepta, y lo demás', () => {
     expect(portfolioErrorMessage({ code: '23514', message: 'x' })).toBe('Algún dato no es válido. Revisa el formulario.');
-    expect(portfolioErrorMessage({ code: 'XX000', message: 'x' })).toBe('No se pudo guardar. Inténtalo de nuevo.');
+    expect(portfolioErrorMessage({ code: 'XX000', message: 'x' })).toBe('No se ha podido guardar. Inténtalo de nuevo.');
   });
 });
 

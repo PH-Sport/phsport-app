@@ -58,7 +58,7 @@ function DesignsPageContent() {
     if (error) {
       // id estable: SWR reintenta 2 veces y revalida al recuperar el foco, así
       // que sin él un solo corte de red apila un aviso por intento.
-      toast.error('No se pudieron actualizar los datos. Revisa la conexión e inténtalo de nuevo.', {
+      toast.error('No se ha podido actualizar. Revisa la conexión.', {
         id: 'disenos-revalidacion',
       });
     }
@@ -71,11 +71,11 @@ function DesignsPageContent() {
     return (
       <div className="p-6">
         <EmptyState
-          title="Error al cargar diseños"
+          title="No se han podido cargar los diseños"
           // El motivo solo si lo da el servidor, que lo escribe en castellano. Sin
           // red, el navegador dice «Failed to fetch», y eso no se enseña.
           description={
-            error instanceof ApiError ? error.message : 'Comprueba tu conexión e inténtalo de nuevo.'
+            error instanceof ApiError ? error.message : 'Revisa la conexión.'
           }
           actionLabel="Reintentar"
           onAction={() => mutate()}
@@ -129,7 +129,7 @@ function DesignsPageContent() {
           <EmptyState
             title={searching ? 'No se encontraron resultados' : 'No hay diseños esta semana'}
             description={
-              searching ? 'Se ha buscado en todas las fechas. Prueba con otro nombre.' : 'Crea uno o mira otra semana.'
+              searching ? 'Prueba con otro nombre.' : 'Crea uno o mira otra semana.'
             }
             actionLabel={searching ? 'Limpiar búsqueda' : 'Crear diseño'}
             onAction={() => {

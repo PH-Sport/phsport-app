@@ -296,7 +296,7 @@ function MercadoContent() {
       // Solo si sigue en el mercado y en la cartera activa, que es lo que el panel enseña.
       if (phListed.some((e) => e.player.id === phLink)) openFresh({ kind: 'phPlayer', id: phLink, back: null });
       // Sin la cartera no se sabe si está: decir que no lo está sería falso.
-      else if (phUnavailable) toast.error('No se pudo cargar la cartera.');
+      else if (phUnavailable) toast.error('No se ha podido cargar la cartera.');
       // Puede que lo hayan quitado del mercado desde que se abrió su ficha.
       else toast.error('Ese enlace no lleva a ningún jugador de PH en el mercado.');
     }
@@ -584,7 +584,7 @@ function MercadoContent() {
       {/* Solo sin datos: SWR conserva lo cargado y marca el error si falla al
           revalidar, y con mala cobertura taparía un mercado que se está viendo bien. */}
       {market.error && !hasData ? (
-        <ErrorState title="No se pudo cargar el mercado" onRetry={market.retry} />
+        <ErrorState title="No se ha podido cargar el mercado" onRetry={market.retry} />
       ) : !hasData ? (
         <EmptyState title="El mercado está vacío" />
       ) : tab === 'clubes' ? (
@@ -656,7 +656,6 @@ function MercadoContent() {
           close();
         }}
         title="¿Descartar lo escrito?"
-        description="Lo que has escrito no se ha guardado."
         confirmLabel="Descartar"
         cancelLabel="Seguir editando"
         variant="warning"

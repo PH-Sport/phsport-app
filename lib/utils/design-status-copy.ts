@@ -16,7 +16,7 @@ export const DESIGN_STATUS_COPY = {
 export function backToPendingQuestion(designName: string) {
   return {
     title: '¿Volver a pendiente?',
-    description: `«${designName}» dejará de contar como entregado y volverá a pendientes.`,
+    description: `«${designName}» dejará de contar como entregado.`,
     confirmText: 'Volver a pendiente',
     cancelText: 'Cancelar',
     variant: 'warning' as const,

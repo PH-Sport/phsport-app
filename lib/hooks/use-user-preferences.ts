@@ -59,12 +59,12 @@ function avatarErrorMessage(error: unknown): string {
     msg.includes('403') ||
     msg.includes('permission')
   ) {
-    return 'No tienes permiso para subir el avatar. Cierra sesión, vuelve a entrar e inténtalo de nuevo.';
+    return 'No se ha podido subir la foto. Cierra sesión y vuelve a entrar.';
   }
   if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed to')) {
-    return 'Error de conexión al subir el avatar. Revisa tu conexión e inténtalo de nuevo.';
+    return 'No se ha podido subir la foto. Revisa la conexión.';
   }
-  return 'No se pudo actualizar el avatar. Inténtalo de nuevo.';
+  return 'No se ha podido subir la foto. Inténtalo de nuevo.';
 }
 
 export function useUserPreferences(): UseUserPreferencesResult {

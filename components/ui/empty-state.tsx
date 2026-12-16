@@ -29,7 +29,7 @@ export function EmptyState({
         <div className="text-center space-y-3">
           {/* Con frase, el título va encima, como en los vacíos de Mi semana y Semana.
               Antes solo se pintaba la frase y el título se perdía (F1.8 de la
-              auditoría del 2026-12-02), también el de «Error al cargar». */}
+              auditoría del 2026-12-02), también el de cuando no cargan los diseños. */}
           {description ? (
             <div className="space-y-1">
               <p className="font-medium text-foreground">{title}</p>

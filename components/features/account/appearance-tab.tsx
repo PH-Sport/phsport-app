@@ -39,7 +39,7 @@ export function AppearanceTab() {
           onValueChange={setTheme}
         />
         <p className="text-sm text-muted-foreground">
-          Se aplica al instante y se recuerda en este navegador.
+          Solo en este dispositivo.
         </p>
       </div>
 
@@ -77,7 +77,7 @@ export function AppearanceTab() {
           })}
         </div>
         <p className="text-sm text-muted-foreground">
-          Tiñe botones, enlaces y elementos activos. Te sigue en todos tus dispositivos.
+          En todos tus dispositivos.
         </p>
       </div>
     </div>

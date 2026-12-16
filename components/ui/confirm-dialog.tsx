@@ -73,7 +73,11 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Móvil: hoja inferior con asa (patrón action-sheet); escritorio: modal centrado. */}
-      <DialogContent mobileSheet className="max-w-md">
+      <DialogContent
+        mobileSheet
+        className="max-w-md"
+        titleOnly={!description}
+      >
         <DialogHeader className="flex flex-col items-center text-center gap-4 pb-2">
           {customIcon ? (
             <Image

@@ -764,6 +764,6 @@ describe('marketErrorMessage', () => {
     expect(marketErrorMessage({ code: '42501' })).toBe('No tienes permiso para cambiar el mercado.');
     expect(marketErrorMessage({ code: '23514' })).toBe('Algún dato no es válido. Revisa el formulario.');
     expect(marketErrorMessage({ code: '23505' })).toBe('Ya estaba apuntado.');
-    expect(marketErrorMessage({ code: 'PGRST000' })).toBe('No se pudo guardar. Inténtalo de nuevo.');
+    expect(marketErrorMessage({ code: 'PGRST000' })).toBe('No se ha podido guardar. Inténtalo de nuevo.');
   });
 });

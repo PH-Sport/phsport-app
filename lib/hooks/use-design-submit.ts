@@ -38,7 +38,7 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
 
         if (!isCardValid(card)) {
           toast.error(
-            'Completa tipo, jugador y fecha (y los equipos si es matchday) antes de guardar'
+            'Falta el tipo, el jugador o la fecha. En un matchday, también los equipos.'
           );
           setLoading(false);
           return;
@@ -64,10 +64,10 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
 
         if (!response.ok) {
           const error = await response.json();
-          throw new Error(error.error || 'Error al actualizar diseño');
+          throw new Error(error.error || 'No se ha podido guardar el diseño');
         }
 
-        toast.success('Diseño actualizado exitosamente');
+        toast.success('Diseño actualizado');
       } else {
         const validCards = cards.filter(isCardValid);
         if (validCards.length === 0) {
@@ -95,18 +95,18 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
 
         if (!response.ok) {
           const error = await response.json();
-          throw new Error(error.error || 'Error al crear diseños');
+          throw new Error(error.error || 'No se han podido crear los diseños');
         }
 
         const result = await response.json();
         toast.success(
-          `${result.created} diseño${result.created !== 1 ? 's' : ''} creado${result.created !== 1 ? 's' : ''} exitosamente`
+          `${result.created} diseño${result.created !== 1 ? 's' : ''} creado${result.created !== 1 ? 's' : ''}`
         );
       }
 
       onSuccess();
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Error al crear diseño');
+      toast.error(error instanceof Error ? error.message : 'No se han podido guardar los datos');
     } finally {
       setLoading(false);
     }

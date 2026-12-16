@@ -13,7 +13,7 @@ interface ErrorStateProps {
 
 export function ErrorState({
   title = 'Error',
-  message = 'Ha ocurrido un error. Por favor, intenta de nuevo.',
+  message = 'Algo ha fallado. Inténtalo de nuevo.',
   onRetry,
   retryLabel = 'Reintentar',
   className,

@@ -102,7 +102,7 @@ export function InstallNotice() {
               {mode === 'prompt' ? (
                 <>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Accede como una app: más rápido y desde tu pantalla de inicio.
+                    La tendrás en tu pantalla de inicio.
                   </p>
                   <div className="mt-3 flex items-center gap-2">
                     <Button variant="accent" size="sm" onClick={handleInstall}>
@@ -162,10 +162,10 @@ export function InstallSettingsRow() {
           <HelpHint tipId="instalar-app" />
         </p>
         {mode === 'installed' && (
-          <p className="text-xs text-muted-foreground">Ya la tienes instalada en este dispositivo.</p>
+          <p className="text-xs text-muted-foreground">Ya la tienes instalada.</p>
         )}
         {mode === 'prompt' && (
-          <p className="text-xs text-muted-foreground">Más rápida y desde tu pantalla de inicio.</p>
+          <p className="text-xs text-muted-foreground">La tendrás en tu pantalla de inicio.</p>
         )}
         {mode === 'ios' && <IosSteps />}
         {mode === 'manual' && (

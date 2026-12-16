@@ -41,6 +41,6 @@ export function useFormerDesigners() {
   return {
     formerDesigners: data ?? [],
     loading: isLoading,
-    error: error ? 'Error al cargar exmiembros' : null,
+    error: error ? 'No se han podido cargar los exmiembros' : null,
   };
 }

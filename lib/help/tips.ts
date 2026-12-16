@@ -19,8 +19,6 @@ export interface HelpSectionMeta {
   id: HelpSection;
   /** Rótulo eyebrow de la sección. */
   label: string;
-  /** Frase de apoyo bajo el rótulo, como en Ajustes. */
-  hint: string;
 }
 
 /**
@@ -31,27 +29,22 @@ export const HELP_SECTIONS: readonly HelpSectionMeta[] = [
   {
     id: 'buscar',
     label: 'Encontrar trabajo',
-    hint: 'Por qué a veces no aparece lo que buscas',
   },
   {
     id: 'reparto',
     label: 'Reparto y carga',
-    hint: 'Cómo decide la app a quién le toca cada pieza',
   },
   {
     id: 'entregas',
     label: 'Entregas y plazos',
-    hint: 'Marcar, deshacer y leer los avisos de urgencia',
   },
   {
     id: 'taller',
     label: 'Crear diseños',
-    hint: 'El taller de tarjetas',
   },
   {
     id: 'cuenta',
     label: 'Tu cuenta y este dispositivo',
-    hint: 'Qué viaja contigo y qué se queda en el aparato',
   },
 ] as const;
 
@@ -91,74 +84,66 @@ export const HELP_TIPS: readonly HelpTip[] = [
   // ─── Encontrar trabajo ──────────────────────────────────────
   {
     id: 'rango-de-fechas',
-    title: 'Si falta un diseño, mira las fechas antes que nada',
-    body: 'Inicio y Diseños enseñan una semana. Si entrega más adelante, está asignado pero no se ve: cambia de semana con las flechas o búscalo, que el buscador mira en todas las fechas.',
+    title: '¿No ves un diseño?',
+    body: 'Será de otra semana. Búscalo por su nombre.',
     section: 'buscar',
     audience: 'todos',
-    keywords: ['desaparecido', 'no aparece', 'perdido', 'filtro', 'semana'],
+    keywords: ['desaparecido', 'no aparece', 'perdido', 'falta', 'filtro', 'fechas'],
   },
   {
     id: 'buscador-alcance',
-    title: 'El buscador mira en todas las fechas, pero cuenta las tildes',
-    body: 'Busca por jugador, competición o equipo en toda la base, no solo en la semana. Escribe el nombre con sus tildes: «Jose» no encuentra «José».',
+    title: 'El buscador distingue las tildes',
+    body: '«Jose» no encuentra «José».',
     section: 'buscar',
     audience: 'todos',
-    keywords: ['buscar', 'búsqueda', 'no encuentro', 'resultados'],
+    keywords: ['buscar', 'búsqueda', 'no encuentro', 'resultados', 'acentos', 'jugador', 'equipo', 'fechas'],
   },
   {
     id: 'punto-semanas-futuras',
     title: 'El punto que late junto a la semana',
-    body: 'Hay trabajo asignado en semanas posteriores a la que estás viendo. Solo avisa: no lleva a ninguna parte.',
+    body: 'Hay trabajo en semanas posteriores.',
     section: 'buscar',
     audience: 'todos',
     keywords: ['punto', 'dorado', 'parpadea', 'futuro', 'próxima semana'],
-  },
-  {
-    id: 'abrir-desde-aviso',
-    title: 'El aviso de asignación abre la ficha aunque esté fuera de la semana',
-    body: 'Pulsar «Te han asignado…» abre la ficha directamente, saltándose el filtro de fechas.',
-    section: 'buscar',
-    audience: 'todos',
-    keywords: ['notificación', 'campana', 'aviso', 'enlace'],
   },
 
   // ─── Reparto y carga ────────────────────────────────────────
   {
     id: 'peso-por-tipo',
     title: 'El reparto cuenta peso, no número de diseños',
-    body: 'Rápida 1, media 2, pesada 4. Un MD animado pesa como cuatro matchdays.',
+    body: 'Rápida 1, media 2, pesada 4.',
     section: 'reparto',
     audience: 'todos',
-    keywords: ['peso', 'rápida', 'media', 'pesada', 'esfuerzo', 'equilibrio'],
+    keywords: ['esfuerzo', 'equilibrio', 'carga', 'matchday'],
   },
   {
     id: 'tipo-decide-quien',
-    title: 'Elegir el tipo de pieza no es solo etiquetar',
-    body: 'Del tipo sale el peso, y del peso a quién le toca. Ponerlo mal descuadra el reparto de la semana.',
+    title: 'El tipo decide a quién le toca',
+    body: 'Si no es el correcto, el reparto se descuadra.',
     section: 'reparto',
     audience: 'todos',
-    keywords: ['tipo', 'matchday', 'categoría'],
+    keywords: ['pieza', 'peso', 'matchday', 'categoría'],
   },
   {
     id: 'semana-de-entrega',
-    title: 'Se reparte dentro de la semana de entrega, no de la actual',
-    body: 'La carga se mide en la semana de entrega, no en la actual. Cambiar la fecha puede rehacer el reparto.',
+    title: 'Se reparte según la semana de entrega',
+    body: 'Si cambias la fecha, puede cambiar el reparto.',
     section: 'reparto',
     audience: 'manager',
-    keywords: ['fecha', 'mover', 'cambiar fecha', 'reasignar'],
+    keywords: ['mover', 'carga', 'reasignar'],
   },
   {
     id: 'carga-capacidad',
-    title: 'El «4 / 8» bajo cada nombre es peso pendiente frente a capacidad',
-    body: 'Solo suma lo pendiente. Pasado el 100 % sale «Sobrecarga», que avisa pero no impide asignar más.',
+    title: 'El «4 / 8» es lo pendiente frente a lo que puede llevar',
+    body: '«Sobrecarga» avisa, pero deja asignar más.',
     section: 'reparto',
     audience: 'manager',
-    keywords: ['capacidad', 'sobrecarga', 'carga', 'ocupación'],
+    keywords: ['capacidad', 'peso', 'ocupación'],
   },
   {
     id: 'reparto-empate',
-    title: 'En empate no le toca siempre al mismo',
-    body: 'Con dos diseñadores igual de cargados, el turno rota en vez de pegarse al primero de la lista.',
+    title: 'En empate, se turnan',
+    body: 'Con la misma carga, no le toca siempre al mismo.',
     section: 'reparto',
     audience: 'manager',
     keywords: ['automático', 'repartir', 'turno', 'rotación'],
@@ -168,18 +153,18 @@ export const HELP_TIPS: readonly HelpTip[] = [
   {
     id: 'entregar-reversible',
     title: 'Entregar se puede deshacer',
-    body: 'Al entregar, el aviso trae «Deshacer». Más tarde, «Volver a pendiente» está en el «⋯» de la ficha y, en Mi semana, en la misma fila.',
+    body: 'Con «Volver a pendiente», en el «⋯» de la ficha.',
     section: 'entregas',
     audience: 'todos',
-    keywords: ['deshacer', 'error', 'revertir', 'pendiente'],
+    keywords: ['error', 'revertir', 'entregado'],
   },
   {
     id: 'puntos-urgencia',
     title: 'Los puntos de color son el tiempo que queda',
-    body: 'Ámbar por debajo de 48 h, rojo por debajo de 24, rojo fijo si ya pasó. Lo entregado no lleva punto.',
+    body: 'Ámbar, menos de 48 h. Rojo, menos de 24. Rojo fijo, ya ha vencido.',
     section: 'entregas',
     audience: 'todos',
-    keywords: ['rojo', 'ámbar', 'atrasado', 'vencido', 'plazo', 'deadline'],
+    keywords: ['atrasado', 'urgencia', 'plazo', 'deadline'],
   },
 
   // ─── Crear diseños ──────────────────────────────────────────
@@ -187,7 +172,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
     id: 'crear-desde-cualquier-sitio',
     // El id se queda aunque ya no sea «desde cualquier sitio»: es un ancla pública.
     title: 'Dónde se crean los diseños',
-    body: 'En el móvil, con el «+» de la barra de abajo. En el ordenador, con el botón «Crear Diseños» de Inicio y de Diseños.',
+    body: 'En el móvil, con el «+» de abajo. En el ordenador, desde Inicio o Diseños.',
     section: 'taller',
     audience: 'todos',
     keywords: ['crear', 'nuevo', 'botón', 'móvil'],
@@ -196,19 +181,19 @@ export const HELP_TIPS: readonly HelpTip[] = [
   // ─── Tu cuenta y este dispositivo ───────────────────────────
   {
     id: 'push-por-dispositivo',
-    title: 'Las notificaciones push se activan por dispositivo',
-    body: 'Cada navegador tiene su propio permiso: activarlas en el móvil no las activa en el portátil.',
+    title: 'Los avisos se activan en cada dispositivo',
+    body: 'Activarlos en el móvil no los activa en el portátil.',
     section: 'cuenta',
     audience: 'todos',
-    keywords: ['push', 'notificaciones', 'avisos', 'permiso', 'móvil'],
+    keywords: ['push', 'notificaciones', 'permiso', 'navegador'],
   },
   {
     id: 'instalar-app',
-    title: 'Se puede instalar como aplicación',
-    body: '«Añadir a pantalla de inicio» en móvil, o el icono de instalar del navegador en escritorio.',
+    title: 'Se puede instalar como app',
+    body: 'En Ajustes, apartado «Instalar».',
     section: 'cuenta',
     audience: 'todos',
-    keywords: ['pwa', 'instalar', 'inicio', 'escritorio', 'standalone'],
+    keywords: ['pwa', 'aplicación', 'pantalla de inicio', 'escritorio', 'standalone'],
   },
   {
     id: 'atajo-sidebar',

@@ -223,7 +223,7 @@ function RevisionContent() {
       )}
       {error ? (
         <Surface className="mx-auto max-w-xl text-center text-sm text-muted-foreground">
-          No se ha podido cargar el feed. Comprueba la conexión y recarga.
+          No se ha podido cargar. Revisa la conexión.
         </Surface>
       ) : !current ? (
         <Surface className="mx-auto max-w-xl space-y-1 py-10 text-center">
@@ -284,7 +284,7 @@ function RevisionContent() {
           </p>
           {!canApprove && (
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              Tu visto bueno queda apuntado; lo da por aprobado un responsable.
+              Lo cierra un responsable.
             </p>
           )}
 

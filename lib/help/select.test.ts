@@ -55,9 +55,9 @@ describe('findTip', () => {
 
 describe('groupTipsBySection', () => {
   const secciones: HelpSectionMeta[] = [
-    { id: 'buscar', label: 'Encontrar', hint: '' },
-    { id: 'reparto', label: 'Reparto', hint: '' },
-    { id: 'cuenta', label: 'Cuenta', hint: '' },
+    { id: 'buscar', label: 'Encontrar' },
+    { id: 'reparto', label: 'Reparto' },
+    { id: 'cuenta', label: 'Cuenta' },
   ];
 
   it('respeta el orden de las secciones, no el de los consejos', () => {

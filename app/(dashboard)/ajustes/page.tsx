@@ -105,7 +105,7 @@ function SettingsContent() {
               y la base lo deja pasar, así que guardar escribiría de verdad en su perfil. */}
             {!simulating && (
               <>
-                <Section label="Cuenta" hint="Tu nombre y datos de acceso">
+                <Section label="Cuenta">
                   <AccountTab
                     givenName={givenName}
                     onGivenNameChange={setGivenName}
@@ -122,20 +122,20 @@ function SettingsContent() {
                   />
                 </Section>
 
-                <Section label="Apariencia" hint="Cómo se ve la app en este dispositivo">
+                <Section label="Apariencia">
                   <AppearanceTab />
                 </Section>
 
                 {/* El sitio fijo para instalar (P2.3, 2026-12-04): el aviso de Inicio sale
                     una sola vez y luego hay que poder encontrarlo. */}
-                <Section label="Instalar" hint="Tenerla en tu pantalla de inicio">
+                <Section label="Instalar">
                   <InstallSettingsRow />
                 </Section>
 
                 {/* Los tres avisos son de diseños y un agente hoy no recibe ninguno: si un día
               los recibe, esta sección vuelve para él. */}
                 {showsDesign && (
-                  <Section label="Notificaciones" hint="Qué te avisa la app y por dónde">
+                  <Section label="Avisos">
                     <NotificationsTab preferences={preferences} onToggle={togglePreference} />
                   </Section>
                 )}

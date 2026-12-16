@@ -122,7 +122,7 @@ function CopyLinkButton({ playerId }: { playerId: string }) {
       setCopied(true);
       toast.success('Enlace copiado');
     } catch {
-      toast.error('No se pudo copiar el enlace.');
+      toast.error('No se ha podido copiar el enlace.');
     }
   };
 
@@ -221,7 +221,7 @@ function History({ playerId, categories }: { playerId: string; categories: Portf
   const { changes, error, isLoading } = usePlayerHistory(playerId);
 
   let content: React.ReactNode;
-  if (error) content = <p className="text-sm text-muted-foreground">No se pudo cargar el historial.</p>;
+  if (error) content = <p className="text-sm text-muted-foreground">No se ha podido cargar el historial.</p>;
   else if (isLoading) content = <p className="text-sm text-muted-foreground">Cargando…</p>;
   else if (changes.length === 0) content = <p className="text-sm text-muted-foreground">Sin cambios todavía.</p>;
   else {
@@ -424,7 +424,7 @@ function DeactivateForm({
       await deactivatePlayer(player.id, reason);
       await onDone();
     } catch (e) {
-      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo dar de baja. Inténtalo de nuevo.');
+      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se ha podido dar de baja. Inténtalo de nuevo.');
       setSaving(false);
     }
   };
@@ -433,8 +433,7 @@ function DeactivateForm({
     <>
       <Header eyebrow="Dar de baja" title={player.name} onBack={onBack} backLabel="Volver a la ficha" />
       <p className="mt-3 text-sm text-muted-foreground">
-        Sale del campo y de la lista. No se borra: queda la fecha, el motivo y quién lo hizo, y se puede
-        recuperar desde «De baja».
+        No se borra: puedes recuperarlo desde «De baja».
       </p>
       <div className="mt-4 space-y-1.5">
         <Label htmlFor="baja-motivo">Motivo</Label>
@@ -541,7 +540,7 @@ export function DetailPanel({
       direction.current = 0;
       onChange({ kind: 'player', playerId, back: null });
     } catch (e) {
-      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se pudo recuperar. Inténtalo de nuevo.');
+      toast.error(e instanceof PortfolioWriteError ? e.message : 'No se ha podido recuperar. Inténtalo de nuevo.');
     } finally {
       reactivatingRef.current = null;
       setReactivating(null);
@@ -728,7 +727,6 @@ export function DetailPanel({
         close(false);
       }}
       title="¿Descartar lo escrito?"
-      description="Lo que has escrito en este jugador no se ha guardado."
       confirmLabel="Descartar"
       cancelLabel="Seguir editando"
       variant="warning"

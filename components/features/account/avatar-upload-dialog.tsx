@@ -88,7 +88,7 @@ export function AvatarUploadDialog({
         <DialogHeader>
           <DialogTitle>Ajusta tu foto</DialogTitle>
           <DialogDescription>
-            Arrastra y haz zoom para encuadrar tu avatar. Se guardará recortada y optimizada.
+            Arrastra y haz zoom para encuadrarla.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,10 +118,10 @@ export function AvatarUploadDialog({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted px-6 text-center">
               <ImageOff className="h-7 w-7 text-muted-foreground" />
               <p className="text-sm font-medium text-foreground">
-                No pudimos procesar esta imagen
+                Esta imagen no se puede usar
               </p>
               <p className="text-xs text-muted-foreground">
-                Prueba con un archivo JPG o PNG (los HEIC de iPhone no son compatibles).
+                Prueba con un JPG o un PNG.
               </p>
             </div>
           )}

@@ -97,7 +97,7 @@ export default function MyWeekPage() {
                   Cuando te asignen trabajo, aparecerá aquí.
                 </p>
                 <LinkButton as={Link} variant="surface" href="/disenos">
-                  Ver el backlog del equipo
+                  Ver los diseños del equipo
                 </LinkButton>
               </div>
             </CardContent>

@@ -159,7 +159,7 @@ export function AccountTab({
             className="bg-background border-input"
           />
           <p className="text-xs text-muted-foreground">
-            Si lo rellenas, se mostrará en vez de tu nombre.
+            Se verá en vez de tu nombre.
           </p>
         </div>
         {/* Correo y rol, como texto y no como campos bloqueados: no se cambian

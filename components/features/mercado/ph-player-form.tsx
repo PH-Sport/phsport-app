@@ -137,7 +137,7 @@ export function PhAddFormView({
           </div>
         </div>
       ) : portfolioUnavailable ? (
-        <p className="text-sm text-muted-foreground">No se pudo cargar la cartera.</p>
+        <p className="text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>
       ) : (
         <div className="space-y-1.5">
           <Label htmlFor="ph-search">Buscar en la cartera</Label>
@@ -186,7 +186,7 @@ export function PhAddFormView({
               </ul>
               {candidates.length > CANDIDATES_SHOWN && (
                 <p className="text-xs text-muted-foreground">
-                  Y {candidates.length - CANDIDATES_SHOWN} más: escribe más del nombre para encontrarlo.
+                  Y {candidates.length - CANDIDATES_SHOWN} más. Sigue escribiendo.
                 </p>
               )}
             </>

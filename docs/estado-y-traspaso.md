@@ -1,6 +1,11 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-15 (sesión de Campograma y Agentes): **las fases que quedan
+> **Actualizado:** 2026-12-16 (sesión de pendientes): los botones de Mochi, **en staging**
+> (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed
+> (061 y 063) están construidos y ensayados en una copia, sin aplicar: ver el plan, fases
+> 2 y 3. De las pruebas de navegador fallan dos cosas que no son de la app: las tres de
+> `e2e/debug.spec.ts` esperan el «Guardar cambios» de Ajustes, quitado el 2026-12-02, y
+> una del Mercado pide una cuenta con rol Agente. Antes, 2026-12-15 (sesión de Campograma y Agentes): **las fases que quedan
 > hasta producción están en [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)**,
 > con el visto bueno de Mario. También ese día: segunda carga del Excel
 > del Mercado y un solo botón para añadir jugador; anotado lo de los

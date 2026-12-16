@@ -100,7 +100,7 @@ export async function POST(_request: Request) {
 
   if (assignedCount === 0) {
     return NextResponse.json(
-      { error: 'No se pudo asignar ningún diseño' },
+      { error: 'No se ha podido asignar ningún diseño' },
       { status: 500 }
     );
   }

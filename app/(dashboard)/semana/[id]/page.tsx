@@ -118,7 +118,7 @@ function DesignerDetailPage() {
           <CardContent className="flex h-64 items-center justify-center">
             {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
             <p className="text-center text-muted-foreground">
-              No se encontró este diseñador. Puede que ya no forme parte del equipo.
+              No encontramos a esta persona en el equipo.
             </p>
           </CardContent>
         </Card>

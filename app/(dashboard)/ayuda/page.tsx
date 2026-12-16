@@ -15,7 +15,6 @@ export default function HelpPage() {
   return (
     <DashboardPage
       title="Ayuda"
-      subtitle="Cómo se comporta la app cuando no es evidente"
       maxWidth="4xl"
       loading={false}
       skeleton={null}

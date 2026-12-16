@@ -129,11 +129,11 @@ export function MembersPanel() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }).catch(() => {
-      throw new Error('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.');
+      throw new Error('No se ha podido guardar. Revisa la conexión.');
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.error || 'No se pudo actualizar');
+      throw new Error(data.error || 'No se ha podido guardar');
     }
     return true;
   };
@@ -162,7 +162,7 @@ export function MembersPanel() {
       mutate();
       closeMember();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'No se pudo actualizar');
+      toast.error(e instanceof Error ? e.message : 'No se ha podido guardar');
     } finally {
       setBusy(null);
     }
@@ -179,7 +179,7 @@ export function MembersPanel() {
       closeMember();
     } catch (e) {
       // La ventana se queda abierta con lo elegido, para poder reintentar.
-      toast.error(e instanceof Error ? e.message : 'No se pudo cambiar el rol');
+      toast.error(e instanceof Error ? e.message : 'No se ha podido cambiar el rol');
     } finally {
       setBusy(null);
     }
@@ -194,13 +194,13 @@ export function MembersPanel() {
         body: { userId: member.id },
       });
       if (error) throw error;
-      toast.success('Usuario eliminado. Sus diseños se conservan marcados como «exmiembro».');
+      toast.success('Usuario eliminado');
       mutate();
       setConfirmDelete(false);
       closeMember();
     } catch (e) {
       // supabase.functions.invoke envuelve el error; el cuerpo real ({ error }) viene en context.
-      let msg = 'No se pudo eliminar el usuario';
+      let msg = 'No se ha podido eliminar el usuario';
       if (e && typeof e === 'object' && 'context' in e) {
         try {
           const body = await (e as { context: Response }).context.json();
@@ -409,7 +409,7 @@ export function MembersPanel() {
                       className="mt-1.5 h-10 w-full rounded-xl border border-border bg-background px-4 text-base focus:outline-none md:text-sm focus:ring-2 focus:ring-ring disabled:opacity-60"
                     />
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      Si lo rellenas, se mostrará en vez del nombre.
+                      Se verá en vez del nombre.
                     </p>
                   </div>
                   {/* El rol, a la vista pero como texto: se cambia aparte, con «Cambiar». */}
@@ -503,8 +503,7 @@ export function MembersPanel() {
                       Cambiar el rol de {member.full_name || 'esta persona'}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {roleDept === 'creativo' ? 'En creativo.' : 'En Agentes.'} Cambia lo que puede hacer
-                      en la app.
+                      {roleDept === 'creativo' ? 'En creativo.' : 'En Agentes.'}
                     </p>
                   </div>
                   <Select
@@ -528,10 +527,9 @@ export function MembersPanel() {
                   {draftRole && <p className="text-xs text-muted-foreground">{roleSummary(draftRole)}</p>}
                   {roleChanged && (
                     <p className="text-xs text-muted-foreground">
-                      {member.full_name || 'Esta persona'}{' '}
                       {currentRoleIn(member, roleDept)
-                        ? 'pasará a tener los permisos de ese rol y dejará de tener los de su rol actual en este departamento.'
-                        : 'conservará lo que ya tiene y sumará los permisos de ese rol.'}
+                        ? 'Sustituye al rol que tiene ahora en este departamento.'
+                        : 'Se suma a lo que ya tiene.'}
                     </p>
                   )}
                 </div>
@@ -563,8 +561,8 @@ export function MembersPanel() {
         open={confirmDelete}
         onOpenChange={(o) => !o && setConfirmDelete(false)}
         onConfirm={handleDelete}
-        title="¿Eliminar usuario?"
-        description={`${member?.full_name || 'Este usuario'} perderá el acceso al panel. Sus diseños se conservan y quedarán marcados como «exmiembro». No se puede deshacer.`}
+        title={`¿Eliminar a ${member?.full_name || 'este usuario'}?`}
+        description="Perderá el acceso, pero sus diseños se quedan. No se puede deshacer."
         confirmLabel="Eliminar usuario"
         variant="danger"
         loading={busy === 'delete'}

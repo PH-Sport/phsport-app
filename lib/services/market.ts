@@ -38,7 +38,7 @@ export class MarketWriteError extends Error {
  * revisión final). La recarga de después enseña cuál de las dos era.
  */
 const ZERO_ROWS =
-  'No se ha podido guardar: puede que otra persona lo haya cambiado o borrado, o que no tengas permiso.';
+  'No se ha podido guardar. Puede que alguien lo haya cambiado: recarga y prueba.';
 
 async function writeOne(
   query: PromiseLike<{ data: { id: string }[] | null; error: { code?: string; message?: string } | null }>

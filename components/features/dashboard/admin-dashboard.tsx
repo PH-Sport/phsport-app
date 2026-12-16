@@ -157,8 +157,8 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
               )}
               {atRisk > 5 && (
                 <li>
-                  <span className="font-medium text-foreground">{atRisk} diseños</span> en riesgo de no
-                  llegar a tiempo.
+                  <span className="font-medium text-foreground">{atRisk} diseños</span> pueden no llegar a
+                  tiempo.
                 </li>
               )}
               {overloadedDesigners.length > 0 && (
@@ -238,7 +238,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
 
           {upcoming.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Sin vencimientos próximos. Equipo al día.
+              El equipo va al día.
             </p>
           ) : (
             <ul className="-mx-2">

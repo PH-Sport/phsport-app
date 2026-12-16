@@ -99,7 +99,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
       <Hint label="Eliminar">
         <button
           onClick={(e) => handleDelete(e, notification.id)}
-          aria-label="Eliminar notificación"
+          aria-label="Eliminar aviso"
           className="-my-1.5 -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-destructive/10 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
         >
           <Trash2 className="h-4 w-4 text-destructive" />
@@ -115,8 +115,8 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
       className="relative text-muted-foreground hover:text-foreground"
       aria-label={
         unreadCount > 0
-          ? `Notificaciones (${unreadCount} sin leer)`
-          : 'Notificaciones'
+          ? `Avisos (${unreadCount} sin leer)`
+          : 'Avisos'
       }
     >
       <Bell className="h-5 w-5" />
@@ -143,7 +143,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           onClick={() => markAllAsRead()}
           className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text md:min-h-0 md:py-1"
         >
-          <Check className="h-3.5 w-3.5" /> Marcar leídas
+          <Check className="h-3.5 w-3.5" /> Marcar leídos
         </button>
       )}
       {notifications.length > 0 && (
@@ -164,7 +164,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
               }}
               className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
-              <Trash2 className="h-4 w-4" /> Borrar todas
+              <Trash2 className="h-4 w-4" /> Borrar todos
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -185,7 +185,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          {value === 'all' ? 'Todo' : 'No leídas'}
+          {value === 'all' ? 'Todo' : 'No leídos'}
         </button>
       ))}
     </div>
@@ -198,7 +198,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
   ) : visible.length === 0 ? (
     // Una línea y no un hueco grande con una campana gris (P2.8).
     <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-      {filter === 'unread' ? 'No tienes notificaciones sin leer' : 'No tienes notificaciones'}
+      {filter === 'unread' ? 'Nada sin leer' : 'No tienes avisos'}
     </p>
   ) : (
     <div className="py-1">
@@ -221,9 +221,9 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
         setConfirmClearOpen(false);
         void deleteAllNotifications();
       }}
-      title="¿Borrar todas las notificaciones?"
-      description="Se eliminarán todas tus notificaciones. Esta acción no se puede deshacer."
-      confirmLabel="Borrar todas"
+      title="¿Borrar todos los avisos?"
+      description="No se puede deshacer."
+      confirmLabel="Borrar todos"
       cancelLabel="Cancelar"
       variant="danger"
     />
@@ -236,7 +236,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           <DialogTrigger asChild>{trigger}</DialogTrigger>
           <DialogContent mobileSheet className="flex h-[85dvh] flex-col gap-0 p-0">
             <div className="flex items-center justify-between border-b border-border py-1 pl-4 pr-2">
-              <DialogTitle className="text-sm font-semibold">Notificaciones</DialogTitle>
+              <DialogTitle className="text-sm font-semibold">Avisos</DialogTitle>
               {headerActions}
             </div>
             {filterBar}
@@ -260,7 +260,7 @@ export function NotificationsDropdown({ side = 'bottom' }: { side?: 'bottom' | '
           className="w-[min(20rem,calc(100vw-1.5rem))] sm:w-96 p-0 z-50"
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-            <h4 className="font-semibold text-sm">Notificaciones</h4>
+            <h4 className="font-semibold text-sm">Avisos</h4>
             {headerActions}
           </div>
 

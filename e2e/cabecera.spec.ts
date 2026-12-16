@@ -66,7 +66,7 @@ test.describe('Cabecera móvil', () => {
     });
     await page.goto('/inicio');
     // Cuando la campana ya es una ventana, la hidratación ha terminado.
-    await expect(page.getByRole('button', { name: 'Notificaciones' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: /^avisos/i })).toHaveAttribute(
       'aria-haspopup',
       'dialog'
     );

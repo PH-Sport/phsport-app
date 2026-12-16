@@ -133,7 +133,7 @@ export function DesignDetailSheet({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ designer_id: designerId }),
     });
-    if (!response.ok) throw new Error('Error al asignar');
+    if (!response.ok) throw new Error('No se ha podido asignar');
   };
 
   const refreshAll = () => {
@@ -245,7 +245,7 @@ export function DesignDetailSheet({
           : undefined
       );
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al asignar');
+      toast.error(err instanceof Error ? err.message : 'No se ha podido asignar');
     }
   };
 
@@ -400,7 +400,7 @@ export function DesignDetailSheet({
         title={
           <span className={CORNER_GAP}>
             {heading ??
-              (error ? (notFound ? 'Diseño no encontrado' : 'Error al cargar') : 'Diseño')}
+              (error ? (notFound ? 'Diseño no encontrado' : 'No se ha podido cargar') : 'Diseño')}
           </span>
         }
         description={subtitle ? <span className={CORNER_GAP}>{subtitle}</span> : undefined}
@@ -450,8 +450,8 @@ export function DesignDetailSheet({
               </div>
               <p className="mx-auto max-w-xs text-sm text-muted-foreground">
                 {notFound
-                  ? 'Este diseño puede haber sido eliminado o el enlace es incorrecto.'
-                  : 'No se pudo cargar la información. Comprueba tu conexión e inténtalo de nuevo.'}
+                  ? 'Puede que alguien lo haya borrado.'
+                  : 'Revisa la conexión.'}
               </p>
               {!notFound && (
                 <Button

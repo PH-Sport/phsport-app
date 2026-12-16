@@ -35,7 +35,7 @@ export default function LoginPage() {
       if (authError) {
         setError(
           authError.message === 'Invalid login credentials'
-            ? 'Email o contraseña incorrectos'
+            ? 'Correo o contraseña incorrectos'
             : authError.message
         );
         setLoading(false);
@@ -49,7 +49,7 @@ export default function LoginPage() {
         .single();
 
       if (profileError || !profile) {
-        setError('Usuario sin perfil configurado. Contacta al administrador.');
+        setError('Tu cuenta no está terminada. Avisa a quien te invitó.');
         await supabase.auth.signOut();
         setLoading(false);
         return;
@@ -64,7 +64,7 @@ export default function LoginPage() {
       );
       window.location.href = homeForProfile(toProfile(profile), view);
     } catch {
-      setError('Error al iniciar sesión. Intenta de nuevo.');
+      setError('No se ha podido entrar. Inténtalo de nuevo.');
       setLoading(false);
     }
   };
@@ -87,7 +87,7 @@ export default function LoginPage() {
 
       setResetSent(true);
     } catch {
-      setError('Error al enviar el email. Intenta de nuevo.');
+      setError('No se ha podido enviar el correo. Inténtalo de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -112,24 +112,23 @@ export default function LoginPage() {
 
         <AuthHeading
           title="Recuperar contraseña"
-          subtitle="Te enviaremos un enlace para restablecer tu contraseña"
+          subtitle="Te mandamos un enlace al correo."
         />
 
         {resetSent ? (
           <div className="rounded-lg border border-status-success/50 bg-status-success/10 p-4 text-status-success">
             <div className="mb-2 flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              <span className="font-medium">Email enviado</span>
+              <span className="font-medium">Correo enviado</span>
             </div>
             <p className="text-sm">
-              Revisa tu bandeja de entrada en <strong>{email}</strong> y sigue las instrucciones para restablecer tu contraseña.
+              Abre el enlace que te hemos mandado a <strong>{email}</strong>. Si no lo ves, mira en spam.
             </p>
-            <p className="mt-2 text-sm opacity-90">Si no lo encuentras, revisa tu carpeta de spam.</p>
           </div>
         ) : (
           <form className="space-y-5" onSubmit={handleResetPassword}>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Correo</Label>
               <Input
                 id="email"
                 name="email"
@@ -156,11 +155,11 @@ export default function LoginPage() {
 
   return (
     <div>
-      <AuthHeading title="Iniciar Sesión" subtitle="Accede a tu cuenta de PHSPORT" />
+      <AuthHeading title="Iniciar Sesión" />
 
       <form className="space-y-5" onSubmit={handleLogin}>
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Correo</Label>
           <Input
             id="email"
             name="email"

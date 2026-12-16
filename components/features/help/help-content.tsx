@@ -115,7 +115,6 @@ export function HelpContent() {
       {groups.map((group) => (
         <motion.section key={group.id} variants={rise}>
           <p className="text-eyebrow text-primary-text">{group.label}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{group.hint}</p>
           <Surface variant="grouped" className="mt-3">
             <ul className="-mx-2">
               {group.tips.map((tip, i) => (

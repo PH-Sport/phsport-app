@@ -31,8 +31,7 @@ hacerlas antes sería construir con piezas que se van a cambiar.
 
 **En paralelo, sin frenar nada: acortar los textos** (Mario, 2026-12-16). La app explica
 de más. Las reglas están en `.claude/rules/textos.md`. Los de los avisos al móvil ya van
-cortos con la fase 2. El resto son 79 cambios que Mario aprobó el 2026-12-16: están hechos
-y probados en una copia aparte, y entran en cuanto se suban los botones de la fase 1.
+cortos con la fase 2. El resto, 79 cambios que Mario aprobó, HECHO el 2026-12-16.
 
 ## Fase 0 · Recoger lo que está suelto
 
@@ -150,8 +149,11 @@ sigue apagado para el equipo (057) hasta la fase 8.
 **Construido el 2026-12-16 en la misma copia que la fase 2, sin subir ni aplicar nada.**
 La migración es la 063 y va detrás de la 061 (la 062 queda para la fase 1). Incluye el
 número de la pestaña Revisión, que el acuerdo daba por hecho y no existía: solo le sale a
-quien aprueba. Lo que se ve está probado con datos inventados; la migración, **todavía
-no**: falta ensayarla en una base de usar y tirar, como la 061.
+quien aprueba. Lo que se ve está probado con datos inventados, y la migración, ensayada
+detrás de la 061 en una base de usar y tirar con la misma versión que la real: 73
+comprobaciones bien, incluidas diez subidas seguidas (un solo aviso, solo a Mario) y la
+marcha atrás. **Sin ensayar:** la espera cuando dos subidas coinciden en el mismo
+instante, que esa base no puede simular. Falta aplicarla e integrar el código.
 
 El interruptor «Revisión» de Ajustes ya existe y la función del móvil lo respeta: nada
 que hacer ahí.

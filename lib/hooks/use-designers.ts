@@ -61,6 +61,6 @@ export function useDesigners() {
   return {
     designers: data ?? [],
     loading: isLoading,
-    error: error ? 'Error al cargar diseñadores' : null,
+    error: error ? 'No se han podido cargar los diseñadores' : null,
   };
 }

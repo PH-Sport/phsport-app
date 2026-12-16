@@ -61,6 +61,8 @@ export function CreateInvitationDialog({
   }, [roles, roleId, departments]);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // El título dice «Enlace copiado»: si el navegador no deja copiar, sería mentira.
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const handleCreate = async () => {
     if (!roleId) {
@@ -89,7 +91,7 @@ export function CreateInvitationDialog({
         });
 
       if (error) {
-        toast.error('Error al crear la invitación');
+        toast.error('No se ha podido crear la invitación');
         logger.error('Error creating invitation:', error);
         setCreating(false);
         return;
@@ -102,14 +104,13 @@ export function CreateInvitationDialog({
       try {
         await navigator.clipboard.writeText(url);
         setCopied(true);
-        toast.success('¡Invitación creada y copiada al portapapeles!');
       } catch {
-        toast.success('Invitación creada');
+        setCopyFailed(true);
       }
       
       onCreated();
     } catch {
-      toast.error('Error al crear la invitación');
+      toast.error('No se ha podido crear la invitación');
     } finally {
       setCreating(false);
     }
@@ -122,10 +123,11 @@ export function CreateInvitationDialog({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success('Link copiado');
+      setCopyFailed(false);
+      toast.success('Enlace copiado');
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Error al copiar');
+      toast.error('No se ha podido copiar el enlace');
     }
   };
 
@@ -133,6 +135,7 @@ export function CreateInvitationDialog({
     if (!open) {
       setCreatedToken(null);
       setCopied(false);
+      setCopyFailed(false);
       setRoleId('');
     }
     onOpenChange(open);
@@ -145,16 +148,14 @@ export function CreateInvitationDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" titleOnly={!!createdToken}>
         <DialogHeader>
           <DialogTitle>
-            {createdToken ? '¡Link creado!' : 'Nueva Invitación'}
+            {!createdToken ? 'Nueva Invitación' : copyFailed ? 'Enlace creado' : 'Enlace copiado'}
           </DialogTitle>
-          <DialogDescription>
-            {createdToken 
-              ? 'El link ha sido copiado al portapapeles.'
-              : 'La invitación expira en 24 horas y es de un solo uso.'}
-          </DialogDescription>
+          {!createdToken && (
+            <DialogDescription>Vale 24 horas y para una sola persona.</DialogDescription>
+          )}
         </DialogHeader>
 
         {createdToken ? (
@@ -169,7 +170,7 @@ export function CreateInvitationDialog({
                 variant="surface"
                 iconOnly
                 onClick={copyToClipboard}
-                aria-label={copied ? 'Link copiado' : 'Copiar link de invitación'}
+                aria-label={copied ? 'Enlace copiado' : 'Copiar el enlace'}
               >
                 {copied ? (
                   <CheckCircle className="h-4 w-4 text-status-success" />

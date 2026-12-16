@@ -149,7 +149,6 @@ export function UserMenu({
       open={logoutDialogOpen}
       onOpenChange={setLogoutDialogOpen}
       title="¿Cerrar sesión?"
-      description="Tendrás que volver a iniciar sesión para acceder a la aplicación."
       confirmLabel="Cerrar Sesión"
       cancelLabel="Cancelar"
       variant="warning"

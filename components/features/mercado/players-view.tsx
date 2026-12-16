@@ -172,7 +172,7 @@ export function PlayersView({
         count={phPlayers.length}
         emptyText={
           phUnavailable
-            ? 'No se pudo cargar la cartera.'
+            ? 'No se ha podido cargar la cartera.'
             : filtering
               ? noneFiltered
               : 'Ningún jugador de PH en el mercado todavía.'

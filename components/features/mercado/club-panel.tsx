@@ -204,7 +204,7 @@ function Fits({
 
       <p className="mt-2 text-xs font-semibold">De PH</p>
       {phUnavailable ? (
-        <p className="mt-1 text-sm text-muted-foreground">No se pudo cargar la cartera.</p>
+        <p className="mt-1 text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>
       ) : suggestions.ph.length === 0 ? (
         <p className="mt-1 text-sm text-muted-foreground">{noneLeft('ph')}</p>
       ) : (

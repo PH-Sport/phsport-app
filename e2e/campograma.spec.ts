@@ -249,7 +249,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     await peticion;
     await page.waitForTimeout(500);
 
-    await expect(page.getByText('No se pudo cargar la cartera')).toHaveCount(0);
+    await expect(page.getByText('No se ha podido cargar la cartera')).toHaveCount(0);
     await expect(page.locator('[data-position]')).toHaveCount(11);
   });
 

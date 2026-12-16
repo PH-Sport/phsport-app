@@ -51,6 +51,8 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
      * el foco en su propio panel: el anillo se reserva para quien navegue con
      * Tab de verdad. */
     focusPanelOnOpen?: boolean;
+  /** La ventana no lleva frase bajo el título: sin decirlo, anuncia una que no existe. */
+  titleOnly?: boolean;
   };
 
 const DialogContent = React.forwardRef<
@@ -63,6 +65,7 @@ const DialogContent = React.forwardRef<
     fullscreenOnMobile = false,
     mobileSheet = false,
     focusPanelOnOpen = false,
+    titleOnly = false,
     ...props
   },
   ref
@@ -95,6 +98,7 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         asChild
         onOpenAutoFocus={focusPanelOnOpen ? handleOpenAutoFocus : undefined}
+        {...(titleOnly && { 'aria-describedby': undefined })}
       >
         <div
           tabIndex={-1}

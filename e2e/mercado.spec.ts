@@ -595,7 +595,7 @@ test.describe('Mercado, con datos inventados', () => {
     await page.route('**/rest/v1/market_clubs*', (ruta) => ruta.abort());
     await page.goto('/mercado');
 
-    await expect(page.getByText('No se pudo cargar el mercado')).toBeVisible();
+    await expect(page.getByText('No se ha podido cargar el mercado')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
   });
 
@@ -813,7 +813,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     // Cero filas es también lo que da una fila que otro acaba de borrar, y quien lo ve sí
     // puede tener el permiso.
     await expect(
-      page.getByText('No se ha podido guardar: puede que otra persona lo haya cambiado o borrado, o que no tengas permiso.')
+      page.getByText('No se ha podido guardar. Puede que alguien lo haya cambiado: recarga y prueba.')
     ).toBeVisible();
     expect(escrituras).toHaveLength(1);
     // Y el Mercado se recarga: si otro lo borró, la pantalla se corrige sola.
@@ -1072,8 +1072,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     await panel.getByRole('button', { name: 'Quitar del mercado' }).click();
 
     const confirmar = page.getByRole('dialog', { name: '¿Quitar a Jugador Prueba Dos del mercado?' });
-    await expect(confirmar).toContainText('Se pierde su nota.');
-    await expect(confirmar).toContainText('Lo que ya se le ofreció se queda');
+    await expect(confirmar).toContainText('Se borra su nota, pero sigue en la cartera.');
     expect(escrituras).toHaveLength(0);
     await confirmar.getByRole('button', { name: 'Quitar', exact: true }).click();
 

@@ -104,7 +104,7 @@ export function PendingInvitations({
         onOpenChange={(o) => !o && setConfirming(null)}
         onConfirm={handleRevoke}
         title="¿Anular la invitación?"
-        description="El enlace dejará de funcionar y quien lo tenga no podrá entrar con él. Si hace falta, se crea otra."
+        description="El enlace dejará de funcionar."
         confirmLabel="Anular"
         variant="danger"
         loading={busy}

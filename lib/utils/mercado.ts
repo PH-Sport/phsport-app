@@ -683,5 +683,5 @@ export function marketErrorMessage(error: { code?: string; message?: string }): 
   if (error.code === '23514' || error.code === '23502' || error.code === '23503') {
     return 'Algún dato no es válido. Revisa el formulario.';
   }
-  return 'No se pudo guardar. Inténtalo de nuevo.';
+  return 'No se ha podido guardar. Inténtalo de nuevo.';
 }

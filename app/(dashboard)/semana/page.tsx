@@ -232,9 +232,9 @@ function TeamPage() {
         <Card>
           <CardContent className="flex h-64 items-center justify-center">
             <div className="space-y-3 text-center">
-              <p className="font-medium text-foreground">Aún no hay diseñadores en el equipo</p>
+              <p className="font-medium text-foreground">Aún no hay diseñadores</p>
               <p className="text-sm text-muted-foreground">
-                Invítalos y aparecerán aquí con su carga semanal.
+                Invítalos y saldrán aquí.
               </p>
               <LinkButton as={Link} variant="surface" href="/ajustes?tab=miembros">
                 Invitar al equipo

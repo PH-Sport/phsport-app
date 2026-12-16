@@ -115,14 +115,14 @@ export default function Dashboard() {
 
       if (!response.ok) {
         const err = await response.json();
-        throw new Error(err.error || 'Error al repartir diseños');
+        throw new Error(err.error || 'No se han podido repartir los diseños');
       }
 
       const result = await response.json();
-      toast.success(result.message || 'Diseños repartidos exitosamente');
+      toast.success(result.message || 'Diseños repartidos');
       mutate();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error al repartir diseños');
+      toast.error(err instanceof Error ? err.message : 'No se han podido repartir los diseños');
     } finally {
       setAssigning(false);
     }
@@ -170,9 +170,9 @@ export default function Dashboard() {
                 <AlertCircle className="h-7 w-7 text-destructive" />
               </div>
               <div className="space-y-1">
-                <p className="font-medium text-foreground">No se pudo cargar el dashboard</p>
+                <p className="font-medium text-foreground">No se ha podido cargar</p>
                 <p className="max-w-sm text-sm text-muted-foreground">
-                  Comprueba tu conexión e inténtalo de nuevo.
+                  Revisa la conexión.
                 </p>
               </div>
               <Button variant="surface" icon={<RefreshCw className="h-4 w-4" />} onClick={() => mutate()}>

@@ -46,7 +46,7 @@ export async function uploadDesignVersion(designId: string, file: File): Promise
   ]);
   if (original.error || small.error) {
     await bucket.remove([paths.original, paths.preview]);
-    throw new Error('No se ha podido subir la imagen. Revisa la conexión e inténtalo de nuevo.');
+    throw new Error('No se ha podido subir la imagen. Revisa la conexión.');
   }
 
   const response = await fetch(`/api/designs/${designId}/versions`, {

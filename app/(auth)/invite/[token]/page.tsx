@@ -51,13 +51,13 @@ export default function InvitePage() {
       const row = Array.isArray(data) ? data[0] : null;
 
       if (fetchError || !row) {
-        setError('Esta invitación no existe o ha sido eliminada.');
+        setError('Pide otra a quien te invitó.');
         setLoading(false);
         return;
       }
 
       if (!row.valid) {
-        setError('Esta invitación ha expirado o ya ha sido utilizada.');
+        setError('Pide otra a quien te invitó.');
         setLoading(false);
         return;
       }
@@ -83,7 +83,7 @@ export default function InvitePage() {
       });
 
       if (validateError || !isValid) {
-        toast.error('Esta invitación ya no es válida. Puede que haya expirado o ya fue usada.');
+        toast.error('Esta invitación ya no vale. Pide otra.');
         setSubmitting(false);
         return;
       }
@@ -103,7 +103,7 @@ export default function InvitePage() {
 
       if (signUpError) {
         if (signUpError.message.includes('already registered')) {
-          toast.error('Este email ya está registrado. Intenta iniciar sesión.');
+          toast.error('Ya hay una cuenta con este correo. Entra con ella.');
         } else {
           toast.error(signUpError.message);
         }
@@ -112,7 +112,7 @@ export default function InvitePage() {
       }
 
       if (!authData.user) {
-        toast.error('Error al crear la cuenta. Intenta de nuevo.');
+        toast.error('No se ha podido crear la cuenta. Inténtalo de nuevo.');
         setSubmitting(false);
         return;
       }
@@ -126,13 +126,13 @@ export default function InvitePage() {
 
       if (useError) {
         logger.error('Error using invitation:', useError);
-        toast.error(useError.message || 'Esta invitación ya no es válida');
+        toast.error(useError.message || 'Esta invitación ya no vale. Pide otra.');
         setSubmitting(false);
         return;
       }
 
       setSuccess(true);
-      toast.success('¡Cuenta creada exitosamente!');
+      toast.success('Cuenta creada');
 
       // Si el alta abrió sesión, el cliente pudo leer el perfil ANTES de que
       // use_invitation le diera el rol: se queda con uno viejo, sin permisos.
@@ -143,7 +143,7 @@ export default function InvitePage() {
         window.location.assign('/login');
       }, 2000);
     } catch {
-      toast.error('Error al crear la cuenta. Intenta de nuevo.');
+      toast.error('No se ha podido crear la cuenta. Inténtalo de nuevo.');
       setSubmitting(false);
     }
   };
@@ -231,7 +231,7 @@ export default function InvitePage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Correo</Label>
           <Input
             id="email"
             name="email"

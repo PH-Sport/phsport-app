@@ -120,7 +120,7 @@ export function PhPlayerPanel({
           })
         }
         title={`¿Quitar a ${player.name} del mercado?`}
-        description="Se pierde su nota. Lo que ya se le ofreció se queda en cada club. Sigue en la cartera."
+        description="Se borra su nota, pero sigue en la cartera."
         confirmLabel="Quitar"
         loading={busy === 'remove'}
       />

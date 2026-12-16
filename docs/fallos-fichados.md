@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»; F3.17, F4.14 y F4.18, nuevos). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -49,42 +49,33 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 ### Ajustes y Miembros
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F3.17 | Al guardar la edición de un diseño, la ventana enseña un instante lo de antes mientras se cierra. Lo guardado es lo bueno | — |
+Nada abierto (F3.17, arreglado el 2026-12-16).
 
 ### Campograma
 
 | Código | Qué se ve | Fase |
 |---|---|---|
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
-| F4.18 | Si se cierra la ficha mientras «Recuperar» aún está guardando, se vuelve a abrir sola al terminar | — |
 
 ### Mercado
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F4.14 | Clubes, en una tableta de pie (820 px) con la barra lateral abierta: las posiciones se apilan de una en una y se cortan por la derecha | — |
+Nada abierto (F4.14, arreglado el 2026-12-16).
 
 ### Vistos en el código, sin reproducir
 
 No cuentan como fallo hasta verlos, pero su causa sigue en el código. Al
-capturarlos (2026-12-07) se vieron V2, V6, V8, V12 y V14 en la app tal cual, y V15
-y V16 fingiendo los datos: ya no son solo sospechas. Conservan su código.
+capturarlos (2026-12-07) se vieron V8 y V14 en la app tal cual: ya no son solo
+sospechas. Conservan su código.
 
 | Código | Qué pasaría | Fase |
 |---|---|---|
-| V2 | La hora de entrega solo deja elegir cuartos; editar un diseño con otros minutos los redondearía sin avisar | — |
 | V5 | En Android, la barra del navegador sale crema sobre la página blanca | — |
-| V6 | Semana no enseña los diseños de quien ya no reparte | — |
 | V7 | La lista de la campana parpadea «cargando» con cada cambio | — |
 | V8 | La barra lateral anuncia «⌘B» también en Windows | — |
 | V10 | Al invitar dice «copiado» aunque no se haya podido copiar | — |
 | V11 | Darse de alta por invitación son tres pasos hechos desde el navegador | — |
 | V13 | El apartado de avisos al móvil se queda callado si el servicio de avisos no arranca | — |
 | V14 | En Ayuda, alguien de Agentes ve el consejo de los avisos al móvil, que no puede usar | — |
-| V15 | Si todos los jugadores estuvieran de baja: «cartera vacía» y sin camino a De baja | — |
-| V16 | Si falla la carga de los jugadores de baja, no se dice nada | — |
 
 Sin saber todavía: el texto y el enlace del recordatorio de plazos (viven en una
 función de la base que no está en el repo) y, en un iPhone de verdad, el teclado
@@ -147,6 +138,20 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   F3.10 (al cargar, Ajustes mide lo mismo que cargado) y F4.10 (al cargar Lista se ve una
   lista, y el campo ya no baja al llegar la barra de categorías). Y uno nuevo, visto al
   juntarlos: en Miembros, los gestores y los de Agentes no tenían círculo tras las iniciales.
+- **2026-12-16** (pendiente de commit), Campograma: F4.18, cerrar la ficha mientras «Recuperar»
+  guarda ya no la vuelve a abrir. A editar y al alta les pasaba lo mismo (preguntaban «¿Descartar
+  lo escrito?» con lo escrito ya en camino, y la ficha volvía), y dar de baja preguntaba igual:
+  ahora, como en el Mercado, mientras se guarda no se cierra. V15, con todos de baja y permiso
+  para verlos, se llega a ellos como siempre, por Lista → «Filtros»; sin ese permiso sigue
+  saliendo «La cartera está vacía». V16, si los de baja no cargan, el filtro dice «sin cargar» en
+  vez de 0, y dentro se puede reintentar.
+- **2026-12-16** (pendiente de commit), Mercado: F4.14, en una tableta cada club va en dos líneas, como
+  en el móvil, y las posiciones caben.
+- **2026-12-16** (pendiente de commit), diseños: F3.17, la ventana y la ficha enseñan lo guardado
+  desde el primer momento. V2, si la hora no cae en un cuarto, sus minutos salen entre las opciones:
+  antes se veía «00», y cambiar solo el día la redondeaba.
+- **2026-12-16** (pendiente de commit), Semana: V6, quien ya no reparte sale, detrás del equipo, las
+  semanas en las que tiene algún diseño.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

@@ -18,26 +18,20 @@ import {
   POSITION_LABEL,
   POSITION_LINE,
   POSITION_SHORT,
-  signalPlayers,
-  SIGNALS,
   splitCoach,
   yearLabel,
   type InactivePlayer,
   type PortfolioCategory,
   type PortfolioPlayer,
   type Position,
-  type Signal,
 } from '@/lib/utils/campograma';
 import { playerHistoryKey, usePlayerHistory } from '@/lib/hooks/use-player-history';
 import { LINE_TEXT } from './pitch';
 import { MarketBlock } from './market-block';
 import { PlayerFormView } from './player-form';
 
-export type ListView =
-  | { kind: 'position'; position: Position }
-  | { kind: 'signal'; signal: Signal }
-  /** Los de baja de la categoría elegida (solo quien puede recuperarlos). */
-  | { kind: 'inactive' };
+/** Los de una demarcación: lo que abre un disco del campo. */
+export type ListView = { kind: 'position'; position: Position };
 
 export type DetailView =
   | ListView
@@ -52,12 +46,6 @@ const SITUATION_DOT = {
   loaned: { className: 'bg-situation-loaned', title: 'En cesión' },
   pending: { className: 'bg-situation-pending', title: 'Pendiente de movimiento' },
 };
-
-function listTitle(view: ListView): string {
-  if (view.kind === 'position') return POSITION_LABEL[view.position];
-  if (view.kind === 'signal') return SIGNALS[view.signal].title;
-  return 'De baja';
-}
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -382,7 +370,7 @@ function DeactivateForm({
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">No se borra: puedes recuperarlo desde «De baja».</p>
+      <p className="text-sm text-muted-foreground">No se borra: puedes recuperarlo en Lista, con el filtro «De baja».</p>
       <TextArea
         className="mt-4"
         label="Motivo"
@@ -422,8 +410,6 @@ interface DetailPanelProps {
   canEdit: boolean;
   /** Tiene `dar_de_baja_jugadores`: da de baja y recupera. */
   canDeactivate: boolean;
-  /** Los de baja de la categoría elegida que encajan con la búsqueda. */
-  inactive: InactivePlayer[];
   /** Todos los de baja: una ficha se puede abrir desde cualquier categoría. */
   allInactive: InactivePlayer[];
   /** Sin recargas en marcha: solo entonces quien no está en ninguna lista se ha ido de verdad. */
@@ -440,7 +426,6 @@ export function DetailPanel({
   query,
   canEdit,
   canDeactivate,
-  inactive,
   allInactive,
   settled,
 }: DetailPanelProps) {
@@ -552,7 +537,7 @@ export function DetailPanel({
   let body: React.ReactNode = null;
   if (shown?.kind === 'position') {
     const all = inCategory.filter((p) => p.position === shown.position);
-    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
+    header = { eyebrow: category?.shortName ?? '', title: POSITION_LABEL[shown.position] };
     body = (
       <PlayerList
         shown={matching.filter((p) => p.position === shown.position)}
@@ -560,27 +545,6 @@ export function DetailPanel({
         emptyText={
           all.length ? 'Ningún jugador de esta demarcación cumple la búsqueda.' : 'Demarcación vacante en esta categoría.'
         }
-        onOpenPlayer={(id) => openPlayer(id, shown)}
-      />
-    );
-  } else if (shown?.kind === 'signal') {
-    const list = signalPlayers(matching, shown.signal);
-    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
-    body = (
-      <PlayerList
-        shown={list}
-        total={list.length}
-        emptyText="Ninguno en esta categoría."
-        onOpenPlayer={(id) => openPlayer(id, shown)}
-      />
-    );
-  } else if (shown?.kind === 'inactive') {
-    header = { eyebrow: category?.shortName ?? '', title: listTitle(shown) };
-    body = (
-      <PlayerList
-        shown={inactive}
-        total={inactive.length}
-        emptyText="Nadie de baja en esta categoría."
         onOpenPlayer={(id) => openPlayer(id, shown)}
       />
     );
@@ -594,7 +558,7 @@ export function DetailPanel({
         eyebrow: categoryName,
         title: player.name,
         onBack: back ? () => goBack(back) : undefined,
-        backLabel: back ? `Volver a ${listTitle(back)}` : undefined,
+        backLabel: back ? `Volver a ${POSITION_LABEL[back.position]}` : undefined,
         action: <CopyLinkButton playerId={player.id} />,
       };
       body = (

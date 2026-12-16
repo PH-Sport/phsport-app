@@ -330,8 +330,8 @@ interface Envio {
   cuerpo: Record<string, unknown> | null;
 }
 
-async function conCarteraEditable(page: Page, { recargaLenta = false } = {}) {
-  const filas: Record<string, unknown>[] = JUGADORES.map((j) => ({ ...j, division: null }));
+async function conCarteraEditable(page: Page, { recargaLenta = false, jugadores = JUGADORES } = {}) {
+  const filas: Record<string, unknown>[] = jugadores.map((j) => ({ ...j, division: null }));
   const envios: Envio[] = [];
   await conMercadoInventado(page);
   await page.route('**/rest/v1/portfolio_players*', async (ruta) => {
@@ -373,6 +373,15 @@ async function conCarteraEditable(page: Page, { recargaLenta = false } = {}) {
   await page.goto('/campograma');
   await expect(page.locator('[data-position]')).toHaveCount(11);
   return envios;
+}
+
+const filasDeLista = (page: Page) => page.locator('[data-list-row]:visible, [data-table-row]:visible');
+
+/** Abre «Filtros» y elige uno por cómo lo lee el lector de pantalla: «Sin club, 1 jugador». */
+async function filtrar(page: Page, opcion: string) {
+  await page.getByRole('button', { name: /^Filtros/ }).click();
+  await page.getByRole('dialog', { name: 'Filtros' }).getByRole('button', { name: opcion, exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Filtros' })).toBeHidden();
 }
 
 const abrirAlta = (page: Page) =>
@@ -493,16 +502,26 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     expect(envios[0].cuerpo).toMatchObject({ deactivation_reason: 'Se va' });
     expect(typeof envios[0].cuerpo?.deactivated_at).toBe('string');
 
-    const deBaja = page.locator('[data-signal="inactive"]');
-    await expect(deBaja).toContainText('1');
-    await deBaja.click();
-    await page.locator('[data-player]').first().click();
+    // A las bajas solo se llega desde Lista, con su filtro.
+    await irA(page, '/campograma/lista');
+    await filtrar(page, 'De baja, 1 jugador');
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await filasDeLista(page).first().click();
     await expect(page.locator('[data-inactive-note]')).toContainText('Se va');
     await page.getByRole('button', { name: 'Recuperar' }).click();
     await expect.poll(() => envios.length).toBe(2);
     expect(envios[1].cuerpo).toEqual({ deactivated_at: null, deactivation_reason: null });
-    // Sin nadie de baja, el botón no sale: un cero no lleva a ninguna parte.
-    await expect(deBaja).toBeHidden();
+    await expect(page.getByText('Jugador recuperado')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    // Era el último: la lista lo dice y deja quitar el filtro.
+    await expect(page.getByText('Nadie de baja en esta categoría')).toBeVisible();
+    await page.getByRole('button', { name: 'Quitar filtro', exact: true }).click();
+    await expect(filasDeLista(page).filter({ hasText: 'Prueba Alfa' })).toBeVisible();
+    // Sin nadie, la opción se ve con su cero y apagada.
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'De baja, 0 jugadores' })).toBeDisabled();
   });
 
   test('con el motivo de la baja escrito, tocar fuera no lo pierde y Esc pregunta', async ({ page }) => {
@@ -545,3 +564,102 @@ test.describe('Campograma, editar con una cartera inventada', () => {
   });
 });
 
+/** Uno de cada: cedido, pendiente, sin club y de baja en la categoría A, y otro cedido en la B. */
+const JUGADORES_PARA_FILTRAR = [
+  ...JUGADORES,
+  jugador({ id: 'f1', name: 'Prueba Cedida', position: 'EI', category_id: 'cat_a', situation: 'loaned', loaned_to: 'Club Destino' }),
+  jugador({ id: 'f2', name: 'Prueba Cedida Dos', position: 'ED', category_id: 'cat_a', situation: 'loaned', loaned_to: 'Club Otro' }),
+  jugador({ id: 'f3', name: 'Prueba Pendiente', position: 'LI', category_id: 'cat_a', situation: 'pending' }),
+  jugador({ id: 'f4', name: 'Prueba Cedida Be', position: 'LD', category_id: 'cat_b', situation: 'loaned', loaned_to: 'Club Destino' }),
+  jugador({
+    id: 'f5',
+    name: 'Prueba De Baja',
+    position: 'POR',
+    category_id: 'cat_a',
+    deactivated_at: '2026-12-01T10:00:00Z',
+    deactivation_reason: 'Motivo inventado',
+  }),
+];
+
+test.describe('Campograma, filtrar la Lista con una cartera inventada', () => {
+  test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
+  test.use({ storageState: haySesion ? RUTA_SESION : undefined, serviceWorkers: 'block' });
+
+  test.beforeEach(async ({ page }) => {
+    await conCarteraEditable(page, { jugadores: JUGADORES_PARA_FILTRAR });
+    // En Campo, arriba solo están la categoría y el buscador.
+    await expect(page.getByRole('button', { name: /^Filtros/ })).toHaveCount(0);
+    await irA(page, '/campograma/lista');
+    await expect(filasDeLista(page)).toHaveCount(5);
+  });
+
+  test('elegir un filtro lo aplica y cierra el panel, y su ✕ lo quita', async ({ page }) => {
+    await filtrar(page, 'Sin club, 1 jugador');
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await expect(filasDeLista(page)).toContainText('Prueba Sin Datos');
+    await expect(page.getByRole('status').filter({ hasText: 'Filtro puesto: Sin club' })).toBeAttached();
+
+    // Uno cada vez: otro lo sustituye.
+    await filtrar(page, 'En cesión, 2 jugadores');
+    await expect(filasDeLista(page)).toHaveCount(2);
+
+    // Ordenar sigue igual, con el filtro puesto.
+    await page.locator('[data-sort="name"]:visible').click();
+    await expect(filasDeLista(page).first()).toContainText('Prueba Cedida Dos');
+
+    await page.getByRole('button', { name: 'Quitar el filtro En cesión' }).click();
+    await expect(filasDeLista(page)).toHaveCount(5);
+    await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeFocused();
+  });
+
+  test('con el teclado: se abre, se recorre, Esc no cambia nada y el foco vuelve al botón', async ({ page, browserName }) => {
+    // Safari solo recorre los botones con Alt+Tab, salvo que se cambie en sus ajustes.
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    const boton = page.getByRole('button', { name: /^Filtros/ });
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'En cesión, 2 jugadores' })).toBeFocused();
+    await page.keyboard.press(tab);
+    await expect(page.getByRole('button', { name: 'Pendiente de movimiento, 1 jugador' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Filtros' })).toBeHidden();
+    await expect(boton).toBeFocused();
+    await expect(filasDeLista(page)).toHaveCount(5);
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'En cesión, 2 jugadores' })).toBeFocused();
+    await page.keyboard.press(tab);
+    await page.keyboard.press('Enter');
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Filtros, puesto: Pendiente de movimiento' })).toBeFocused();
+  });
+
+  test('el filtro se suma a la búsqueda, se queda al cambiar de categoría y al ir a Campo y volver', async ({ page }) => {
+    await filtrar(page, 'En cesión, 2 jugadores');
+    const lupa = page.getByRole('button', { name: 'Buscar', exact: true });
+    if (await lupa.isVisible()) await lupa.click();
+    await page.getByRole('searchbox').fill('destino');
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await page.getByRole('button', { name: 'Limpiar búsqueda' }).click();
+    await expect(filasDeLista(page)).toHaveCount(2);
+
+    await irA(page, '/campograma');
+    await expect(page.locator('[data-active-filter]')).toHaveCount(0);
+    await expect(page.locator('[data-position="MC"]')).toContainText('1');
+    await irA(page, '/campograma/lista');
+    await expect(filasDeLista(page)).toHaveCount(2);
+
+    const categoria = page.getByRole('combobox', { name: 'Categoría' });
+    if (await categoria.isVisible()) await categoria.selectOption('cat_b');
+    else await page.getByRole('tab', { name: /^Cat B/ }).click();
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await expect(filasDeLista(page)).toContainText('Prueba Cedida Be');
+  });
+
+  test('«De baja» enseña quién, cuándo y por qué', async ({ page }) => {
+    await filtrar(page, 'De baja, 1 jugador');
+    await expect(filasDeLista(page)).toHaveCount(1);
+    await expect(filasDeLista(page)).toContainText('Prueba De Baja');
+    await expect(filasDeLista(page)).toContainText('1 dic 2026 · Motivo inventado');
+  });
+});

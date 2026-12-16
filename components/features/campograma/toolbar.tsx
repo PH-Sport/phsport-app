@@ -6,66 +6,19 @@ import { Search } from 'lucide-react';
 import { Button, SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
 import { cn } from '@/lib/utils';
-import { SIGNALS, type PortfolioCategory, type Signal } from '@/lib/utils/campograma';
-
-/**
- * Las señales de la categoría (en cesión, pendientes de movimiento, sin club y, para
- * quien puede recuperar, las bajas) como botones que abren su lista. Solo las que
- * tienen alguien: un cero no lleva a ninguna parte (fase E del plan de Mochi,
- * 2026-12-01). Antes había además un «Jugadores» que repetía el número de la
- * categoría, y las cifras sueltas no parecían botones.
- */
-function Signals({
-  bySignal,
-  onOpenSignal,
-  inactive,
-}: {
-  bySignal: Record<Signal, number>;
-  onOpenSignal: (signal: Signal) => void;
-  inactive?: { count: number; onOpen: () => void };
-}) {
-  const LABEL: Record<Signal, string> = { loaned: 'En cesión', pending: 'Pendiente de movimiento', noClub: 'Sin club' };
-  const chip =
-    'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm shadow-raised outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring';
-  const shown = (Object.keys(SIGNALS) as Signal[]).filter((signal) => bySignal[signal] > 0);
-  if (shown.length === 0 && !(inactive && inactive.count > 0)) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {shown.map((signal) => (
-        <button
-          key={signal}
-          type="button"
-          data-signal={signal}
-          onClick={() => onOpenSignal(signal)}
-          className={chip}
-        >
-          <b className="font-semibold tabular-nums">{bySignal[signal]}</b>
-          <span className="text-muted-foreground">{LABEL[signal]}</span>
-        </button>
-      ))}
-      {inactive && inactive.count > 0 && (
-        <button type="button" data-signal="inactive" onClick={inactive.onOpen} className={chip}>
-          <b className="font-semibold tabular-nums">{inactive.count}</b>
-          <span className="text-muted-foreground">De baja</span>
-        </button>
-      )}
-    </div>
-  );
-}
+import type { PortfolioCategory } from '@/lib/utils/campograma';
+import { ActiveFilter, FilterButton, type ListFilters } from './filters';
 
 interface ToolbarProps {
   categories: PortfolioCategory[];
   categoryId: string | undefined;
   onCategoryChange: (id: string) => void;
-  /** Coincidencias por categoría; sin búsqueda, sus jugadores. */
+  /** Lo que se vería en cada categoría, con la búsqueda y el filtro puestos. */
   counts: Record<string, number>;
   query: string;
   onQueryChange: (query: string) => void;
-  bySignal: Record<Signal, number>;
-  onOpenSignal: (signal: Signal) => void;
-  /** La lista de bajas: solo para quien puede recuperar. */
-  inactive?: { count: number; onOpen: () => void };
+  /** Solo en Lista: el campo no se filtra. */
+  filters?: ListFilters;
 }
 
 export function Toolbar({
@@ -75,9 +28,7 @@ export function Toolbar({
   counts,
   query,
   onQueryChange,
-  bySignal,
-  onOpenSignal,
-  inactive,
+  filters,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
   const inputRef = useRef<HTMLInputElement>(null);
@@ -164,10 +115,11 @@ export function Toolbar({
             e.currentTarget.blur();
           }}
         />
+
+        {filters && <FilterButton {...filters} />}
       </div>
 
-      {/* Debajo de categoría y buscador, que son lo primero que se toca. */}
-      <Signals bySignal={bySignal} onOpenSignal={onOpenSignal} inactive={inactive} />
+      {filters && <ActiveFilter active={filters.active} onClear={filters.onClear} />}
     </div>
   );
 }
@@ -183,12 +135,15 @@ export function SearchElsewhere({
   activeHits,
   others,
   counts,
+  filtered,
   onJump,
 }: {
   category: PortfolioCategory | undefined;
   activeHits: number;
   others: PortfolioCategory[];
   counts: Record<string, number>;
+  /** Con un filtro puesto, el nombre puede estar bien y ser el filtro lo que no encaja. */
+  filtered: boolean;
   onJump: (id: string) => void;
 }) {
   const empty = activeHits === 0;
@@ -214,7 +169,11 @@ export function SearchElsewhere({
           {c.shortName} <span className="font-semibold tabular-nums">{counts[c.id]}</span>
         </button>
       ))}
-      {others.length === 0 && <span className="text-muted-foreground">Prueba con otro nombre o club.</span>}
+      {others.length === 0 && (
+        <span className="text-muted-foreground">
+          {filtered ? 'Prueba con otro nombre o club, o quita el filtro.' : 'Prueba con otro nombre o club.'}
+        </span>
+      )}
     </div>
   );
 }

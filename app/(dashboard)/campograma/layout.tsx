@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
@@ -18,15 +18,18 @@ import { ErrorState } from '@/components/ui/error-state';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useInactivePlayers, usePortfolio } from '@/lib/hooks/use-portfolio';
 import {
+  availableFilters,
   countByCategory,
+  countByFilter,
+  filterPlayers,
   matchesSearch,
   otherCategoriesWithHits,
-  signalPlayers,
+  type PlayerFilter,
 } from '@/lib/utils/campograma';
 
 /**
- * La cartera de Agentes. El layout lleva lo común a Campo y Lista (contadores,
- * categorías, búsqueda, entrenadores y el panel), y cada ruta, su vista.
+ * La cartera de Agentes. El layout lleva lo común a Campo y Lista (categorías,
+ * búsqueda, entrenadores y el panel), y cada ruta, su vista.
  */
 export default function CampogramaLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,6 +42,8 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   const { players, categories, isLoading, settled, error, retry } = usePortfolio();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<PlayerFilter | null>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const [sort, setSort] = useState<PlayerSort>({ key: 'name', dir: 1 });
   const [detail, setDetail] = useState<DetailView | null>(null);
   // El jugador de un enlace (P4.7), hasta que se sepa si está: uno de baja llega
@@ -70,12 +75,27 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
     () => players.filter((p) => p.categoryId === category?.id),
     [players, category?.id]
   );
-  const matching = useMemo(() => inCategory.filter((p) => matchesSearch(p, query)), [inCategory, query]);
-  const counts = useMemo(() => countByCategory(players, query), [players, query]);
-  const inactiveMatching = useMemo(
-    () => inactive.filter((p) => p.categoryId === category?.id && matchesSearch(p, query)),
-    [inactive, category?.id, query]
+  // El filtro es de Lista: en Campo no actúa, pero se guarda para cuando se vuelva.
+  const inList = pathname === '/campograma/lista';
+  const filterOptions = availableFilters(canDeactivate);
+  const activeFilter = inList && filter && filterOptions.includes(filter) ? filter : null;
+  const filtered = useMemo(
+    () => filterPlayers(players, inactive, activeFilter),
+    [players, inactive, activeFilter]
   );
+  const matching = useMemo(
+    () => filtered.filter((p) => p.categoryId === category?.id && matchesSearch(p, query)),
+    [filtered, category?.id, query]
+  );
+  const counts = useMemo(() => countByCategory(filtered, query), [filtered, query]);
+  const filterCounts = useMemo(
+    () => countByFilter(players, inactive, category?.id, query),
+    [players, inactive, category?.id, query]
+  );
+  const clearFilter = () => {
+    setFilter(null);
+    filterButtonRef.current?.focus({ preventScroll: true });
+  };
 
   const changeCategory = (id: string) => {
     setCategoryId(id);
@@ -117,15 +137,16 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
             counts={counts}
             query={query}
             onQueryChange={setQuery}
-            bySignal={{
-              loaned: signalPlayers(matching, 'loaned').length,
-              pending: signalPlayers(matching, 'pending').length,
-              noClub: signalPlayers(matching, 'noClub').length,
-            }}
-            onOpenSignal={(signal) => setDetail({ kind: 'signal', signal })}
-            inactive={
-              canDeactivate
-                ? { count: inactiveMatching.length, onOpen: () => setDetail({ kind: 'inactive' }) }
+            filters={
+              inList
+                ? {
+                    options: filterOptions,
+                    counts: filterCounts,
+                    active: activeFilter,
+                    onSelect: setFilter,
+                    onClear: clearFilter,
+                    buttonRef: filterButtonRef,
+                  }
                 : undefined
             }
           />
@@ -135,6 +156,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
               activeHits={matching.length}
               others={otherCategoriesWithHits(categories, counts, category?.id)}
               counts={counts}
+              filtered={activeFilter !== null}
               onJump={changeCategory}
             />
           )}
@@ -151,6 +173,8 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
                 inCategory,
                 matching,
                 query,
+                filter: activeFilter,
+                clearFilter,
                 sort,
                 setSort,
                 openDetail: setDetail,
@@ -175,7 +199,6 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
         query={query}
         canEdit={canEdit}
         canDeactivate={canDeactivate}
-        inactive={inactiveMatching}
         allInactive={inactive}
         settled={settled && inactiveSettled}
       />

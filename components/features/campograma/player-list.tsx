@@ -10,6 +10,7 @@ import {
   POSITION_SHORT,
   sortPlayers,
   yearLabel,
+  type InactivePlayer,
   type PlayerSortKey,
   type PortfolioPlayer,
 } from '@/lib/utils/campograma';
@@ -66,7 +67,6 @@ function PositionChip({ player }: { player: PortfolioPlayer }) {
   );
 }
 
-/** Cesión y movimiento pendiente no filtran (decisión de PH): quedan como anotación. */
 function SituationChip({ player }: { player: PortfolioPlayer }) {
   if (player.situation === 'loaned') {
     return (
@@ -85,8 +85,23 @@ function SituationChip({ player }: { player: PortfolioPlayer }) {
   return null;
 }
 
+/** Con el filtro «De baja»: cuándo salió y por qué. El motivo entero está en la ficha. */
+function InactiveNote({ player }: { player: InactivePlayer }) {
+  const date = new Date(player.deactivatedAt).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return (
+    // El ancho máximo es para la tabla: sin él, un motivo largo partía el nombre y el club.
+    <span data-inactive-row className="line-clamp-2 text-xs text-muted-foreground lg:max-w-xs">
+      <span className="tabular-nums">{date}</span> · {player.deactivationReason}
+    </span>
+  );
+}
+
 interface PlayerListProps {
-  players: PortfolioPlayer[];
+  players: (PortfolioPlayer | InactivePlayer)[];
   sort: PlayerSort;
   onSort: (sort: PlayerSort) => void;
   onOpenPlayer: (id: string) => void;
@@ -127,6 +142,11 @@ export function PlayerList({ players, sort, onSort, onOpenPlayer }: PlayerListPr
                 <span className="justify-self-end">
                   <PositionChip player={p} />
                 </span>
+                {'deactivatedAt' in p && (
+                  <span className="col-span-2">
+                    <InactiveNote player={p} />
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -168,6 +188,7 @@ export function PlayerList({ players, sort, onSort, onOpenPlayer }: PlayerListPr
                 </TableCell>
                 <TableCell>
                   <SituationChip player={p} />
+                  {'deactivatedAt' in p && <InactiveNote player={p} />}
                 </TableCell>
               </TableRow>
             ))}

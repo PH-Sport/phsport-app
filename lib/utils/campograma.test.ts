@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
+  availableFilters,
   clubLabel,
   countByCategory,
+  countByFilter,
   describeChange,
   EMPTY_PLAYER_FORM,
+  emptyFilterText,
+  filterCountLabel,
+  filterPlayers,
   findDuplicates,
   formFromPlayer,
   hasPlayerChanges,
@@ -22,13 +27,13 @@ import {
   POSITION_SHORT,
   POSITIONS,
   rotate,
-  signalPlayers,
   sortPlayers,
   splitCoach,
   toPlayerWrite,
   toPortfolioPlayer,
   validatePlayerForm,
   yearLabel,
+  type InactivePlayer,
   type PortfolioPlayer,
   type PlayerForm,
   type PortfolioChange,
@@ -165,17 +170,63 @@ describe('sortPlayers', () => {
   });
 });
 
-describe('signalPlayers', () => {
+describe('los filtros de Lista', () => {
   const cedido = player({ name: 'Cedido', situation: 'loaned', loanedTo: 'Club Beta' });
   const pendiente = player({ name: 'Pendiente', situation: 'pending' });
   const sinClub = player({ name: 'Sin Club', ownerClub: null });
   const normal = player({ name: 'Normal' });
-  const todos = [cedido, pendiente, sinClub, normal];
+  const cedidoB = player({ name: 'Cedido Otro', situation: 'loaned', loanedTo: 'Club Beta', categoryId: 'cat_b' });
+  const todos = [cedido, pendiente, sinClub, normal, cedidoB];
+  const deBaja: InactivePlayer = {
+    ...player({ name: 'De Baja', situation: 'loaned', loanedTo: 'Club Beta', ownerClub: null }),
+    deactivatedAt: '2026-12-16T10:00:00Z',
+    deactivationReason: 'x',
+  };
+  const names = (list: PortfolioPlayer[]) => list.map((p) => p.name);
 
-  it('cada contador se queda con los suyos', () => {
-    expect(signalPlayers(todos, 'loaned')).toEqual([cedido]);
-    expect(signalPlayers(todos, 'pending')).toEqual([pendiente]);
-    expect(signalPlayers(todos, 'noClub')).toEqual([sinClub]);
+  it('«De baja» es solo para quien puede recuperar', () => {
+    expect(availableFilters(true)).toEqual(['loaned', 'pending', 'noClub', 'inactive']);
+    expect(availableFilters(false)).toEqual(['loaned', 'pending', 'noClub']);
+  });
+
+  it('cada uno se queda con los suyos, y sin filtro están todos los activos', () => {
+    expect(names(filterPlayers(todos, [deBaja], 'loaned'))).toEqual(['Cedido', 'Cedido Otro']);
+    expect(names(filterPlayers(todos, [deBaja], 'pending'))).toEqual(['Pendiente']);
+    expect(names(filterPlayers(todos, [deBaja], 'noClub'))).toEqual(['Sin Club']);
+    expect(filterPlayers(todos, [deBaja], null)).toEqual(todos);
+  });
+
+  it('«De baja» enseña a los de baja, y ningún otro filtro los cuenta', () => {
+    expect(filterPlayers(todos, [deBaja], 'inactive')).toEqual([deBaja]);
+    expect(filterPlayers([], [deBaja], 'loaned')).toEqual([]);
+    expect(filterPlayers([], [deBaja], 'noClub')).toEqual([]);
+  });
+
+  it('las cuentas son las de la categoría elegida', () => {
+    expect(countByFilter(todos, [deBaja], 'cat_a', '')).toEqual({ loaned: 1, pending: 1, noClub: 1, inactive: 1 });
+    expect(countByFilter(todos, [deBaja], 'cat_b', '')).toEqual({ loaned: 1, pending: 0, noClub: 0, inactive: 0 });
+  });
+
+  it('el filtro y la búsqueda se suman: cada cuenta es lo que se vería al elegirlo', () => {
+    expect(countByFilter(todos, [deBaja], 'cat_a', 'beta')).toEqual({ loaned: 1, pending: 0, noClub: 0, inactive: 1 });
+    expect(countByFilter(todos, [deBaja], 'cat_a', 'pendiente')).toEqual({
+      loaned: 0,
+      pending: 1,
+      noClub: 0,
+      inactive: 0,
+    });
+  });
+
+  it('cada opción se lee con su cuenta', () => {
+    expect(filterCountLabel('noClub', 1)).toBe('Sin club, 1 jugador');
+    expect(filterCountLabel('inactive', 0)).toBe('De baja, 0 jugadores');
+  });
+
+  it('si se queda sin nadie, lo dice con su nombre', () => {
+    expect(emptyFilterText('loaned')).toBe('Nadie en cesión en esta categoría');
+    expect(emptyFilterText('pending')).toBe('Nadie pendiente de movimiento en esta categoría');
+    expect(emptyFilterText('noClub')).toBe('Nadie sin club en esta categoría');
+    expect(emptyFilterText('inactive')).toBe('Nadie de baja en esta categoría');
   });
 });
 

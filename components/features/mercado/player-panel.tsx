@@ -7,8 +7,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { deleteMarketPlayer } from '@/lib/services/market';
 import {
   FOOT_LABEL,
-  marketClubLabel,
-  needsSeeking,
+  peopleOf,
   type MarketClub,
   type MarketNeed,
   type MarketOffer,
@@ -16,6 +15,7 @@ import {
 } from '@/lib/utils/mercado';
 import { positionsText } from './club-panel';
 import { useMarketWrite } from './editing';
+import { PlayerClubs } from './player-clubs';
 
 const Missing = () => <span className="italic text-muted-foreground">Sin datos aún</span>;
 
@@ -25,54 +25,6 @@ export function Field({ label, children }: { label: string; children: React.Reac
       <dt className="text-eyebrow text-muted-foreground">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </>
-  );
-}
-
-/** Los clubes de unas necesidades, una vez cada uno: un club puede buscar dos veces lo mismo. */
-export function clubsOf(needs: MarketNeed[], clubs: MarketClub[]): MarketClub[] {
-  const ids = new Set(needs.map((n) => n.clubId));
-  return clubs
-    .filter((c) => ids.has(c.id))
-    .sort((a, b) => marketClubLabel(a).localeCompare(marketClubLabel(b), 'es'));
-}
-
-export function ClubList({
-  title,
-  clubs,
-  emptyText,
-  onOpenClub,
-}: {
-  title: string;
-  clubs: MarketClub[];
-  emptyText: string;
-  onOpenClub: (id: string) => void;
-}) {
-  return (
-    <section className="mt-6 border-t border-border pt-4">
-      <h3 className="text-eyebrow text-muted-foreground">{title}</h3>
-      {clubs.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">{emptyText}</p>
-      ) : (
-        <ul className="-mx-2 mt-1">
-          {clubs.map((c) => {
-            const where = [c.country, c.category].filter(Boolean).join(' · ');
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  data-panel-club
-                  onClick={() => onOpenClub(c.id)}
-                  className="w-full rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent"
-                >
-                  <span className="block truncate text-sm font-medium">{marketClubLabel(c)}</span>
-                  {where && <span className="block truncate text-xs text-muted-foreground">{where}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
   );
 }
 
@@ -91,21 +43,10 @@ interface PlayerPanelProps {
 
 /** El cuerpo del panel de un jugador de fuera; la cabecera y la hoja las pone la página. */
 export function PlayerPanel({ player, clubs, needs, offers, onOpenClub, canEdit, onEdit, onDeleted }: PlayerPanelProps) {
-  const { run, busy } = useMarketWrite();
+  const write = useMarketWrite();
+  const { run, busy } = write;
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const offeredNeedIds = new Set(
-    offers.filter((o) => o.target.kind === 'market' && o.target.playerId === player.id).map((o) => o.needId)
-  );
-  // Como en la ficha de PH: ni su club, ni a quien ya se le ofreció.
-  const seeking = clubsOf(
-    needsSeeking(player.positions, player.currentClub, needs, clubs).filter((n) => !offeredNeedIds.has(n.id)),
-    clubs
-  );
-  // También las cubiertas: es el historial de a quién se le ofreció.
-  const offeredTo = clubsOf(
-    needs.filter((n) => offeredNeedIds.has(n.id)),
-    clubs
-  );
+  const [person] = peopleOf([], [player]);
 
   return (
     <>
@@ -153,13 +94,15 @@ export function PlayerPanel({ player, clubs, needs, offers, onOpenClub, canEdit,
           <p className="mt-2 whitespace-pre-line text-sm">{player.notes}</p>
         </section>
       )}
-      <ClubList
-        title="Clubes que buscan su posición"
-        clubs={seeking}
-        emptyText="Ningún club busca su posición ahora."
+      <PlayerClubs
+        person={person}
+        clubs={clubs}
+        needs={needs}
+        offers={offers}
+        canEdit={canEdit}
+        write={write}
         onOpenClub={onOpenClub}
       />
-      <ClubList title="Ofrecido a" clubs={offeredTo} emptyText="Todavía a ningún club." onOpenClub={onOpenClub} />
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={(open) => !open && busy === null && setConfirmDelete(false)}

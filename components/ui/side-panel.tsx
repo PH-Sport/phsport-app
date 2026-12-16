@@ -74,6 +74,8 @@ interface SidePanelProps {
   viewKey: string;
   /** 1 si se entra en algo, -1 si se vuelve, 0 si no hay recorrido. */
   direction: 1 | -1 | 0;
+  /** Un pie que no se mueve aunque la lista se desplace: el botón de lo que se hace aquí. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -81,7 +83,7 @@ interface SidePanelProps {
  * El panel de una ficha (campograma y Mercado): lateral en el ordenador y hoja por abajo
  * en el móvil, con el mismo contenido. Los dos son de Mochi.
  */
-export function SidePanel({ open, onClose, header, form, viewKey, direction, children }: SidePanelProps) {
+export function SidePanel({ open, onClose, header, form, viewKey, direction, actions, children }: SidePanelProps) {
   const isMobile = useIsMobile();
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -113,6 +115,7 @@ export function SidePanel({ open, onClose, header, form, viewKey, direction, chi
     // El foco entra en el contenido y no en el primer campo, que en el móvil sacaría el
     // teclado sin haber tocado nada.
     initialFocus: contentRef,
+    actions,
     title: (
       <motion.span key={viewKey} {...slide} className="block">
         <PanelTitle {...header} />

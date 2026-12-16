@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { SegmentedControl } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
-import type { CountryTab } from '@/lib/utils/mercado';
 import { ActiveFilters, FilterButton, type MarketFilters } from './filters';
 
 interface MarketToolbarProps {
@@ -40,10 +39,10 @@ export function MarketToolbar({ searchLabel, query, onQueryChange, filters }: Ma
 }
 
 /**
- * Un país a la vez en Clubes (Mario, 2026-12-14): con todos juntos la lista era un
- * desplazamiento sin fin. Son pestañas de verdad: dicen cuál está elegida, se
- * recorren con las flechas y siempre hay una elegida; no hay «Todos», porque para
- * encontrar un club sin saber su país está la búsqueda.
+ * Un país a la vez en Clubes (Mario, 2026-12-14) y un nivel a la vez en Jugadores
+ * (2026-12-16): con todos juntos la lista era un desplazamiento sin fin. Son pestañas de
+ * verdad: dicen cuál está elegida, se recorren con las flechas y siempre hay una elegida;
+ * no hay «Todos», porque para encontrar a alguien sin saber su pestaña está la búsqueda.
  *
  * En el móvil la fila se desplaza de lado y no salta de línea: el envoltorio corta lo
  * que sobra (`overflow-x-auto`) y la lista mide lo que miden sus pestañas (`w-max`, y
@@ -51,15 +50,18 @@ export function MarketToolbar({ searchLabel, query, onQueryChange, filters }: Ma
  * sitio a la sombra, que si no saldría cortada; abajo no más, o la barra de desplazamiento
  * se monta sobre la lista.
  */
-export function CountryTabs({
+export function CountTabs({
+  label,
   tabs,
   value,
   onChange,
 }: {
-  tabs: CountryTab[];
+  /** Qué se elige, para el lector de pantalla. */
+  label: string;
+  tabs: { value: string; label: string; count: number }[];
   value: string;
   /** También al tocar la que ya está elegida: con una búsqueda escrita, la deja. */
-  onChange: (country: string) => void;
+  onChange: (value: string) => void;
 }) {
   // La elegida, siempre a la vista: un enlace `?club=` puede llevar a la novena pestaña,
   // que en el móvil queda fuera por la derecha. Se desplaza solo la fila, lo justo, y no
@@ -79,15 +81,15 @@ export function CountryTabs({
     <div ref={rowRef} className="-mb-4 -ml-3 -mt-2 min-w-0 overflow-x-auto pb-4 pl-3 pt-2">
       <div className="w-max">
         <SegmentedControl
-          aria-label="País"
+          aria-label={label}
           className="seg-fit"
           value={value}
           onValueChange={onChange}
           options={tabs.map((t) => ({
-            value: t.country,
+            value: t.value,
             label: (
               <>
-                {t.country} <span className="ml-1 tabular-nums">{t.count}</span>
+                {t.label} <span className="ml-1 tabular-nums">{t.count}</span>
               </>
             ),
           }))}

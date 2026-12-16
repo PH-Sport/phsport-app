@@ -1,12 +1,11 @@
 /**
  * El Mercado — lógica pura, sin React.
  *
- * Clubes con lo que necesitan, jugadores de fuera de la agencia (PH), los de PH que
- * un responsable ha puesto en el mercado y el cruce por posición entre unos y otros.
- * Las posiciones son las once del campograma.
+ * Clubes con lo que necesitan, la cartera entera de PH, jugadores de fuera de la agencia
+ * y el cruce por posición entre unos y otros. Las posiciones son las once del campograma.
  */
 
-import { POSITION_ORDER, POSITIONS, type PortfolioPlayer, type Position } from './campograma';
+import { POSITION_ORDER, POSITIONS, type PortfolioCategory, type PortfolioPlayer, type Position } from './campograma';
 import { normalizeName } from './normalize-name';
 
 export type Foot = 'right' | 'left' | 'both';
@@ -42,17 +41,6 @@ export interface MarketPlayer {
   foot: Foot | null;
   heightCm: number | null;
   agent: string | null;
-  notes: string | null;
-}
-
-/**
- * Un jugador de PH puesto en el mercado (059): los que se van a mover pronto, con una
- * nota corta de por qué («acaba contrato en junio»). Solo estos se sugieren a los
- * clubes: con la cartera entera, la lista no ayudaba (Mario, 2026-12-14).
- */
-export interface MarketPhPlayer {
-  id: string;
-  portfolioPlayerId: string;
   notes: string | null;
 }
 
@@ -95,12 +83,6 @@ export interface MarketPlayerRow {
   foot: Foot | null;
   height_cm: number | null;
   agent: string | null;
-  notes: string | null;
-}
-
-export interface MarketPhPlayerRow {
-  id: string;
-  portfolio_player_id: string;
   notes: string | null;
 }
 
@@ -154,10 +136,6 @@ export function toMarketPlayer(row: MarketPlayerRow): MarketPlayer {
   };
 }
 
-export function toMarketPhPlayer(row: MarketPhPlayerRow): MarketPhPlayer {
-  return { id: row.id, portfolioPlayerId: row.portfolio_player_id, notes: row.notes };
-}
-
 export function toMarketOffer(row: MarketOfferRow): MarketOffer {
   // La base garantiza que viene uno solo de los dos (num_nonnulls = 1).
   const target: OfferTarget = row.portfolio_player_id
@@ -187,65 +165,217 @@ export function isOwnClub(club: Pick<MarketClub, 'name'>, playerClub: string | n
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'es');
 
-/** Un jugador de PH que está en el mercado, con su entrada (la nota va en ella). */
-export interface ListedPhPlayer {
-  player: PortfolioPlayer;
-  listing: MarketPhPlayer;
+// --- A quién se puede ofrecer ---------------------------------------------------
+//
+// La cartera entera (Mario e Isma, 2026-12-16): antes había que poner a cada uno en el
+// mercado para poder ofrecerlo. Son más de 160, así que nunca salen todos de golpe: van
+// por grupos, y primero el del nivel del club.
+
+/** El grupo de los que no son de PH, junto a las categorías de la cartera. */
+export const OUTSIDE = 'fuera';
+
+/** Alguien de PH o de fuera, con lo que se lee y se busca en su fila. */
+export interface Person {
+  target: OfferTarget;
+  name: string;
+  positions: Position[];
+  /** Año, y de los de fuera también pie y altura. */
+  facts: string;
+  club: string | null;
+  /** Su categoría en la cartera, o `OUTSIDE`. */
+  group: string;
+  /** Lo que mira la búsqueda. */
+  search: (string | null)[];
+}
+
+export function peopleOf(portfolio: PortfolioPlayer[], market: MarketPlayer[]): Person[] {
+  return [
+    ...portfolio.map((p): Person => ({
+      target: { kind: 'ph', playerId: p.id },
+      name: p.name,
+      positions: [p.position],
+      facts: playerFacts({ birthYear: p.birthYear }),
+      club: p.ownerClub,
+      group: p.categoryId,
+      search: [p.name, p.ownerClub],
+    })),
+    ...market.map((p): Person => ({
+      target: { kind: 'market', playerId: p.id },
+      name: p.name,
+      positions: p.positions,
+      facts: playerFacts(p),
+      club: p.currentClub,
+      group: OUTSIDE,
+      search: [p.name, p.currentClub, p.agent, p.notes],
+    })),
+  ].sort(byName);
+}
+
+export const sameTarget = (a: OfferTarget, b: OfferTarget) => a.kind === b.kind && a.playerId === b.playerId;
+
+type CategoryName = Pick<PortfolioCategory, 'id' | 'shortName'>;
+
+/**
+ * Los grupos, en el orden en que se enseñan: los niveles conocidos, los de fuera y detrás
+ * lo que quede («Sin confirmar», o una categoría nueva). `label` es su pestaña y `from`,
+ * cómo se dice al ofrecer a un club. Los códigos son los de la cartera (051).
+ */
+const LEVELS: Record<string, { label: string; from: string }> = {
+  elite: { label: '1ª y 2ª', from: 'De 1ª y 2ª División' },
+  rfef: { label: 'RFEF', from: 'De RFEF' },
+  cantera: { label: 'Cantera', from: 'De cantera' },
+};
+
+function groupNames(categories: CategoryName[]): { id: string; label: string; from: string }[] {
+  const named = categories.map((c) => ({ id: c.id, ...(LEVELS[c.id] ?? { label: c.shortName, from: c.shortName }) }));
+  return [
+    ...named.filter((g) => g.id in LEVELS),
+    { id: OUTSIDE, label: 'De fuera', from: 'De fuera de PH' },
+    ...named.filter((g) => !(g.id in LEVELS)),
+  ];
 }
 
 /**
- * Los de PH que están en el mercado, por nombre. Una entrada puede apuntar a alguien
- * que se dio de baja: la cartera de la app solo trae activos, y entonces no sale.
+ * El nivel de un club, dicho con las categorías de la cartera. La cartera junta 1ª, 2ª y
+ * extranjero, así que ahí va todo lo que no sea RFEF ni cantera, también un club sin
+ * categoría: hoy los que no la tienen son todos de otros países.
  */
-export function listedPhPlayers(portfolio: PortfolioPlayer[], listed: MarketPhPlayer[]): ListedPhPlayer[] {
-  const byId = new Map(portfolio.map((p) => [p.id, p]));
-  return listed
-    .flatMap((listing) => {
-      const player = byId.get(listing.portfolioPlayerId);
-      return player ? [{ player, listing }] : [];
-    })
-    .sort((a, b) => byName(a.player, b.player));
+export function clubLevel(club: Pick<MarketClub, 'category'>): string {
+  const category = normalizeName(club.category ?? '');
+  if (category.includes('rfef')) return 'rfef';
+  return category === 'cantera' ? 'cantera' : 'elite';
 }
 
-/** «De PH» solo trae a los que están en el mercado (`listedPhPlayers`), no la cartera entera. */
-export function suggestionsFor(
+/** Por qué no se puede ofrecer a alguien para una necesidad, o nulo si se puede. */
+export function blockedFor(
   club: Pick<MarketClub, 'name'>,
-  need: MarketNeed,
-  ph: ListedPhPlayer[],
-  market: MarketPlayer[],
+  need: Pick<MarketNeed, 'id'>,
+  person: Person,
   offers: MarketOffer[],
-): { ph: ListedPhPlayer[]; market: MarketPlayer[] } {
-  // Solo cuentan los ofrecimientos a ESTA necesidad: a otra no le quita la sugerencia.
-  const offered = (kind: OfferTarget['kind']) =>
-    new Set(offers.filter((o) => o.needId === need.id && o.target.kind === kind).map((o) => o.target.playerId));
-  const offeredPh = offered('ph');
-  const offeredMarket = offered('market');
+): 'offered' | 'own' | null {
+  // Solo cuenta lo ofrecido a ESTA necesidad: para otra del mismo club se le puede ofrecer.
+  if (offers.some((o) => o.needId === need.id && sameTarget(o.target, person.target))) return 'offered';
+  return isOwnClub(club, person.club) ? 'own' : null;
+}
+
+/**
+ * De los marcados para ofrecer, los que todavía se pueden: mientras se elige, otra persona
+ * puede ofrecerlos, borrarlos, darlos de baja o cubrir la necesidad.
+ */
+export function stillOfferable(
+  picked: OfferTarget[],
+  need: Pick<MarketNeed, 'id' | 'status'> | undefined,
+  people: Person[],
+  offers: MarketOffer[],
+): OfferTarget[] {
+  if (need?.status !== 'open') return [];
+  return picked.filter(
+    (t) =>
+      people.some((p) => sameTarget(p.target, t)) &&
+      !offers.some((o) => o.needId === need.id && sameTarget(o.target, t)),
+  );
+}
+
+export interface PeopleGroup {
+  id: string;
+  label: string;
+  people: Person[];
+}
+
+/** Quién le encaja a una necesidad: los del nivel del club aparte, y los demás por grupos. */
+export function offerGroups(
+  club: Pick<MarketClub, 'name' | 'category'>,
+  need: MarketNeed,
+  people: Person[],
+  offers: MarketOffer[],
+  categories: CategoryName[],
+): { level: Person[]; rest: PeopleGroup[] } {
+  const fits = people.filter((p) => needAccepts(need, p.positions) && blockedFor(club, need, p, offers) === null);
+  const level = clubLevel(club);
   return {
-    ph: ph
-      .filter(
-        ({ player }) =>
-          !offeredPh.has(player.id) && needAccepts(need, [player.position]) && !isOwnClub(club, player.ownerClub),
-      )
-      .sort((a, b) => byName(a.player, b.player)),
-    market: market
-      .filter((p) => !offeredMarket.has(p.id) && needAccepts(need, p.positions) && !isOwnClub(club, p.currentClub))
-      .sort(byName),
+    level: fits.filter((p) => p.group === level),
+    rest: groupNames(categories)
+      .filter((g) => g.id !== level)
+      .map((g) => ({ id: g.id, label: g.from, people: fits.filter((p) => p.group === g.id) }))
+      .filter((g) => g.people.length > 0),
   };
+}
+
+/**
+ * Las pestañas de «Jugadores», con cuántos tiene cada una. «De fuera» sale aunque no haya
+ * nadie: es donde se da de alta al primero.
+ */
+export function playerGroups(people: Person[], categories: CategoryName[]): { id: string; label: string; count: number }[] {
+  return groupNames(categories)
+    .map((g) => ({ id: g.id, label: g.label, count: people.filter((p) => p.group === g.id).length }))
+    .filter((g) => g.count > 0 || g.id === OUTSIDE);
+}
+
+/** Al buscar se mira en todos: cada uno en su grupo, sin los vacíos. */
+export function groupPeople(people: Person[], categories: CategoryName[]): PeopleGroup[] {
+  return groupNames(categories)
+    .map((g) => ({ id: g.id, label: g.label, people: people.filter((p) => p.group === g.id) }))
+    .filter((g) => g.people.length > 0);
 }
 
 export function openNeedsFor(positions: readonly Position[], needs: MarketNeed[]): MarketNeed[] {
   return needs.filter((n) => n.status === 'open' && needAccepts(n, positions));
 }
 
-/** Las necesidades abiertas que le encajan a un jugador, sin las de su propio club. */
-export function needsSeeking(
-  positions: readonly Position[],
-  playerClub: string | null,
+export interface SeekingClub {
+  club: MarketClub;
+  need: MarketNeed;
+  /** Si ya se le ofreció ahí. */
+  offer: MarketOffer | null;
+}
+
+/**
+ * Los clubes que buscan a un jugador, una vez cada uno, sin el suyo. Primero los de su
+ * nivel, y dentro los que piden su posición por su nombre antes que los de «cualquier
+ * posición». Si un club busca dos veces lo mismo vale la que lo dice por su nombre, y una
+ * ya ofrecida cuenta como el club entero: no se le ofrece dos veces.
+ */
+export function seekingClubs(
+  person: Pick<Person, 'target' | 'positions' | 'club' | 'group'>,
   needs: MarketNeed[],
   clubs: MarketClub[],
-): MarketNeed[] {
-  const own = new Set(clubs.filter((c) => isOwnClub(c, playerClub)).map((c) => c.id));
-  return openNeedsFor(positions, needs).filter((n) => !own.has(n.clubId));
+  offers: MarketOffer[],
+): SeekingClub[] {
+  const open = openNeedsFor(person.positions, needs);
+  const mine = offers.filter((o) => sameTarget(o.target, person.target));
+  const rank = ({ club, need }: SeekingClub) =>
+    (person.group === OUTSIDE || clubLevel(club) === person.group ? 0 : 2) + (need.positions.length === 0 ? 1 : 0);
+  return clubs
+    .filter((c) => !isOwnClub(c, person.club))
+    .flatMap((club): SeekingClub[] => {
+      const its = open.filter((n) => n.clubId === club.id).sort((a, b) => a.sortOrder - b.sortOrder);
+      if (its.length === 0) return [];
+      return [
+        {
+          club,
+          need: its.find((n) => n.positions.length > 0) ?? its[0],
+          offer: mine.find((o) => its.some((n) => n.id === o.needId)) ?? null,
+        },
+      ];
+    })
+    .sort((a, b) => rank(a) - rank(b) || byClubLabel(a.club, b.club));
+}
+
+/** A quién se ofreció un jugador, por club. También lo ya cubierto: es el historial. */
+export function offersOf(
+  target: OfferTarget,
+  needs: MarketNeed[],
+  clubs: MarketClub[],
+  offers: MarketOffer[],
+): { offer: MarketOffer; need: MarketNeed; club: MarketClub }[] {
+  return offers
+    .filter((o) => sameTarget(o.target, target))
+    .flatMap((offer) => {
+      const need = needs.find((n) => n.id === offer.needId);
+      const club = need && clubs.find((c) => c.id === need.clubId);
+      return need && club ? [{ offer, need, club }] : [];
+    })
+    .sort((a, b) => byClubLabel(a.club, b.club));
 }
 
 /**
@@ -438,40 +568,16 @@ export function filterClubs(
   );
 }
 
-export function filterMarketPlayers(
-  players: MarketPlayer[],
-  f: { query: string; positions: readonly Position[] },
-): MarketPlayer[] {
-  return players.filter(
+/**
+ * Busca en el nombre y el club, y en los de fuera también en quién los lleva y en las
+ * anotaciones. Sin club, la fila dice «sin confirmar», pero eso no es un club: buscar «sin»
+ * no tiene que sacar a todos los que no lo tienen.
+ */
+export function filterPeople(people: Person[], f: { query: string; positions: readonly Position[] }): Person[] {
+  return people.filter(
     (p) =>
-      (f.positions.length === 0 || p.positions.some((x) => f.positions.includes(x))) &&
-      matches(f.query, [p.name, p.currentClub, p.agent, p.notes]),
+      (f.positions.length === 0 || p.positions.some((x) => f.positions.includes(x))) && matches(f.query, p.search),
   );
-}
-
-/**
- * Busca en lo que enseña la fila: el nombre, la nota (que dice por qué se mueve) y su
- * club en la cartera. Sin club, la fila dice «sin confirmar», pero eso no es un club:
- * buscar «sin» no tiene que sacar a todos los que no lo tienen.
- */
-export function filterListedPhPlayers(
-  listed: ListedPhPlayer[],
-  f: { query: string; positions: readonly Position[] },
-): ListedPhPlayer[] {
-  return listed.filter(
-    ({ player, listing }) =>
-      (f.positions.length === 0 || f.positions.includes(player.position)) &&
-      matches(f.query, [player.name, listing.notes, player.ownerClub]),
-  );
-}
-
-/**
- * A quién se puede poner en el mercado: los de la cartera activa que aún no están,
- * buscados por el nombre, por orden de nombre. Sin texto, todos.
- */
-export function phCandidates(portfolio: PortfolioPlayer[], listed: MarketPhPlayer[], query: string): PortfolioPlayer[] {
-  const already = new Set(listed.map((l) => l.portfolioPlayerId));
-  return portfolio.filter((p) => !already.has(p.id) && matches(query, [p.name])).sort(byName);
 }
 
 // --- Presentación -------------------------------------------------------------
@@ -505,30 +611,7 @@ export function marketClubLabel(c: MarketClub): string {
   return c.team ? `${c.name} · ${c.team}` : c.name;
 }
 
-/**
- * Lo que el Mercado dice de un jugador de PH. Si no está en el mercado, nadie lo busca
- * (`seeking` vacío): no se va a mover. Lo ofrecido queda igual, como historial.
- */
-export function phPlayerMarket(
-  player: PortfolioPlayer,
-  listed: MarketPhPlayer[],
-  needs: MarketNeed[],
-  offers: MarketOffer[],
-  clubs: MarketClub[],
-): { listing: MarketPhPlayer | null; seeking: MarketNeed[]; offeredTo: MarketNeed[] } {
-  const listing = listed.find((l) => l.portfolioPlayerId === player.id) ?? null;
-  const offeredIds = new Set(
-    offers.filter((o) => o.target.kind === 'ph' && o.target.playerId === player.id).map((o) => o.needId),
-  );
-  return {
-    listing,
-    seeking: listing
-      ? needsSeeking([player.position], player.ownerClub, needs, clubs).filter((n) => !offeredIds.has(n.id))
-      : [],
-    // También las cubiertas: es el historial de a quién se le ofreció.
-    offeredTo: needs.filter((n) => offeredIds.has(n.id)),
-  };
-}
+const byClubLabel = (a: MarketClub, b: MarketClub) => marketClubLabel(a).localeCompare(marketClubLabel(b), 'es');
 
 // --- Formularios --------------------------------------------------------------
 //
@@ -729,54 +812,6 @@ export function toMarketPlayerWrite(f: MarketPlayerForm): MarketPlayerWrite {
   };
 }
 
-/** Lo mismo que admite la base (059). */
-const PH_NOTE_MAX = 500;
-
-export interface PhNoteForm {
-  notes: string;
-}
-
-export const EMPTY_PH_NOTE_FORM: PhNoteForm = { notes: '' };
-
-export function fromMarketPhPlayer(p: MarketPhPlayer): PhNoteForm {
-  return { notes: p.notes ?? '' };
-}
-
-/** Se mide lo que se guarda, ya recortado: los espacios de los bordes no cuentan. */
-export function validatePhNoteForm(f: PhNoteForm): { notes?: string } {
-  return f.notes.trim().length > PH_NOTE_MAX ? { notes: `La nota va con ${PH_NOTE_MAX} caracteres como mucho.` } : {};
-}
-
-export interface PhNoteWrite {
-  notes: string | null;
-}
-
-export function toPhNoteWrite(f: PhNoteForm): PhNoteWrite {
-  return { notes: orNull(f.notes) };
-}
-
-/** Poner a un jugador de PH en el mercado: a quién, y la nota si la hay. */
-export interface PhAddForm extends PhNoteForm {
-  portfolioPlayerId: string;
-}
-
-export const EMPTY_PH_ADD_FORM: PhAddForm = { portfolioPlayerId: '', notes: '' };
-
-export function validatePhAddForm(f: PhAddForm): { portfolioPlayerId?: string; notes?: string } {
-  return {
-    ...(f.portfolioPlayerId ? {} : { portfolioPlayerId: 'Elige un jugador de la cartera.' }),
-    ...validatePhNoteForm(f),
-  };
-}
-
-export interface PhAddWrite extends PhNoteWrite {
-  portfolio_player_id: string;
-}
-
-export function toPhAddWrite(f: PhAddForm): PhAddWrite {
-  return { portfolio_player_id: f.portfolioPlayerId, ...toPhNoteWrite(f) };
-}
-
 /** Las posiciones son un conjunto: el orden en que se marcan las casillas no es un cambio. */
 const sameValue = (a: unknown, b: unknown): boolean => {
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -805,8 +840,7 @@ export function changedFields<W extends object>(before: W, after: W): Partial<W>
 /** El error de la base, en llano (como `portfolioErrorMessage` en la cartera). */
 export function marketErrorMessage(error: { code?: string; message?: string }): string {
   if (error.code === '42501') return 'No tienes permiso para cambiar el mercado.';
-  // El mismo jugador dos veces: a la misma necesidad (`market_offers`) o en el
-  // mercado (`market_ph_players`, 059).
+  // El mismo jugador dos veces a la misma necesidad (`market_offers`).
   if (error.code === '23505') return 'Ya estaba apuntado.';
   if (error.code === '23514' || error.code === '23502' || error.code === '23503') {
     return 'Algún dato no es válido. Revisa el formulario.';

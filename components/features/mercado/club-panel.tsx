@@ -1,365 +1,185 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { Button } from 'mochi-ui';
+import { Check, CheckCircle2, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { Button, Menu } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { addOffer, deleteClub, deleteNeed, removeOffer, setNeedStatus } from '@/lib/services/market';
-import { cn } from '@/lib/utils';
+import { deleteClub, deleteNeed, removeOffer, setNeedStatus } from '@/lib/services/market';
 import { POSITION_LABEL, type PortfolioPlayer, type Position } from '@/lib/utils/campograma';
 import {
   marketClubLabel,
-  playerFacts,
   resolveOffer,
-  suggestionsFor,
-  type ListedPhPlayer,
   type MarketClub,
   type MarketNeed,
   type MarketOffer,
   type MarketPlayer,
   type OfferTarget,
 } from '@/lib/utils/mercado';
-import { PositionChip } from './clubs-view';
-import { useMarketWrite } from './editing';
+import { useFocusAfterRemoval, useMarketWrite } from './editing';
 
 export const positionsText = (positions: Position[]) =>
   positions.length === 0 ? 'Cualquier posición' : positions.map((p) => POSITION_LABEL[p]).join(' · ');
 
-/**
- * Una persona en dos líneas: el nombre, y debajo su año, pie, altura y club. Uno de PH
- * en el mercado lleva además su nota justo bajo el nombre: es lo que dice por qué se
- * mueve, y eso es lo que se mira al ofrecerlo.
- */
-function PersonLine({
-  name,
-  note = null,
-  detail,
-  positions,
-  missing = false,
-}: {
-  name: string;
-  note?: string | null;
-  detail: string;
-  positions: Position[];
-  missing?: boolean;
-}) {
-  return (
-    <span className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-1.5 text-left">
-      <span className="min-w-0">
-        <span className={cn('block truncate text-sm', missing ? 'italic text-muted-foreground' : 'font-medium')}>
-          {name}
-        </span>
-        {note && (
-          <span data-ph-note className="block truncate text-xs text-muted-foreground">
-            {note}
-          </span>
-        )}
-        {detail && <span className="block truncate text-xs text-muted-foreground">{detail}</span>}
-      </span>
-      <span className="flex flex-wrap justify-end gap-1">
-        {positions.map((p) => (
-          <PositionChip key={p} position={p} />
-        ))}
-      </span>
-    </span>
-  );
-}
-
-const detailOf = (facts: string, club: string | null) => [facts, club].filter(Boolean).join(' · ');
-
-/** Un jugador de fuera abre su panel; uno de PH se queda en su sitio, que es el campograma. */
-function MarketPersonButton({ children, onOpen }: { children: React.ReactNode; onOpen: () => void }) {
-  return (
-    <button type="button" onClick={onOpen} className="w-full rounded-lg transition-colors hover:bg-accent">
-      {children}
-    </button>
-  );
-}
-
-/**
- * Lo que se puede hacer con una necesidad: una escritura a la vez por panel
- * (`useMarketWrite`). Sin `editar_mercado` no llega ninguna y no se pinta nada.
- */
-interface NeedActions {
-  busy: string | null;
-  offer: (need: MarketNeed, target: OfferTarget) => void;
-  remove: (offer: MarketOffer) => void;
-}
-
-/** Un botón pequeño al lado de una persona: «Ofrecer» o «Quitar», con su nombre para el lector. */
-function RowAction({
-  label,
-  ariaLabel,
-  busy,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  ariaLabel: string;
-  busy: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      variant="surface"
-      size="sm"
-      aria-label={ariaLabel}
-      title={ariaLabel}
-      disabled={disabled && !busy}
-      status={busy ? 'loading' : 'idle'}
-      loadingLabel="Guardando"
-      onClick={onClick}
-    >
-      {label}
-    </Button>
-  );
-}
-
-/**
- * Cuántas sugerencias se ven de entrada en cada grupo. Desde la 059, «De PH» solo trae
- * a los puestos en el mercado (hoy, unos pocos), pero «De fuera» no tiene filtro y los
- * dos crecen: una necesidad de cualquier posición encaja con todos. Sin tope, el panel
- * se alargaría con cada alta y «Ya ofrecidos» quedaría enterrado debajo. No lo quites
- * porque hoy quepan.
- */
-const FITS_PREVIEW = 8;
-
-/** Las primeras `FITS_PREVIEW`, y «Ver los N» para desplegar el resto ahí mismo, en el mismo orden. */
-function CappedList<T>({ items, children }: { items: T[]; children: (item: T) => React.ReactNode }) {
-  const [all, setAll] = useState(false);
-  const listRef = useRef<HTMLUListElement>(null);
-  const shown = all ? items : items.slice(0, FITS_PREVIEW);
-
-  // «Ver los N» desaparece al pulsarlo: sin esto, con el teclado el foco caería al
-  // diálogo y el siguiente Tab volvería arriba del panel. Va a la primera fila nueva:
-  // a su botón si lo tiene (abrir o «Ofrecer»), y si no, a la fila misma.
-  useEffect(() => {
-    if (!all) return;
-    const row = listRef.current?.children[FITS_PREVIEW] as HTMLElement | undefined;
-    if (!row) return;
-    const target = row.querySelector<HTMLElement>('button') ?? row;
-    if (target === row) row.tabIndex = -1;
-    target.focus();
-  }, [all]);
-
-  return (
-    <>
-      <ul ref={listRef} className="-mx-2 mt-1">
-        {shown.map(children)}
-      </ul>
-      {shown.length < items.length && (
-        <button
-          type="button"
-          onClick={() => setAll(true)}
-          className="-ml-2 mt-1 rounded-md px-2 py-2 text-sm font-medium text-primary-text transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Ver los {items.length}
-        </button>
-      )}
-    </>
-  );
-}
-
-function Fits({
-  club,
-  need,
-  phListed,
-  market,
-  offers,
-  phUnavailable,
-  onOpenPlayer,
-  actions,
-}: {
-  club: MarketClub;
-  need: MarketNeed;
-  phListed: ListedPhPlayer[];
-  market: MarketPlayer[];
-  offers: MarketOffer[];
-  phUnavailable: boolean;
-  onOpenPlayer: (id: string) => void;
-  actions: NeedActions | null;
-}) {
-  const suggestions = suggestionsFor(club, need, phListed, market, offers);
-  // Los ya ofrecidos salen de la sugerencia: si los hay, «nadie» sería mentira. En PH
-  // se dice que son los del mercado: alguien de la cartera puede encajar sin estar en él.
-  const noneLeft = (kind: 'ph' | 'market') =>
-    offers.some((o) => o.needId === need.id && o.target.kind === kind)
-      ? 'Nadie más.'
-      : kind === 'ph'
-        ? 'Ningún jugador de PH en el mercado encaja.'
-        : 'Nadie encaja.';
-  const offerButton = (target: OfferTarget, name: string) =>
-    actions && (
-      <RowAction
-        label="Ofrecer"
-        ariaLabel={`Ofrecer a ${name}`}
-        busy={actions.busy === offerKey(need.id, target)}
-        disabled={actions.busy !== null}
-        onClick={() => actions.offer(need, target)}
-      />
-    );
-
-  return (
-    <div className="mt-4">
-      <h4 className="text-eyebrow text-muted-foreground">Encajan</h4>
-
-      <p className="mt-2 text-xs font-semibold">De PH</p>
-      {phUnavailable ? (
-        <p className="mt-1 text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>
-      ) : suggestions.ph.length === 0 ? (
-        <p className="mt-1 text-sm text-muted-foreground">{noneLeft('ph')}</p>
-      ) : (
-        <CappedList items={suggestions.ph}>
-          {({ player: p, listing }) => (
-            <li key={p.id} data-suggestion="ph" className={rowClass(actions !== null)}>
-              <div className="min-w-0 flex-1">
-                <PersonLine
-                  name={p.name}
-                  note={listing.notes}
-                  detail={detailOf(playerFacts({ birthYear: p.birthYear }), p.ownerClub)}
-                  positions={[p.position]}
-                />
-              </div>
-              {offerButton({ kind: 'ph', playerId: p.id }, p.name)}
-            </li>
-          )}
-        </CappedList>
-      )}
-
-      <p className="mt-3 text-xs font-semibold">De fuera</p>
-      {suggestions.market.length === 0 ? (
-        <p className="mt-1 text-sm text-muted-foreground">{noneLeft('market')}</p>
-      ) : (
-        <CappedList items={suggestions.market}>
-          {(p) => (
-            <li key={p.id} data-suggestion="market" className={rowClass(actions !== null)}>
-              <div className="min-w-0 flex-1">
-                <MarketPersonButton onOpen={() => onOpenPlayer(p.id)}>
-                  <PersonLine name={p.name} detail={detailOf(playerFacts(p), p.currentClub)} positions={p.positions} />
-                </MarketPersonButton>
-              </div>
-              {offerButton({ kind: 'market', playerId: p.id }, p.name)}
-            </li>
-          )}
-        </CappedList>
-      )}
-    </div>
-  );
-}
-
-/**
- * Una persona con su botón al lado. La lista sobresale 8 px por cada lado (`-mx-2`)
- * para que el fondo al pasar el ratón respire; el botón, en cambio, se alinea con el
- * borde del contenido. Sin botón, la fila queda como en lectura.
- */
-const rowClass = (withAction: boolean) => cn('flex items-center gap-1', withAction && 'pr-2');
-
-const offerKey = (needId: string, target: OfferTarget) => `offer:${needId}:${target.kind}:${target.playerId}`;
 const removeKey = (offerId: string) => `remove:${offerId}`;
 const statusKey = (needId: string) => `status:${needId}`;
 
-function Offered({
-  need,
-  ph,
-  market,
-  offers,
-  phUnavailable,
-  onOpenPlayer,
-  actions,
-}: {
-  need: MarketNeed;
-  ph: PortfolioPlayer[];
-  market: MarketPlayer[];
-  offers: MarketOffer[];
-  phUnavailable: boolean;
-  onOpenPlayer: (id: string) => void;
-  actions: NeedActions | null;
-}) {
-  const mine = offers.filter((o) => o.needId === need.id);
-  return (
-    <div className="mt-4">
-      <h4 className="text-eyebrow text-muted-foreground">Ya ofrecidos</h4>
-      {mine.length === 0 ? (
-        <p className="mt-1 text-sm text-muted-foreground">Nadie todavía.</p>
-      ) : (
-        <ul className="-mx-2 mt-1">
-          {mine.map((o) => {
-            // Sin la cartera no se sabe si sigue en ella: no se dice que se fue.
-            const shown =
-              phUnavailable && o.target.kind === 'ph'
-                ? { name: 'Jugador de PH', kind: 'ph' as const, missing: true }
-                : resolveOffer(o, ph, market);
-            const line = (
-              <PersonLine
-                name={shown.name}
-                detail={shown.kind === 'ph' ? 'De PH' : 'De fuera'}
-                positions={[]}
-                missing={shown.missing}
-              />
-            );
-            return (
-              <li key={o.id} data-offer={shown.kind} className={rowClass(actions !== null)}>
-                <div className="min-w-0 flex-1">
-                  {shown.kind === 'market' && !shown.missing ? (
-                    <MarketPersonButton onOpen={() => onOpenPlayer(o.target.playerId)}>{line}</MarketPersonButton>
-                  ) : (
-                    line
-                  )}
-                </div>
-                {actions && (
-                  <RowAction
-                    label="Quitar"
-                    ariaLabel={`Quitar a ${shown.name} de los ofrecidos`}
-                    busy={actions.busy === removeKey(o.id)}
-                    disabled={actions.busy !== null}
-                    onClick={() => actions.remove(o)}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-interface NeedEditing extends NeedActions {
+/** Lo que se puede hacer con una necesidad. Sin `editar_mercado` no llega y no se pinta nada. */
+interface NeedEditing {
+  /** Una escritura a la vez por panel (`useMarketWrite`). */
+  busy: string | null;
+  onOffer: () => void;
+  onRemoveOffer: (offer: MarketOffer) => void;
   onEdit: () => void;
   onToggleStatus: () => void;
   onDelete: () => void;
 }
 
-function Need({
+/** A quién se ofreció ya para una necesidad: el nombre, que abre su panel, y quitarlo. */
+function Offered({
+  offers,
+  ph,
+  market,
+  phUnavailable,
+  onOpenPerson,
   editing,
-  ...props
 }: {
-  club: MarketClub;
-  need: MarketNeed;
-  ph: PortfolioPlayer[];
-  phListed: ListedPhPlayer[];
-  market: MarketPlayer[];
   offers: MarketOffer[];
+  ph: PortfolioPlayer[];
+  market: MarketPlayer[];
   phUnavailable: boolean;
-  onOpenPlayer: (id: string) => void;
+  onOpenPerson: (target: OfferTarget) => void;
   editing: NeedEditing | null;
 }) {
-  const { club, need, ph, phListed, ...shared } = props;
+  return (
+    <ul className="mt-2" aria-label="Ya ofrecidos">
+      {offers.map((o) => {
+        // Sin la cartera no se sabe si sigue en ella: no se dice que se fue.
+        const shown =
+          phUnavailable && o.target.kind === 'ph'
+            ? { name: 'Jugador de PH', missing: true }
+            : resolveOffer(o, ph, market);
+        return (
+          <li key={o.id} data-offer={o.target.kind} className="flex min-h-11 items-center gap-2">
+            <Check aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+            {shown.missing ? (
+              <span className="min-w-0 flex-1 text-sm italic text-muted-foreground">{shown.name}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenPerson(o.target)}
+                className="-ml-1 min-w-0 flex-1 truncate rounded-lg px-1 py-2 text-left text-sm font-medium transition-colors hover:bg-accent"
+              >
+                {shown.name}
+              </button>
+            )}
+            {editing && (
+              <Button
+                variant="surface"
+                size="sm"
+                iconOnly
+                aria-label={`Quitar a ${shown.name} de los ofrecidos`}
+                title={`Quitar a ${shown.name} de los ofrecidos`}
+                disabled={editing.busy !== null && editing.busy !== removeKey(o.id)}
+                status={editing.busy === removeKey(o.id) ? 'loading' : 'idle'}
+                loadingLabel="Guardando"
+                onClick={() => editing.onRemoveOffer(o)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Una necesidad: qué busca, a quién se le ofreció y un botón para ofrecer. Quién encaja no
+ * se enseña hasta que se pide (Mario, 2026-12-16): con la cartera entera, un club con cuatro
+ * necesidades abría con casi cien nombres. Editarla, cubrirla y borrarla van en «…».
+ */
+function Need({
+  need,
+  offers,
+  returning,
+  editing,
+  ...people
+}: {
+  need: MarketNeed;
+  offers: MarketOffer[];
+  ph: PortfolioPlayer[];
+  market: MarketPlayer[];
+  phUnavailable: boolean;
+  onOpenPerson: (target: OfferTarget) => void;
+  /** Se vuelve de ofrecer para esta: se deja a la vista, o el panel abriría por arriba. */
+  returning: boolean;
+  editing: NeedEditing | null;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const offerRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!returning) return;
+    // Un fotograma después: el panel, al cambiar de contenido, sube arriba del todo.
+    const frame = requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ block: 'center' });
+      offerRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returning]);
+
   const covered = need.status === 'covered';
   const busy = editing?.busy ?? null;
-  // Los botones de cada necesidad dicen de cuál son: en la lista de botones del lector
-  // se oía «Borrar, Borrar, Borrar». Empiezan por lo que se ve, para el control por voz.
+  const mine = offers.filter((o) => o.needId === need.id);
+  // Cubierta no tiene botón de ofrecer: el foco va a la necesidad misma.
+  useFocusAfterRemoval(mine.length, covered ? sectionRef : offerRef);
+  // Los botones de cada necesidad dicen de cuál son: en la lista de botones del lector se
+  // oían cuatro iguales. Empiezan por lo que se ve, para el control por voz.
   const which = `la necesidad de ${positionsText(need.positions)}`;
+  const offerLabel = mine.length > 0 ? 'Ofrecer a otro' : 'Ofrecer jugador';
   return (
-    <section data-need className="mt-5 border-t border-border pt-4">
-      <div className="flex items-baseline justify-between gap-3">
+    <section ref={sectionRef} tabIndex={-1} data-need className="mt-5 border-t border-border pt-4 outline-none">
+      <div className="flex min-h-9 items-center justify-between gap-3">
         <h3 className="min-w-0 text-sm font-semibold">{positionsText(need.positions)}</h3>
-        {covered && (
-          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-            Cubierta
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {covered && (
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">Cubierta</span>
+          )}
+          {editing && (
+            <Menu
+              label={`Opciones de ${which}`}
+              placement="bottom-end"
+              items={[
+                { id: 'edit', label: 'Editar', icon: <Pencil className="h-4 w-4" />, onSelect: editing.onEdit },
+                {
+                  id: 'status',
+                  label: covered ? 'Reabrir' : 'Marcar cubierta',
+                  icon: covered ? <RotateCcw className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />,
+                  onSelect: editing.onToggleStatus,
+                },
+                {
+                  id: 'delete',
+                  label: 'Borrar',
+                  icon: <Trash2 className="h-4 w-4" />,
+                  destructive: true,
+                  onSelect: editing.onDelete,
+                },
+              ]}
+            >
+              <Button
+                variant="surface"
+                size="sm"
+                iconOnly
+                aria-label={`Opciones de ${which}`}
+                disabled={busy !== null && busy !== statusKey(need.id)}
+                status={busy === statusKey(need.id) ? 'loading' : 'idle'}
+                loadingLabel="Guardando"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </Menu>
+          )}
+        </div>
       </div>
       {need.notes && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{need.notes}</p>}
       {need.conditions && (
@@ -368,49 +188,21 @@ function Need({
           {need.conditions}
         </p>
       )}
-      {editing && (
-        <div className="mt-3 flex flex-wrap gap-2">
+      {/* Si ya está cubierta, lo ofrecido queda como historial. */}
+      {mine.length > 0 && <Offered offers={mine} {...people} editing={editing} />}
+      {editing && !covered && (
+        <div className="mt-3">
           <Button
+            ref={offerRef}
             variant="surface"
-            size="sm"
-            icon={<Pencil className="h-3.5 w-3.5" />}
-            onClick={editing.onEdit}
-            aria-label={`Editar ${which}`}
+            aria-label={`${offerLabel} para ${which}`}
             disabled={busy !== null}
+            onClick={editing.onOffer}
           >
-            Editar
-          </Button>
-          <Button
-            variant="surface"
-            size="sm"
-            icon={covered ? <RotateCcw className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-            onClick={editing.onToggleStatus}
-            aria-label={`${covered ? 'Reabrir' : 'Marcar cubierta'} ${which}`}
-            disabled={busy !== null && busy !== statusKey(need.id)}
-            status={busy === statusKey(need.id) ? 'loading' : 'idle'}
-            loadingLabel="Guardando"
-          >
-            {covered ? 'Reabrir' : 'Marcar cubierta'}
-          </Button>
-          {/* Solo el icono, como «Borrar club»: con texto, la fila no cabe en el panel. */}
-          <Button
-            variant="surface"
-            size="sm"
-            iconOnly
-            onClick={editing.onDelete}
-            aria-label={`Borrar ${which}`}
-            title={`Borrar ${which}`}
-            disabled={busy !== null}
-          >
-            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+            {offerLabel}
           </Button>
         </div>
       )}
-      {/* Cubierta ya no busca a nadie: sugerir sería ruido. Lo ofrecido queda como historial. */}
-      {!covered && <Fits club={club} need={need} phListed={phListed} {...shared} actions={editing} />}
-      {/* La cartera entera y no solo los del mercado: un ofrecido que ya se quitó del
-          mercado sigue saliendo aquí con su nombre. */}
-      <Offered need={need} ph={ph} {...shared} actions={editing} />
     </section>
   );
 }
@@ -422,17 +214,19 @@ interface ClubPanelProps {
   offers: MarketOffer[];
   /** La cartera activa de PH: con ella se nombra a los ofrecidos. */
   ph: PortfolioPlayer[];
-  /** Los de PH que están en el mercado: solo ellos se sugieren (`listedPhPlayers`). */
-  phListed: ListedPhPlayer[];
   market: MarketPlayer[];
-  /** La cartera no cargó: sin ella no se puede decir quién de PH encaja. */
+  /** La cartera no cargó: de los ofrecidos de PH no se sabe el nombre. */
   phUnavailable: boolean;
-  onOpenPlayer: (id: string) => void;
+  onOpenPerson: (target: OfferTarget) => void;
   /** Tiene `editar_mercado`. Sin él, el panel solo lee y no pinta ningún botón de cambiar. */
   canEdit: boolean;
   onEdit: () => void;
   onNewNeed: () => void;
   onEditNeed: (needId: string) => void;
+  /** Elegir a quién se ofrece para una necesidad (`OfferPicker`). */
+  onOffer: (needId: string) => void;
+  /** La necesidad de la que se vuelve, si se viene de ofrecer. */
+  returningTo?: string;
   /** Tras borrar el club: el panel ya no tiene qué enseñar. */
   onDeleted: () => void;
 }
@@ -445,14 +239,15 @@ export function ClubPanel({
   needs,
   offers,
   ph,
-  phListed,
   market,
   phUnavailable,
-  onOpenPlayer,
+  onOpenPerson,
   canEdit,
   onEdit,
   onNewNeed,
   onEditNeed,
+  onOffer,
+  returningTo,
   onDeleted,
 }: ClubPanelProps) {
   const { run, busy } = useMarketWrite();
@@ -463,9 +258,8 @@ export function ClubPanel({
     canEdit
       ? {
           busy,
-          offer: (n, target) =>
-            void run(offerKey(n.id, target), () => addOffer(n.id, target), { success: 'Apuntado en «Ya ofrecidos»' }),
-          remove: (o) => void run(removeKey(o.id), () => removeOffer(o.id), { success: 'Quitado de «Ya ofrecidos»' }),
+          onOffer: () => onOffer(need.id),
+          onRemoveOffer: (o) => void run(removeKey(o.id), () => removeOffer(o.id), { success: 'Quitado de los ofrecidos' }),
           onEdit: () => onEditNeed(need.id),
           onToggleStatus: () => {
             const next = need.status === 'open' ? 'covered' : 'open';
@@ -543,14 +337,13 @@ export function ClubPanel({
         clubNeeds.map((n) => (
           <Need
             key={n.id}
-            club={club}
             need={n}
             ph={ph}
-            phListed={phListed}
             market={market}
             offers={offers}
             phUnavailable={phUnavailable}
-            onOpenPlayer={onOpenPlayer}
+            onOpenPerson={onOpenPerson}
+            returning={n.id === returningTo}
             editing={editingFor(n)}
           />
         ))

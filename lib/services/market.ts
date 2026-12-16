@@ -6,27 +6,18 @@ import {
   type NeedStatus,
   type NeedWrite,
   type OfferTarget,
-  type PhAddWrite,
-  type PhNoteWrite,
 } from '@/lib/utils/mercado';
 
 /**
  * Escribir en el Mercado. Va directo a la base, sin ruta de servidor, como la
- * cartera (`portfolio.ts`): quién puede lo decide la RLS de la 058 y la 059 (`editar_mercado`)
+ * cartera (`portfolio.ts`): quién puede lo decide la RLS de la 058 (`editar_mercado`)
  * y el autor y las fechas los pone la base, así que aquí no se mandan nunca.
  *
  * No revalida: la app usa una caché de SWR propia (`SWRProvider`) y el `mutate`
  * global de SWR no llega a ella. Quien llama revalida con `useSWRConfig().mutate`
  * y `MARKET_KEY`, como el panel del campograma tras escribir en la cartera.
  */
-export class MarketWriteError extends Error {
-  /** El código de Postgres, si lo hubo: con 23505 quien llama sabe que ya estaba. */
-  readonly code: string | undefined;
-  constructor(message: string, code?: string) {
-    super(message);
-    this.code = code;
-  }
-}
+export class MarketWriteError extends Error {}
 
 /**
  * Sin permiso, un UPDATE o un DELETE no falla: la RLS lo deja en cero filas. Por eso
@@ -44,7 +35,7 @@ async function writeOne(
   query: PromiseLike<{ data: { id: string }[] | null; error: { code?: string; message?: string } | null }>
 ): Promise<string> {
   const { data, error } = await query;
-  if (error) throw new MarketWriteError(marketErrorMessage(error), error.code);
+  if (error) throw new MarketWriteError(marketErrorMessage(error));
   const id = data?.[0]?.id;
   if (!id) throw new MarketWriteError(ZERO_ROWS);
   return id;
@@ -110,42 +101,35 @@ export function deleteMarketPlayer(id: string): Promise<string> {
   return writeOne(db().from('market_players').delete().eq('id', id).select('id'));
 }
 
+const offerRow = (needId: string, target: OfferTarget) => ({
+  need_id: needId,
+  portfolio_player_id: target.kind === 'ph' ? target.playerId : null,
+  market_player_id: target.kind === 'market' ? target.playerId : null,
+});
+
 /**
+ * Ofrecer a uno o a varios de una vez: o se guardan todos o ninguno, así que un fallo a
+ * medias no deja a la pantalla sin saber a quién se llegó a ofrecer.
+ *
  * Un INSERT normal, nunca un upsert: `market_offers` no tiene UPDATE (058) y un
  * `on conflict do update` fallaría con 42501. Repetir el mismo jugador da 23505.
  */
-export function addOffer(needId: string, target: OfferTarget): Promise<string> {
-  const player =
-    target.kind === 'ph' ? { portfolio_player_id: target.playerId } : { market_player_id: target.playerId };
-  return writeOne(
-    db()
-      .from('market_offers')
-      .insert({ need_id: needId, ...player })
-      .select('id')
-  );
+export async function addOffers(needId: string, targets: OfferTarget[]): Promise<void> {
+  const { data, error } = await db()
+    .from('market_offers')
+    .insert(targets.map((t) => offerRow(needId, t)))
+    .select('id');
+  if (error) {
+    if (error.code === '23505' && targets.length > 1) {
+      throw new MarketWriteError('A alguno ya se le había ofrecido. Repásalos y vuelve a probar.');
+    }
+    // Aquí no hay formulario que revisar: otro ha borrado al jugador o la necesidad.
+    if (error.code === '23503') throw new MarketWriteError('Algo de esto ya no está. Repásalo y vuelve a probar.');
+    throw new MarketWriteError(marketErrorMessage(error));
+  }
+  if ((data ?? []).length !== targets.length) throw new MarketWriteError(ZERO_ROWS);
 }
 
 export function removeOffer(id: string): Promise<string> {
   return writeOne(db().from('market_offers').delete().eq('id', id).select('id'));
-}
-
-/**
- * Poner a un jugador de PH en el mercado. Uno por jugador: si ya estaba, la base da
- * 23505 («Ya estaba apuntado.»).
- */
-export function addPhPlayer(write: PhAddWrite): Promise<string> {
-  return writeOne(db().from('market_ph_players').insert(write).select('id'));
-}
-
-/** Solo la nota: el jugador de una entrada no cambia. */
-export function updatePhPlayerNote(id: string, write: PhNoteWrite): Promise<string> {
-  return writeOne(db().from('market_ph_players').update(write).eq('id', id).select('id'));
-}
-
-/**
- * Quitarlo del mercado borra la entrada y su nota. Lo que ya se le ofreció se queda:
- * `market_offers` no depende de esta tabla (059).
- */
-export function removePhPlayer(id: string): Promise<string> {
-  return writeOne(db().from('market_ph_players').delete().eq('id', id).select('id'));
 }

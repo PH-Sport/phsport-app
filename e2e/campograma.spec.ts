@@ -124,9 +124,6 @@ async function conMercadoInventado(page: Page) {
   await page.route('**/rest/v1/market_offers*', (ruta) =>
     ruta.fulfill({ json: [{ id: 'mo1', need_id: 'mn2', portfolio_player_id: 'a1', market_player_id: null }] })
   );
-  await page.route('**/rest/v1/market_ph_players*', (ruta) =>
-    ruta.fulfill({ json: [{ id: 'mp1', portfolio_player_id: 'a1', notes: 'Acaba contrato en junio' }] })
-  );
 }
 
 async function conCarteraInventada(page: Page) {
@@ -161,15 +158,13 @@ test.describe('Campograma, con una cartera inventada', () => {
     await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
 
     const mercado = page.locator('[data-market-block]');
-    await expect(mercado).toContainText('En el mercado');
-    await expect(mercado).toContainText('Acaba contrato en junio');
     await expect(mercado).toContainText('1 club busca su posición');
     await expect(mercado).toContainText('Ofrecido a');
     const enlace = mercado.getByRole('link', { name: /Club Mercado Dos/ });
     await expect(enlace).toHaveAttribute('href', '/mercado?club=mc2');
   });
 
-  test('desde la ficha de un jugador en el mercado se llega a su panel del Mercado', async ({ page }) => {
+  test('desde la ficha de un jugador se llega a su panel del Mercado', async ({ page }) => {
     await conCarteraInventada(page);
     await page.locator('[data-position="MC"]').click();
     await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
@@ -181,31 +176,10 @@ test.describe('Campograma, con una cartera inventada', () => {
 
     await expect(page).toHaveURL(/\/mercado/);
     const panel = page.getByRole('dialog', { name: 'Prueba Alfa' });
-    await expect(panel).toContainText('De PH · en el mercado');
-    await expect(panel).toContainText('Acaba contrato en junio');
+    await expect(panel).toContainText('De PH');
     await expect(panel).toContainText('Club Mercado Uno');
     // El enlace se atiende una vez: recargar no vuelve a abrir el panel.
     await expect(page).not.toHaveURL(/ph=/);
-  });
-
-  test('la ficha de un jugador que no está en el mercado lo dice, sin contar quién busca su posición', async ({
-    page,
-  }) => {
-    await conCarteraInventada(page);
-    // Prueba Beta también es mediocentro y dos clubes buscan uno, pero no está en el mercado.
-    // Las categorías son pestañas desde lg y un desplegable por debajo.
-    const categoria = page.getByRole('combobox', { name: 'Categoría' });
-    if (await categoria.isVisible()) await categoria.selectOption('cat_b');
-    else await page.getByRole('tab', { name: /^Cat B/ }).click();
-    await page.locator('[data-position="MC"]').click();
-    await page.locator('[data-player]').filter({ hasText: 'Prueba Beta' }).click();
-
-    const mercado = page.locator('[data-market-block]');
-    await expect(mercado).toContainText('No está en el mercado.');
-    await expect(mercado).not.toContainText('busca su posición');
-    await expect(mercado).not.toContainText('Ofrecido a');
-    // Fuera del mercado no tiene panel allí: el enlace llevaría a un aviso.
-    await expect(mercado.getByRole('link', { name: 'Ver en el Mercado' })).toHaveCount(0);
   });
 
   test('un fallo del Mercado no rompe la ficha: el bloque no se pinta', async ({ page }) => {
@@ -225,7 +199,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     await page.locator('[data-position="MC"]').click();
     await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
     const mercado = page.locator('[data-market-block]');
-    await expect(mercado).toContainText('En el mercado');
+    await expect(mercado).toContainText('1 club busca su posición');
 
     // Como al volver a la app sin cobertura: la recarga falla, pero lo cargado sigue.
     await page.unroute('**/rest/v1/market_needs*');
@@ -237,7 +211,6 @@ test.describe('Campograma, con una cartera inventada', () => {
     await peticion;
     await page.waitForTimeout(500);
 
-    await expect(mercado).toContainText('En el mercado');
     await expect(mercado).toContainText('1 club busca su posición');
   });
 

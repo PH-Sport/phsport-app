@@ -124,8 +124,10 @@ export function DesignDetailSheet({
   const notFound = error instanceof ApiError && error.status === 404;
   const urgency = design ? getUrgency(design.deadline_at, design.status === 'DELIVERED') : null;
 
-  const handleEditComplete = () => {
-    mutate();
+  // Lo guardado entra ya, sin esperar a volver a pedirlo: si no, la ventana de editar y la
+  // ficha enseñaban lo de antes mientras una se cerraba y la otra volvía (F3.17).
+  const handleEditComplete = (saved?: Design) => {
+    void (saved ? mutate(saved) : mutate());
     onDesignUpdated?.();
   };
 

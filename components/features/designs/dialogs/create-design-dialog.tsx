@@ -21,7 +21,8 @@ import { Surface } from '@/components/ui/surface';
 interface CreateDesignDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDesignCreated: () => void;
+  /** Al editar, con el diseño ya guardado: quien lo enseña no espera a volver a pedirlo. */
+  onDesignCreated: (saved?: Design) => void;
   design?: Design | null;
   /** Start of the week currently visible in the designs page. When provided, the dialog
    * warns if a deadline falls outside this range (design would be created but not appear
@@ -72,9 +73,9 @@ export function CreateDesignDialog({
   const { loading, submit } = useDesignSubmit({
     design,
     cards,
-    onSuccess: () => {
+    onSuccess: (saved) => {
       reset();
-      onDesignCreated();
+      onDesignCreated(saved);
       onOpenChange(false);
     },
   });

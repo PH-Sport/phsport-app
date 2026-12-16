@@ -22,7 +22,8 @@ lista de lo que queda, pero ya no frenan la salida.
 1. ~~Esconder Revisión.~~ HECHO el 2026-12-16.
 2. ~~Repaso por rol, cambio de versión con la app abierta, invitación ensayada y revisión
    independiente de permisos.~~ HECHO el 2026-12-16 (estado, §3 de diciembre).
-3. El «sí» final de Mario y los pasos 1 a 4 de la fase 8.
+3. ~~El «sí» final de Mario, la unión con `main` y la función de borrar cuentas.~~ HECHO el
+   2026-12-16 (`9bdc8f6`). Queda entrar en producción con una cuenta de cada rol.
 4. Mario invita a Isma **desde producción**, como Responsable: el enlace lleva al sitio desde
    el que se crea.
 
@@ -233,9 +234,9 @@ Durante esta fase no entra nada nuevo.
 
 ## Fase 8 · Salida
 
-1. Avisar al equipo del día, de qué cambia y del aviso nuevo de las mañanas.
-2. Juntar `preview` con `main`, con merge (`main` tiene dos commits propios).
-3. Desplegar la función de borrar cuentas, cuyo código ya está en el repo.
+1. Avisar al equipo de qué cambia y del aviso nuevo de las mañanas. El texto lo tiene Mario.
+2. ~~Juntar `preview` con `main`, con merge.~~ HECHO el 2026-12-16 (`9bdc8f6`).
+3. ~~Desplegar la función de borrar cuentas.~~ HECHO el 2026-12-16.
 4. Comprobar producción con una cuenta de cada rol.
 
 Los avisos del feed ya no van aquí: se encienden al abrir Revisión (fase 6, paso 4).

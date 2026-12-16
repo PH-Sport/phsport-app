@@ -1,10 +1,11 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas y
+> **Actualizado:** 2026-12-16. **Todo lo que había en `preview` está en producción** desde ese
+> día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
+> diciembre). Antes, ese día (sesión de Campograma y Agentes): los campos de las pantallas y
 > las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
 > cierra las hojas del campograma y del Mercado si solo se está mirando (pendiente 15).
-> También ese día: **se sale ya y después por partes**, con Revisión escondida para el
-> equipo (§3 de diciembre). Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
+> Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
 > (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
 > **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
 > la app en staging. Los del feed solo llegan a Mario (057). Falta probarlos en su iPhone:
@@ -134,19 +135,17 @@
 | `main` | Lo que corre en producción. |
 | `preview` | Donde se implementa. |
 
-**`preview` va por delante desde el 2026-09-16** con la tanda de permisos por
-roles (§3 de septiembre) y todo lo que venga detrás; `main` la recibe cuando
-Mario lo haya probado en staging. Antes iban a la par desde el 2026-08-22, cuando
+**`main` y `preview` se igualaron el 2026-12-16** (`9bdc8f6`, la primera salida, §3 de
+diciembre). Desde entonces se sube por partes: cada tarea terminada va a staging, Mario la
+mira y pasa a `main` con su «sí». La vez anterior fue el 2026-08-22, cuando
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
 arreglos del alta por invitación. Fue un fast-forward limpio, sin merge commit.
 
-**Desde el 2026-11-04 `main` lleva dos commits que `preview` no tiene**, `d411ba8`
-y `80da24a`: son copias del autocompletado (§1 de noviembre), cuyo contenido
-`preview` ya tiene. Por eso la próxima subida no podrá ser un fast-forward (avance
-directo de la rama, sin commit de unión): tendrá que ser un merge normal. Se
-ensayó ese día sin escribir nada: no choca y el resultado es idéntico a `preview`. **Repetido
-el 2026-12-16, ya chocan cinco archivos:** cómo se resuelven, en el §3 de diciembre.
+**`main` tiene commits que `preview` no tiene**: los dos del autocompletado (`d411ba8` y
+`80da24a`, §1 de noviembre) y el de unión. Su contenido ya está en `preview`, así que cada
+subida es un merge normal, no un fast-forward (avance directo de la rama, sin commit de
+unión), y mientras nadie trabaje en `main` no choca.
 
 **Lo que falta por mejorar en la interfaz vive fuera del repo**, en el planeta
 PHSPORT del sistema solar: https://claude.ai/artifact/69ZnDXDpMrrTELAbLNpdXg
@@ -165,7 +164,10 @@ acuerdo tácito y no constaba en ningún sitio.
 
 ### Cuidado: la base de datos va por delante del código
 
-**Vuelve a ir por delante desde el 2026-09-16, y esta vez a propósito.** La
+**Desde el 2026-12-16 van igualados**, salvo la 049, que está sin aplicar (pendiente 11). Lo
+que sigue cuenta cómo estaba antes.
+
+**Fue por delante desde el 2026-09-16, y esa vez a propósito.** La
 migración 044 (y la 045 cuando se aplique) están en producción antes que su
 código, porque `preview` y producción comparten base. Las dos están pensadas
 para convivir con `main`: añaden reglas y columnas, no quitan ninguna que
@@ -1950,7 +1952,18 @@ cada una, en `.claude/rules/componentes-ui.md`. Borrados `sheet`, `input`, `text
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
 de navegador (§1): ante una pantalla vacía, mirar primero si hay un rol de prueba.
 
-### 3. La primera salida a producción, preparada (2026-12-16)
+### 3. La primera salida a producción (2026-12-16)
+
+**Hecha ese día, con el «sí» de Mario:** `9bdc8f6` en `main`, publicada en `phsport.app`, y la
+función de borrar cuentas desplegada (versión 7). **Comprobado desde fuera:** lo publicado es
+idéntico a `preview`; sin sesión todo lleva a la entrada y los diseños no se sirven; la
+entrada y una invitación no válida, en Chrome y en el motor de Safari, sin errores; `/equipo`
+lleva a `/semana`; la función de borrar cuentas arranca y rechaza a quien no tiene sesión; y
+los registros, sin errores nuevos. **Sin comprobar:** entrar con una cuenta de cada rol en
+`phsport.app`. **Para volver atrás:** en Vercel, la publicación anterior es
+`phsport-ml5m8nqx5`, que funciona con esta misma base mientras no se aplique la 049.
+
+Lo que sigue es cómo se preparó.
 
 A Mario le urge tener Agentes en producción, para que entre Isma. No se puede separar del
 resto: comparte roles, navegación y piezas con todo `preview`. Así que sube todo, con
@@ -1986,11 +1999,11 @@ aconseja para después lo tiene Mario: no va aquí porque el repositorio es púb
 
 ## Qué queda pendiente
 
-### 1. Borrar `ANTHROPIC_API_KEY` de Vercel, tras el merge
+### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
 
 Antes decía «confirmarla»: era la clave del chat de creación de diseños, que salió
-de la app el 2026-11-16 (§7 de noviembre). Cuando producción tenga ese código, ya no
-la lee nadie: Mario la borra del panel de Vercel y, si no se usa para otra cosa, la
+de la app el 2026-11-16 (§7 de noviembre). Producción tiene ese código desde el
+2026-12-16, así que ya no la lee nadie: Mario la borra del panel de Vercel y, si no se usa para otra cosa, la
 anula en la consola de Anthropic, para no dejar una clave viva sin uso.
 
 ### 2. Una cuenta de pruebas
@@ -2232,7 +2245,7 @@ una por MCP con el nombre sin prefijo, que es como están las últimas.
   - **Lo que se podría hacer sin comprar datos:** que el agente apunte en el partido a un
     chico que le gusta y entre en el Mercado como jugador de fuera.
 
-### 11. Aplicar la 049 tras el merge a `main` (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
+### 11. Aplicar la 049: el merge a `main` ya está hecho (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
 
 **La 045 y la 046 se aplicaron el 2026-09-17** por MCP, registradas como
 `politicas_por_permiso` y `jugadores_y_archivos`, con permiso expreso de Mario
@@ -2242,16 +2255,16 @@ después, sesiones simuladas para las dos (§3 y §4 de septiembre). **La 047**
 (`kind_en_la_sesion`) se aplicó el 2026-09-21 con el mismo permiso: solo añade
 un trigger y rellena `app_metadata` de las ocho cuentas (§5 de septiembre).
 
-**Lo que queda es la 049, y va después del merge**, cuando Vercel tenga
-desplegado en producción el código de `preview`: borra `profiles.role`,
+**Lo que queda es la 049.** El merge se hizo el 2026-12-16, pero conviene esperar unos días:
+al aplicarla ya no se puede volver a la versión anterior de producción. Pide el «sí» de
+Mario. Borra `profiles.role`,
 `invitations.role`, `is_admin` y `role_enum` (con sus valores `JUGADOR`, de la
 046, y `AGENTE`, de la 050: un valor de un enum no se puede quitar suelto, se va
 con el tipo entero).
 Está descrita en el plan de permisos, tarea 11 (allí se llamaba 046; el número
 lo ocupó la de jugadores), con el relleno previo de `invitations.role_id` para
-las invitaciones antiguas. Aplicarla antes tumba producción. Con el merge va
-también el despliegue de la función de borrar cuentas (`admin-delete-user`),
-cuyo código ya está en el repo. **La 050 de Agentes no esperó al merge:** se
+las invitaciones antiguas. La función de borrar cuentas (`admin-delete-user`) se
+desplegó el 2026-12-16, con el merge. **La 050 de Agentes no esperó al merge:** se
 aplicó el 2026-10-12, antes de integrar su rama en `preview` (§1 de octubre).
 **La 058 y la 059, del Mercado, tampoco:** aplicadas el 2026-12-14 (§1 de diciembre).
 Solo añaden tablas; de lo que ya había cambian el nombre del rol («Director» pasa
@@ -2348,6 +2361,8 @@ de baja desde la app; al añadirlo, volver a la lista o cerrar.
    noviembre). Se descartaron dos vías: una fila a mano en `profile_roles` y
    enseñar las cuentas `is_dev` en Miembros. El defecto de «Campograma» cortado en
    la barra de abajo se fue el 2026-11-10: la entrada pasó a llamarse «Campo» (§6).
+
+**El merge se hizo el 2026-12-16: ya se invita desde producción.** Lo que sigue es de antes.
 
 **No se invita a ningún agente real hasta el merge de `preview` a `main`**:
 usan producción, y `preview` va por delante con la tanda de roles sin validar
@@ -2977,9 +2992,8 @@ El orden, tal como quedó hasta entonces:
      Debug y Diseñador (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Esperan
      a que las piezas comunes pasen a Mochi. Drive entra con la del diseñador y es lo que
      más trabajo lleva: arranca con la cuenta de Google de Mario.
-6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
-   hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
-   (ver «Dónde está cada cosa»).
+6. ~~**Subir `preview` a `main`.**~~ HECHO el 2026-12-16, antes de acabar Mochi: se sale por
+   partes (§3 de diciembre).
 
 **Supabase Pro, aparcado a propósito.** Lo frena dirección y Mario lo sabe.
 Cuando llegue, lo primero es el pendiente 9, y detrás, las herramientas de

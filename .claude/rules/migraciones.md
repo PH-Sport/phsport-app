@@ -11,7 +11,7 @@ Supabase. Antes de escribir DDL: mira el número real con un `ls` de la carpeta 
 **inspecciona el estado vivo de la base** (`pg_policies`, `pg_trigger`,
 `pg_get_functiondef`) en vez de fiarte de los archivos.
 
-**Producción y preview comparten base, y `main` va por detrás.** Una migración
+**Producción y preview comparten base, y `main` puede ir por detrás.** Una migración
 que quite una columna que `main` todavía lee tumba producción. Por eso las
 migraciones se parten en «añadir» (se aplican cuando se escriben) y «quitar»
 (esperan al merge): la que borra el rol antiguo (hoy numerada 049) es el

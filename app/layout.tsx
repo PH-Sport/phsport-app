@@ -13,7 +13,7 @@ import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { getServerAuth } from '@/lib/auth/get-server-auth';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui/toast';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { InstallCapture } from '@/components/pwa/install-prompt';
 import {

@@ -46,7 +46,6 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F2.12 | En el móvil, un aviso emergente tapa 5 s el título, la campana y la foto | 3 |
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
 
 ### Ajustes y Miembros
@@ -159,6 +158,10 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`a9825e5`), la campana: F2.17, lo que llegaba no se veía hasta recargar. Hay dos
   campanas en la página (cabecera del móvil y barra lateral) y compartían canal: el navegador lo
   cerraba nada más abrirse. El número de Revisión se refresca por esa misma escucha.
+- **2026-12-16** (pendiente de commit), con los avisos emergentes de Mochi: F2.12. En el
+  móvil salen abajo, sobre la barra, y el título, la campana y la foto quedan a mano. Con
+  una ventana abierta salen arriba, para no tapar «Guardar»; con el teclado fuera, por
+  encima de él. Se quitan tocándolos. El teclado se probó simulado: falta verlo en un iPhone.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

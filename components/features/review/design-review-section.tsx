@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Download, Loader2, Maximize2 } from 'lucide-react';
 import { LinkButton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';

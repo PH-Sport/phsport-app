@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { Button } from 'mochi-ui';
 import { Coaches } from '@/components/features/campograma/coaches';

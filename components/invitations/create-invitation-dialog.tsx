@@ -10,7 +10,7 @@ import { Button, Select, TextField } from 'mochi-ui';
 import { AppWindow } from '@/components/ui/app-window';
 import { Copy, CheckCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 
 interface CreateInvitationDialogProps {
   open: boolean;

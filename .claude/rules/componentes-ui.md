@@ -105,6 +105,9 @@ Lo que no se ve en el código:
 - **`onPointerDown` con `preventDefault` anula también la pulsación en Safari.** En una lista de
   sugerencias que no debe quitar el foco al campo, `onMouseDown`.
 
+**Un aviso emergente es `toast` de `components/ui/toast.tsx`**, no el de Mochi: `toast.success(…)`,
+`toast.error(…)` o `toast(…)`. La pieza decide cuánto dura y dónde sale (`globals.css`, «Avisos emergentes»).
+
 **Qué menú, panel o pestañas toca** (todo de Mochi):
 
 | Para | Pieza |

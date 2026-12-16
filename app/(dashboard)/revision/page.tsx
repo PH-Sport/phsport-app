@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { ScanEye } from 'lucide-react';
 import { Button, Skeleton, type ButtonStatus } from 'mochi-ui';

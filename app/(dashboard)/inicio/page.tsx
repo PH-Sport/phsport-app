@@ -10,7 +10,7 @@ import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { Surface } from '@/components/ui/surface';
 import { Button } from 'mochi-ui';
 import { AlertCircle, RefreshCw } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';

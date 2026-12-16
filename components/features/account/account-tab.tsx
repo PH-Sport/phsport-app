@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { Button, TextField } from 'mochi-ui';
 import { Camera } from 'lucide-react';

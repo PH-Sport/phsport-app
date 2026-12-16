@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { SPRINGS } from '@/components/ui/animations';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Surface } from '@/components/ui/surface';

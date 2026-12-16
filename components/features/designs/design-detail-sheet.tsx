@@ -34,7 +34,7 @@ import {
   type MenuEntry,
   type SelectOption,
 } from 'mochi-ui';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { DesignDetailSkeleton } from '@/components/skeletons/design-detail-skeleton';
 import {
   Pencil,

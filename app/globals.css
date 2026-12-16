@@ -431,3 +431,48 @@ html.dark .tab-bar[data-variant="bubble"] {
   font-size: 11px;
   line-height: 18px;
 }
+
+/* Avisos emergentes (`components/ui/toast.tsx`). Abajo, donde no tapan ni el título, ni la
+   campana, ni la foto (F2.12); en el móvil, por encima de la barra y, si está fuera, del
+   teclado. Con una ventana o una ficha abierta salen arriba: abajo taparían «Guardar»
+   justo cuando hay que volver a pulsarlo. Al cerrarla, el aviso vuelve abajo; como cambiar
+   de sitio sería un salto, cada sitio entra con su fundido (cambiar el nombre de la
+   animación la repite). Una ventana que se está cerrando ya es `inert`. */
+html .mochi-toaster {
+  --toast-rest: calc(env(safe-area-inset-bottom) + 1.5rem);
+  --toast-bottom: max(var(--toast-rest), calc(var(--keyboard-height, 0px) + 0.75rem));
+  animation: toast-from-bottom 0.2s ease-out;
+}
+@media (max-width: 767px) {
+  /* #main-content: el panel, que es donde hay barra. La entrada no la tiene. */
+  html:has(#main-content) .mochi-toaster {
+    --toast-rest: calc(env(safe-area-inset-bottom) + 5.5rem);
+  }
+  html:has(#main-content) .mochi-toaster.toaster-above-actions {
+    --toast-rest: calc(env(safe-area-inset-bottom) + 9.25rem);
+  }
+}
+/* Con la ventana estrecha, centrado en la pantalla pisaría tu foto, al pie de la barra
+   lateral (248 px): se centra en lo que queda a su derecha. */
+@media (min-width: 768px) and (max-width: 959px) {
+  html:has(#main-content) .mochi-toaster {
+    left: 248px;
+  }
+}
+html:has(:is(.mochi-dialog, .mochi-drawer):not([inert])) .mochi-toaster {
+  --toast-bottom: auto;
+  left: 0;
+  top: calc(var(--visible-top, 0px) + max(env(safe-area-inset-top), 0.75rem));
+  animation-name: toast-from-top;
+}
+@keyframes toast-from-bottom {
+  from { opacity: 0; }
+}
+@keyframes toast-from-top {
+  from { opacity: 0; }
+}
+/* Se quita tocándolo. Sin el cursor, Safari en el iPhone no avisa de la pulsación. */
+.mochi-toast {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

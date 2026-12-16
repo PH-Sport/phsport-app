@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Button, SegmentedControl, Skeleton } from 'mochi-ui';
 import { AddPlayerFormView } from '@/components/features/mercado/add-player-form';
 import { ClubFormView } from '@/components/features/mercado/club-form';

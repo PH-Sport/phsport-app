@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { Button } from 'mochi-ui';
 import { MARKET_KEY } from '@/lib/hooks/use-market';

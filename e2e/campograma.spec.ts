@@ -6,6 +6,9 @@ import { RUTA_SESION } from './sesion-ruta';
  * El campograma, solo lo que no depende de quién esté en la cartera: aquí no se
  * compara ningún nombre ni se guardan capturas, porque el repositorio es público
  * y la cartera lleva datos de menores.
+ *
+ * Los puestos del campo se buscan como `button[data-position]`: la zona de los avisos
+ * emergentes de Mochi está siempre en la página y lleva un `data-position` suyo.
  */
 
 const haySesion = Boolean(process.env.PLAYWRIGHT_USER && process.env.PLAYWRIGHT_PASS);
@@ -22,11 +25,11 @@ test.describe('Campograma', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/campograma');
-    await expect(page.locator('[data-position]')).toHaveCount(11);
+    await expect(page.locator('button[data-position]')).toHaveCount(11);
   });
 
   test('un disco abre su lista, se entra en una ficha y se vuelve', async ({ page }) => {
-    await page.locator('[data-position]:has(b)').first().click();
+    await page.locator('button[data-position]:has(b)').first().click();
     const filas = page.locator('[data-player]');
     await expect(filas.first()).toBeVisible();
     const cuantas = await filas.count();
@@ -43,11 +46,11 @@ test.describe('Campograma', () => {
 
   test('Lista, desde la navegación, enseña filas y se vuelve al campo', async ({ page }) => {
     await irA(page, '/campograma/lista');
-    await expect(page.locator('[data-position]')).toHaveCount(0);
+    await expect(page.locator('button[data-position]')).toHaveCount(0);
     await expect(page.locator('[data-list-row]:visible, [data-table-row]:visible').first()).toBeVisible();
 
     await irA(page, '/campograma');
-    await expect(page.locator('[data-position]')).toHaveCount(11);
+    await expect(page.locator('button[data-position]')).toHaveCount(11);
   });
 
   test('al pasar de Campo a Lista se conserva la búsqueda', async ({ page }) => {
@@ -67,7 +70,7 @@ test.describe('Campograma', () => {
     await page.getByRole('searchbox').fill('zzzzzz');
 
     await expect(page.locator('[data-no-results]')).toBeVisible();
-    await expect(page.locator('[data-position]:disabled')).toHaveCount(11);
+    await expect(page.locator('button[data-position]:disabled')).toHaveCount(11);
   });
 });
 
@@ -132,7 +135,7 @@ async function conCarteraInventada(page: Page) {
   await page.route('**/rest/v1/portfolio_categories*', (ruta) => ruta.fulfill({ json: CATEGORIAS }));
   await page.route('**/rest/v1/portfolio_changes*', (ruta) => ruta.fulfill({ json: [] }));
   await page.goto('/campograma');
-  await expect(page.locator('[data-position]')).toHaveCount(11);
+  await expect(page.locator('button[data-position]')).toHaveCount(11);
 }
 
 test.describe('Campograma, con una cartera inventada', () => {
@@ -210,7 +213,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     await page.unroute('**/rest/v1/market_needs*');
     await page.route('**/rest/v1/market_needs*', (ruta) => ruta.fulfill({ status: 500, json: { message: 'x' } }));
     await page.reload();
-    await expect(page.locator('[data-position]')).toHaveCount(11);
+    await expect(page.locator('button[data-position]')).toHaveCount(11);
     await page.locator('[data-position="MC"]').click();
     await page.locator('[data-player]').filter({ hasText: 'Prueba Alfa' }).click();
     await expect(page.getByRole('dialog').locator('dl')).toBeVisible();
@@ -286,7 +289,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     await page.waitForTimeout(500);
 
     await expect(page.getByText('No se ha podido cargar la cartera')).toHaveCount(0);
-    await expect(page.locator('[data-position]')).toHaveCount(11);
+    await expect(page.locator('button[data-position]')).toHaveCount(11);
   });
 
   test('buscando en móvil, avisa de las coincidencias de otra categoría', async ({ page, isMobile }) => {
@@ -375,7 +378,7 @@ async function conCarteraEditable(
     })
   );
   await page.goto('/campograma');
-  await expect(page.locator('[data-position]')).toHaveCount(11);
+  await expect(page.locator('button[data-position]')).toHaveCount(11);
   return envios;
 }
 

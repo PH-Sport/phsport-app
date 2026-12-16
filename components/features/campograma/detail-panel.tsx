@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Link2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { Button, TextArea } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';

@@ -2,7 +2,7 @@ import { useEffect, useId, useState, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { logger } from '@/lib/utils/logger';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { REVIEW_COUNT_KEY } from '@/lib/hooks/use-review-count';
 import type { RealtimeChannel } from '@supabase/supabase-js';

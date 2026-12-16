@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Smartphone } from 'lucide-react';
 import { Switch } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';

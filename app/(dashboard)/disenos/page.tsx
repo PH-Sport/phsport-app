@@ -8,7 +8,7 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DesignsSkeleton } from '@/components/skeletons/designs-skeleton';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { useFormerDesigners } from '@/lib/hooks/use-former-designers';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';

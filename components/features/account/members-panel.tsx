@@ -24,7 +24,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Trash2, ChevronRight, MoreHorizontal } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { format } from 'date-fns';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { AppWindow } from '@/components/ui/app-window';

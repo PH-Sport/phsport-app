@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Button, Select, TextField, type SelectProps } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { createPlayer, listPlayerNames, PortfolioWriteError, updatePlayer } from '@/lib/services/portfolio';

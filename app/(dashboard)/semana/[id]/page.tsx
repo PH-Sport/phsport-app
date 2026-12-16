@@ -12,7 +12,7 @@ import { DesignerDetailSkeleton } from '@/components/skeletons/designer-detail-s
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
-import { useTeamData } from '@/lib/hooks/use-team-data';
+import { useTeamData, useTeamMember } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
@@ -37,7 +37,9 @@ function DesignerDetailPage() {
   const weekEnd = useMemo(() => endOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
 
   const { designers, isLoading, mutate } = useTeamData(weekStart, weekEnd);
-  const designer = designers.find((d) => d.id === id) ?? null;
+  const inWeek = designers.find((d) => d.id === id) ?? null;
+  const { member, isLoading: memberLoading } = useTeamMember(isLoading || inWeek ? null : id);
+  const designer = inWeek ?? member;
 
   // Solo admins
   useEffect(() => {
@@ -65,7 +67,7 @@ function DesignerDetailPage() {
   const designs = designer?.designs ?? [];
   const { pending: backlog, delivered } = splitByDelivery(designs);
 
-  const showSkeleton = (isLoading && designers.length === 0) || authLoading;
+  const showSkeleton = (isLoading && designers.length === 0) || memberLoading || authLoading;
 
   // Más sencilla desde la P2.12 de la auditoría de cierre (2026-12-03): su semana con
   // ◀ ▶ y la lista de siempre. Sin las tres cifras de arriba (pendientes, entregados

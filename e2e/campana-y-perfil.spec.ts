@@ -84,6 +84,42 @@ test.describe('Campana y perfil', () => {
     await expect(campana(page)).toBeFocused();
   });
 
+  test('un aviso que llega se ve sin recargar', async ({ page }) => {
+    // Supabase de mentira: acepta cada escucha con lo que pidió y luego anuncia un aviso.
+    const escuchas = new Map<string, (mensaje: object) => void>();
+    let cortadas = 0;
+    await page.routeWebSocket(/\/realtime\/v1\//, (ws) => {
+      ws.onMessage((texto) => {
+        const { topic, event, payload, ref } = JSON.parse(String(texto));
+        const enviar = (mensaje: object) => ws.send(JSON.stringify({ topic, ref: null, ...mensaje }));
+        if (event === 'phx_leave') cortadas += 1;
+        const pedido: object[] = payload?.config?.postgres_changes ?? [];
+        const response = event === 'phx_join' ? { postgres_changes: pedido.map((p, i) => ({ id: i + 1, ...p })) } : {};
+        enviar({ event: 'phx_reply', ref, payload: { status: 'ok', response } });
+        if (event === 'phx_join') escuchas.set(topic, enviar);
+      });
+    });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Avisos (3 sin leer)' })).toBeVisible();
+    await expect.poll(() => escuchas.size).toBeGreaterThan(0);
+    await page.waitForTimeout(500);
+    expect(cortadas, 'la escucha sigue abierta').toBe(0);
+
+    await page.route('**/rest/v1/notifications*', (ruta) => {
+      const nuevo = { ...AVISOS[0], id: 'aviso_4', title: 'Aviso 4', created_at: new Date().toISOString() };
+      if (ruta.request().method() === 'GET') return ruta.fulfill({ json: [nuevo, ...AVISOS] });
+      const headers = { 'content-range': '*/4', 'access-control-expose-headers': 'Content-Range' };
+      return ruta.fulfill({ status: 200, headers, body: '' });
+    });
+    for (const enviar of escuchas.values()) {
+      const data = { type: 'INSERT', schema: 'public', table: 'notifications', commit_timestamp: '', columns: [], record: {}, errors: null };
+      enviar({ event: 'postgres_changes', payload: { ids: [1], data } });
+    }
+    await expect(page.getByRole('button', { name: 'Avisos (4 sin leer)' })).toBeVisible();
+    await campana(page).click();
+    await expect(avisos(page).getByText('Aviso 4', { exact: true })).toBeVisible();
+  });
+
   test('tocar fuera cierra la campana y el perfil', async ({ page }) => {
     for (const abrir of [campana(page), foto(page)]) {
       await abrir.click();

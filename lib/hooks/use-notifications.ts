@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useId, useState, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { logger } from '@/lib/utils/logger';
@@ -25,6 +25,7 @@ export function useNotifications() {
   const supabase = createClient();
   const { mutate } = useSWRConfig();
   const subscriptionRef = useRef<RealtimeChannel | null>(null);
+  const instanceId = useId();
 
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
@@ -68,9 +69,11 @@ export function useNotifications() {
     // Fetch initial data
     fetchNotifications();
 
-    // Subscribe to new notifications
+    // La campana está puesta dos veces (cabecera del móvil y barra lateral), y cada una
+    // escucha por su canal: con el mismo nombre, Supabase les da el mismo, la segunda le
+    // añade una escucha que el servidor no conoce y el navegador lo cierra sin decir nada.
     subscriptionRef.current = supabase
-      .channel('notifications-channel')
+      .channel(`notifications-${instanceId}`)
       .on(
         'postgres_changes',
         {
@@ -93,7 +96,7 @@ export function useNotifications() {
         supabase.removeChannel(subscriptionRef.current);
       }
     };
-  }, [user, fetchNotifications, supabase, mutate]);
+  }, [user, fetchNotifications, supabase, mutate, instanceId]);
 
   // Las cuatro acciones cambian la lista antes de que conteste la base. Supabase
   // no lanza cuando algo falla, devuelve el error; antes nadie lo miraba y un aviso

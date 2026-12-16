@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth/auth-context';
+import { usePush } from '@/lib/push/push-context';
 import { createClient } from '@/lib/supabase/client';
+import { toggleEmail } from '@/lib/utils/push-rules';
 import { logger } from '@/lib/utils/logger';
 import {
   type NotificationChannel,
@@ -25,6 +27,8 @@ interface UseUserPreferencesResult {
   preferences: NotificationPreferences;
   /** Cambia un aviso y lo guarda en el momento; si falla, vuelve atrás y lo dice. */
   togglePreference: (channel: NotificationChannel, type: NotificationEvent) => void;
+  /** Pone las que ya se han guardado en otro sitio (al activar o apagar el móvil). */
+  replacePreferences: (next: NotificationPreferences) => void;
   saving: boolean;
   uploading: boolean;
   /** True hasta que el perfil y las preferencias de notificación están cargados. */
@@ -69,6 +73,7 @@ function avatarErrorMessage(error: unknown): string {
 
 export function useUserPreferences(): UseUserPreferencesResult {
   const { user, profile, refreshSession } = useAuth();
+  const { hasLiveDevice } = usePush();
   const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -119,16 +124,20 @@ export function useUserPreferences(): UseUserPreferencesResult {
     preferencesRef.current = preferences;
   }, [preferences]);
 
-  const flip = (prefs: NotificationPreferences, channel: NotificationChannel, type: NotificationEvent) => ({
-    ...prefs,
-    [channel]: { ...prefs[channel], [type]: !prefs[channel][type] },
-  });
+  const flip = (prefs: NotificationPreferences, channel: NotificationChannel, type: NotificationEvent) =>
+    channel === 'email'
+      ? toggleEmail(prefs, type, { hasLiveDevice })
+      : { ...prefs, [channel]: { ...prefs[channel], [type]: !prefs[channel][type] } };
+
+  const replacePreferences = (next: NotificationPreferences) => {
+    preferencesRef.current = next;
+    setPreferences(next);
+  };
 
   const togglePreference = (channel: NotificationChannel, type: NotificationEvent) => {
     if (!user) return;
     const next = flip(preferencesRef.current, channel, type);
-    preferencesRef.current = next;
-    setPreferences(next);
+    replacePreferences(next);
     void (async () => {
       const { error } = await supabase
         .from('profiles')
@@ -136,9 +145,7 @@ export function useUserPreferences(): UseUserPreferencesResult {
         .eq('id', user.id);
       if (error) {
         logger.error('Error saving notification preference:', error);
-        const reverted = flip(preferencesRef.current, channel, type);
-        preferencesRef.current = reverted;
-        setPreferences(reverted);
+        replacePreferences(flip(preferencesRef.current, channel, type));
         toast.error('No se ha podido guardar el cambio del aviso');
       }
     })();
@@ -244,6 +251,7 @@ export function useUserPreferences(): UseUserPreferencesResult {
     setAlias,
     preferences,
     togglePreference,
+    replacePreferences,
     saving,
     uploading,
     loading,

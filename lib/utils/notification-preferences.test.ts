@@ -5,6 +5,25 @@ import {
   DEFAULT_NOTIFICATION_PREFERENCES,
 } from './notification-preferences';
 
+describe('respaldo por correo', () => {
+  it('apagado si no consta: quien apagó el correo en la versión anterior no recibe correos', () => {
+    expect(dbToUi({ email: { assignment: false } }).emailBackup).toBe(false);
+  });
+  it('va y vuelve de la base', () => {
+    const db = uiToDb({ ...DEFAULT_NOTIFICATION_PREFERENCES, emailBackup: true });
+    expect(db.email_backup).toBe(true);
+    expect(dbToUi(db).emailBackup).toBe(true);
+  });
+});
+
+describe('un aviso que se añada más adelante', () => {
+  it('a quien tiene el móvil activado le llega al móvil y no también por correo', () => {
+    const ui = dbToUi({ email: {}, push: {}, email_backup: true });
+    expect(ui.push.assignment).toBe(true);
+    expect(ui.email.assignment).toBe(false);
+  });
+});
+
 describe('notification-preferences push channel', () => {
   it('defaults push a true en los 3 eventos', () => {
     expect(DEFAULT_NOTIFICATION_PREFERENCES.push).toEqual({

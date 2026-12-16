@@ -115,3 +115,6 @@ export const createReviewSchema = z
     note: z.string().trim().max(1000).nullable().optional(),
   })
   .strict();
+
+/** POST /api/push/received — el móvil confirma un aviso. Lo manda public/sw.js, sin sesión. */
+export const pushReceiptSchema = z.object({ notification: uuid, device: uuid, code: uuid }).strict();

@@ -6,6 +6,7 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
 import { makeReviewPreview } from '@/lib/utils/image';
 import {
   storagePaths,
@@ -81,4 +82,13 @@ export async function submitReview(
   if (!response.ok) throw await errorFrom(response, 'No se ha podido guardar tu revisión');
   const body = (await response.json()) as { review_status: ReviewStatus };
   return body.review_status;
+}
+
+/**
+ * Apunta hasta dónde has visto el feed: de lo que ya has visto no se te recuerda (063). Si
+ * falla no se dice nada: lo peor que pasa es un recordatorio de más.
+ */
+export async function markReviewFeedSeen(until: string): Promise<void> {
+  const { error } = await createClient().rpc('mark_review_feed_seen', { p_until: until });
+  if (error) logger.error('No se ha podido apuntar la visita al feed:', error);
 }

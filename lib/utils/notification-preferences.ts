@@ -10,6 +10,12 @@ export interface NotificationPreferences {
   email: NotificationChannelPrefs;
   in_app: NotificationChannelPrefs;
   push: NotificationChannelPrefs;
+  /**
+   * El correo está apagado porque los avisos van al móvil, y sale si el móvil falla.
+   * Solo lo enciende activar el móvil: quien apagó el correo a mano no recibe ninguno.
+   * Guardar desde la versión anterior de la app lo borra, y eso la deja como estaba.
+   */
+  emailBackup: boolean;
 }
 
 /**
@@ -37,6 +43,7 @@ export interface NotificationPreferencesDb {
   email?: ChannelDb;
   in_app?: ChannelDb;
   push?: ChannelDb;
+  email_backup?: boolean;
 }
 
 const ALL_ON: NotificationChannelPrefs = {
@@ -49,16 +56,17 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   email: { ...ALL_ON },
   in_app: { ...ALL_ON },
   push: { ...ALL_ON },
+  emailBackup: false,
 };
 
-function channelToUi(db: ChannelDb | undefined): NotificationChannelPrefs {
+function channelToUi(db: ChannelDb | undefined, missing = true): NotificationChannelPrefs {
   return {
-    assignment: db?.assignment ?? true,
+    assignment: db?.assignment ?? missing,
     // Desde la app siempre se escriben a la vez; si alguna vez difieren, la fila
     // se ve apagada en cuanto una de las dos lo esté, para no prometer un aviso
     // que no llega.
-    review: (db?.review_request ?? true) && (db?.review_result ?? true),
-    upcomingDeadlines: db?.deadline ?? true,
+    review: (db?.review_request ?? missing) && (db?.review_result ?? missing),
+    upcomingDeadlines: db?.deadline ?? missing,
   };
 }
 
@@ -71,12 +79,16 @@ function channelToDb(ui: NotificationChannelPrefs): ChannelDb {
   };
 }
 
-/** De la base a la forma de la pantalla; lo que falta cuenta como encendido. */
+/**
+ * De la base a la forma de la pantalla; lo que falta cuenta como encendido, menos el
+ * correo de quien ya recibe en el móvil: un aviso nuevo no le llega por los dos sitios.
+ */
 export function dbToUi(db: NotificationPreferencesDb): NotificationPreferences {
   return {
-    email: channelToUi(db.email),
+    email: channelToUi(db.email, !db.email_backup),
     in_app: channelToUi(db.in_app),
     push: channelToUi(db.push),
+    emailBackup: db.email_backup ?? false,
   };
 }
 
@@ -86,5 +98,6 @@ export function uiToDb(ui: NotificationPreferences): NotificationPreferencesDb {
     email: channelToDb(ui.email),
     in_app: channelToDb(ui.in_app),
     push: channelToDb(ui.push),
+    email_backup: ui.emailBackup,
   };
 }

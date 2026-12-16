@@ -1,7 +1,9 @@
 import { cookies } from 'next/headers';
 import { AppLayout } from '@/components/layout/app-layout';
 import { DepartmentGate } from '@/components/layout/department-gate';
+import { PushInvite } from '@/components/pwa/push-invite';
 import { ViewAsProvider } from '@/lib/auth/view-as-context';
+import { PushProvider } from '@/lib/push/push-context';
 import { parseSidebarExpanded, SIDEBAR_COOKIE } from '@/lib/utils/navigation';
 
 export default async function DashboardLayout({
@@ -13,9 +15,12 @@ export default async function DashboardLayout({
   const sidebarExpanded = parseSidebarExpanded((await cookies()).get(SIDEBAR_COOKIE)?.value);
   return (
     <ViewAsProvider>
-      <AppLayout sidebarExpanded={sidebarExpanded}>
-        <DepartmentGate>{children}</DepartmentGate>
-      </AppLayout>
+      <PushProvider>
+        <AppLayout sidebarExpanded={sidebarExpanded}>
+          <DepartmentGate>{children}</DepartmentGate>
+          <PushInvite />
+        </AppLayout>
+      </PushProvider>
     </ViewAsProvider>
   );
 }

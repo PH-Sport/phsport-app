@@ -96,12 +96,12 @@ los tres gestores que aprueban. Ninguno de los 761 avisos de la campana está le
 - **Quién recibe qué sale de los permisos, nunca del nombre del rol:** van a entrar más
   perfiles de los dos departamentos y algún rol mixto.
 
-**Construido el 2026-12-16 en una copia aparte, sin subir ni aplicar nada.** Pasos 1 a 3
-hechos y probados con un móvil simulado. La migración 061 está ensayada en una base de
-usar y tirar con la misma versión que la real (17), las funciones vivas copiadas de ella
-y los dos programas de envío de verdad, con el correo y Apple simulados: 45
-comprobaciones bien, incluida la marcha atrás. Falta aplicarla, desplegar después las dos
-funciones e integrar el código cuando acabe la fase 1. Lo que conviene saber:
+**En marcha desde el 2026-12-16, con el «sí» de Mario.** Pasos 1 a 3 hechos: la 061
+aplicada en la base, las dos funciones de envío desplegadas y la app en staging. Antes se
+ensayó en una base de usar y tirar (45 comprobaciones, incluida la marcha atrás) y con un
+móvil simulado. Ya en la real: un aviso de asignación de prueba, deshecho en la misma
+operación, sigue saliendo al momento por correo y al móvil, y las dos funciones arrancan.
+**Falta el paso 4:** ningún iPhone de verdad lo ha probado. Lo que conviene saber:
 
 - El correo de respaldo solo sale a quien activó un móvil con la versión nueva (marca
   `email_backup` en sus preferencias). Sin la marca, quien apagara el correo desde `main`
@@ -146,14 +146,16 @@ sigue apagado para el equipo (057) hasta la fase 8.
    esperando.
 4. Probar las tres con la cuenta de Mario.
 
-**Construido el 2026-12-16 en la misma copia que la fase 2, sin subir ni aplicar nada.**
-La migración es la 063 y va detrás de la 061 (la 062 queda para la fase 1). Incluye el
+**En marcha desde el 2026-12-16, solo para la cuenta de Mario.** Pasos 1 a 3 hechos: la
+063 aplicada detrás de la 061 (la 062 queda para la fase 1) y la app en staging. Incluye el
 número de la pestaña Revisión, que el acuerdo daba por hecho y no existía: solo le sale a
 quien aprueba. Lo que se ve está probado con datos inventados, y la migración, ensayada
 detrás de la 061 en una base de usar y tirar con la misma versión que la real: 73
 comprobaciones bien, incluidas diez subidas seguidas (un solo aviso, solo a Mario) y la
 marcha atrás. **Sin ensayar:** la espera cuando dos subidas coinciden en el mismo
-instante, que esa base no puede simular. Falta aplicarla e integrar el código.
+instante, que esa base no puede simular. En la base real, tres subidas simuladas y
+deshechas: suena una, a nadie más le llega nada y no sale ningún correo. **Falta el
+paso 4**, con su iPhone.
 
 El interruptor «Revisión» de Ajustes ya existe y la función del móvil lo respeta: nada
 que hacer ahí.

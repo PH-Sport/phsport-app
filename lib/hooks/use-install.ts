@@ -22,7 +22,7 @@ let started = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-function isStandalone(): boolean {
+export function isStandalone(): boolean {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     // iOS Safari expone navigator.standalone (no estándar).
@@ -30,7 +30,7 @@ function isStandalone(): boolean {
   );
 }
 
-function isIOS(): boolean {
+export function isIOS(): boolean {
   const ua = window.navigator.userAgent;
   const iOSDevice = /iphone|ipad|ipod/i.test(ua);
   // iPadOS 13+ se hace pasar por Mac: lo detectamos por el táctil.

@@ -38,12 +38,15 @@ import { viewModeFor } from '@/lib/utils/access';
 import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
 import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
+import { NavCount } from './nav-count';
+import { useReviewCount } from '@/lib/hooks/use-review-count';
 import { cn } from '@/lib/utils';
 
 export function MobileTabBar() {
   const { profile, access } = useAuth();
   const pathname = usePathname() ?? '';
   const { mutate } = useSWRConfig();
+  const reviewCount = useReviewCount();
 
   // Destino tocado, antes de que Next termine de navegar: la pastilla no
   // espera a la ruta. Sin esto arranca tarde y el gesto se siente perezoso.
@@ -182,6 +185,7 @@ export function MobileTabBar() {
                     >
                       {label}
                     </span>
+                    {href === '/revision' && <NavCount count={reviewCount} className="absolute left-1/2 top-0 ml-2" />}
                   </Link>
                 </li>
               );

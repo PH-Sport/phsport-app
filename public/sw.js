@@ -118,13 +118,28 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'PHSPORT';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || '',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
-      tag: data.tag || 'phsport',
-      data: { url: data.url || '/inicio' },
-    })
+    (async () => {
+      await self.registration.showNotification(title, {
+        body: data.body || '',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        tag: data.tag || 'phsport',
+        data: { url: data.url || '/inicio' },
+      });
+      // El móvil confirma que lo ha enseñado. Si nadie confirma en 15 minutos, la
+      // base manda el correo: Apple puede decir «entregado» con la app desinstalada.
+      if (data.receipt) {
+        try {
+          await fetch('/api/push/received', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data.receipt),
+          });
+        } catch {
+          /* sin red para confirmar: saldrá el correo, que es lo prudente */
+        }
+      }
+    })()
   );
 });
 

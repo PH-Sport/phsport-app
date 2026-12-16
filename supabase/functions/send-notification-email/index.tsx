@@ -442,7 +442,15 @@ Deno.serve(async (req: Request) => {
     // 3. Check Logic: Is email enabled for this type?
     const type = notification.type;
     // Fallback to true if key doesn't exist (backwards compatible)
-    const isEnabled = preferences.email[type] ?? defaultEmailPrefs[type] ?? true;
+    // El de respaldo (migración 061) sale aunque el correo esté apagado: la base ya ha
+    // comprobado que el móvil no lo ha recibido. Se lee de la entrega y no de la
+    // petición, que podría venir de cualquiera.
+    const { data: delivery } = deliveryId
+      ? await supabase.from("notification_email_deliveries").select("backup").eq("id", deliveryId).maybeSingle()
+      : { data: null };
+    const isEnabled =
+      delivery?.backup === true ||
+      (preferences.email[type] ?? defaultEmailPrefs[type] ?? true);
 
     if (!isEnabled) {
       console.log(`Email skipped: User disabled emails for type '${type}'`);

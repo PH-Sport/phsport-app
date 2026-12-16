@@ -7,6 +7,7 @@ import { User } from '@supabase/supabase-js';
 import { LogoutOverlay } from '@/components/ui/logout-overlay';
 import { logger } from '@/lib/utils/logger';
 import { setSwrCacheOwner, clearSwrCache } from '@/lib/swr/persistent-cache';
+import { releaseThisDevice } from '@/lib/push/device';
 import {
   deriveAccess,
   toProfile,
@@ -229,6 +230,9 @@ export function AuthProvider({
   const logout = useCallback(async () => {
     try {
       setState(prev => ({ ...prev, loggingOut: true }));
+      // Antes de salir, mientras aún hay sesión: si no, los avisos de esta persona
+      // seguirían llegando a un aparato en el que ya no está.
+      await releaseThisDevice();
       // Optimistic UI clear
       await supabase.auth.signOut();
 

@@ -37,8 +37,12 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h
  *
  * El Mercado (`market`, 058 y 059), por lo mismo: trae jugadores de fuera, que
  * pueden ser menores, y notas sobre por qué se mueve cada jugador de PH.
+ *
+ * Y `review-count`, por otro motivo: es el número de la barra de navegación, que sale ya
+ * pintada del servidor. Recordarlo aquí haría que los dos no coincidieran al cargar.
  */
-const neverPersisted = (key: string) => key.startsWith('portfolio') || key.startsWith('market');
+const neverPersisted = (key: string) =>
+  key.startsWith('portfolio') || key.startsWith('market') || key === 'review-count';
 
 export function persistableEntries(map: Map<string, unknown>): [string, unknown][] {
   return Array.from(map.entries()).filter(([key]) => !neverPersisted(key));

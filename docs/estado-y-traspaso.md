@@ -1,9 +1,10 @@
 # Estado del proyecto y traspaso
 
 > **Actualizado:** 2026-12-16 (sesión de pendientes): los botones de Mochi, **en staging**
-> (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed
-> (061 y 063) están construidos y ensayados en una copia, sin aplicar: ver el plan, fases
-> 2 y 3. De las pruebas de navegador fallan dos cosas que no son de la app: las tres de
+> (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
+> **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
+> la app en staging. Los del feed solo llegan a Mario (057). Falta probarlos en su iPhone:
+> ver el plan, fases 2 y 3. De las pruebas de navegador fallan dos cosas que no son de la app: las tres de
 > `e2e/debug.spec.ts` esperan el «Guardar cambios» de Ajustes, quitado el 2026-12-02, y
 > una del Mercado pide una cuenta con rol Agente. Antes, 2026-12-15 (sesión de Campograma y Agentes): **las fases que quedan
 > hasta producción están en [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)**,
@@ -1847,7 +1848,8 @@ de una operación que se deshace, y al aplicarlas no salió ningún aviso.
   entregas que avisar es el 17 de diciembre. Tampoco se pasó una revisión
   independiente de ninguna de las dos.
 
-El siguiente número de migración libre es el **061**.
+La 061 y la 063 están aplicadas (2026-12-16) y la **062** está reservada para la fase 1 del
+plan de salida. El siguiente número libre es el **064**.
 
 **La limpieza.** Solo sale lo que nadie usa; no cambia nada en
 pantalla.
@@ -3007,18 +3009,17 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
 5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de
    permisos nuevo, que `main` no tiene.
 6. **Antes de estrenarlo:** encender los avisos para el equipo (una migración de
-   una línea, explicada en la cabecera de la 057); el fallo de los avisos al móvil, que pueden dejar de
-   llegar sin que nadie se entere (está descrito en `PENDIENTE-MAC.md`, que no
-   está versionado: hay que pasarlo aquí); y decidir cuándo se borran las imágenes,
+   una línea, explicada en la cabecera de la 057); ~~el fallo de los avisos al móvil, que pueden dejar de
+   llegar sin que nadie se entere~~ (arreglado el 2026-12-16, falta verlo en un iPhone:
+   fase 2 del plan de salida); y decidir cuándo se borran las imágenes,
    porque el plan gratuito de Supabase da en torno a 1 GB.
 
    **Rehacer los avisos antes de encenderlos** (decidido con Mario el 2026-12-01;
-   se revisa antes de pasar a producción). Tal como están, al subir cada diseño o
-   versión avisan al móvil de cada persona que puede aprobar. Con unos 50 diseños a
+   se revisa antes de pasar a producción). Tal como estaban, al subir cada diseño o
+   versión avisaban al móvil de cada persona que puede aprobar. Con unos 50 diseños a
    la semana y 4 aprobadores, serían 50–70 avisos semanales por cabeza.
-   **Construido el 2026-12-16 en una copia aparte, sin aplicar ni subir** (detalle y
-   lo que falta, en la fase 3 de
-   [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)). Lo acordado:
+   **En marcha desde el 2026-12-16, solo para Mario** (detalle y lo que falta, en la
+   fase 3 de [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)). Lo acordado:
    - **Pedir revisión: un aviso solo cuando alguien pasa de no tener nada que
      revisar a tener algo.** Lo demás se acumula, sin sonar, en el número de la
      pestaña Revisión y en la campana. Cuenta la cola de cada persona: si revisa las

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Share, X } from 'lucide-react';
 import { SPRINGS } from '@/components/ui/animations';
@@ -8,6 +8,7 @@ import { Button } from 'mochi-ui';
 import { HelpHint } from '@/components/ui/help-hint';
 import { startInstallCapture, useInstall } from '@/lib/hooks/use-install';
 import { shouldShowInstallNotice } from '@/lib/utils/install-mode';
+import { usePush } from '@/lib/push/push-context';
 import { cn } from '@/lib/utils';
 
 /*
@@ -55,15 +56,22 @@ export function InstallCapture() {
 /** El aviso flotante, una sola vez, en Inicio. */
 export function InstallNotice() {
   const { mode, install } = useInstall();
+  const { device, hasLiveDevice } = usePush();
   const [open, setOpen] = useState(false);
+  const decided = useRef(false);
 
   useEffect(() => {
-    if (open || !mode) return;
+    if (decided.current || !mode) return;
+    // Mientras la ventana de los avisos tenga algo que decir, esta espera a otra visita:
+    // no salen las dos, tampoco una detrás de otra al activar.
+    if (device === 'checking') return;
+    decided.current = true;
+    if (!hasLiveDevice) return;
     if (shouldShowInstallNotice({ mode, seen: readSeen() })) {
       markSeen();
       setOpen(true);
     }
-  }, [mode, open]);
+  }, [mode, device, hasLiveDevice]);
 
   // Si se instala con el aviso abierto, o deja de poder ofrecerse, se va.
   const visible = open && (mode === 'prompt' || mode === 'ios');
@@ -134,7 +142,7 @@ export function InstallNotice() {
   );
 }
 
-function IosSteps({ className }: { className?: string }) {
+export function IosSteps({ className }: { className?: string }) {
   return (
     <p className={cn('text-xs leading-relaxed text-muted-foreground', className)}>
       Toca <Share className="inline h-3.5 w-3.5 -translate-y-px" aria-label="Compartir" /> y luego{' '}

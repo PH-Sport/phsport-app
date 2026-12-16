@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
-import { showsCreative } from '@/lib/utils/navigation';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { DebugSection } from '@/components/features/account/debug-section';
 import { AccountTab } from '@/components/features/account/account-tab';
@@ -35,7 +34,6 @@ function SettingsContent() {
   const { isDev, simulating } = useViewAs();
   // La pestaña Miembros la ve quien invita o reparte roles en algún departamento.
   const canMembers = canSeeMembers(access);
-  const showsDesign = showsCreative(access);
   const searchParams = useSearchParams();
   const initialTab: Tab =
     canMembers && searchParams.get('tab') === 'miembros' ? 'miembros' : 'general';
@@ -50,6 +48,7 @@ function SettingsContent() {
     setAlias,
     preferences,
     togglePreference,
+    replacePreferences,
     uploading,
     loading,
     saveNames,
@@ -132,13 +131,13 @@ function SettingsContent() {
                   <InstallSettingsRow />
                 </Section>
 
-                {/* Los tres avisos son de diseños y un agente hoy no recibe ninguno: si un día
-              los recibe, esta sección vuelve para él. */}
-                {showsDesign && (
-                  <Section label="Avisos">
-                    <NotificationsTab preferences={preferences} onToggle={togglePreference} />
-                  </Section>
-                )}
+                <Section label="Avisos">
+                  <NotificationsTab
+                    preferences={preferences}
+                    onToggle={togglePreference}
+                    onReplace={replacePreferences}
+                  />
+                </Section>
 
               </>
             )}

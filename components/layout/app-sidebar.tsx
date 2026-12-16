@@ -58,6 +58,8 @@ import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
 import { cn } from '@/lib/utils';
+import { useReviewCount } from '@/lib/hooks/use-review-count';
+import { NavCount } from './nav-count';
 
 // ─── Constantes (px, como el concepto D) ─────────────────────
 const W_EXPANDED = 224;   // placa expandida
@@ -186,6 +188,7 @@ export function AppSidebar() {
   const { devView } = useViewAs();
   const pathname = usePathname() ?? '';
   const items = buildNavItems(viewModeFor(profile), access, devView);
+  const reviewCount = useReviewCount();
 
   // Solo escritorio (hidden md:flex): en móvil la navegación es la MobileTabBar.
   return (
@@ -203,7 +206,7 @@ export function AppSidebar() {
         'rounded-surface shadow-raised md:flex'
       )}
     >
-      <SidebarBody items={items} pathname={pathname} expanded={expanded} showToggle />
+      <SidebarBody items={items} pathname={pathname} expanded={expanded} reviewCount={reviewCount} showToggle />
     </motion.aside>
   );
 }
@@ -214,12 +217,14 @@ function SidebarBody({
   items,
   pathname,
   expanded,
+  reviewCount,
   onItemClick,
   showToggle,
 }: {
   items: NavItem[];
   pathname: string;
   expanded: boolean;
+  reviewCount: number | undefined;
   onItemClick?: () => void;
   showToggle: boolean;
 }) {
@@ -246,6 +251,7 @@ function SidebarBody({
             item={item}
             active={item.href === activeHref}
             expanded={expanded}
+            count={item.href === '/revision' ? reviewCount : undefined}
             onClick={onItemClick}
           />
         ))}
@@ -305,11 +311,13 @@ function NavRow({
   item,
   active,
   expanded,
+  count,
   onClick,
 }: {
   item: NavItem;
   active: boolean;
   expanded: boolean;
+  count?: number;
   onClick?: () => void;
 }) {
   const Icon = item.icon;
@@ -349,6 +357,8 @@ function NavRow({
       >
         {item.label}
       </motion.span>
+      {/* Plegada la barra, el número se sube a la esquina del icono. */}
+      <NavCount count={count} className={expanded ? 'relative ml-auto' : 'absolute -right-0.5 -top-0.5'} />
     </Link>
     </Tooltip>
   );

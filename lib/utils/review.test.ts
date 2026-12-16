@@ -19,6 +19,8 @@ import {
   tallyVotes,
   uploadProblem,
   type FeedCandidate,
+  newestShown,
+  reviewBadge,
 } from './review';
 
 const base = { status: 'pending' as const, isAuthor: false, isLatestVersion: true };
@@ -303,5 +305,34 @@ describe('reviewKeyAction', () => {
 
   it('si otra pieza ya ha usado la flecha, no se repite aquí', () => {
     expect(reviewKeyAction(press('ArrowRight', { defaultPrevented: true }), false)).toBeNull();
+  });
+});
+
+describe('reviewBadge', () => {
+  it('sin nada por revisar, o sin saberlo aún, no hay número', () => {
+    expect(reviewBadge(0)).toBeNull();
+    expect(reviewBadge(undefined)).toBeNull();
+  });
+
+  it('dice cuántos, también a quien no ve la pantalla', () => {
+    expect(reviewBadge(1)).toEqual({ text: '1', label: '1 por revisar' });
+    expect(reviewBadge(12)).toEqual({ text: '12', label: '12 por revisar' });
+  });
+
+  it('a partir de cien no cabe en la pestaña', () => {
+    expect(reviewBadge(99)?.text).toBe('99');
+    expect(reviewBadge(130)).toEqual({ text: '99+', label: '130 por revisar' });
+  });
+});
+
+describe('newestShown', () => {
+  const at = (created_at: string) => ({ version: { created_at } });
+
+  it('es la hora de lo último que enseña el feed, venga en el orden que venga', () => {
+    expect(newestShown([at('2026-12-16T10:00:00.5+00:00'), at('2026-12-16T09:00:00+00:00')])).toBe('2026-12-16T10:00:00.5+00:00');
+  });
+
+  it('con el feed vacío no hay nada que dar por visto', () => {
+    expect(newestShown([])).toBeNull();
   });
 });

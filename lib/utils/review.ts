@@ -175,6 +175,9 @@ export interface FeedCandidate {
 }
 
 /**
+ * Es también la regla de `review_queue` en la base (063), que decide los avisos y el
+ * número de la pestaña: si cambia una, cambia la otra.
+ *
  * Sale en tu feed lo que espera revisión, no es tuyo y aún no has opinado sobre
  * su última versión. Al opinar desaparece de tu feed, aunque siga esperando a
  * que lo cierre un responsable.
@@ -189,6 +192,20 @@ export function isInFeedOf(item: FeedCandidate, userId: string): boolean {
 /** Primero lo que más lleva esperando. */
 export function sortFeed<T extends FeedCandidate>(items: ReadonlyArray<T>): T[] {
   return [...items].sort((a, b) => (a.latest?.created_at ?? '').localeCompare(b.latest?.created_at ?? ''));
+}
+
+/**
+ * La hora de lo más nuevo que enseña el feed, tal como la da la base: hasta ahí llega lo
+ * visto. Con la hora de ahora contaría también algo que llegó mientras se cargaba.
+ */
+export function newestShown(feed: ReadonlyArray<{ version: { created_at: string } }>): string | null {
+  return feed.reduce<string | null>((max, i) => (!max || i.version.created_at > max ? i.version.created_at : max), null);
+}
+
+/** El número de la pestaña Revisión. Sin nada por revisar, no hay número. */
+export function reviewBadge(count: number | null | undefined): { text: string; label: string } | null {
+  if (!count) return null;
+  return { text: count > 99 ? '99+' : String(count), label: `${count} por revisar` };
 }
 
 // ─── Archivos ──────────────────────────────────────────────────────────────

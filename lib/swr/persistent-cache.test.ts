@@ -20,4 +20,12 @@ describe('persistableEntries', () => {
     ]);
     expect(persistableEntries(map)).toEqual([['designs', [1]]]);
   });
+
+  it('el número de Revisión tampoco: la barra se pinta en el servidor, que no lo sabe', () => {
+    const map = new Map<string, unknown>([
+      ['designs', [1]],
+      ['review-count', 3],
+    ]);
+    expect(persistableEntries(map)).toEqual([['designs', [1]]]);
+  });
 });

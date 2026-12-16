@@ -22,6 +22,8 @@ interface NotificationRow {
   title: string;
   message: string | null;
   link: string | null;
+  /** Código para que el móvil confirme que lo ha recibido (migración 061). */
+  receipt_code?: string;
 }
 
 interface PushSubscriptionRow {
@@ -75,12 +77,18 @@ Deno.serve(async (req: Request) => {
     }
 
     // 3. Payload que consumirá el service worker.
-    const payload = JSON.stringify({
-      title: n.title || "PHSPORT",
-      body: n.message || "",
-      url: n.link || "/inicio",
-      tag: n.type || "system",
-    });
+    const payloadFor = (deviceId: string) =>
+      JSON.stringify({
+        title: n.title || "PHSPORT",
+        body: n.message || "",
+        url: n.link || "/inicio",
+        // Uno por aviso: con el tipo, cinco asignaciones seguidas se pisaban y en el móvil
+        // solo se veía la última.
+        tag: n.id,
+        receipt: n.receipt_code
+          ? { notification: n.id, device: deviceId, code: n.receipt_code }
+          : undefined,
+      });
 
     // 4. Enviar en paralelo; podar las muertas (Gone / Not Found).
     let sent = 0;
@@ -89,7 +97,7 @@ Deno.serve(async (req: Request) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            payload,
+            payloadFor(s.id),
           );
           sent++;
         } catch (err) {

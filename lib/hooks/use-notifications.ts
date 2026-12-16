@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/lib/auth/auth-context';
 import { logger } from '@/lib/utils/logger';
 import { toast } from 'sonner';
+import { useSWRConfig } from 'swr';
+import { REVIEW_COUNT_KEY } from '@/lib/hooks/use-review-count';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
 export interface Notification {
@@ -21,6 +23,7 @@ export function useNotifications() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
+  const { mutate } = useSWRConfig();
   const subscriptionRef = useRef<RealtimeChannel | null>(null);
 
   const fetchNotifications = useCallback(async () => {
@@ -79,6 +82,8 @@ export function useNotifications() {
         (_payload) => {
           // Refresh data on any change (could be optimized with optimistic updates)
           fetchNotifications();
+          // Lo que llega sin sonar también cuenta en la pestaña Revisión.
+          void mutate(REVIEW_COUNT_KEY);
         }
       )
       .subscribe();
@@ -88,7 +93,7 @@ export function useNotifications() {
         supabase.removeChannel(subscriptionRef.current);
       }
     };
-  }, [user, fetchNotifications, supabase]);
+  }, [user, fetchNotifications, supabase, mutate]);
 
   // Las cuatro acciones cambian la lista antes de que conteste la base. Supabase
   // no lanza cuando algo falla, devuelve el error; antes nadie lo miraba y un aviso

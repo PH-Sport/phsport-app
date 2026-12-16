@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { useSWRConfig } from 'swr';
 import { ScanEye } from 'lucide-react';
 import { Button, Skeleton, type ButtonStatus } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
@@ -14,9 +15,10 @@ import { ChangesDialog } from '@/components/features/review/changes-dialog';
 import { ReviewZoomDialog } from '@/components/features/review/review-zoom-dialog';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useReviewFeed } from '@/lib/hooks/use-review-feed';
-import { submitReview } from '@/lib/hooks/review-actions';
+import { markReviewFeedSeen, submitReview } from '@/lib/hooks/review-actions';
+import { REVIEW_COUNT_KEY } from '@/lib/hooks/use-review-count';
 import type { ReviewFeedItem, ReviewFeedResponse } from '@/lib/types/review';
-import { decideReview, reviewKeyAction, type ReviewReason, type ReviewStatus, type ReviewVerdict } from '@/lib/utils/review';
+import { decideReview, newestShown, reviewKeyAction, type ReviewReason, type ReviewStatus, type ReviewVerdict } from '@/lib/utils/review';
 import { buildDemoFeed, DEMO_PARAM, requeueDemo } from '@/lib/utils/review-demo';
 import { getDesignName } from '@/lib/utils/design-list';
 
@@ -87,6 +89,18 @@ function RevisionContent() {
   const isLoading = demo ? demoFeed === null : live.isLoading;
   const error = demo ? null : live.error;
   const mutate = live.mutate;
+  const { mutate: mutateCache } = useSWRConfig();
+
+  // Cada vez que el feed trae algo distinto: lo ha visto, no hace falta recordárselo.
+  const liveReady = !demo && !live.isLoading && !live.error;
+  const seenUntil = newestShown(live.feed);
+  const waiting = live.feed.length;
+  useEffect(() => {
+    if (liveReady && seenUntil) void markReviewFeedSeen(seenUntil);
+  }, [liveReady, seenUntil]);
+  useEffect(() => {
+    if (liveReady) void mutateCache(REVIEW_COUNT_KEY);
+  }, [liveReady, waiting, mutateCache]);
 
   // ?d=… viene del aviso: ese diseño va primero, aunque no sea el más antiguo.
   const focusId = searchParams.get('d');

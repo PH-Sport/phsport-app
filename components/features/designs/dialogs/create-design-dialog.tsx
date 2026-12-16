@@ -4,7 +4,7 @@ import React, { useId, useMemo, useRef } from 'react';
 import { Button } from 'mochi-ui';
 import { Save, Layers, Info, RotateCcw } from 'lucide-react';
 import { AppWindow } from '@/components/ui/app-window';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
@@ -42,6 +42,8 @@ export function CreateDesignDialog({
 }: CreateDesignDialogProps) {
   const { designers, loading: loadingDesigners } = useDesigners();
   const isEditMode = !!design;
+  // Al editar, también quien lo tiene aunque ya no reparta; al crear, nunca (F1.14).
+  const { outside, loading: loadingOutside } = useOutsideDesigners(design ? [design] : []);
   const isMobile = useIsMobile();
 
   const { cards, openId, setOpenId, addCard, updateCard, removeCard, reset } = useDesignDraft({
@@ -245,8 +247,8 @@ export function CreateDesignDialog({
               onChange={(patch) => updateCard(cards[0].id, patch)}
               onRemove={() => undefined}
               canRemove={false}
-              designers={designers}
-              loadingDesigners={loadingDesigners}
+              designers={[...designers, ...outside]}
+              loadingDesigners={loadingDesigners || loadingOutside}
               outsideWeek={isOutsideWeek(cards[0].deadline_at, activeWeekStart, activeWeekEnd)}
             />
           ) : (

@@ -12,7 +12,7 @@ import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded, loadPercent } from '@/lib/utils/workload';
 import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
@@ -73,6 +73,7 @@ function KpiPlate({
 
 export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: AdminDashboardProps) {
   const { designers } = useDesigners();
+  const { outside } = useOutsideDesigners(items);
 
   const now = new Date();
   const nowMs = now.getTime();
@@ -120,14 +121,8 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
   const hasAlerts =
     atRisk > 5 || overloadedDesigners.length > 0 || criticalCount > 0 || unassignedCount > 0;
 
-  const designerNameMap = useMemo(
-    () => new Map(designers.map((d) => [d.id, d.displayName])),
-    [designers]
-  );
-  const designerAvatarMap = useMemo(
-    () => new Map(designers.map((d) => [d.id, d.avatar_url ?? null])),
-    [designers]
-  );
+  // Con quien ya no reparte: lo suyo no está sin asignar (F1.14).
+  const people = new Map([...designers, ...outside].map((d) => [d.id, d]));
 
   // Extraido para no recortar dos veces: el map y el indice del separador
   // necesitan la misma lista visible.
@@ -245,12 +240,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                 const deadline = new Date(design.deadline_at);
                 const urgency = getUrgency(design.deadline_at, false, now);
                 const isOverdue = urgency === 'overdue';
-                const designerName = design.designer_id
-                  ? designerNameMap.get(design.designer_id)
-                  : null;
-                const designerAvatar = design.designer_id
-                  ? designerAvatarMap.get(design.designer_id)
-                  : null;
+                const designer = design.designer_id ? people.get(design.designer_id) : null;
 
                 return (
                   <li key={design.id}>
@@ -260,10 +250,10 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                     onClick={() => onDesignClick(design.id)}
                     className="flex min-h-14 w-full items-center gap-3 rounded-nested px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
                   >
-                    {designerName ? (
+                    {design.designer_id ? (
                       <UserAvatar
-                        name={designerName}
-                        src={designerAvatar}
+                        name={designer?.displayName}
+                        src={designer?.avatar_url}
                         className="h-8 w-8 shrink-0"
                         fallbackClassName="bg-muted text-[11px] font-semibold text-foreground"
                       />
@@ -278,8 +268,8 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                       <p className="truncate text-sm font-medium">{getDesignName(design)}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {design.player?.trim() && `${design.title} · `}
-                        {designerName ? (
-                          designerName
+                        {design.designer_id ? (
+                          designer?.displayName
                         ) : (
                           <span className="text-status-warning">Sin asignar</span>
                         )}

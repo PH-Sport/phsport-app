@@ -15,7 +15,7 @@ import {
   type DesignType,
 } from '@/lib/types/design';
 import { autoTitleFor, effectiveTitle, type DesignCard } from '@/lib/utils/design-cards';
-import type { Designer } from '@/lib/hooks/use-designers';
+import type { DesignerLike } from '@/lib/utils/designer-display';
 import { HelpHint } from '@/components/ui/help-hint';
 import { Surface } from '@/components/ui/surface';
 import { CardSummaryRow } from './card-summary-row';
@@ -31,7 +31,7 @@ export interface DesignCardItemProps {
   onChange: (patch: Partial<DesignCard>) => void;
   onRemove: () => void;
   canRemove: boolean;
-  designers: Designer[];
+  designers: DesignerLike[];
   loadingDesigners: boolean;
   /** El diálogo lo calcula con `isOutsideWeek`. */
   outsideWeek: boolean;

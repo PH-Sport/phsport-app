@@ -37,7 +37,10 @@ export function toTeamDesigner(row: TeamProfileRow, designs: Design[] = []): Des
 }
 
 /** Quien tiene diseños y no está en el reparto: hay que pedir sus datos aparte. */
-export function idsOutsideTeam(team: Pick<TeamProfileRow, 'id'>[], designs: Design[]): string[] {
+export function idsOutsideTeam(
+  team: Pick<TeamProfileRow, 'id'>[],
+  designs: Pick<Design, 'designer_id'>[]
+): string[] {
   const inTeam = new Set(team.map((p) => p.id));
   return [...new Set(designs.flatMap((d) => (d.designer_id && !inTeam.has(d.designer_id) ? [d.designer_id] : [])))];
 }

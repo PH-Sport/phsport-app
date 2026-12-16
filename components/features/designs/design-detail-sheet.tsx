@@ -50,8 +50,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
-import { useDesigners } from '@/lib/hooks/use-designers';
-import { resolveDesigner } from '@/lib/utils/designer-display';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
@@ -118,9 +117,7 @@ export function DesignDetailSheet({
     if (options) setShownOptions(options);
   }, [options]);
 
-  const dz: ReturnType<typeof resolveDesigner> = design
-    ? resolveDesigner(design, designers)
-    : { kind: 'none' };
+  const { outside, loading: loadingNames } = useOutsideDesigners(design ? [design] : []);
   const notFound = error instanceof ApiError && error.status === 404;
   const urgency = design ? getUrgency(design.deadline_at, design.status === 'DELIVERED') : null;
 
@@ -307,19 +304,12 @@ export function DesignDetailSheet({
   const state = design ? designStateBadge(design.status, design.review_status) : null;
   const late = urgency === 'overdue';
 
-  // Quien ya no está en el equipo sigue saliendo (sin poder elegirlo) para que la
-  // ficha diga a quién estaba asignado.
-  const designerOptions: SelectOption[] = designers.map((m) => ({
+  // Quien ya no reparte sale solo en lo que ya tiene: al pasárselo a otra persona deja de
+  // ser una opción (F1.14).
+  const designerOptions: SelectOption[] = [...designers, ...outside].map((m) => ({
     value: m.id,
     label: m.displayName,
   }));
-  if (design?.designer_id && dz.kind === 'former') {
-    designerOptions.push({
-      value: design.designer_id,
-      label: `${dz.name} · exmiembro`,
-      disabled: true,
-    });
-  }
 
   const menuItems: MenuEntry[] = design
     ? [
@@ -512,7 +502,9 @@ export function DesignDetailSheet({
                   <Select
                     size="sm"
                     label="Diseñador"
-                    placeholder="Sin asignar"
+                    placeholder={
+                      !design.designer_id ? 'Sin asignar' : loadingNames ? 'Cargando…' : 'Sin nombre'
+                    }
                     value={design.designer_id ?? undefined}
                     options={designerOptions}
                     onValueChange={(id) => void handleAssign(id)}

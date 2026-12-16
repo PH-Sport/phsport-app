@@ -6,7 +6,7 @@ import { es } from 'date-fns/locale';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DashboardSkeleton } from '@/components/skeletons/dashboard-skeleton';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
@@ -155,8 +155,8 @@ export default function Dashboard() {
       actions={
         <CreateDesignButton
           onDesignCreated={() => mutate()}
-          variant="outline"
-          className="hidden md:inline-flex"
+          variant="surface"
+          className="hidden md:block"
         />
       }
       loading={showSkeleton}
@@ -175,8 +175,7 @@ export default function Dashboard() {
                   Comprueba tu conexión e inténtalo de nuevo.
                 </p>
               </div>
-              <Button variant="outline" onClick={() => mutate()}>
-                <RefreshCw className="mr-2 h-4 w-4" />
+              <Button variant="surface" icon={<RefreshCw className="h-4 w-4" />} onClick={() => mutate()}>
                 Reintentar
               </Button>
             </div>

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { CheckCircle2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Button } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { addOffer, deleteClub, deleteNeed, removeOffer, setNeedStatus } from '@/lib/services/market';
 import { cn } from '@/lib/utils';
@@ -102,16 +102,15 @@ function RowAction({
 }) {
   return (
     <Button
-      type="button"
-      variant="outline"
+      variant="surface"
       size="sm"
-      className="shrink-0 px-2.5 text-xs"
       aria-label={ariaLabel}
       title={ariaLabel}
-      disabled={disabled}
+      disabled={disabled && !busy}
+      status={busy ? 'loading' : 'idle'}
+      loadingLabel="Guardando"
       onClick={onClick}
     >
-      {busy && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
       {label}
     </Button>
   );
@@ -367,46 +366,40 @@ function Need({
         </p>
       )}
       {editing && (
-        <div className="-ml-3 mt-2 flex flex-wrap gap-1">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Button
-            type="button"
-            variant="ghost"
+            variant="surface"
             size="sm"
+            icon={<Pencil className="h-3.5 w-3.5" />}
             onClick={editing.onEdit}
             aria-label={`Editar ${which}`}
             disabled={busy !== null}
           >
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
             Editar
           </Button>
           <Button
-            type="button"
-            variant="ghost"
+            variant="surface"
             size="sm"
+            icon={covered ? <RotateCcw className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
             onClick={editing.onToggleStatus}
             aria-label={`${covered ? 'Reabrir' : 'Marcar cubierta'} ${which}`}
-            disabled={busy !== null}
+            disabled={busy !== null && busy !== statusKey(need.id)}
+            status={busy === statusKey(need.id) ? 'loading' : 'idle'}
+            loadingLabel="Guardando"
           >
-            {busy === statusKey(need.id) ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-            ) : covered ? (
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            ) : (
-              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-            )}
             {covered ? 'Reabrir' : 'Marcar cubierta'}
           </Button>
+          {/* Solo el icono, como «Borrar club»: con texto, la fila no cabe en el panel. */}
           <Button
-            type="button"
-            variant="ghost"
+            variant="surface"
             size="sm"
-            className="text-destructive"
+            iconOnly
             onClick={editing.onDelete}
             aria-label={`Borrar ${which}`}
+            title={`Borrar ${which}`}
             disabled={busy !== null}
           >
-            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-            Borrar
+            <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
       )}
@@ -502,27 +495,37 @@ export function ClubPanel({
       {club.notes && <p className="mt-3 whitespace-pre-line text-sm">{club.notes}</p>}
       {canEdit && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onEdit} aria-label="Editar club" disabled={busy !== null}>
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+          <Button
+            variant="surface"
+            size="sm"
+            icon={<Pencil className="h-3.5 w-3.5" />}
+            onClick={onEdit}
+            aria-label="Editar club"
+            disabled={busy !== null}
+          >
             Editar
           </Button>
-          <Button type="button" variant="outline" size="sm" onClick={onNewNeed} disabled={busy !== null}>
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
+          <Button
+            variant="surface"
+            size="sm"
+            icon={<Plus className="h-3.5 w-3.5" />}
+            onClick={onNewNeed}
+            disabled={busy !== null}
+          >
             Nueva necesidad
           </Button>
           {/* Solo el icono: con texto, la fila no cabe en los 370 px del panel y «Borrar»
               caía a otra línea. El nombre lo lleva para el lector y al pasar el ratón. */}
           <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="text-destructive"
+            variant="surface"
+            size="sm"
+            iconOnly
             onClick={() => setPendingDelete({ kind: 'club' })}
             aria-label="Borrar club"
             title="Borrar club"
             disabled={busy !== null}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
       )}

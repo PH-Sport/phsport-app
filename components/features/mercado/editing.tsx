@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Label } from '@/components/ui/label';
 import { MARKET_KEY } from '@/lib/hooks/use-market';
 import { MarketWriteError } from '@/lib/services/market';
@@ -197,10 +197,10 @@ export function useMarketForm<F extends object>(initial: () => F, { onDirtyChang
 export function FormActions({ editing, saving, onCancel }: { editing: boolean; saving: boolean; onCancel: () => void }) {
   return (
     <div className="flex justify-end gap-2 pt-1">
-      <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+      <Button variant="surface" onClick={onCancel} disabled={saving}>
         Cancelar
       </Button>
-      <Button type="submit" disabled={saving}>
+      <Button type="submit" variant="accent" status={saving ? 'loading' : 'idle'} loadingLabel="Guardando">
         {editing ? 'Guardar cambios' : 'Guardar'}
       </Button>
     </div>

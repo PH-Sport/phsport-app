@@ -113,6 +113,8 @@ const DialogContent = React.forwardRef<
             className={cn(
               // max-h + scroll interno: en pantallas bajas (o con teclado) el modal no se corta
               'pointer-events-auto relative max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card text-card-foreground p-6 shadow-overlay',
+              // Esquinas de los botones de Mochi dentro de la ventana (ver `surface.tsx`).
+              '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
               className,
               // Hoja: full-bleed abajo, esquinas solo arriba, aire para el home indicator.
               // Van tras className para ganar los merges (p. ej. rounded/max-w del consumidor).

@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from 'mochi-ui';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Loader2, AlertCircle } from 'lucide-react';
@@ -23,7 +24,6 @@ interface Invitation {
 
 export default function InvitePage() {
   const params = useParams();
-  const router = useRouter();
   const token = params.token as string;
 
   const [invitation, setInvitation] = useState<Invitation | null>(null);
@@ -164,9 +164,9 @@ export default function InvitePage() {
         </div>
         <h1 className="mb-2 text-2xl font-bold text-foreground">Invitación no válida</h1>
         <p className="mb-6 text-muted-foreground">{error}</p>
-        <Button onClick={() => router.push('/login')} variant="outline">
+        <LinkButton as={Link} href="/login" variant="surface">
           Ir al login
-        </Button>
+        </LinkButton>
       </div>
     );
   }

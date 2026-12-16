@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buttonVariants } from '@/components/ui/button';
+import { LinkButton } from 'mochi-ui';
 
 export const metadata: Metadata = {
   title: 'Sin conexión · PHSPORT',
@@ -46,10 +46,9 @@ export default function OfflinePage() {
           pantalla en la dirección que se pidió (/disenos, por ejemplo), así que
           reintentar vuelve a ella y no a Inicio (F3.12 de la auditoría del
           2026-12-02). Sin JS, como el resto de la página. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="" className={buttonVariants({ variant: 'default' })}>
+      <LinkButton href="" variant="accent">
         Reintentar
-      </a>
+      </LinkButton>
     </main>
   );
 }

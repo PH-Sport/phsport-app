@@ -6,7 +6,7 @@ import { es } from 'date-fns/locale';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from 'mochi-ui';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DesignerDetailSkeleton } from '@/components/skeletons/designer-detail-skeleton';
@@ -96,13 +96,13 @@ function DesignerDetailPage() {
       skeleton={<DesignerDetailSkeleton />}
       actions={
         <>
-          <Button variant="ghost" asChild>
-            {/* Vuelve a la semana que se estaba mirando, no a la actual (F2.6). */}
-            <Link href={`/semana?semana=${weekParam(weekStart)}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Semana
-            </Link>
-          </Button>
+          {/* Vuelve a la semana que se estaba mirando, no a la actual (F2.6). La flecha va
+              delante y no en `icon`, que la pondría detrás: una flecha de volver a la
+              derecha del texto apuntaría a él. */}
+          <LinkButton as={Link} variant="surface" href={`/semana?semana=${weekParam(weekStart)}`}>
+            <ArrowLeft className="h-4 w-4" />
+            Semana
+          </LinkButton>
           <WeekNav
             label={weekLabel}
             isCurrent={isCurrentWeek}

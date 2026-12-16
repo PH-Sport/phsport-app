@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Plus } from 'lucide-react';
 import { CreateDesignDialog } from './create-design-dialog';
 import type { Design } from '@/lib/types/design';
@@ -12,10 +12,9 @@ interface CreateDesignButtonProps {
   /** Callback cuando se crea/edita un diseño */
   onDesignCreated: () => void;
   /** Variante del botón */
-  variant?: 'default' | 'outline' | 'ghost';
-  /** Tamaño del botón */
-  size?: 'default' | 'sm' | 'lg' | 'icon';
-  /** Clase CSS adicional */
+  variant?: 'accent' | 'surface';
+  /** Clases del envoltorio, no del botón: las de Mochi ganarían a un `hidden` (ver
+      `.claude/rules/componentes-ui.md`). */
   className?: string;
   /** Semana actualmente visible en la página (para avisar si un diseño cae fuera) */
   activeWeekStart?: Date;
@@ -25,8 +24,7 @@ interface CreateDesignButtonProps {
 export function CreateDesignButton({
   editDesign = null,
   onDesignCreated,
-  variant = 'default',
-  size = 'default',
+  variant = 'accent',
   className,
   activeWeekStart,
   activeWeekEnd,
@@ -35,15 +33,11 @@ export function CreateDesignButton({
 
   return (
     <>
-      <Button
-        variant={variant}
-        size={size}
-        className={className}
-        onClick={() => setDialogOpen(true)}
-      >
-        <Plus className="mr-2 h-4 w-4" />
-        {editDesign ? 'Editar Diseño' : 'Crear Diseños'}
-      </Button>
+      <div className={className}>
+        <Button variant={variant} icon={<Plus className="h-4 w-4" />} onClick={() => setDialogOpen(true)}>
+          {editDesign ? 'Editar Diseño' : 'Crear Diseños'}
+        </Button>
+      </div>
 
       <CreateDesignDialog
         open={dialogOpen}

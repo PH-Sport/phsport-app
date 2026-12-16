@@ -1,6 +1,6 @@
 # Plan de salida a producción
 
-> **Actualizado:** 2026-12-15. Mario le dio el visto bueno ese día. Dice
+> **Actualizado:** 2026-12-16. Mario le dio el visto bueno ese día. Dice
 > qué queda antes de juntar `preview` con `main`, en qué orden y cuándo está hecha cada
 > fase. El detalle de cada cosa vive donde se enlaza; aquí solo van el orden, las
 > dependencias y el final de cada fase. Al cerrar un paso, táchalo aquí con su fecha.
@@ -29,6 +29,11 @@ alarga, Mario avisa y entra antes.
 mientras se hace la 1, que toca casi todas las pantallas. La 4 y la 5 esperan a la 1:
 hacerlas antes sería construir con piezas que se van a cambiar.
 
+**En paralelo, sin frenar nada: acortar los textos** (Mario, 2026-12-16). La app explica
+de más. Las reglas están en `.claude/rules/textos.md`. Los de los avisos al móvil ya van
+cortos con la fase 2. El resto son 79 cambios que Mario aprobó el 2026-12-16: están hechos
+y probados en una copia aparte, y entran en cuanto se suban los botones de la fase 1.
+
 ## Fase 0 · Recoger lo que está suelto
 
 1. ~~Guardar lo suelto: la limpieza de código con las migraciones 055 y 060 (ya
@@ -45,9 +50,12 @@ hacerlas antes sería construir con piezas que se van a cambiar.
 Por piezas y no por pantallas, para no tener dos estilos en la misma. Entre paréntesis,
 los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging solo.
 
-1. **Instalar la 0.5.0**, quitar los dos apaños de ancho y pasar las explicaciones de la
-   barra lateral (estado, §2 de diciembre).
-2. **Botones** (28).
+1. ~~**Instalar la 0.5.0**, quitar los dos apaños de ancho y pasar las explicaciones de la
+   barra lateral (estado, §2 de diciembre).~~ HECHO el 2026-12-15.
+2. ~~**Botones** (28).~~ HECHO el 2026-12-15 en 26. La campana pasa en el paso 5 y el
+   selector de fecha, que por dentro es un campo, en el 3; entonces se borra
+   `components/ui/button.tsx`. Qué variante toca a cada botón, en
+   `.claude/rules/componentes-ui.md`.
 3. **Campos**: una línea (15), varias líneas (6) y desplegables (9). Arregla F3.13.
 4. **Ventanas y confirmaciones**: ventanas (8), hojas (2), confirmaciones (11). Arregla
    F3.4, F3.5 y F4.12.
@@ -57,7 +65,9 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
    antes hace falta una versión nueva de Mochi. Arregla F2.12.
 8. **Barra de abajo y barra lateral** (P2.9).
 9. **Remates:** la letra de máquina en fechas y cifras, los fondos teñidos del acento,
-   F2.15, F3.10 y F4.10.
+   F2.15, F3.10 y F4.10. Y **el modo oscuro de Mochi**: sus grises tiran a marrón y los
+   de la app a azul, y en una ventana oscura «Cancelar» se nota de otro tono. En claro
+   ya se ajustó (`app/globals.css`); en oscuro falta, y el tono lo elige Mario.
 
 **Hecha cuando:** una búsqueda no encuentra ninguna pieza antigua y Mario ha visto cada
 paso en staging, en ordenador y en su iPhone.
@@ -65,14 +75,55 @@ paso en staging, en ordenador y en su iPhone.
 ## Fase 2 · Avisos al móvil: que no se apaguen en silencio
 
 Hoy el interruptor dice «activado» si el navegador guarda una suscripción, sin mirar si
-todavía sirve. Deja de servir en dos casos: si cambiaron las claves con las que se creó,
-o si el servidor ya la borró por caducada. Nadie se entera. **No se ha visto pasar:** es
-lo que permite el código (`lib/push/use-push-subscription.ts`).
+todavía sirve. Deja de servir en tres casos: si cambiaron las claves con las que se creó,
+si el servidor ya la borró por caducada, o si en ese móvil entró otra persona (cerrar
+sesión no la quita: los avisos siguen siendo del anterior). Nadie se entera. **No se ha
+visto pasar:** es lo que permite el código (`lib/push/use-push-subscription.ts`).
 
-1. Comprobar al abrir la app que la suscripción usa la clave actual y sigue en la base;
-   si no, renovarla sola.
-2. Probarlo con el móvil de Mario y con ningún otro.
-3. El 2026-12-17, comprobar que sale el recordatorio de entregas de las 8:00 (060).
+A 2026-12-15 lo tienen activado dos de los cuatro diseñadores que reciben avisos y uno de
+los tres gestores que aprueban. Ninguno de los 761 avisos de la campana está leído.
+
+**Decidido con Mario el 2026-12-15:**
+
+- **Una sola ventana** que invita a activarlos, en la pantalla de entrada, igual para
+  todos los roles y sin enumerar avisos (2026-12-16: vienen roles y avisos nuevos, y así
+  no hay que tocarla). Un agente también la ve, aunque hoy no reciba ninguno. «Ahora no»
+  la esconde una semana; a la tercera deja de salir. Sin otra ventana que recuerde
+  repasar la configuración: activar lo deja bien.
+- **Ajustes:** la columna del móvil, en gris hasta activarlo; al activarlo se encienden
+  todos. Vale para la cuenta, no para el aparato: en el ordenador, si el iPhone está
+  activado, lo dice y no sale en gris.
+- **Correo:** al activar el móvil se apaga solo. Si el móvil deja de recibir, vuelve.
+- **Quién recibe qué sale de los permisos, nunca del nombre del rol:** van a entrar más
+  perfiles de los dos departamentos y algún rol mixto.
+
+**Construido el 2026-12-16 en una copia aparte, sin subir ni aplicar nada.** Pasos 1 a 3
+hechos y probados con un móvil simulado. La migración 061 está ensayada en una base de
+usar y tirar con la misma versión que la real (17), las funciones vivas copiadas de ella
+y los dos programas de envío de verdad, con el correo y Apple simulados: 45
+comprobaciones bien, incluida la marcha atrás. Falta aplicarla, desplegar después las dos
+funciones e integrar el código cuando acabe la fase 1. Lo que conviene saber:
+
+- El correo de respaldo solo sale a quien activó un móvil con la versión nueva (marca
+  `email_backup` en sus preferencias). Sin la marca, quien apagara el correo desde `main`
+  empezaría a recibirlo, porque las dos versiones comparten base.
+- Los avisos de revisión siguen sin correo, tampoco de respaldo. Si «Te piden cambios»
+  debe tenerlo, se decide en la fase 3.
+- Un aviso que se añada más adelante llega al móvil de quien lo tenga activado, y por
+  correo solo si el móvil falla, sin tocar sus preferencias.
+
+Pasos:
+
+1. Comprobar al abrir la app que la suscripción usa la clave actual, sigue en la base y es
+   de quien ha entrado; si no, renovarla, o pedir que se pulse si el iPhone lo exige.
+2. **El móvil confirma cada aviso que recibe.** Si en 15 minutos no confirma ninguno, sale
+   el correo. No vale fiarse de la respuesta de Apple: tras desinstalar o quitar el permiso
+   puede seguir contestando que sí, sin plazo conocido
+   ([WebKit 249766](https://bugs.webkit.org/show_bug.cgi?id=249766)). Un móvil que lleva
+   30 días sin abrir la app no cuenta, aunque confirme: es el teléfono viejo en un cajón.
+3. La ventana y los cambios de Ajustes.
+4. Probarlo con el móvil de Mario y con ningún otro.
+5. El 2026-12-17, comprobar que sale el recordatorio de entregas de las 8:00 (060).
 
 **Las claves no se tocan antes de salir.** La actual no se puede leer (en Vercel y en
 Supabase es de solo escritura), pero funciona. Si se cambiara con la versión vieja en
@@ -80,7 +131,8 @@ producción, los móviles del equipo dejarían de recibir avisos. Cambiarla es o
 después de la fase 8, con el arreglo ya en producción: `NEXT_PUBLIC_VAPID_KEY` en Vercel
 y `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` en Supabase, las tres a la vez.
 
-**Hecha cuando:** una suscripción estropeada a propósito se arregla sola al abrir la app.
+**Hecha cuando:** una suscripción estropeada a propósito se arregla al abrir la app, y un
+aviso a un móvil con la app desinstalada llega por correo.
 
 ## Fase 3 · Avisos del feed: que suenen lo justo
 
@@ -94,6 +146,12 @@ sigue apagado para el equipo (057) hasta la fase 8.
 3. **Recordatorio a las 12:00 y a las 18:00** para lo que lleve más de dos horas
    esperando.
 4. Probar las tres con la cuenta de Mario.
+
+**Construido el 2026-12-16 en la misma copia que la fase 2, sin subir ni aplicar nada.**
+La migración es la 063 y va detrás de la 061 (la 062 queda para la fase 1). Incluye el
+número de la pestaña Revisión, que el acuerdo daba por hecho y no existía: solo le sale a
+quien aprueba. Lo que se ve está probado con datos inventados; la migración, **todavía
+no**: falta ensayarla en una base de usar y tirar, como la 061.
 
 El interruptor «Revisión» de Ajustes ya existe y la función del móvil lo respeta: nada
 que hacer ahí.

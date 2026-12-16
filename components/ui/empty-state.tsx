@@ -1,6 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Tooltip } from 'mochi-ui';
+import { Button, LinkButton, Tooltip } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
@@ -48,15 +47,15 @@ export function EmptyState({
                 >
                   {/* El span recibe el ratón: un botón desactivado no lo recibe. */}
                   <span className="inline-flex">
-                    <Button onClick={onAction} disabled={actionDisabled}>
+                    <Button variant="accent" onClick={onAction} disabled={actionDisabled}>
                       {actionLabel}
                     </Button>
                   </span>
                 </Tooltip>
               ) : actionHref ? (
-                <Button asChild>
-                  <a href={actionHref}>{actionLabel}</a>
-                </Button>
+                <LinkButton variant="accent" href={actionHref}>
+                  {actionLabel}
+                </LinkButton>
               ) : null}
             </div>
           ) : null}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Share, X } from 'lucide-react';
 import { SPRINGS } from '@/components/ui/animations';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { HelpHint } from '@/components/ui/help-hint';
 import { startInstallCapture, useInstall } from '@/lib/hooks/use-install';
 import { shouldShowInstallNotice } from '@/lib/utils/install-mode';
@@ -105,10 +105,10 @@ export function InstallNotice() {
                     Accede como una app: más rápido y desde tu pantalla de inicio.
                   </p>
                   <div className="mt-3 flex items-center gap-2">
-                    <Button size="sm" onClick={handleInstall}>
+                    <Button variant="accent" size="sm" onClick={handleInstall}>
                       Instalar
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+                    <Button size="sm" variant="surface" onClick={() => setOpen(false)}>
                       Ahora no
                     </Button>
                   </div>
@@ -173,7 +173,7 @@ export function InstallSettingsRow() {
         )}
       </div>
       {mode === 'prompt' && (
-        <Button size="sm" onClick={() => void install()}>
+        <Button variant="accent" size="sm" onClick={() => void install()}>
           Instalar
         </Button>
       )}

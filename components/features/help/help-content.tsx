@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { RowSeparator } from '@/components/ui/row';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
@@ -105,8 +105,7 @@ export function HelpContent() {
               Has ocultado {dismissedCount}{' '}
               {dismissedCount === 1 ? 'aviso' : 'avisos'} en este dispositivo.
             </p>
-            <Button variant="ghost" size="sm" onClick={restoreAll} className="text-muted-foreground">
-              <RotateCcw className="mr-1.5 h-4 w-4" />
+            <Button variant="surface" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={restoreAll}>
               Volver a mostrarlos
             </Button>
           </div>

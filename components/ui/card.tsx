@@ -26,6 +26,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         ref={ref}
         className={cn(
           'rounded-lg border border-border bg-card text-card-foreground transition-colors',
+          // Esquinas de los botones de Mochi dentro de la tarjeta (ver `surface.tsx`).
+          '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
           elevation === 'raised' && 'shadow-raised',
           className
         )}

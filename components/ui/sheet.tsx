@@ -47,6 +47,8 @@ const SheetContent = React.forwardRef<
       className={cn(
         'fixed z-50 gap-4 overflow-y-auto overscroll-contain bg-card p-6 shadow-overlay transition ease-out-expo data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
         'border-border',
+        // Esquinas de los botones de Mochi dentro de la hoja (ver `surface.tsx`).
+        '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
         sheetVariants[side],
         className
       )}

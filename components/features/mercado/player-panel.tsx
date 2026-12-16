@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { deleteMarketPlayer } from '@/lib/services/market';
 import {
@@ -125,21 +125,25 @@ export function PlayerPanel({ player, clubs, needs, offers, onOpenClub, canEdit,
       </dl>
       {canEdit && (
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onEdit} aria-label="Editar jugador" disabled={busy !== null}>
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+          <Button
+            variant="surface"
+            size="sm"
+            icon={<Pencil className="h-3.5 w-3.5" />}
+            onClick={onEdit}
+            aria-label="Editar jugador"
+            disabled={busy !== null}
+          >
             Editar
           </Button>
           <Button
-            type="button"
-            variant="ghost"
+            variant="surface"
             size="sm"
-            className="text-destructive"
+            icon={<Trash2 className="h-3.5 w-3.5 text-destructive" />}
             onClick={() => setConfirmDelete(true)}
             aria-label="Borrar jugador"
             disabled={busy !== null}
           >
-            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-            Borrar
+            <span className="text-destructive">Borrar</span>
           </Button>
         </div>
       )}

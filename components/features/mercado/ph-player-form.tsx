@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -131,7 +131,7 @@ export function PhAddFormView({
             <div className="min-w-0 flex-1">
               <CandidateLine player={chosen} />
             </div>
-            <Button ref={changeRef} type="button" variant="ghost" size="sm" onClick={change} disabled={saving}>
+            <Button ref={changeRef} variant="surface" size="sm" onClick={change} disabled={saving}>
               Cambiar
             </Button>
           </div>
@@ -207,10 +207,16 @@ export function PhAddFormView({
       </FormField>
 
       <div className="flex justify-end gap-2 pt-1">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+        <Button variant="surface" onClick={onCancel} disabled={saving}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={saving || portfolioUnavailable}>
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={portfolioUnavailable}
+          status={saving ? 'loading' : 'idle'}
+          loadingLabel="Guardando"
+        >
           Poner en el mercado
         </Button>
       </div>

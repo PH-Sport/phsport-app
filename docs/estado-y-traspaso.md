@@ -6,7 +6,7 @@
 > del Mercado y un solo botón para añadir jugador; anotado lo de los
 > partidos (pendiente 10) y lo que sigue en el Mercado (pendiente 19). Antes, ese mismo
 > día (sesión de pendientes): la 055 y la 060 aplicadas en la base, la
-> limpieza del código y **Mochi 0.5.0 publicado**, todavía sin instalar aquí. La
+> limpieza del código y **Mochi 0.5.0 publicado**, instalado aquí esa noche con los botones (fase 1). La
 > limpieza, las dos migraciones y el botón se subieron a staging esa noche. Las cuatro pantallas que ya tienen decisión se ven en una página de antes y
 > después, y Mario elige el orden. Ver «Qué se hizo en diciembre», §2, y el pendiente 14. Antes, 2026-12-14 (sesión de Campograma y Agentes): **el Mercado, primera versión**, comprobado en local, en el commit `feat(mercado)` y **subido a staging** ese día: la 058 y la 059 aplicadas en la base, el Excel cargado y lo que Mario decidió al verlo (pestañas de país, coloreado de lo buscado y jugadores de PH «en el mercado»); ver «Qué se hizo en diciembre», §1, y el pendiente 19. Ese día, en la otra sesión: fase 3 de la auditoría de cierre, primera tanda (esqueletos
 > de carga, interruptores y cinco de siete explicaciones pasan a Mochi), comprobada, en el commit
@@ -31,7 +31,7 @@
 > la app en cinco fases (base blanca, navegación, ficha desde cero, listas y el
 > resto de pantallas), subido a `preview` en `da22a45`. Antes, ese mismo
 > día: Mochi pasa delante de producción (pendiente 14,
-> punto 5). La app tiene Mochi 0.4.0 (la 0.5.0 ya existe, sin instalar) y el feed de revisión es la primera pantalla
+> punto 5). La app tiene Mochi 0.5.0 desde el 2026-12-15 y el feed de revisión es la primera pantalla
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
 > encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
 > tocar la base (pendiente 18). Hay propuesta para
@@ -1853,8 +1853,8 @@ pantalla.
   las seis de FullCalendar y la del interruptor antiguo.
 - **La auditoría se equivocaba en una:** daba por muerta la clase `.mono`, y la usa la
   pantalla de entrada. Se queda.
-- **Se quedan a propósito:** `components/ui/tooltip.tsx`, su `TooltipProvider` y
-  `components/ui/textarea.tsx`, hasta que sus sitios pasen a Mochi 0.5.0;
+- **Se quedan a propósito:** `components/ui/tooltip.tsx`, su `TooltipProvider` (los usa
+  solo la campana) y `components/ui/textarea.tsx`, hasta que sus sitios pasen a Mochi;
   `reviewStatusLabel` y `tallyVotes`, del feed de revisión, que está en espera.
 - **No es toda la fase 6 de la auditoría.** Falta lo que sí se vería: la letra de
   máquina de escribir en fechas y cifras, los fondos teñidos del acento, partir la
@@ -1876,9 +1876,26 @@ pantalla.
 **Mochi 0.5.0, publicado con el sí de Mario.** Está en GitHub, en `main` y con la
 etiqueta `v0.5.0`. Trae la distancia de las explicaciones, las esquinas anidadas y la
 barra de abajo. Se probó instalándola desde GitHub en un proyecto vacío con React
-18.3.1, el de esta app. **Aquí sigue la 0.4.0.** Al instalar la 0.5.0: quitar los dos
-apaños de ancho (el `resize` fingido al abrir y el `padding-right: 0` de `html`) y poner
-`--mochi-nested-radius` en las tarjetas propias.
+18.3.1, el de esta app.
+
+**Fase 1, pasos 1 y 2: la 0.5.0 instalada y los botones en Mochi (2026-12-15).** Fuera los
+dos apaños de ancho (el `resize` fingido al abrir y el `padding-right: 0` de `html`); las
+tarjetas y ventanas propias ponen `--mochi-nested-radius`; las explicaciones de la barra
+lateral pasan a Mochi a 20 px; y 26 de los 28 archivos con el botón antiguo usan el de Mochi.
+
+- **Lo que se nota:** botones redondeados, el icono detrás del texto, y los que eran
+  transparentes («Cancelar», «Editar») con fondo claro. Al guardar, el botón se encoge a
+  un círculo que gira. «Borrar» una necesidad es solo el icono: con texto, la fila no cabía.
+- **Comprobado** sobre la versión compilada: tipos, lint, las 473 pruebas; en pantalla,
+  ordenador y móvil (Chrome y el motor de Safari), claro y oscuro; la ficha de un diseño
+  por enlace directo cabe en las nueve entradas medidas; y las pruebas de navegador del
+  Mercado y el campograma, con una sola en rojo, la que pide una cuenta con rol Agente.
+  **Sin comprobar:** un iPhone de verdad, y guardar de verdad (la base es la de producción).
+- **Rodeo, lo que se esconde en el móvil:** al primer intento salían «Crear Diseños» y
+  «Nuevo jugador» donde no tocaba. Compilada, la app carga los estilos de Mochi después de
+  los suyos y `hidden` perdía. La regla, en `.claude/rules/componentes-ui.md`.
+- **Dos pruebas del Mercado** (el foco de «Ver los N» y pasar de un club a un jugador de
+  fuera) fallaban según el rol de la cuenta. No era la app; ya valen con cualquier rol.
 
 **«No hay diseños en la app» (Mario, ese día).** No se perdió nada. La cuenta estaba
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
@@ -2305,8 +2322,8 @@ El orden, tal como quedó hasta entonces:
    merge. Mario cambió de idea al ver el feed: es la ocasión de reordenar la
    interfaz para que sea «más cómoda, pulida y profesional, sin necesidad de tener
    mil botones por doquier». El feed es la primera pantalla que pasa a Mochi.
-   - **Instalación.** Desde GitHub por etiqueta: la 0.4.0 desde el 2026-12-01
-     (`github:RodzCantCode/mochi#v0.4.0`, nunca por nombre: en npm hay otro
+   - **Instalación.** Desde GitHub por etiqueta: la 0.5.0 desde el 2026-12-15
+     (`github:RodzCantCode/mochi#v0.5.0`, nunca por nombre: en npm hay otro
      `mochi-ui` de otra persona). Sus estilos se cargan en toda la app y el tema va
      también en `data-theme`. Comprobado el 2026-11-30 que no cambia nada visible
      (estilos calculados idénticos en 24 vistas). En `preview` desde el 2026-12-01.
@@ -2668,8 +2685,8 @@ El orden, tal como quedó hasta entonces:
        de Mochi no deje elegir la distancia (la fija en 8 px). La barra usa 20 px.
        Medido con la barra contraída: con 8 px la explicación sale 5 px por dentro
        del borde, montada sobre la barra; con 20 px sale 7 px por fuera. **Resuelto en
-       Mochi 0.5.0** (2026-12-15, con el sí de Mario): `Tooltip` acepta `offset`. Al
-       instalarla, las de la barra pasan con `offset={20}`. Hasta entonces se quedan
+       Mochi 0.5.0** (2026-12-15, con el sí de Mario): `Tooltip` acepta `offset`. Las
+       de la barra pasaron con `offset={20}` ese día, y miden 20 px. La campana aún usa
        `components/ui/tooltip.tsx` y el `TooltipProvider`.
      - **Aplazado, el campo largo de la tarjeta de diseño** (`design-card-item.tsx`):
        el de Mochi pone la etiqueta dentro y los demás campos de la tarjeta la llevan
@@ -2857,24 +2874,28 @@ El orden, tal como quedó hasta entonces:
      **Cuatro pantallas con decisión y sin construir (2026-12-15).** Mario pidió verlas
      antes y después, y están en una página privada suya:
      https://claude.ai/artifact/VKZzteBvUCt5XEwCtSMD2g. El «después» es una maqueta hecha con
-     piezas reales en una copia aparte: no hay nada de eso en este repo.
+     piezas reales en una copia aparte: no hay nada de eso en este repo. **Las dio por
+     buenas como punto de partida el 2026-12-15**; si quiere algún ajuste, lo dirá. La
+     página tiene vista de ordenador y de móvil.
      - **Diseñador (P1.2 a P1.5):** Inicio y Mi semana se funden en «Semana», con tres
        cifras que se pulsan (pendientes, vencen en 48 h, devueltos), lo próximo a
        vencer con lo atrasado primero, lo devuelto con su motivo, la semana con ◀ ▶ y
-       un «Subir» por fila. Con esto desaparece F1.13.
+       un «Subir» por fila. Con esto desaparece F1.13. Se quedan «Crear Diseños» y el
+       aviso «N más a partir del…»; «El resto del equipo» deja de salir al diseñador.
      - **Entrada y contraseña (P3.5, P3.6):** sin panel oscuro, campos de Mochi, un
        enlace caducado que dice lo que ha pasado (F3.11) y cambiar la contraseña desde
        Ajustes. El mínimo de 8 caracteres es una propuesta (hoy son 6).
      - **Debug apartado (P3.7):** se abre con varios toques en el número de versión, al
-       final de Ajustes.
+       final de Ajustes. El selector Creativo/Agentes pasa ahí: sale de la barra lateral
+       y, en el móvil, del menú del perfil.
      - **Revisión en el portátil (P2.2):** imagen a la izquierda, datos y botones a la
-       derecha, sin bajar en 1280 × 720.
+       derecha, sin bajar en 1280 × 720. En el móvil no cambia nada; la maqueta sí se
+       rompía ahí, así que no hay que copiarla tal cual.
 
-     Ese es también el orden propuesto: Revisión va la última porque el feed está en
-     espera. **Desde el 2026-12-15 van las cuatro antes de producción**, con Revisión la
-     primera porque el feed se ha retomado (fase 4 del
-     [plan de salida](plan-salida-a-produccion.md)). Lo de Drive es lo que más trabajo
-     lleva de la del diseñador, y está por decidir si entra.
+     Las cuatro van antes de producción, en este orden: Revisión, Entrada y contraseña,
+     Debug y Diseñador (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Esperan
+     a que las piezas comunes pasen a Mochi. Drive entra con la del diseñador y es lo que
+     más trabajo lleva: arranca con la cuenta de Google de Mario.
 6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
    hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
    (ver «Dónde está cada cosa»).
@@ -2989,8 +3010,10 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    **Rehacer los avisos antes de encenderlos** (decidido con Mario el 2026-12-01;
    se revisa antes de pasar a producción). Tal como están, al subir cada diseño o
    versión avisan al móvil de cada persona que puede aprobar. Con unos 50 diseños a
-   la semana y 4 aprobadores, serían 50–70 avisos semanales por cabeza. Lo
-   acordado como punto de partida:
+   la semana y 4 aprobadores, serían 50–70 avisos semanales por cabeza.
+   **Construido el 2026-12-16 en una copia aparte, sin aplicar ni subir** (detalle y
+   lo que falta, en la fase 3 de
+   [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md)). Lo acordado:
    - **Pedir revisión: un aviso solo cuando alguien pasa de no tener nada que
      revisar a tener algo.** Lo demás se acumula, sin sonar, en el número de la
      pestaña Revisión y en la campana. Cuenta la cola de cada persona: si revisa las
@@ -3053,9 +3076,8 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    pendientes». Le toca pasar a Mochi los esqueletos y formularios del Mercado y
    las dos explicaciones de la barra lateral. **Esqueletos, hechos** ese día, sin
    commit. Los campos largos de los formularios van con los demás campos, después
-   de instalar Mochi 0.5.0 (publicada el 2026-12-15). Con ella pasan también las
-   explicaciones de la barra, que ya pueden elegir la distancia (ver fase 3,
-   pendiente 14).
+   de instalar Mochi 0.5.0: son el paso 3 de la fase 1 del plan de salida. Las
+   explicaciones de la barra y los botones ya pasaron (2026-12-15).
 2. **Que Mario confirme las traducciones dudosas del Excel** (la lista, club a club,
    está en la conversación; el tipo, en §1 de diciembre) y la etiqueta provisional
    «Traspaso · Sueldo» de los clubes alemanes.

@@ -7,8 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, ChevronDown, Undo2, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Collapse } from '@/components/ui/collapse';
-import { Button as AppButton } from '@/components/ui/button';
-import { Button, Tooltip } from 'mochi-ui';
+import { Button, LinkButton, Tooltip } from 'mochi-ui';
 import { DesignRow } from '@/components/features/designs/design-row';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
@@ -97,9 +96,9 @@ export default function MyWeekPage() {
                 <p className="text-sm text-muted-foreground">
                   Cuando te asignen trabajo, aparecerá aquí.
                 </p>
-                <AppButton asChild variant="outline">
-                  <Link href="/disenos">Ver el backlog del equipo</Link>
-                </AppButton>
+                <LinkButton as={Link} variant="surface" href="/disenos">
+                  Ver el backlog del equipo
+                </LinkButton>
               </div>
             </CardContent>
           </Card>

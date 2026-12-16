@@ -11,7 +11,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { getCroppedJpeg, type PixelCrop } from '@/lib/utils/image';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -146,27 +146,20 @@ export function AvatarUploadDialog({
 
         <DialogFooter className="mt-6 gap-2">
           <Button
-            type="button"
-            variant="outline"
+            variant="surface"
             onClick={() => onOpenChange(false)}
             disabled={busy}
           >
             Cancelar
           </Button>
           <Button
-            type="button"
+            variant="accent"
             onClick={handleConfirm}
-            disabled={busy || status !== 'ready' || !areaPixels}
-            className="min-w-[140px]"
+            disabled={!busy && (status !== 'ready' || !areaPixels)}
+            status={busy ? 'loading' : 'idle'}
+            loadingLabel="Subiendo"
           >
-            {busy ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Subiendo
-              </>
-            ) : (
-              'Confirmar y subir'
-            )}
+            Confirmar y subir
           </Button>
         </DialogFooter>
       </DialogContent>

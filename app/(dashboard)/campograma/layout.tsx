@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Coaches } from '@/components/features/campograma/coaches';
 import { DetailPanel, type DetailView } from '@/components/features/campograma/detail-panel';
 import type { PlayerSort } from '@/components/features/campograma/player-list';
@@ -90,13 +90,15 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
       actions={
         // En móvil el alta es el «+» de la barra de abajo, como crear diseños en creativo.
         canEdit && (
-          <Button
-            className="hidden md:inline-flex"
-            onClick={() => setDetail({ kind: 'form', playerId: null, back: null })}
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo jugador
-          </Button>
+          <div className="hidden md:block">
+            <Button
+              variant="accent"
+              icon={<Plus className="h-4 w-4" />}
+              onClick={() => setDetail({ kind: 'form', playerId: null, back: null })}
+            >
+              Nuevo jugador
+            </Button>
+          </div>
         )
       }
     >

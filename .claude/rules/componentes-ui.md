@@ -36,3 +36,26 @@ una fila no cedía y la página se salía del móvil (F3.15). Por eso `globals.c
 final, le devuelve `flex-shrink: 1` (al círculo no, que se ovalaría); no lo quites.
 Trae también `max-width: 100%`, así que una línea más ancha que su hueco se recorta
 a él, al revés que la antigua, que se montaba sobre lo de al lado.
+
+**Los botones son los de Mochi** (`Button`, y `LinkButton` si lleva a otra página), no
+`components/ui/button.tsx`, que solo aguanta hasta que pasen la campana y el selector
+de fecha. Qué variante toca:
+
+- `accent`: lo principal de la pantalla o del formulario (Guardar, Crear).
+- `surface`: todo lo demás (Cancelar, Editar). Mochi no tiene botón transparente.
+- `danger`: solo confirmar algo que no se deshace. El botón que **abre** esa pregunta
+  («Borrar», «Quitar») va en `surface` con el texto y el icono en rojo.
+- Mientras guarda, `status="loading"` y no un icono girando dentro ni `disabled`: él
+  solo deja de atender pulsaciones, también la tecla Intro del formulario.
+
+**Una clase suelta de Tailwind no manda sobre una pieza de Mochi.** Compilada, la app
+carga los estilos de Mochi después de los suyos, y además el botón escribe sus márgenes
+en línea: `hidden`, `ml-auto` o `mr-12` puestos en él no hacen nada. Van en un
+envoltorio (`<div className="hidden md:block"><Button/></div>`). Comprobado el
+2026-12-15: en el móvil salían «Crear Diseños» y «Nuevo jugador», que ahí se esconden.
+En desarrollo el orden puede ser otro y no verse: míralo compilado.
+
+**Las esquinas se heredan.** Dentro de una tarjeta o una ventana, los botones de Mochi
+no son píldoras: toman el radio de `--mochi-nested-radius`. Las ventanas de Mochi ya lo
+ponen; en las nuestras lo ponen `Surface`, `Card`, `DialogContent` y `SheetContent`. Una
+tarjeta nueva hecha a mano tiene que ponerlo.

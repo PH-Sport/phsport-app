@@ -108,18 +108,6 @@ export function DesignDetailSheet({
   }, [loaded]);
   const design = loaded ?? (open ? undefined : (lastDesign ?? undefined));
 
-  // La ventana de Mochi 0.4.0 mide la pantalla una vez, al montarse, y solo vuelve a
-  // medir con el evento `resize`. Si se monta con la página a medio pintar, se queda
-  // con un ancho que no es: en el móvil salía de 450 px en una pantalla de 390 y se
-  // cortaba por la derecha (pasaba al entrar por `/disenos?open=…` tras haber visto
-  // Diseños). Al abrir, se le pide que vuelva a medir. Avisado a la sesión de Mochi
-  // (2026-12-01): cuando lo arregle allí, esto sobra.
-  useEffect(() => {
-    if (!open) return;
-    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-    return () => cancelAnimationFrame(frame);
-  }, [open]);
-
   // La pregunta también se va con animación: guarda su texto mientras se cierra.
   const [shownOptions, setShownOptions] = useState(options);
   useEffect(() => {

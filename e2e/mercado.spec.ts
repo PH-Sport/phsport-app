@@ -382,7 +382,10 @@ test.describe('Mercado, con datos inventados', () => {
     await panel.getByRole('button', { name: 'Ver los 12' }).click();
     await expect(sugeridos).toHaveCount(12);
     // El botón se va al pulsarlo: el foco pasa a la primera fila nueva, no al principio.
-    await expect(sugeridos.nth(8)).toBeFocused();
+    // A su botón («Ofrecer») si la cuenta puede cambiar el Mercado, y si no, a la fila.
+    await expect
+      .poll(() => sugeridos.nth(8).evaluate((fila) => fila.contains(document.activeElement)))
+      .toBe(true);
     // Mismo orden: los que ya se veían siguen arriba.
     await expect(sugeridos.nth(7)).toContainText('Portero Prueba 06');
     await expect(sugeridos.nth(8)).toContainText('Portero Prueba 07');
@@ -392,7 +395,7 @@ test.describe('Mercado, con datos inventados', () => {
   test('de un club se pasa a un jugador de fuera y se vuelve', async ({ page }) => {
     await conMercadoInventado(page);
     const panel = await abrirClub(page, 'Club Uno');
-    await panel.locator('[data-suggestion="market"]').getByRole('button', { name: /Jugador De Fuera/ }).click();
+    await panel.locator('[data-suggestion="market"]').getByRole('button', { name: /^Jugador De Fuera/ }).click();
 
     await expect(page.getByRole('dialog', { name: 'Jugador De Fuera' })).toContainText('Quién lo lleva');
     await page.getByRole('button', { name: 'Volver a Club Uno' }).click();

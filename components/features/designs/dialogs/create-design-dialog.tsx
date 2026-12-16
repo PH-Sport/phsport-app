@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Plus, Edit, Save, Layers, Loader2, Info, RotateCcw } from 'lucide-react';
+import { Plus, Edit, Save, Layers, Info, RotateCcw } from 'lucide-react';
 import { useDesigners } from '@/lib/hooks/use-designers';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +23,7 @@ import { CardsPanel } from '@/components/features/designs/cards/cards-panel';
 import { useDesignSubmit } from '@/lib/hooks/use-design-submit';
 import { useDesignDraft } from '@/lib/hooks/use-design-draft';
 import { useConfirm } from '@/lib/hooks/use-confirm';
+import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 interface CreateDesignDialogProps {
@@ -48,6 +49,7 @@ export function CreateDesignDialog({
 }: CreateDesignDialogProps) {
   const { designers, loading: loadingDesigners } = useDesigners();
   const isEditMode = !!design;
+  const isMobile = useIsMobile();
 
   const { cards, openId, setOpenId, addCard, updateCard, removeCard, reset } = useDesignDraft({
     enabled: open,
@@ -183,16 +185,20 @@ export function CreateDesignDialog({
               </div>
 
               {!isEditMode && hasDraft && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleReset}
-                  // mr-12: deja libre la esquina donde vive la X del diálogo.
-                  className="mr-12 min-h-11 shrink-0 gap-2 px-2 text-xs text-muted-foreground md:min-h-0"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Empezar de cero</span>
-                </Button>
+                // mr-12: deja libre la esquina donde vive la X del diálogo. En un
+                // envoltorio, porque el botón de Mochi escribe sus propios márgenes.
+                <div className="mr-12 shrink-0">
+                  <Button
+                    variant="surface"
+                    size="sm"
+                    iconOnly={isMobile}
+                    icon={isMobile ? undefined : <RotateCcw className="h-3.5 w-3.5" />}
+                    aria-label="Empezar de cero"
+                    onClick={handleReset}
+                  >
+                    {isMobile ? <RotateCcw className="h-3.5 w-3.5" /> : 'Empezar de cero'}
+                  </Button>
+                </div>
               )}
             </div>
           </DialogHeader>
@@ -262,21 +268,17 @@ export function CreateDesignDialog({
             >
               {isEditMode ? (
                 <>
-                  <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                  <Button variant="surface" onClick={() => onOpenChange(false)}>
                     Cancelar
                   </Button>
-                  <Button type="submit" disabled={loading}>
-                    {loading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Guardando...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="mr-2 h-4 w-4" />
-                        Guardar Cambios
-                      </>
-                    )}
+                  <Button
+                    type="submit"
+                    variant="accent"
+                    icon={<Save className="h-4 w-4" />}
+                    status={loading ? 'loading' : 'idle'}
+                    loadingLabel="Guardando"
+                  >
+                    Guardar Cambios
                   </Button>
                 </>
               ) : (
@@ -296,33 +298,24 @@ export function CreateDesignDialog({
                   </div>
                   <div className="flex items-center justify-end gap-2">
                     {/* En móvil la salida es la X del header; un solo CTA manda. */}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => onOpenChange(false)}
-                      className="hidden md:inline-flex"
-                    >
-                      Cancelar
-                    </Button>
+                    <div className="hidden md:block">
+                      <Button variant="surface" onClick={() => onOpenChange(false)}>
+                        Cancelar
+                      </Button>
+                    </div>
                     <Button
                       type="submit"
-                      disabled={loading || validCount === 0}
-                      className="w-full md:w-auto"
+                      variant="accent"
+                      fullWidth={isMobile}
+                      icon={<Layers className="h-4 w-4" />}
+                      disabled={validCount === 0}
+                      status={loading ? 'loading' : 'idle'}
+                      loadingLabel="Guardando"
                     >
-                      {loading ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Guardando...
-                        </>
-                      ) : (
-                        <>
-                          <Layers className="mr-2 h-4 w-4" />
-                          {/* Nunca «Crear 0»: sin válidas, el CTA descansa desactivado. */}
-                          {validCount === 0
-                            ? 'Crear diseños'
-                            : `Crear ${validCount} diseño${validCount !== 1 ? 's' : ''}`}
-                        </>
-                      )}
+                      {/* Nunca «Crear 0»: sin válidas, el CTA descansa desactivado. */}
+                      {validCount === 0
+                        ? 'Crear diseños'
+                        : `Crear ${validCount} diseño${validCount !== 1 ? 's' : ''}`}
                     </Button>
                   </div>
                 </>

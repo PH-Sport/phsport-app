@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { WeekNav } from '@/components/ui/week-nav';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
@@ -236,9 +236,9 @@ function TeamPage() {
               <p className="text-sm text-muted-foreground">
                 Invítalos y aparecerán aquí con su carga semanal.
               </p>
-              <Button asChild variant="outline">
-                <Link href="/ajustes?tab=miembros">Invitar al equipo</Link>
-              </Button>
+              <LinkButton as={Link} variant="surface" href="/ajustes?tab=miembros">
+                Invitar al equipo
+              </LinkButton>
             </div>
           </CardContent>
         </Card>

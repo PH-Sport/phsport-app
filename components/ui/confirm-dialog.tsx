@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { cn } from '@/lib/utils';
 
 export type ConfirmDialogVariant = 'danger' | 'warning' | 'info';
@@ -35,19 +35,19 @@ const variantConfig = {
     icon: Trash2,
     iconClassName: 'text-destructive',
     bgClassName: 'bg-destructive/10',
-    buttonVariant: 'destructive' as const,
+    buttonVariant: 'danger' as const,
   },
   warning: {
     icon: AlertTriangle,
     iconClassName: 'text-status-warning',
     bgClassName: 'bg-status-warning/10',
-    buttonVariant: 'default' as const,
+    buttonVariant: 'accent' as const,
   },
   info: {
     icon: Info,
     iconClassName: 'text-status-info',
     bgClassName: 'bg-status-info/10',
-    buttonVariant: 'default' as const,
+    buttonVariant: 'accent' as const,
   },
 };
 
@@ -105,27 +105,21 @@ export function ConfirmDialog({
         </DialogHeader>
         <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-4">
           <Button
-            variant="outline"
+            variant="surface"
+            fullWidth
             onClick={() => onOpenChange(false)}
             disabled={loading}
-            className="flex-1"
           >
             {cancelLabel}
           </Button>
           <Button
             variant={config.buttonVariant}
+            fullWidth
             onClick={handleConfirm}
-            disabled={loading}
-            className="flex-1"
+            status={loading ? 'loading' : 'idle'}
+            loadingLabel="Procesando"
           >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                Procesando...
-              </span>
-            ) : (
-              confirmLabel
-            )}
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

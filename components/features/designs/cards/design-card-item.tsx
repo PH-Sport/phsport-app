@@ -7,7 +7,7 @@ import { ChevronRight, Link2, Pencil, Trash2 } from 'lucide-react';
 import { Collapse } from '@/components/ui/collapse';
 import { SPRINGS } from '@/components/ui/animations';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -234,38 +234,36 @@ export function DesignCardItem({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              type="button"
-              variant="ghost"
+              variant="surface"
               size="sm"
+              icon={<Link2 className="h-3.5 w-3.5" />}
               onClick={() => setDriveOpen((v) => !v)}
-              className="text-muted-foreground"
             >
-              <Link2 className="mr-1.5 h-3.5 w-3.5" />
               Carpeta de Drive
             </Button>
             <Button
-              type="button"
-              variant="ghost"
+              variant="surface"
               size="sm"
+              icon={<Pencil className="h-3.5 w-3.5" />}
               onClick={() => setTitleOpen((v) => !v)}
-              className="text-muted-foreground"
             >
-              <Pencil className="mr-1.5 h-3.5 w-3.5" />
               Título
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onRemove}
-              disabled={!canRemove}
-              className="ml-auto text-destructive hover:text-destructive"
-            >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              Quitar
-            </Button>
+            {/* El margen va en un envoltorio: el botón de Mochi escribe sus propios
+                márgenes en línea (lo hace al cargar) y pisaría el `ml-auto`. */}
+            <div className="ml-auto">
+              <Button
+                variant="surface"
+                size="sm"
+                icon={<Trash2 className="h-3.5 w-3.5 text-destructive" />}
+                onClick={onRemove}
+                disabled={!canRemove}
+              >
+                <span className="text-destructive">Quitar</span>
+              </Button>
+            </div>
           </div>
 
           <Collapse open={driveOpen}>

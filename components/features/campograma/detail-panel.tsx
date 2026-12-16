@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, ChevronLeft, Link2, Loader2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { Check, ChevronLeft, Link2, Pencil, RotateCcw, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -346,25 +346,30 @@ function PlayerCard({
       {(edit || onDeactivate || onReactivate) && (
         <div className="mt-5 flex flex-wrap gap-2">
           {edit && (
-            <Button type="button" variant="outline" size="sm" onClick={edit}>
-              <Pencil className="mr-1.5 h-3.5 w-3.5" />
+            <Button variant="surface" size="sm" icon={<Pencil className="h-3.5 w-3.5" />} onClick={edit}>
               Editar
             </Button>
           )}
           {onReactivate && (
-            <Button type="button" variant="outline" size="sm" onClick={onReactivate} disabled={reactivating}>
-              {reactivating ? (
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              )}
-              {reactivating ? 'Recuperando…' : 'Recuperar'}
+            <Button
+              variant="surface"
+              size="sm"
+              icon={<RotateCcw className="h-3.5 w-3.5" />}
+              onClick={onReactivate}
+              status={reactivating ? 'loading' : 'idle'}
+              loadingLabel="Recuperando"
+            >
+              Recuperar
             </Button>
           )}
           {onDeactivate && (
-            <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={onDeactivate}>
-              <UserMinus className="mr-1.5 h-3.5 w-3.5" />
-              Dar de baja
+            <Button
+              variant="surface"
+              size="sm"
+              icon={<UserMinus className="h-3.5 w-3.5 text-destructive" />}
+              onClick={onDeactivate}
+            >
+              <span className="text-destructive">Dar de baja</span>
             </Button>
           )}
         </div>
@@ -446,10 +451,15 @@ function DeactivateForm({
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+        <Button variant="surface" onClick={onCancel} disabled={saving}>
           Cancelar
         </Button>
-        <Button type="button" variant="destructive" onClick={() => void confirm()} disabled={saving}>
+        <Button
+          variant="danger"
+          onClick={() => void confirm()}
+          status={saving ? 'loading' : 'idle'}
+          loadingLabel="Dando de baja"
+        >
           Dar de baja
         </Button>
       </div>

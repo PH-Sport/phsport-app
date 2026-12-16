@@ -98,7 +98,7 @@ function DesignsPageContent() {
           onDesignCreated={() => mutate()}
           activeWeekStart={filters.weekStartFilter}
           activeWeekEnd={filters.weekEndFilter}
-          className="hidden md:inline-flex"
+          className="hidden md:block"
         />
       }
     >

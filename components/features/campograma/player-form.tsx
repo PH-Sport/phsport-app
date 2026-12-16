@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -255,10 +255,16 @@ export function PlayerFormView({
             en la cartera, contando los de baja. <b className="font-semibold">¿Es otra persona?</b>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" onClick={() => void save(true)} disabled={saving}>
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={() => void save(true)}
+              status={saving ? 'loading' : 'idle'}
+              loadingLabel="Guardando"
+            >
               Sí, es otra persona
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => setDuplicates([])}>
+            <Button size="sm" variant="surface" onClick={() => setDuplicates([])}>
               Revisar
             </Button>
           </div>
@@ -266,10 +272,16 @@ export function PlayerFormView({
       )}
 
       <div className="flex justify-end gap-2 pt-1">
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+        <Button variant="surface" onClick={onCancel} disabled={saving}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={saving || duplicates.length > 0}>
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={duplicates.length > 0}
+          status={saving && duplicates.length === 0 ? 'loading' : 'idle'}
+          loadingLabel="Guardando"
+        >
           {player ? 'Guardar cambios' : 'Dar de alta'}
         </Button>
       </div>

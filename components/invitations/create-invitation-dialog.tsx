@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Copy, CheckCircle } from 'lucide-react';
+import { Copy, CheckCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
@@ -166,8 +166,8 @@ export function CreateInvitationDialog({
                 className="flex-1 font-mono text-sm"
               />
               <Button
-                variant="outline"
-                size="icon"
+                variant="surface"
+                iconOnly
                 onClick={copyToClipboard}
                 aria-label={copied ? 'Link copiado' : 'Copiar link de invitación'}
               >
@@ -205,23 +205,21 @@ export function CreateInvitationDialog({
 
         <DialogFooter>
           {createdToken ? (
-            <Button onClick={() => handleClose(false)} className="w-full">
+            <Button variant="accent" fullWidth onClick={() => handleClose(false)}>
               Cerrar
             </Button>
           ) : (
             <>
-              <Button variant="outline" onClick={() => handleClose(false)}>
+              <Button variant="surface" onClick={() => handleClose(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleCreate} disabled={creating}>
-                {creating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creando...
-                  </>
-                ) : (
-                  'Crear y Copiar'
-                )}
+              <Button
+                variant="accent"
+                onClick={handleCreate}
+                status={creating ? 'loading' : 'idle'}
+                loadingLabel="Creando"
+              >
+                Crear y Copiar
               </Button>
             </>
           )}

@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { Azeret_Mono } from 'next/font/google';
-// Mochi antes que los estilos propios: si alguna regla chocara, gana la app. Hoy
-// no chocan: Mochi solo define variables --mochi-* y clases .mochi-*. Su fuente
-// ya es la de la app (lee --font-geist-sans, que pone GeistSans en <html>).
+// No te fíes de este orden: compilada, la app carga los estilos de Mochi DESPUÉS de
+// los suyos (medido el 2026-12-15), así que una clase suelta de Tailwind en una pieza
+// de Mochi (`hidden`, `ml-auto`) pierde. Va en un envoltorio: ver
+// `.claude/rules/componentes-ui.md`. Su fuente ya es la de la app (lee
+// --font-geist-sans, que pone GeistSans en <html>).
 import 'mochi-ui/styles.css';
 import './globals.css';
 

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Pencil, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from 'mochi-ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { removePhPlayer } from '@/lib/services/market';
 import { POSITION_LABEL, type PortfolioPlayer } from '@/lib/utils/campograma';
@@ -75,20 +75,23 @@ export function PhPlayerPanel({
       </Link>
       {canEdit && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onEditNote} disabled={busy !== null}>
-            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+          <Button
+            variant="surface"
+            size="sm"
+            icon={<Pencil className="h-3.5 w-3.5" />}
+            onClick={onEditNote}
+            disabled={busy !== null}
+          >
             Editar nota
           </Button>
           <Button
-            type="button"
-            variant="ghost"
+            variant="surface"
             size="sm"
-            className="text-destructive"
+            icon={<Trash2 className="h-3.5 w-3.5 text-destructive" />}
             onClick={() => setConfirmRemove(true)}
             disabled={busy !== null}
           >
-            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-            Quitar del mercado
+            <span className="text-destructive">Quitar del mercado</span>
           </Button>
         </div>
       )}

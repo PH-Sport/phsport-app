@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Surface } from '@/components/ui/surface';
 import { Collapse } from '@/components/ui/collapse';
 import {
@@ -15,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SegmentedControl } from 'mochi-ui';
+import { Button, SegmentedControl } from 'mochi-ui';
 import { WeekNav } from '@/components/ui/week-nav';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -187,8 +186,7 @@ export function DesignsFilters({
           </Collapse>
 
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={onReset} className="shrink-0 text-muted-foreground">
-              <X className="mr-1.5 h-4 w-4" />
+            <Button variant="surface" size="sm" icon={<X className="h-3.5 w-3.5" />} onClick={onReset}>
               Limpiar
             </Button>
           )}

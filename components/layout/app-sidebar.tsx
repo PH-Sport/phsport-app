@@ -48,7 +48,7 @@ import {
   ScanEye,
   Settings,
 } from 'lucide-react';
-import { Hint } from '@/components/ui/tooltip';
+import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Access, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
@@ -314,7 +314,7 @@ function NavRow({
 }) {
   const Icon = item.icon;
   return (
-    <Hint label={!expanded ? item.label : undefined} side="right" sideOffset={20}>
+    <Tooltip content={item.label} disabled={expanded} side="right" offset={20}>
     <Link
       href={item.href}
       onClick={onClick}
@@ -350,7 +350,7 @@ function NavRow({
         {item.label}
       </motion.span>
     </Link>
-    </Hint>
+    </Tooltip>
   );
 }
 
@@ -361,7 +361,7 @@ function ToggleRow({ expanded }: { expanded: boolean }) {
   const Icon = expanded ? PanelLeftClose : PanelLeftOpen;
   const label = expanded ? 'Contraer' : 'Expandir';
   return (
-    <Hint label={!expanded ? `${label} (⌘B)` : undefined} side="right" sideOffset={20}>
+    <Tooltip content={`${label} (⌘B)`} disabled={expanded} side="right" offset={20}>
     <button
       type="button"
       onClick={toggle}
@@ -382,6 +382,6 @@ function ToggleRow({ expanded }: { expanded: boolean }) {
         Contraer
       </motion.span>
     </button>
-    </Hint>
+    </Tooltip>
   );
 }

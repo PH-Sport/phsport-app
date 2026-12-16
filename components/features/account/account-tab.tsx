@@ -3,9 +3,10 @@
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { TextField } from 'mochi-ui';
+import { Button, TextField } from 'mochi-ui';
 import { Camera } from 'lucide-react';
 import { AvatarUploadDialog } from './avatar-upload-dialog';
+import { ChangePasswordWindow } from './change-password-window';
 
 interface AccountTabProps {
   givenName: string;
@@ -42,6 +43,7 @@ export function AccountTab({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
@@ -161,8 +163,23 @@ export function AccountTab({
             <dt className="text-muted-foreground">Rol</dt>
             <dd className="text-right">{roleLabel}</dd>
           </div>
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-muted-foreground">Contraseña</dt>
+            <dd>
+              <Button
+                variant="surface"
+                size="sm"
+                onClick={() => setPasswordOpen(true)}
+                aria-label="Cambiar la contraseña"
+              >
+                Cambiar
+              </Button>
+            </dd>
+          </div>
         </dl>
       </div>
+
+      <ChangePasswordWindow open={passwordOpen} onOpenChange={setPasswordOpen} email={email} />
 
       <AvatarUploadDialog
         file={selectedFile}

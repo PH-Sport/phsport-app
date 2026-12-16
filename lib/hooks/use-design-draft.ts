@@ -104,12 +104,15 @@ export function useDesignDraft({ enabled, design }: { enabled: boolean; design?:
     setOpenId((prev) => (prev === id ? null : prev));
   }, []);
 
+  // Al editar no hay nada que vaciar: el borrador guardado es el de «Crear Diseños», y
+  // guardar una edición lo borraba (F3.16).
   const reset = useCallback(() => {
+    if (design) return;
     const card = createEmptyCard();
     setCards([card]);
     setOpenId(card.id);
     if (typeof window !== 'undefined') window.localStorage.removeItem(DRAFT_STORAGE_KEY);
-  }, []);
+  }, [design]);
 
   return {
     cards,

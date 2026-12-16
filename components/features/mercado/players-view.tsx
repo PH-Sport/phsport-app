@@ -17,23 +17,24 @@ function PlayerRow({ player, query, onOpen }: { player: MarketPlayer; query: str
       type="button"
       data-market-player
       onClick={onOpen}
-      // Móvil: nombre y posiciones arriba, sus datos y su club debajo. Desde md, una
-      // sola línea: el envoltorio de abajo se deshace y sus piezas son columnas.
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent md:grid-cols-[minmax(0,16rem)_minmax(0,9rem)_minmax(0,12rem)_minmax(0,1fr)] md:gap-x-4"
+      // Móvil y iPad: nombre y posiciones arriba, sus datos y su club debajo. Desde lg, una
+      // sola línea: el envoltorio de abajo se deshace y sus piezas son columnas. La última
+      // lleva un mínimo: con la barra lateral abierta, las otras se lo comían todo (F4.19).
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent lg:grid-cols-[minmax(0,16rem)_minmax(0,9rem)_minmax(0,12rem)_minmax(7rem,1fr)] lg:gap-x-4"
     >
       <span className="truncate text-sm font-medium">
         <HighlightedText text={player.name} query={query} />
       </span>
-      <span className="flex flex-wrap justify-end gap-1 md:justify-start">
+      <span className="flex flex-wrap justify-end gap-1 lg:justify-start">
         {player.positions.map((p) => (
           <PositionChip key={p} position={p} />
         ))}
       </span>
-      <span className="col-span-2 min-w-0 md:contents">
-        {/* Móvil: datos y club en una línea; si no hay ninguno, se dice. Solo se colorea
+      <span className="col-span-2 min-w-0 lg:contents">
+        {/* En dos líneas: datos y club en la de abajo; si no hay ninguno, se dice. Solo se colorea
             el club: la búsqueda no mira año, pie ni altura, y colorear «Zurdo» o el «20»
             de «2004» señalaría algo que no hizo salir la fila. */}
-        <span className={cn('block truncate text-xs text-muted-foreground md:hidden', !summary && 'italic')}>
+        <span className={cn('block truncate text-xs text-muted-foreground lg:hidden', !summary && 'italic')}>
           {summary ? (
             <>
               {facts}
@@ -44,10 +45,10 @@ function PlayerRow({ player, query, onOpen }: { player: MarketPlayer; query: str
             'Sin datos aún'
           )}
         </span>
-        <span className={cn('hidden truncate text-xs tabular-nums text-muted-foreground md:block', !summary && 'italic')}>
+        <span className={cn('hidden truncate text-xs tabular-nums text-muted-foreground lg:block', !summary && 'italic')}>
           {summary ? facts : 'Sin datos aún'}
         </span>
-        <span className="hidden truncate text-xs text-muted-foreground md:block">
+        <span className="hidden truncate text-xs text-muted-foreground lg:block">
           {club && <HighlightedText text={club} query={query} />}
         </span>
       </span>
@@ -58,7 +59,7 @@ function PlayerRow({ player, query, onOpen }: { player: MarketPlayer; query: str
 /**
  * Un jugador de PH en el mercado. La misma rejilla que la de fuera, para que las
  * columnas casen entre los dos grupos: nombre, posición, su club en la cartera y la
- * nota. En el móvil, la nota y el club van juntos debajo, la nota primero: es lo que
+ * nota. En dos líneas, la nota y el club van juntos debajo, la nota primero: es lo que
  * dice por qué se mueve.
  */
 function PhPlayerRow({ entry, query, onOpen }: { entry: ListedPhPlayer; query: string; onOpen: () => void }) {
@@ -75,16 +76,16 @@ function PhPlayerRow({ entry, query, onOpen }: { entry: ListedPhPlayer; query: s
       type="button"
       data-ph-market-player
       onClick={onOpen}
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent md:grid-cols-[minmax(0,16rem)_minmax(0,9rem)_minmax(0,12rem)_minmax(0,1fr)] md:gap-x-4"
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors hover:bg-accent lg:grid-cols-[minmax(0,16rem)_minmax(0,9rem)_minmax(0,12rem)_minmax(7rem,1fr)] lg:gap-x-4"
     >
       <span className="truncate text-sm font-medium">
         <HighlightedText text={player.name} query={query} />
       </span>
-      <span className="flex justify-end md:justify-start">
+      <span className="flex justify-end lg:justify-start">
         <PositionChip position={player.position} />
       </span>
-      <span className="col-span-2 min-w-0 md:contents">
-        <span className="block truncate text-xs text-muted-foreground md:hidden">
+      <span className="col-span-2 min-w-0 lg:contents">
+        <span className="block truncate text-xs text-muted-foreground lg:hidden">
           {listing.notes && (
             <>
               <HighlightedText text={listing.notes} query={query} />
@@ -93,8 +94,8 @@ function PhPlayerRow({ entry, query, onOpen }: { entry: ListedPhPlayer; query: s
           )}
           {club}
         </span>
-        <span className="hidden truncate text-xs text-muted-foreground md:block">{club}</span>
-        <span className="hidden truncate text-xs text-muted-foreground md:block">
+        <span className="hidden truncate text-xs text-muted-foreground lg:block">{club}</span>
+        <span className="hidden truncate text-xs text-muted-foreground lg:block">
           {listing.notes && <HighlightedText text={listing.notes} query={query} />}
         </span>
       </span>

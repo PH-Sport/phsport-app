@@ -629,6 +629,26 @@ test.describe('Mercado, con datos inventados', () => {
     expect(seSale).toBe(false);
   });
 
+  for (const width of [820, 1024]) {
+    test(`en una tableta (${width} px), con la barra lateral abierta, el club de un jugador se lee entero`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'En el móvil no hay barra lateral que quite ancho.');
+      await page.setViewportSize({ width, height: 1180 });
+      await conMercadoInventado(page);
+      await irAJugadores(page);
+      const club = page.locator('[data-market-player] span:visible').filter({ hasText: 'Club Cinco' }).last();
+      await expect(club).toBeVisible();
+      const { cabe, ancho } = await club.evaluate((el) => ({
+        cabe: el.scrollWidth <= el.clientWidth,
+        ancho: el.clientWidth,
+      }));
+      expect(ancho).toBeGreaterThan(60);
+      expect(cabe).toBe(true);
+    });
+  }
+
   test('si no carga, se puede reintentar', async ({ page }) => {
     await servirMercado(page);
     await page.unroute('**/rest/v1/market_clubs*');

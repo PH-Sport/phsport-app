@@ -64,7 +64,7 @@ function KpiPlate({
     // contenedor, y el hueco de 1px entre celdas ES el hairline. Desde md: es una tarjeta.
     <Surface variant="plain" padded={false} className="bg-card p-sm sm:p-lg">
       <p className="text-eyebrow text-muted-foreground">{label}</p>
-      <p className={cn('mt-2 font-mono tabular text-3xl sm:text-4xl font-semibold leading-none', TONE_TEXT[tone])}>
+      <p className={cn('mt-2 text-3xl font-semibold leading-none tabular-nums tracking-tight sm:text-4xl', TONE_TEXT[tone])}>
         {value}
       </p>
     </Surface>
@@ -265,10 +265,10 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                         name={designerName}
                         src={designerAvatar}
                         className="h-8 w-8 shrink-0"
-                        fallbackClassName="bg-muted text-foreground font-mono text-[11px] font-semibold"
+                        fallbackClassName="bg-muted text-[11px] font-semibold text-foreground"
                       />
                     ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-warning/15 font-mono text-[11px] font-semibold text-status-warning">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-warning/15 text-[11px] font-semibold text-status-warning">
                         ?
                       </div>
                     )}
@@ -289,7 +289,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                       <UrgencyDot level={urgency} />
                       <span
                         className={cn(
-                          'font-mono tabular text-xs',
+                          'text-xs tabular-nums',
                           urgency === 'h24' || isOverdue
                             ? 'font-semibold text-destructive'
                             : 'text-muted-foreground'
@@ -328,11 +328,11 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                           name={designer.name}
                           src={designer.avatar_url}
                           className="h-6 w-6"
-                          fallbackClassName="bg-muted font-mono text-[10px] font-semibold text-foreground"
+                          fallbackClassName="bg-muted text-[10px] font-semibold text-foreground"
                         />
                         {designer.displayName}
                       </span>
-                      <span className="font-mono tabular text-xs text-muted-foreground">
+                      <span className="text-xs tabular-nums text-muted-foreground">
                         {designer.active}
                         {overloaded && <span className="ml-1.5 text-status-warning">▲</span>}
                       </span>

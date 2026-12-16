@@ -24,7 +24,7 @@ import { TeamInput } from './team-input';
 
 export interface DesignCardItemProps {
   card: DesignCard;
-  /** 1-based; se muestra "01", "02"… en mono. */
+  /** 1-based; se muestra "01", "02"…. */
   index: number;
   open: boolean;
   onToggle: () => void;
@@ -218,7 +218,7 @@ export function DesignCardItem({
                 onValueChange={(title) => onChange({ title, titleEdited: title.trim() !== '' })}
                 placeholder={autoTitleFor(card)}
               />
-              <span className="shrink-0 font-mono text-[11px] md:text-[10px] text-muted-foreground">
+              <span className="shrink-0 text-[11px] text-muted-foreground md:text-[10px]">
                 {card.titleEdited ? 'editado' : 'auto'}
               </span>
             </div>

@@ -266,7 +266,7 @@ export function MembersPanel() {
                     name={m.full_name}
                     src={m.avatar_url}
                     className="h-9 w-9 shrink-0"
-                    fallbackClassName={cn('font-mono text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
+                    fallbackClassName={cn('text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
                   />
                   <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
                     {m.full_name || 'Sin nombre'}
@@ -322,7 +322,7 @@ export function MembersPanel() {
                   name={member.full_name}
                   src={member.avatar_url}
                   className="h-10 w-10"
-                  fallbackClassName={cn('font-mono text-sm font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
+                  fallbackClassName={cn('text-sm font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
                 />
               </span>
               <span className="min-w-0">{member.full_name || 'Sin nombre'}</span>

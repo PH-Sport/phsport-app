@@ -178,13 +178,13 @@ export function CreateDesignDialog({
             <>
               <div className="flex w-full flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground md:mr-auto md:w-auto md:justify-start">
                 <span>
-                  <span className="font-mono">{cards.length}</span> diseño
+                  <span className="tabular-nums">{cards.length}</span> diseño
                   {cards.length !== 1 ? 's' : ''} · peso{' '}
-                  <span className="font-mono">{cardsWeight(cards)}</span>
+                  <span className="tabular-nums">{cardsWeight(cards)}</span>
                 </span>
                 {incompleteCount > 0 && (
                   <span className="text-status-warning">
-                    · <span className="font-mono">{incompleteCount}</span> incompleto
+                    · <span className="tabular-nums">{incompleteCount}</span> incompleto
                     {incompleteCount !== 1 ? 's' : ''}
                   </span>
                 )}

@@ -177,7 +177,6 @@ export function CreateInvitationDialog({
             value={getInviteUrl()}
             readOnly
             className="min-w-0 flex-1"
-            inputClassName="font-mono"
           />
           <Button
             variant="surface"

@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **El Mercado se filtra con un solo botón**, también por las
+> **Actualizado:** 2026-12-16. **En el Mercado se puede ofrecer a toda la cartera de PH**, en
+> staging (§1 de diciembre). Antes, ese día: **el Mercado se filtra con un solo botón**, también por las
 > categorías de cada país, en staging, y tiene la tercera carga del Excel (§1 de diciembre). Antes,
 > ese día: **los rediseños van entrando en staging** uno a uno: la
 > Semana de quien diseña y la entrada con el cambio de contraseña (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
@@ -1824,13 +1825,10 @@ cambios; están en el diseño, en «Lo que decidió Mario al verlo»:
   países. Se descartó una lista de países como primera pantalla (un toque más).
 - **Lo buscado sale coloreado**, como en WhatsApp. El color es el acento que elige
   cada persona, no siempre el dorado.
-- **«Encajan · De PH» ya no es toda la cartera**, sino los jugadores de PH que un
-  responsable pone **en el mercado** desde la vista «Jugadores» (antes «Jugadores de
-  fuera»), con una nota corta de por qué se mueven. Mario: un jugador que no se va a
-  mover a corto plazo no aporta nada en la lista. Se marca desde el Mercado, no
-  desde la ficha del campograma; la ficha solo dice si está en el mercado.
+- **Solo se ofrecía a los de PH que un responsable ponía «en el mercado».** Duró hasta el
+  2026-12-16: ver abajo, «Ofrecer a toda la cartera».
 
-**La 059 (`market_ph_players`), aplicada el 2026-12-14.** Es una tabla del Mercado y
+**La 059 (`market_ph_players`), aplicada el 2026-12-14 y sin uso desde el 2026-12-16.** Es una tabla del Mercado y
 no una columna de la cartera, porque una columna la podría cambiar todo Agentes. La
 reservó esta sesión (la otra pensaba usar ese número para el recordatorio de plazos
 y pasa al siguiente libre). Antes de aplicarla, revisión de seguridad aprobada; después,
@@ -1856,21 +1854,38 @@ hay botón para dar de alta un jugador de fuera: arranca con los clubes del Exce
 probando el rol «Agente» desde el apartado Debug de Ajustes. Con ese rol no sale
 «Dar de baja», así que la prueba «dar de baja pide motivo» del campograma falla.
 Es del entorno, no del código: vuelve a pasar en cuanto la cuenta deja de probar
-ese rol. **Y al revés, desde el 2026-12-15:** la cuenta ya no prueba Agente, así que
-fallan las del Mercado que necesitan a alguien que no edite («sin editar_mercado no
-sale ningún botón de cambiar» y las que pulsan una sugerencia sin contar con el botón
-«Ofrecer»).
+ese rol. Las del Mercado ya no dependen del rol de la cuenta (2026-12-16): dan o quitan
+`editar_mercado` en el perfil que lee el navegador, sin tocar la base.
 
-**Un solo botón para añadir jugador (Mario, 2026-12-15).** En Jugadores
-había dos, «Añadir de PH» y «Nuevo jugador de fuera», y cargaban la cabecera. Queda
-«Añadir jugador», y el panel pregunta arriba «De PH» o «De fuera»
-(`add-player-form.tsx`). Los dos formularios siguen montados y solo se esconde uno:
-cambiar de lado para mirar no borra lo escrito, y cerrar pregunta aunque lo escrito esté
-en el lado que no se ve. Ese botón, «Nuevo club» y el selector ya son de Mochi.
-**Comprobado:** tipos, lint, las 473 pruebas unitarias, las de navegador del alta
-(Chrome de escritorio y Android, con datos inventados y sin escribir en la base) y a ojo
-en ordenador y a 375 px, en oscuro. **Sin comprobar:** el motor de Safari, en claro y un
-iPhone de verdad.
+**Ofrecer a toda la cartera (Isma y Mario, 2026-12-16).** Isma vio que para proponer a un
+jugador de PH había que añadirlo antes al Mercado, volver y buscarlo. Ahora la cartera
+entera está ahí, y lo que se cuida es no enseñarla de golpe. Mario aprobó un boceto que se
+podía tocar; qué se decidió y qué se descartó está en el diseño, en «El cambio de rumbo».
+
+- **En la ficha de un club** ya no salen sugerencias: un botón «Ofrecer jugador» por
+  necesidad abre a quién, con los de su nivel primero y los demás plegados. Se marcan
+  varios y se guardan de una vez.
+- **En la de un jugador**, los clubes que buscan su posición con «Ofrecer» en cada uno.
+- **«Añadir jugador» es solo para los de fuera.** Fuera también la nota de por qué se mueve
+  uno de PH: no había ninguna escrita.
+- **Los botones de cada necesidad** (editar, cubrir, borrar) van en «…»: con el de ofrecer
+  eran cuatro por necesidad.
+- **La tabla `market_ph_players` se queda, sin uso** y con tres filas. Producción la lee
+  hasta que suba esto; retirarla después pide una migración y el «sí» de Mario.
+
+Una revisión aparte encontró nueve cosas, todas cerradas. Las que enseñan algo: entre marcar y
+ofrecer, otra persona puede borrar al jugador o cubrir la necesidad, así que lo marcado se
+vuelve a mirar en cada recarga (`stillOfferable`); y si la cartera no cargaba, cada reintento
+cerraba la hoja abierta con lo escrito dentro (ya pasaba antes).
+
+**Comprobado:** las 650 pruebas unitarias, tipos, lint y compilación; las de navegador de
+Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los datos
+reales y las escrituras cortadas, en móvil, tableta y ordenador. La de Lista con el teclado
+falla de vez en cuando por Mochi (F2.20). **Sin comprobar:** un iPhone de verdad y guardar de
+verdad en staging.
+
+**Por mirar:** un mediocentro tiene casi sesenta clubes que lo buscan. Salen seis, los de su
+nivel primero, y un botón para el resto, que es una lista larga. Si cansa, se agruparía por país.
 
 ### 2. La 055 y la 060 en la base, y la limpieza del código (2026-12-15)
 
@@ -3313,10 +3328,8 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    filtro, HECHO el 2026-12-16** con su boceto (§1 de diciembre). Queda sin decidir: ver
    quién encaja ya en la lista, sin abrir club a club, y sin filtrar las posiciones siguen
    en siglas.
-   **Cambio de rumbo (Isma y Mario, 2026-12-16):** toda la cartera de PH se puede ofrecer,
-   sin ponerla antes «en el mercado». Deshace lo decidido el 2026-12-14. Condición de Mario:
-   que no abrume, sobre todo en el móvil. Sin montar: primero, que elija cómo. El dato: una
-   necesidad encaja con unos 20 jugadores de la cartera (mediana), y con 6 si se mira solo su nivel.
+   **Ofrecer a toda la cartera, HECHO el 2026-12-16** (§1 de diciembre), en staging. Falta
+   que Mario e Isma lo prueben y subirlo a producción.
 6. ~~**Dos fallos vistos en pantalla.**~~ HECHO el 2026-12-16: un jugador ya no se sugiere a
    su propio club (F4.16) y un club sin necesidades pero con nota enseña su nota en vez de
    «Sin datos aún» (F4.17). El club se compara por el nombre entero: si en la ficha está

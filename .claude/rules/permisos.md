@@ -74,6 +74,7 @@ todo Agentes y solo **escribe** quien tenga `editar_mercado`, que es de Responsa
 sí basta la RLS, porque el permiso es para la fila entera. Sin permiso, un UPDATE o
 un DELETE no falla, se queda en cero filas: el cliente pide la fila de vuelta y lo
 trata como error, igual que en la cartera. La 058 encontró el rol por su permiso
-`gestionar_agentes`, no por el nombre, porque el mismo bloque lo renombraba. Quién de
-la cartera está «en el mercado» (059, `market_ph_players`) es una tabla del Mercado y
-no una columna de `portfolio_players`: una columna la podría cambiar todo Agentes.
+`gestionar_agentes`, no por el nombre, porque el mismo bloque lo renombraba. Lo que el
+Mercado apunte de un jugador de la cartera va en una tabla suya y no en una columna de
+`portfolio_players`: una columna la podría cambiar todo Agentes. Así nació
+`market_ph_players` (059), sin uso desde el 2026-12-16.

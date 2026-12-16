@@ -48,6 +48,7 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 |---|---|---|
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
 | F2.19 | En Chrome, en el ordenador, al abrir una ventana el fondo se oscurece menos los 11 px de la derecha, los de la barra de desplazamiento | — |
+| F2.20 | En el ordenador, si se pulsa Esc a las pocas milésimas de abrir «Filtros», el panel de Mochi se cierra a la vista pero no se quita del todo. No se nota: el botón sigue abriendo. Hace fallar de vez en cuando la prueba de Lista con el teclado. Es de Mochi | — |
 
 ### Ajustes y Miembros
 

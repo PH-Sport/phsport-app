@@ -39,7 +39,11 @@ worker** (`test.use({ serviceWorkers: 'block' })`). En WebKit, con la PWA instal
 que pide la app no pasa por `page.route` y llega a la base, que es la de producción. Pasó
 el 2026-11-10 con un alta de prueba: no se guardó solo porque la categoría inventada no
 existe. Por eso, además, los datos inventados usan categorías que no existen e ids que
-no son uuid: si algo se escapa, la base lo rechaza.
+no son uuid: si algo se escapa, la base lo rechaza. En el Mercado las categorías sí son las
+de verdad, porque de ellas sale el nivel de un club; ahí no se escribe en la cartera.
+
+**Lo que pliega un `Accordion` de Mochi sigue en la página**, con `hidden="until-found"`, y en
+Safari `:visible` lo da por visible. Para contar solo lo abierto: `:not([hidden] *)`.
 
 **`test` y `expect` se importan de `./prueba`**, no de Playwright, en toda prueba con
 sesión. Deja en pausa la ventana que invita a activar los avisos, que sale sola en Inicio,

@@ -30,9 +30,10 @@ lista de lo que queda, pero ya no frenan la salida.
 **La segunda, el mismo día:** solo el Mercado (`eb33d63`), sin el resto de staging. Cómo se
 separó, en el estado, §3 de diciembre.
 
-**La siguiente: la invitación de grupo**, también sola. Es lo más urgente: hay 14 personas de
-Agentes esperando. Está en staging desde el 2026-12-17; lo que falta, en el pendiente 20 del
-estado.
+**La tercera, el 2026-12-17: todo lo que había en staging** (`be5cdbf`), con la invitación de
+grupo. Falta mandar el enlace a las 14 personas de Agentes (estado, pendiente 20).
+
+**Lo siguiente: el feed de revisión** (Mario, 2026-12-17). Es la fase 6, con lo que quede de la 3.
 
 ## De un vistazo
 
@@ -192,15 +193,15 @@ vez y no diez, y a nadie más.
 Decididos y con maqueta: pendiente 14 del estado, «Cuatro pantallas con decisión y sin
 construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente.
 
-1. ~~**Revisión en el portátil.**~~ Hecha el 2026-12-16; falta que Mario la vea en
-   staging.
-2. ~~**Entrada y contraseña.**~~ Hecha el 2026-12-16 (§4 de diciembre del estado); falta que
-   Mario la vea en staging. Queda probar de verdad el cambio de contraseña con la cuenta de
+1. ~~**Revisión en el portátil.**~~ Hecha el 2026-12-16; se ve al abrir
+   Revisión.
+2. ~~**Entrada y contraseña.**~~ Hecha el 2026-12-16 (§4 de diciembre del estado), en
+   producción desde el 2026-12-17. Queda probar de verdad el cambio de contraseña con la cuenta de
    prueba, que después se borra con el «sí» de Mario.
-3. ~~**Debug apartado.**~~ Hecho el 2026-12-16 (§4 de diciembre del estado); falta que
-   Mario lo vea en staging.
+3. ~~**Debug apartado.**~~ Hecho el 2026-12-16 (§4 de diciembre del estado), en
+   producción desde el 2026-12-17.
 4. **La página del diseñador.** ~~La pantalla~~, hecha el 2026-12-16 (§4 de diciembre del
-   estado); falta que Mario la vea en staging. Queda lo que iba
+   estado), en producción desde el 2026-12-17. Queda lo que iba
    dentro, **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado
    el 2026-12-15). Es provisional: mientras, se resuelve la cuenta de PH o se estudia que
    cada persona conecte la suya. Construirlo de modo que cambiar de cuenta no obligue a
@@ -211,7 +212,7 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 ## Fase 5 · Campograma y Mercado
 
 1. ~~**Filtros del campograma** (P4.3).~~ HECHO el 2026-12-16 (§4 de diciembre del estado);
-   arregla F4.9. Falta que Mario los vea en staging.
+   arregla F4.9. En producción desde el 2026-12-17.
 2. **Entrenadores en un solo campo** (P4.8, decidido). Guardarlos como fichas cambia la
    base: pide el «sí» de Mario antes de aplicarlo.
 3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO

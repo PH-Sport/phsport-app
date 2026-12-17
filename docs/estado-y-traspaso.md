@@ -1,6 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16. **El Mercado nuevo está en producción** (`eb33d63`): se ofrece a
+> **Actualizado:** 2026-12-17. **Un Agente consulta la cartera y solo la edita un Responsable**
+> (064, aplicada), y los correos estrenan el aspecto de la app: las dos funciones de envío,
+> desplegadas (§5 de diciembre). Antes, 2026-12-16: **el Mercado nuevo está en producción** (`eb33d63`): se ofrece a
 > toda la cartera de PH y se filtra con un solo botón, también por las categorías de cada país. Ha
 > subido solo, sin el resto de staging (§3 de diciembre). La tercera carga del Excel ya se veía
 > allí, porque la base es la misma (§1 de diciembre). Antes,
@@ -2159,6 +2161,20 @@ arriba, para no tapar «Guardar». Se quitan tocándolos y se ve uno cada vez. S
 - **Falta** ver los avisos con el teclado fuera en un iPhone.
 Que un gestor pueda leer el perfil de esa persona está visto en las políticas, no probado con la
 base real.
+
+### 5. Agente en solo lectura y los correos con el aspecto nuevo (2026-12-17)
+
+**Por qué.** Van a entrar 14 personas a Agentes que solo consultan, y hasta ese día cualquiera
+del departamento podía editar la cartera. La 064 da a Responsable un permiso nuevo,
+`editar_campograma`, y la base lo exige; la app esconde los botones a quien no lo tiene.
+
+Los correos tenían el diseño de agosto y solo iban en HTML. Ahora son como las pantallas de
+entrada (muestra aprobada por Mario) y llevan versión de solo texto, que los filtros agradecen.
+Se quitó la librería con la que se escribían: no hacía falta para cuatro correos. Publicados y
+probados con un aviso real a la cuenta de Mario.
+
+**Pendiente de pegar a mano:** `supabase/templates/recovery.html` en el panel de Supabase
+(Authentication → Emails → Reset password). El panel aún sirve una plantilla anterior.
 
 ## Qué queda pendiente
 

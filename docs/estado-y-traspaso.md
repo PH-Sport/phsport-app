@@ -3471,3 +3471,26 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
 
 De los correos falta, cada cosa con su sí: un remitente al que se pueda responder y los informes
 de DMARC, los dos en Cloudflare, y mirar si Resend rastrea aperturas y clics.
+
+### 21. Una app de toda la agencia, por departamentos, y personas con dos roles (2026-12-17)
+
+Mario: la app ya no es solo del equipo de diseño. Hay que tratarla como la de PHSPORT entera,
+dividida por departamentos, y contar con personas que están en dos (un revisor de diseños que
+además es agente). Pidió pensarlo, no construirlo todavía.
+
+**Hecho:** el texto que sale al compartir un enlace y al instalar la app decía «para el equipo de
+diseño»; ahora es «La app de trabajo de PHSPORT».
+
+**Lo que ya hay.** La base admite un rol por departamento y persona, los permisos se suman, y
+Miembros deja ponerlos. Hoy nadie tiene dos.
+
+**Lo que se pisaría en pantalla con dos departamentos:**
+- la barra de abajo juntaría seis entradas, siete con Revisión;
+- el «+» en el Mercado crearía un diseño (`createActionFor` solo lo evita con la vista Agentes);
+- siempre se entraría por creativo (`homeFor`).
+
+**Propuesta, sin decidir:** un departamento cada vez, con un cambio a la vista para quien tenga
+dos. Es la vista Creativo / Agentes que ya usa la cuenta de desarrollador desde Debug
+(`devViewFor`), y resuelve las tres. Quien solo está en uno no notaría nada. La campana, Ajustes
+y Miembros, comunes. Conviene hacerlo antes de dar a nadie el segundo rol. Va unido a decidir
+quién cierra revisiones (pendiente 18): aprobar diseños hoy solo lo da ser Gestor.

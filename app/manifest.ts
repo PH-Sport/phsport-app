@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'PHSPORT Dashboard',
     short_name: 'PHSPORT',
-    description: 'Plataforma de gestión para el equipo de diseño de PHSPORT',
+    description: 'La app de trabajo de PHSPORT',
     start_url: '/inicio',
     scope: '/',
     display: 'standalone',

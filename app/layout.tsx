@@ -36,7 +36,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'PHSPORT Dashboard',
-  description: 'Plataforma de gestión para el equipo de diseño de PHSPORT',
+  // Sale al compartir cualquier enlace, también el de invitar: la app es de toda la
+  // agencia, no de un departamento.
+  description: 'La app de trabajo de PHSPORT',
   // Modo standalone limpio al «Añadir a inicio» en iOS (Fase A del porteo PWA).
   appleWebApp: {
     capable: true,

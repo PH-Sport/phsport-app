@@ -1,8 +1,8 @@
 # PHSPORT Dashboard — guía para Claude Code
 
-Dashboard interno del equipo de diseño de PHSPORT: se reparten diseños entre
-diseñadores, con fecha de entrega, y se marcan como entregados. Next.js (App
-Router) + Supabase. En castellano de principio a fin: interfaz, comentarios de
+La app de trabajo de PHSPORT, por departamentos: en creativo se reparten diseños entre
+diseñadores, con fecha de entrega; en Agentes se llevan la cartera y el mercado. Next.js
+(App Router) + Supabase. En castellano de principio a fin: interfaz, comentarios de
 código y mensajes de commit.
 
 ## Al empezar una sesión

@@ -1,8 +1,8 @@
 # PHSPORT Dashboard
 
-Dashboard interno del equipo de diseño de PHSPORT: se reparte el trabajo entre
-diseñadores, con fecha de entrega, y se marca como entregado. Aplicación web
-instalable (PWA), en castellano.
+La app de trabajo de PHSPORT, por departamentos. En creativo se reparten diseños entre
+diseñadores, con fecha de entrega, y se marcan como entregados; en Agentes se llevan la
+cartera de jugadores y el mercado. Aplicación web instalable (PWA), en castellano.
 
 > **¿Vas a trabajar en el código?** Empieza por `CLAUDE.md` (cómo se trabaja) y
 > `docs/estado-y-traspaso.md` (dónde está cada cosa y qué queda pendiente).
@@ -27,8 +27,9 @@ semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 «Semana», una sola pantalla con lo próximo a vencer, lo atrasado y cada semana suya.
 
 **Campograma.** La cartera de jugadores del departamento de Agentes, por demarcación
-y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,
-dan de baja y recuperan jugadores, con aviso de duplicado e historial de cambios.
+y categoría: campo, lista ordenable, ficha y búsqueda. La consulta todo Agentes; los
+Responsables dan de alta, editan, dan de baja y recuperan jugadores, con aviso de
+duplicado e historial de cambios.
 
 **Mercado.** Junto al campograma: qué busca cada club (un país cada vez), la cartera de
 PH y los jugadores de fuera de la agencia, y a quién ofrecer para cada puesto, por

@@ -20,8 +20,10 @@ export const PERMISSIONS = [
   // `invitar_personal` invita a creativo; un responsable no debe tener nada de eso.
   'invitar_agentes',
   'gestionar_agentes',
-  // Dar de baja y recuperar jugadores de la cartera. Solo Responsable (antes Director, spec §2):
-  // un agente da de alta y edita, pero no saca a nadie del campograma.
+  // Dar de alta y editar jugadores de la cartera (migración 064). Hasta entonces era de todo
+  // Agentes; desde que entran personas que solo consultan, un agente la ve y nada más.
+  'editar_campograma',
+  // Dar de baja y recuperar jugadores de la cartera.
   'dar_de_baja_jugadores',
   // Dar un diseño por aprobado en el feed de revisión (migración 056). Opinar puede
   // todo creativo; cerrar la revisión, solo quien tenga este.
@@ -290,7 +292,7 @@ export function roleBadgeLabel(
 /** Lo que da pertenecer al departamento, sin ningún permiso. */
 const DEPARTMENT_BASE: Record<Department, string> = {
   creativo: 'Crea y reparte diseños',
-  agentes: 'Ve y edita la cartera',
+  agentes: 'Ve la cartera y el mercado',
 };
 
 /** Cada permiso dicho en llano, para la frase de `roleSummary`. */
@@ -300,6 +302,7 @@ const PERMISSION_PHRASE: Record<Permission, string> = {
   recibir_asignaciones: 'recibe diseños',
   invitar_agentes: 'invita agentes',
   gestionar_agentes: 'cambia sus roles',
+  editar_campograma: 'edita la cartera',
   dar_de_baja_jugadores: 'da de baja y recupera jugadores',
   aprobar_disenos: 'aprueba diseños',
   editar_mercado: 'edita el mercado',

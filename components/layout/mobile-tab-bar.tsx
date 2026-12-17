@@ -85,9 +85,9 @@ export function MobileTabBar() {
   const items = buildNavItems(viewModeFor(profile), access, devView);
   // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
   // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
-  // y eso es de Agentes.
+  // y eso es de quien puede editar la cartera.
   const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
-  const createsPlayer = onCampograma && access.inDepartment('agentes');
+  const createsPlayer = onCampograma && access.can('editar_campograma');
   // En la vista Agentes de la cuenta de desarrollador, fuera del campograma (Ajustes,
   // Ayuda), el «+» de diseños no pinta nada: esa vista no tiene diseños delante.
   const canCreateDesigns = !onCampograma && showsCreative(access) && devView !== 'agentes';

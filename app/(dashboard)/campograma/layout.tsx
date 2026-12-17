@@ -34,8 +34,8 @@ import {
 export default function CampogramaLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { status, access } = useAuth();
-  // La base deja dar de alta y editar a todo Agentes (051).
-  const canEdit = access.inDepartment('agentes');
+  // Dar de alta y editar es de Responsable; un agente solo consulta (064).
+  const canEdit = access.can('editar_campograma');
   // Dar de baja y recuperar es de Responsable (y de la cuenta de desarrollador): 051.
   const canDeactivate = access.can('dar_de_baja_jugadores');
   const {

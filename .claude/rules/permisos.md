@@ -62,13 +62,14 @@ pestaña, la ruta, subir desde la ficha, el número y la fila de Ajustes → Avi
 de Revisión pregunta por `access.review`. Para abrirla, el interruptor y los avisos
 (`review_notices_live()`, 057) **a la vez**.
 
-**La cartera de Agentes** (`portfolio_*`, migración 051): verla, dar de alta y
-editar es de todo el departamento (`in_department(…, 'agentes')`); dar de baja
+**La cartera de Agentes** (`portfolio_*`, migraciones 051 y 064): verla es de todo el
+departamento (`in_department(…, 'agentes')`); dar de alta y editar, de quien tenga
+`editar_campograma`, que es de Responsable: un Agente solo consulta. Y dar de baja
 y recuperar es `dar_de_baja_jugadores`, de Responsable. Esa diferencia la guarda un
 trigger, no la RLS, porque la RLS no distingue columnas. Creativo solo llega a
 `portfolio_names()` (nombre y equipo).
 
-**El Mercado** (`market_*`, migraciones 058 y 059) va al revés que la cartera: lo **lee**
+**El Mercado** (`market_*`, migraciones 058 y 059) va igual que la cartera: lo **lee**
 todo Agentes y solo **escribe** quien tenga `editar_mercado`, que es de Responsable
 (decisión de Mario, 2026-12-14: lectura por defecto, edición para unos pocos). Aquí
 sí basta la RLS, porque el permiso es para la fila entera. Sin permiso, un UPDATE o
@@ -76,5 +77,5 @@ un DELETE no falla, se queda en cero filas: el cliente pide la fila de vuelta y 
 trata como error, igual que en la cartera. La 058 encontró el rol por su permiso
 `gestionar_agentes`, no por el nombre, porque el mismo bloque lo renombraba. Lo que el
 Mercado apunte de un jugador de la cartera va en una tabla suya y no en una columna de
-`portfolio_players`: una columna la podría cambiar todo Agentes. Así nació
+`portfolio_players`: una columna la podría cambiar quien edita la cartera. Así nació
 `market_ph_players` (059), sin uso desde el 2026-12-16.

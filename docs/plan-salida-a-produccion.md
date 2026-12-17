@@ -1,6 +1,6 @@
 # Plan de salida a producción
 
-> **Actualizado:** 2026-12-16. Mario le dio el visto bueno ese día. Dice
+> **Actualizado:** 2026-12-17. Mario le dio el visto bueno el 2026-12-16. Dice
 > qué queda antes de juntar `preview` con `main`, en qué orden y cuándo está hecha cada
 > fase. El detalle de cada cosa vive donde se enlaza; aquí solo van el orden, las
 > dependencias y el final de cada fase. Al cerrar un paso, táchalo aquí con su fecha.
@@ -29,6 +29,10 @@ lista de lo que queda, pero ya no frenan la salida.
 
 **La segunda, el mismo día:** solo el Mercado (`eb33d63`), sin el resto de staging. Cómo se
 separó, en el estado, §3 de diciembre.
+
+**La siguiente: la invitación de grupo**, también sola. Es lo más urgente: hay 14 personas de
+Agentes esperando. Está en staging desde el 2026-12-17; lo que falta, en el pendiente 20 del
+estado.
 
 ## De un vistazo
 

@@ -2,8 +2,8 @@
 
 /**
  * Panel de Miembros (dentro de Ajustes) — lenguaje del concepto D.
- * Tarjetas del equipo (clic → popup), las invitaciones sin usar (con «Anular»)
- * e invitar. Lo ve quien invita o reparte
+ * Quién quiere entrar, el equipo (clic → popup), los enlaces de invitación e
+ * invitar. Lo ve quien invita o reparte
  * roles en algún departamento, y solo ve a la gente de esos departamentos
  * (`membersVisibleTo`): un responsable ve únicamente a Agentes.
  *
@@ -17,13 +17,15 @@
  *   otro rol y pulsar «Guardar» no lo guardaba ni avisaba. Se elige POR
  *   DEPARTAMENTO (un rol por persona y departamento) y solo en los que esta
  *   cuenta puede repartir (`departmentsManagedBy`).
- * - Eliminar: en el «⋯» de arriba, con su pregunta. Conserva los diseños del
+ * - Quitar acceso: en el «⋯» de arriba, con su pregunta. Solo para gente de Agentes: le
+ *   quita el rol y deja la cuenta, así que se puede devolver.
+ * - Eliminar: en el mismo «⋯», con su pregunta. Conserva los diseños del
  *   usuario y sigue siendo solo de quien gestiona roles.
  */
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Trash2, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { Plus, Trash2, ChevronRight, MoreHorizontal, UserMinus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import { format } from 'date-fns';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
@@ -50,8 +52,10 @@ import { useRoles } from '@/lib/hooks/use-roles';
 import { useLastValue } from '@/lib/hooks/use-last-value';
 import { CreateInvitationDialog } from '@/components/invitations/create-invitation-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { usePendingInvitations } from '@/lib/hooks/use-pending-invitations';
-import { PendingInvitations } from './pending-invitations';
+import { removeAccess, useInvitations } from '@/lib/hooks/use-invitations';
+import { sortInvitations } from '@/lib/utils/invitations';
+import { AccessRequests, RemovedAccess } from './access-requests';
+import { InvitationLinks } from './invitation-links';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -61,11 +65,18 @@ const rise = {
 export function MembersPanel() {
   const { profile, access } = useAuth();
   const { users: allUsers, isLoading: usersLoading, error: usersError, mutate } = useUsersData();
-  const users = membersVisibleTo(allUsers, access);
   const managed = departmentsManagedBy(access);
   const canRename = access.can('gestionar_roles');
   const { roles } = useRoles();
-  const { invitations, mutate: mutateInvitations } = usePendingInvitations();
+  const { invitations, error: invitationsError, mutate: mutateInvitations } = useInvitations();
+  const { requests, single, groups, removed } = sortInvitations(invitations);
+  // Quien espera o ya no tiene acceso sale en su propia lista, no en la del equipo.
+  const outside = new Set([...requests, ...removed].map((u) => u.user_id));
+  const users = membersVisibleTo(allUsers, access).filter((m) => !outside.has(m.id));
+  const refresh = () => {
+    mutate();
+    void mutateInvitations();
+  };
 
   const [inviteOpen, setInviteOpen] = useState(false);
   // Quién está abierto. `member` se queda con el último mientras la ventana se cierra.
@@ -80,7 +91,8 @@ export function MembersPanel() {
   // El departamento cuyo rol se está cambiando: abre la ventana de cambiar rol.
   const [openedDept, setOpenedDept] = useState<Department | null>(null);
   const roleDept = useLastValue(openedDept);
-  const [busy, setBusy] = useState<null | 'save' | 'roles' | 'delete'>(null);
+  const [busy, setBusy] = useState<null | 'save' | 'roles' | 'remove' | 'delete'>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isSelf = member?.id === profile?.id;
@@ -94,6 +106,10 @@ export function MembersPanel() {
         (d) => member.roles.some((r) => r.department === d) || (!isSelf && managed.includes(d))
       )
     : [];
+
+  // Solo en Agentes: es donde entra y sale gente. En creativo se cambia el rol o se elimina.
+  const canRemoveAccess =
+    !isSelf && managed.includes('agentes') && !!member?.roles.some((r) => r.department === 'agentes');
 
   const openMember = (m: Member) => {
     setOpenedMember(m);
@@ -184,6 +200,23 @@ export function MembersPanel() {
     }
   };
 
+  const handleRemoveAccess = async () => {
+    if (!member) return;
+    setBusy('remove');
+    try {
+      const removed = await removeAccess(member.id, 'agentes');
+      if (removed) toast.success('Acceso quitado');
+      else toast('Ya no tenía acceso.');
+      closeMember();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+      setConfirmRemove(false);
+      refresh();
+    }
+  };
+
   const handleDelete = async () => {
     if (!member) return;
     setBusy('delete');
@@ -224,6 +257,20 @@ export function MembersPanel() {
       variants={{ show: { transition: { staggerChildren: STAGGER } } }}
       className="space-y-4"
     >
+      <AccessRequests requests={requests} team={allUsers.filter((m) => m.roles.length > 0)} onChanged={refresh} />
+      {invitationsError && invitations.length === 0 && (
+        <p className="px-1 text-sm text-muted-foreground">
+          No se ha podido mirar si alguien quiere entrar.{' '}
+          <button
+            type="button"
+            onClick={() => void mutateInvitations()}
+            className="font-medium text-foreground underline underline-offset-2"
+          >
+            Reintentar
+          </button>
+        </p>
+      )}
+
       {/* Filas compactas en una tarjeta, y no una tarjeta grande por persona (fase E
           del plan de Mochi, 2026-12-01): con el equipo entero se ve de un vistazo.
           Cada fila abre la ventana de la persona; invitar va al pie. */}
@@ -293,20 +340,20 @@ export function MembersPanel() {
         </Surface>
       </motion.div>
 
-      <PendingInvitations
-        invitations={invitations}
+      <InvitationLinks
+        single={single}
+        groups={groups}
         roles={roles}
         people={allUsers}
         onChanged={() => void mutateInvitations()}
       />
 
+      <RemovedAccess removed={removed} onChanged={refresh} />
+
       <CreateInvitationDialog
         open={inviteOpen}
         onOpenChange={setInviteOpen}
-        onCreated={() => {
-          mutate();
-          void mutateInvitations();
-        }}
+        onCreated={refresh}
       />
 
       {/* ───── Ventana de una persona ───── */}
@@ -329,19 +376,33 @@ export function MembersPanel() {
             </span>
           }
           headerActions={
-            // Eliminar es lo que casi nunca se hace: dentro de un «⋯», con su pregunta.
-            !isSelf && access.can('gestionar_roles') ? (
+            // Lo que casi nunca se hace: dentro de un «⋯», con su pregunta.
+            canRemoveAccess || (!isSelf && access.can('gestionar_roles')) ? (
               <Menu
                 label="Más acciones"
                 placement="bottom-end"
                 items={[
-                  {
-                    id: 'eliminar',
-                    label: 'Eliminar usuario',
-                    icon: <Trash2 className="h-4 w-4" />,
-                    destructive: true,
-                    onSelect: () => setConfirmDelete(true),
-                  },
+                  ...(canRemoveAccess
+                    ? [
+                        {
+                          id: 'quitar-acceso',
+                          label: 'Quitar acceso',
+                          icon: <UserMinus className="h-4 w-4" />,
+                          onSelect: () => setConfirmRemove(true),
+                        },
+                      ]
+                    : []),
+                  ...(access.can('gestionar_roles')
+                    ? [
+                        {
+                          id: 'eliminar',
+                          label: 'Eliminar usuario',
+                          icon: <Trash2 className="h-4 w-4" />,
+                          destructive: true,
+                          onSelect: () => setConfirmDelete(true),
+                        },
+                      ]
+                    : []),
                 ]}
               >
                 <Button variant="surface" size="sm" iconOnly aria-label="Más acciones">
@@ -464,6 +525,17 @@ export function MembersPanel() {
           </div>
         </AppWindow>
       )}
+
+      <ConfirmDialog
+        open={confirmRemove}
+        onOpenChange={(o) => !o && setConfirmRemove(false)}
+        onConfirm={handleRemoveAccess}
+        title={`¿Quitar el acceso a ${member?.full_name || 'esta persona'}?`}
+        description="Dejará de ver la cartera y el Mercado. Se le puede devolver."
+        confirmLabel="Quitar acceso"
+        variant="danger"
+        loading={busy === 'remove'}
+      />
 
       <ConfirmDialog
         open={confirmDelete}

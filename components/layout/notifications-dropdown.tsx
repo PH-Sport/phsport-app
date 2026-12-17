@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Bell, Check, Calendar, AlertCircle, Info, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Bell, Check, Calendar, AlertCircle, Info, MoreHorizontal, Trash2, UserPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -82,6 +82,7 @@ export function NotificationsDropdown() {
     switch (type) {
       case 'assignment': return <Calendar className="h-4 w-4 text-primary-text" />;
       case 'deadline': return <AlertCircle className="h-4 w-4 text-status-warning" />;
+      case 'access_request': return <UserPlus className="h-4 w-4 text-primary-text" />;
       default: return <Info className="h-4 w-4 text-muted-foreground" />;
     }
   };
@@ -114,9 +115,9 @@ export function NotificationsDropdown() {
         <p className={cn("text-xs font-medium leading-none truncate", !notification.read ? "text-foreground" : "text-muted-foreground")}>
           {notification.title}
         </p>
-        <p className="text-xs text-muted-foreground line-clamp-2">
-          {notification.message}
-        </p>
+        {notification.message && (
+          <p className="text-xs text-muted-foreground line-clamp-2">{notification.message}</p>
+        )}
         <p className="text-[11px] md:text-[10px] text-muted-foreground mt-1">
           {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true, locale: es })}
         </p>

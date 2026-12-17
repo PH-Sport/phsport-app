@@ -38,8 +38,8 @@ consulta todo Agentes; lo editan los Responsables.
 **Avisos.** Notificaciones dentro de la app, por correo y push, cuando te asignan
 trabajo o se acerca una entrega.
 
-**Equipo y ajustes.** Alta por invitación, roles, perfil, preferencias de aviso y
-tema claro/oscuro que sigue al dispositivo.
+**Equipo y ajustes.** Alta por invitación, de una persona o de un grupo, roles,
+perfil, preferencias de aviso y tema claro/oscuro que sigue al dispositivo.
 
 **Ayuda.** Consejos sobre lo que la app hace por debajo y la pantalla no puede
 decir sola —el alcance de cada vista, cómo pondera el reparto, qué se guarda por

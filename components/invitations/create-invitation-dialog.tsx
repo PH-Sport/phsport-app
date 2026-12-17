@@ -1,16 +1,25 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { logger } from '@/lib/utils/logger';
-import { generateInviteToken, inviteExpiry, inviteUrl } from '@/lib/services/invitations/token';
+import { inviteUrl } from '@/lib/services/invitations/token';
+import { createInvitation } from '@/lib/hooks/use-invitations';
 import { useRoles } from '@/lib/hooks/use-roles';
 import { useAuth } from '@/lib/auth/auth-context';
-import { defaultInviteRole, departmentsInvitableBy, roleSummary } from '@/lib/utils/access';
-import { Button, Select, TextField } from 'mochi-ui';
+import { defaultInviteRole, departmentsInvitableBy, isGroupRole, roleSummary } from '@/lib/utils/access';
+import { Button, SegmentedControl, Select, TextField } from 'mochi-ui';
 import { AppWindow } from '@/components/ui/app-window';
 import { Copy, CheckCircle } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/components/ui/toast';
+
+type Kind = 'one' | 'group';
+
+const KINDS = [
+  { value: 'one', label: 'Una persona' },
+  { value: 'group', label: 'Un grupo' },
+];
+
+/** El mismo tope que pone la base (065). */
+const MAX_SEATS = 50;
 
 interface CreateInvitationDialogProps {
   open: boolean;
@@ -28,21 +37,28 @@ export function CreateInvitationDialog({
   // Solo los roles de los departamentos a los que esta cuenta puede invitar:
   // un responsable no invita a nadie como Gestor (y la base tampoco le dejaría).
   const departments = useMemo(() => departmentsInvitableBy(access), [access]);
-  const roles = useMemo(
+  const invitable = useMemo(
     () => allRoles.filter((r) => departments.includes(r.department)),
     [allRoles, departments]
   );
-  const [roleId, setRoleId] = useState<string>('');
-  const selectedRole = roles.find((r) => r.id === roleId);
-  const [creating, setCreating] = useState(false);
+  // Un grupo solo se ofrece a quien luego puede aceptar a esa gente.
+  const groupRoles = useMemo(
+    () => (access.can('invitar_agentes') ? invitable.filter(isGroupRole) : []),
+    [access, invitable]
+  );
+  const [kind, setKind] = useState<Kind>('one');
+  const isGroup = kind === 'group' && groupRoles.length > 0;
+  const roles = isGroup ? groupRoles : invitable;
 
+  const [pickedRoleId, setRoleId] = useState<string>('');
   // Por defecto, el rol de menos permisos del primer departamento: «Diseñador»
   // en creativo, «Agente» en Agentes. Sin comparar nombres.
-  useEffect(() => {
-    if (!roleId && roles.length) {
-      setRoleId(defaultInviteRole(roles, departments)?.id ?? roles[0].id);
-    }
-  }, [roles, roleId, departments]);
+  const selectedRole = roles.find((r) => r.id === pickedRoleId) ?? defaultInviteRole(roles, departments) ?? roles[0];
+  const [seats, setSeats] = useState('');
+  const [seatsError, setSeatsError] = useState<string | null>(null);
+  const seatsRef = useRef<HTMLInputElement>(null);
+  const [creating, setCreating] = useState(false);
+
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   // El título dice «Enlace copiado»: si el navegador no deja copiar, sería mentira.
@@ -55,52 +71,32 @@ export function CreateInvitationDialog({
   }, [createdToken]);
 
   const handleCreate = async () => {
-    if (!roleId) {
+    if (!selectedRole) {
       toast.error('Elige un rol');
+      return;
+    }
+    const count = Number(seats);
+    if (isGroup && !(Number.isInteger(count) && count >= 1 && count <= MAX_SEATS)) {
+      setSeatsError(`Pon un número del 1 al ${MAX_SEATS}.`);
+      seatsRef.current?.focus();
       return;
     }
     setCreating(true);
 
     try {
-      const supabase = createClient();
-      const token = generateInviteToken();
-
-      // Caducidad corta: 24h, 1 uso (evita invitaciones "flotando")
-      const expiresAt = inviteExpiry();
-
-      // `role_id` es el rol de verdad; la columna antigua `role` se queda en su
-      // valor por defecto hasta que la migración 046 la retire. `created_by` lo
-      // pone la base.
-      const { error } = await supabase
-        .from('invitations')
-        .insert({
-          token,
-          role_id: roleId,
-          max_uses: 1,
-          expires_at: expiresAt.toISOString(),
-        });
-
-      if (error) {
-        toast.error('No se ha podido crear la invitación');
-        logger.error('Error creating invitation:', error);
-        setCreating(false);
-        return;
-      }
-
+      const token = await createInvitation(selectedRole.id, isGroup ? count : null);
       setCreatedToken(token);
-      
-      // Auto-copy to clipboard
-      const url = inviteUrl(token);
+
       try {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(inviteUrl(token));
         setCopied(true);
       } catch {
         setCopyFailed(true);
       }
-      
+
       onCreated();
-    } catch {
-      toast.error('No se ha podido crear la invitación');
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setCreating(false);
     }
@@ -131,6 +127,9 @@ export function CreateInvitationDialog({
       setCopied(false);
       setCopyFailed(false);
       setRoleId('');
+      setKind('one');
+      setSeats('');
+      setSeatsError(null);
     }
   }
 
@@ -146,7 +145,13 @@ export function CreateInvitationDialog({
       // También con el enlace ya creado: si no se copió, aquí es el único sitio donde está.
       form
       title={!createdToken ? 'Nueva Invitación' : copyFailed ? 'Enlace creado' : 'Enlace copiado'}
-      description={createdToken ? undefined : 'Vale 24 horas y para una sola persona.'}
+      description={
+        isGroup
+          ? 'Vale 7 días. Tendrás que aceptar a cada persona.'
+          : createdToken
+            ? undefined
+            : 'Vale 24 horas y para una sola persona.'
+      }
       actions={
         createdToken ? (
           <Button variant="accent" fullWidth onClick={() => onOpenChange(false)}>
@@ -193,18 +198,40 @@ export function CreateInvitationDialog({
           </Button>
         </div>
       ) : (
-        <div className="space-y-2">
-          <Select
-            label="Rol"
-            placeholder="Elige un rol"
-            value={roleId}
-            onValueChange={setRoleId}
-            options={roles.map((r) => ({ value: r.id, label: r.name }))}
-          />
-          {/* Lo que se da, antes de darlo. */}
-          {selectedRole && (
-            <p className="px-1 text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>
+        <div className="space-y-4">
+          {groupRoles.length > 0 && (
+            <SegmentedControl
+              aria-label="Para quién es"
+              options={KINDS}
+              value={kind}
+              onValueChange={(v) => setKind(v as Kind)}
+            />
           )}
+          {isGroup && (
+            <TextField
+              ref={seatsRef}
+              label="Cuántas personas"
+              inputMode="numeric"
+              autoComplete="off"
+              value={seats}
+              onValueChange={(v) => {
+                setSeats(v.replace(/\D/g, ''));
+                setSeatsError(null);
+              }}
+              error={seatsError}
+            />
+          )}
+          <div className="space-y-2">
+            <Select
+              label="Rol"
+              placeholder="Elige un rol"
+              value={selectedRole?.id ?? ''}
+              onValueChange={setRoleId}
+              options={roles.map((r) => ({ value: r.id, label: r.name }))}
+            />
+            {/* Lo que se da, antes de darlo. */}
+            {selectedRole && <p className="px-1 text-xs text-muted-foreground">{roleSummary(selectedRole)}</p>}
+          </div>
         </div>
       )}
     </AppWindow>

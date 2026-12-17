@@ -62,6 +62,18 @@ pestaña, la ruta, subir desde la ficha, el número y la fila de Ajustes → Avi
 de Revisión pregunta por `access.review`. Para abrirla, el interruptor y los avisos
 (`review_notices_live()`, 057) **a la vez**.
 
+**Entrar en la app son dos cosas: tener cuenta y tener rol.** Con un enlace de grupo
+(`create_invitation` con plazas, 065) la cuenta nace sin rol y espera a que la acepten:
+`is_staff` es falso y no lee nada de nadie. La app le enseña la espera
+(`access-gate.tsx`, con `isStaff`), y toda política o ruta nueva tiene que contar con que
+esas cuentas existen: «tiene sesión» no quiere decir «es del equipo». Aceptan quienes
+invitan a ese departamento (`can_admit`); repartir roles no basta. Un enlace de grupo solo
+da un rol de Agentes **sin ningún permiso** (`is_group_role`): si a Agente se le da uno,
+los enlaces de grupo dejan de funcionar, y es a propósito. Quitar el acceso es quitar el
+rol (`remove_department_access`), no borrar la cuenta. El registro de quién entró con qué
+invitación (`invitation_uses`) lo mantiene un disparador de `profile_roles`: no lo escribas
+a mano. Sus avisos tienen interruptor, `access_notices_live()`, como los de Revisión.
+
 **La cartera de Agentes** (`portfolio_*`, migraciones 051 y 064): verla es de todo el
 departamento (`in_department(…, 'agentes')`); dar de alta y editar, de quien tenga
 `editar_campograma`, que es de Responsable: un Agente solo consulta. Y dar de baja

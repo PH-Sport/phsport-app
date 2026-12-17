@@ -38,11 +38,17 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24h
  * El Mercado (`market`, 058 y 059), por lo mismo: trae jugadores de fuera, que
  * pueden ser menores, y notas sobre por qué se mueve cada jugador de PH.
  *
+ * Las invitaciones (`invitations`): llevan el enlace, que sirve a quien lo tenga, y el correo
+ * de gente que aún no ha entrado.
+ *
  * Y `review-count`, por otro motivo: es el número de la barra de navegación, que sale ya
  * pintada del servidor. Recordarlo aquí haría que los dos no coincidieran al cargar.
  */
 const neverPersisted = (key: string) =>
-  key.startsWith('portfolio') || key.startsWith('market') || key === 'review-count';
+  key.startsWith('portfolio') ||
+  key.startsWith('market') ||
+  key.startsWith('invitations') ||
+  key === 'review-count';
 
 export function persistableEntries(map: Map<string, unknown>): [string, unknown][] {
   return Array.from(map.entries()).filter(([key]) => !neverPersisted(key));
@@ -61,8 +67,12 @@ function hasSupabaseSessionCookie(): boolean {
   }
 }
 
-/** Borra toda la caché SWR persistida + marcadores. Llamar en logout. */
+/** Tras borrar, no se vuelve a guardar hasta recargar: lo de memoria es aún de antes. */
+let cleared = false;
+
+/** Borra toda la caché SWR persistida + marcadores. Al cerrar sesión y al perder el acceso. */
 export function clearSwrCache(): void {
+  cleared = true;
   try {
     if (typeof window === 'undefined') return;
     const toRemove: string[] = [];
@@ -122,7 +132,7 @@ export function localStorageProvider(): Cache {
   const persist = () => {
     try {
       const ownerId = window.localStorage.getItem(OWNER_KEY);
-      if (!ownerId) return; // solo persistimos para usuarios autenticados
+      if (cleared || !ownerId) return; // solo persistimos para usuarios autenticados
       window.localStorage.setItem(cacheKey(ownerId), JSON.stringify(persistableEntries(map)));
       window.localStorage.setItem(TS_KEY, String(Date.now()));
     } catch {

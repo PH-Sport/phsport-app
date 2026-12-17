@@ -9,9 +9,9 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 
 export interface Notification {
   id: string;
-  type: 'comment' | 'assignment' | 'deadline' | 'system';
+  type: 'comment' | 'assignment' | 'deadline' | 'system' | 'access_request' | 'access_granted';
   title: string;
-  message: string;
+  message: string | null;
   link?: string;
   read: boolean;
   created_at: string;

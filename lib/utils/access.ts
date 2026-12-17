@@ -362,6 +362,22 @@ export function membersVisibleTo<T extends Pick<ProfileWithRoles, 'roles'>>(
 }
 
 /**
+ * ¿Está dentro? Un rol, o la marca de desarrollador. Lo mismo que `is_staff` en la base: sin
+ * esto no lee nada del equipo, y la app enseña la espera en vez de pantallas vacías.
+ */
+export function isStaff(profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev'>): boolean {
+  return profile.kind === 'AGENCIA' && (!!profile.is_dev || profile.roles.length > 0);
+}
+
+/**
+ * Lo único que puede dar un enlace de grupo: un rol de Agentes sin ningún permiso, es decir,
+ * de solo lectura. La base lo vuelve a comprobar (`is_group_role`, migración 065).
+ */
+export function isGroupRole(role: { department: Department; permissions: readonly Permission[] }): boolean {
+  return role.department === 'agentes' && role.permissions.length === 0;
+}
+
+/**
  * Rol que viene marcado al invitar: el de menos permisos del primer
  * departamento que tenga roles. Así sale «Diseñador» para creativo y «Agente»
  * para Agentes sin comparar nombres (un rol se puede renombrar).

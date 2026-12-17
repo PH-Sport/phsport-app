@@ -1,6 +1,9 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-17. **Un Agente consulta la cartera y solo la edita un Responsable**
+> **Actualizado:** 2026-12-17. **Se puede invitar a un grupo con un solo enlace**: cada uno
+> pide entrar y un Responsable le acepta. La 065 y la función `register-with-invitation`,
+> aplicadas; las pantallas, en staging; sus avisos, apagados para el equipo (§6 de diciembre y
+> pendiente 20). Ese día, también: **un Agente consulta la cartera y solo la edita un Responsable**
 > (064, aplicada), y los correos estrenan el aspecto de la app: las dos funciones de envío,
 > desplegadas (§5 de diciembre). Antes, 2026-12-16: **el Mercado nuevo está en producción** (`eb33d63`): se ofrece a
 > toda la cartera de PH y se filtra con un solo botón, también por las categorías de cada país. Ha
@@ -1912,7 +1915,8 @@ de una operación que se deshace, y al aplicarlas no salió ningún aviso.
   independiente de ninguna de las dos.
 
 La 061 y la 063 están aplicadas (2026-12-16) y la **062** está reservada para la fase 1 del
-plan de salida. El siguiente número libre es el **064**.
+plan de salida. La 064 y la 065 también están aplicadas (2026-12-17). El siguiente número
+libre es el **067**; la 066 está reservada (pendiente 20).
 
 **La limpieza.** Solo sale lo que nadie usa; no cambia nada en
 pantalla.
@@ -2175,6 +2179,46 @@ probados con un aviso real a la cuenta de Mario.
 
 **Pendiente de pegar a mano:** `supabase/templates/recovery.html` en el panel de Supabase
 (Authentication → Emails → Reset password). El panel aún sirve una plantilla anterior.
+
+### 6. Invitar a un grupo con un solo enlace (2026-12-17)
+
+**Por qué.** Las 14 personas de Agentes eran 14 enlaces de un uso, y cada alta dependía de un
+correo de confirmación. El día antes ese correo se perdió y hubo que activar una cuenta a mano.
+
+**Cómo queda.** En Ajustes → Miembros → Invitar se elige «Una persona» (como siempre: 24 horas
+y entra directa) o «Un grupo»: hasta 50 plazas, 7 días y solo con un rol de Agentes sin
+permisos. Quien abre el enlace crea su cuenta y espera. Un Responsable le acepta o le rechaza en
+«Quieren entrar», y la pantalla de espera pasa sola a la app. **Ningún alta depende ya de un
+correo.** En Miembros también se ve quién entró con cada enlace, se anula, y se quita o se
+devuelve el acceso.
+
+**Dónde vive.** Lo que hay que saber al tocar permisos, en `.claude/rules/permisos.md`. La base,
+en la 065. Crear la cuenta, en `supabase/functions/register-with-invitation`. La app,
+`access-gate.tsx` (la espera) y `components/features/account/`.
+
+**Decisiones de Mario:** un enlace con aceptación y no uno por persona; acepta cualquier
+Responsable o él; 14 plazas y 7 días; sin código de comprobación; el sistema sirve con cualquier
+correo, sin preguntar cuál usa cada uno.
+
+**Decididas al construirlo, y se pueden cambiar:** rechazar borra la cuenta, para que esa
+dirección pueda volver a pedirlo, y quitar el acceso no. «Quitar acceso» solo sale en los
+Agentes. A quien entró antes de que se apuntara con qué invitación no se le devuelve desde la
+lista, sino dándole el rol. El aviso de que alguien quiere entrar suena a cualquier hora, una vez
+hasta que se lee.
+
+**Comprobado antes de aplicarla:** 168 casos contra una copia de la base en local, dos pasadas de
+revisión de seguridad independiente y las pantallas recorridas en móvil y ordenador, en Chrome y
+en el motor de Safari, con gente inventada.
+
+**Ensayado el mismo día contra la base real,** con seis cuentas inventadas que ya están borradas:
+pedir, aceptar, rechazar, volver a pedir, quitar, devolver, llenar, anular y caducar, en móvil
+(motor de Safari) y ordenador (Chrome). Cuatro personas a la vez por la última plaza: entra una.
+Dos Responsables a la vez sobre la misma solicitud: gana uno y el otro lo sabe. Quien espera lee
+solo su perfil y su solicitud, y un Agente no escribe en la cartera ni en el Mercado. No salió
+ningún correo, y el único aviso fue a la cuenta de desarrollador. El alta que usa producción hoy
+se simuló en la base y sigue igual. **Sin probar:** un iPhone de verdad, aceptar desde la cuenta de
+desarrollador y el correo «Ya tienes acceso», que no sale hasta encender los avisos. En el historial
+quedan 14 líneas de dar y quitar roles, sin autor, que son de esto.
 
 ## Qué queda pendiente
 
@@ -3377,3 +3421,13 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    los mensajes con datos de jugadores pueden salir a un proveedor externo y no guardar las
    capturas. Para medir si acierta están las tres cargas del Excel, ya traducidas a mano:
    se cotejan fuera del repo.
+
+### 20. La invitación de grupo, hasta producción (2026-12-17)
+
+1. ~~Ensayo con cuentas inventadas.~~ HECHO el 2026-12-17 (§6 de diciembre).
+2. Con el sí de Mario, a producción: solo esto, sin el resto de staging, y en ese momento la 066.
+   Después, repetir un alta completa.
+3. Encender los avisos (`access_notices_live()`), crear el enlace de las 14 plazas y mandarlo.
+
+De los correos falta, cada cosa con su sí: un remitente al que se pueda responder y los informes
+de DMARC, los dos en Cloudflare, y mirar si Resend rastrea aperturas y clics.

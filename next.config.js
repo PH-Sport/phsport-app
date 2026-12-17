@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // La versión que se lee al final de Ajustes: el año y el mes en que se publicó. Se
+  // calcula al compilar, así que no hay que acordarse de subirla.
+  env: { NEXT_PUBLIC_APP_VERSION: new Date().toISOString().slice(0, 7).replace('-', '.') },
   outputFileTracingRoot: __dirname,
   experimental: {
     // Caché del Router del lado cliente: reutiliza el RSC de rutas ya visitadas

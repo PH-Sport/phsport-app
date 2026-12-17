@@ -17,65 +17,29 @@
   «Error sending recovery email», sin llegar a intentar el SMTP. Tumbó la
   recuperación de contraseña en producción hasta que se puso el dominio
   literal. Lo mismo aplica a cualquier condicional dentro del href.
+
+  El aspecto es el mismo que el de los avisos (supabase/functions/send-notification-email/
+  email.ts): si cambia uno, cambia el otro.
 -->
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#FAFAFA;margin:0;padding:0;">
-  <tr>
-    <td align="center" style="padding:40px 16px;">
-      <table width="560" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;width:100%;background-color:#ffffff;border:1px solid #E5E5E5;border-radius:14px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
-        <tr>
-          <td style="padding:32px 32px 0;">
-            <div style="height:4px;width:100%;border-radius:9999px;background-color:#d6b25e;line-height:4px;font-size:0;">&nbsp;</div>
-          </td>
-        </tr>
-
-        <tr>
-          <td align="center" style="padding:26px 32px 0;">
-            <img src="https://phsport.app/images/logo-ph-sport-email-192.png" width="96" height="96" alt="PHSPORT" style="width:96px;height:96px;display:block;margin:0 auto;border:0;" />
-          </td>
-        </tr>
-
-        <tr>
-          <td align="center" style="padding:22px 32px 0;">
-            <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#737373;">Hola</p>
-            <h1 style="margin:0;font-size:28px;line-height:34px;font-weight:600;color:#0A0A0A;">Restablece tu contraseña</h1>
-            <p style="margin:18px 0 0;font-size:15px;line-height:26px;color:#737373;">
-              Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en PHSPORT.
-              Pulsa el botón y elige una nueva.
-            </p>
-          </td>
-        </tr>
-
-        <tr>
-          <td align="center" style="padding:24px 32px 0;">
-            <a href="https://phsport.app/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password"
-               style="display:inline-block;background-color:#d6b25e;border-radius:8px;color:#0d0f12;font-size:14px;font-weight:600;text-decoration:none;padding:12px 28px;">
-              Elegir nueva contraseña
-            </a>
-          </td>
-        </tr>
-
-        <tr>
-          <td align="center" style="padding:24px 32px 0;">
-            <p style="margin:0;font-size:13px;line-height:22px;color:#737373;">
-              El enlace caduca en una hora. Si no has sido tú, ignora este correo: tu contraseña no cambiará.
-            </p>
-          </td>
-        </tr>
-
-        <tr>
-          <td style="padding:28px 32px 0;">
-            <hr style="border:none;border-top:1px solid #E5E5E5;margin:0;" />
-          </td>
-        </tr>
-
-        <tr>
-          <td align="center" style="padding:20px 32px 32px;">
-            <p style="margin:0;font-size:12px;line-height:20px;color:#737373;">
-              Recibes este correo porque se ha solicitado restablecer la contraseña de {{ .Email }} en PHSPORT.
-            </p>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#ffffff;">
+<tr><td align="center" style="padding:40px 24px;">
+<table role="presentation" width="440" cellpadding="0" cellspacing="0" style="width:100%;max-width:440px;font-family:Geist,'Helvetica Neue',Helvetica,Arial,sans-serif;text-align:left;">
+<tr><td style="padding-bottom:28px;">
+<img src="https://phsport.app/images/logo-ph-sport-email-192.png" width="48" height="48" alt="PHSPORT" style="display:block;width:48px;height:48px;border:0;border-radius:12px;">
+</td></tr>
+<tr><td>
+<h1 style="margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-0.02em;color:#0d0d0e;">Elige una contraseña nueva</h1>
+<p style="margin:10px 0 0;font-size:16px;line-height:26px;color:#5f6068;">El enlace caduca en una hora.</p>
+</td></tr>
+<tr><td style="padding-top:28px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="center" bgcolor="#dc9e18" style="background-color:#dc9e18;border-radius:999px;">
+<a href="https://phsport.app/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password" style="display:block;padding:13px 24px;font-size:16px;line-height:24px;font-weight:600;color:#181b20;text-decoration:none;">Elegir contraseña</a>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding-top:40px;">
+<p style="margin:0;padding-top:18px;border-top:1px solid #ececee;font-size:13px;line-height:20px;color:#6f7077;">Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.<br>PHSPORT · Career Performance Agency</p>
+</td></tr>
+</table>
+</td></tr>
 </table>

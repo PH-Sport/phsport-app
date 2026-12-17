@@ -1,10 +1,21 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-16 (sesión de Campograma y Agentes): los campos de las pantallas y
+> **Actualizado:** 2026-12-17. **Se puede invitar a un grupo con un solo enlace**: cada uno
+> pide entrar y un Responsable le acepta. La 065 y la función `register-with-invitation`,
+> aplicadas; las pantallas, en staging; sus avisos, apagados para el equipo (§6 de diciembre y
+> pendiente 20). Ese día, también: **un Agente consulta la cartera y solo la edita un Responsable**
+> (064, aplicada), y los correos estrenan el aspecto de la app: las dos funciones de envío,
+> desplegadas (§5 de diciembre). Antes, 2026-12-16: **el Mercado nuevo está en producción** (`eb33d63`): se ofrece a
+> toda la cartera de PH y se filtra con un solo botón, también por las categorías de cada país. Ha
+> subido solo, sin el resto de staging (§3 de diciembre). La tercera carga del Excel ya se veía
+> allí, porque la base es la misma (§1 de diciembre). Antes,
+> ese día: **los rediseños van entrando en staging** uno a uno: la
+> Semana de quien diseña y la entrada con el cambio de contraseña (§4 de diciembre). Antes, ese día: **todo lo que había en `preview` está en producción** desde ese
+> día (`9bdc8f6`), con Revisión escondida para el equipo; desde ahora se sube por partes (§3 de
+> diciembre). Antes, ese día (sesión de Campograma y Agentes): los campos de las pantallas y
 > las ventanas con los suyos, en Mochi (§2 de diciembre; fase 1, pasos 3 y 4). Tocar fuera ya
 > cierra las hojas del campograma y del Mercado si solo se está mirando (pendiente 15).
-> También ese día: **se sale ya y después por partes**, con Revisión escondida para el
-> equipo (§3 de diciembre). Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
+> Antes, ese día (sesión de pendientes): los botones de Mochi, **en staging**
 > (`e695f45`), y **los 79 textos cortos**, en staging el mismo día. Los avisos al móvil y los del feed,
 > **en marcha** ese día: la 061 y la 063 aplicadas, las dos funciones de envío desplegadas y
 > la app en staging. Los del feed solo llegan a Mario (057). Falta probarlos en su iPhone:
@@ -40,7 +51,7 @@
 > la app en cinco fases (base blanca, navegación, ficha desde cero, listas y el
 > resto de pantallas), subido a `preview` en `da22a45`. Antes, ese mismo
 > día: Mochi pasa delante de producción (pendiente 14,
-> punto 5). La app tiene Mochi 0.5.0 desde el 2026-12-15 y el feed de revisión es la primera pantalla
+> punto 5). La app tiene Mochi 0.6.0 desde el 2026-12-16 y el feed de revisión es la primera pantalla
 > hecha con sus piezas (fases 1 y 2), incluidas las cuatro genéricas que se le
 > encargaron. El feed tiene una demostración en bucle para enseñarlo al equipo sin
 > tocar la base (pendiente 18). Hay propuesta para
@@ -134,19 +145,17 @@
 | `main` | Lo que corre en producción. |
 | `preview` | Donde se implementa. |
 
-**`preview` va por delante desde el 2026-09-16** con la tanda de permisos por
-roles (§3 de septiembre) y todo lo que venga detrás; `main` la recibe cuando
-Mario lo haya probado en staging. Antes iban a la par desde el 2026-08-22, cuando
+**`main` y `preview` se igualaron el 2026-12-16** (`9bdc8f6`, la primera salida, §3 de
+diciembre). Desde entonces se sube por partes: cada tarea terminada va a staging, Mario la
+mira y pasa a `main` con su «sí». La vez anterior fue el 2026-08-22, cuando
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
 arreglos del alta por invitación. Fue un fast-forward limpio, sin merge commit.
 
-**Desde el 2026-11-04 `main` lleva dos commits que `preview` no tiene**, `d411ba8`
-y `80da24a`: son copias del autocompletado (§1 de noviembre), cuyo contenido
-`preview` ya tiene. Por eso la próxima subida no podrá ser un fast-forward (avance
-directo de la rama, sin commit de unión): tendrá que ser un merge normal. Se
-ensayó ese día sin escribir nada: no choca y el resultado es idéntico a `preview`. **Repetido
-el 2026-12-16, ya chocan cinco archivos:** cómo se resuelven, en el §3 de diciembre.
+**`main` tiene commits que `preview` no tiene**: los dos del autocompletado (`d411ba8` y
+`80da24a`, §1 de noviembre) y el de unión. Su contenido ya está en `preview`, así que cada
+subida es un merge normal, no un fast-forward (avance directo de la rama, sin commit de
+unión), y mientras nadie trabaje en `main` no choca.
 
 **Lo que falta por mejorar en la interfaz vive fuera del repo**, en el planeta
 PHSPORT del sistema solar: https://claude.ai/artifact/69ZnDXDpMrrTELAbLNpdXg
@@ -165,7 +174,10 @@ acuerdo tácito y no constaba en ningún sitio.
 
 ### Cuidado: la base de datos va por delante del código
 
-**Vuelve a ir por delante desde el 2026-09-16, y esta vez a propósito.** La
+**Desde el 2026-12-16 van igualados**, salvo la 049, que está sin aplicar (pendiente 11). Lo
+que sigue cuenta cómo estaba antes.
+
+**Fue por delante desde el 2026-09-16, y esa vez a propósito.** La
 migración 044 (y la 045 cuando se aplique) están en producción antes que su
 código, porque `preview` y producción comparten base. Las dos están pensadas
 para convivir con `main`: añaden reglas y columnas, no quitan ninguna que
@@ -1763,6 +1775,19 @@ errata evidente se corrigieron, un club repetido en dos filas se unió en uno, y
 compara igual **y además contra la base**, porque desde ahora puede haber cambios
 hechos a mano en la app.
 
+**Tercera carga, 2026-12-16**, con el Excel que pasó Isma y a petición de Mario. No
+desaparecía nada: 31 clubes nuevos y dos que cambian. Quedan **193 clubes, 354 necesidades
+y 4 «ya ofrecidos»**. A mano solo se había tocado una necesidad, que no cambia en el Excel:
+sigue igual. Mismas reglas, y estas decisiones nuevas:
+
+- Dos clubes repetidos con otro nombre («FC…», «…CF») se unieron al que ya estaba, sin
+  tocarlo: la fila nueva venía vacía o decía lo mismo.
+- «Banda derecha» e «izquierda», sin decir más, van como lateral **y** extremo de ese lado,
+  con el texto en la nota. Es una traducción dudosa: está por confirmar.
+- Un nombre de la columna «Opciones» que no está en la cartera se quedó en la nota, sin
+  enlazar a nadie.
+- Los clubes que vienen sin nada escrito se dan de alta igual: salen como «Sin datos aún».
+
 **Traducciones del Excel que hay que confirmar** (la lista concreta, club a club,
 se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
 
@@ -1778,6 +1803,26 @@ se le pasó a Mario en la conversación; aquí va el tipo, sin datos):
 **Rodeo:** el Python del Mac no tiene `openpyxl`; el Excel se leyó con la
 librería estándar (es un zip con XML dentro).
 
+**Un solo botón «Filtros» (Isma y Mario, 2026-12-16).** Sustituye al desplegable de
+posición. Se marcan varias posiciones y categorías, se aplica al momento y lo marcado queda
+debajo del buscador, cada cosa con su ✕, con el número de clubes.
+
+- **Con varias posiciones sale quien busca cualquiera de ellas**, y su fila enseña solo las
+  marcadas, con el nombre entero, y «y N más». Los de «cualquier posición» van al final.
+- **Las categorías son las del país que se mira.** Salen de sus clubes, no de una lista fija:
+  un país nuevo trae las suyas solo. Con una sola no se ofrecen (Croacia, República Checa,
+  Suiza y Bulgaria, hoy), y «Sin categoría» sale si a algún club le falta. Al cambiar de país
+  se sueltan; las posiciones, no. Con una marcada, la búsqueda se queda en ese país: en otro
+  puede haber una que se llame igual.
+- **Se ordenan de la más alta a la más baja** con una lista en `lib/utils/mercado.ts`
+  (`CATEGORY_RANK`); una que no esté sale detrás, por nombre.
+- **Al escribir un club**, la categoría sugiere las de su país y se guarda como ya esté
+  escrita: «primera rfef» habría salido como otra en el filtro.
+- En el móvil el panel es una hoja que tapa la lista, así que lleva abajo «Ver N clubes».
+- **Comprobado** sobre la versión compilada: tipos, lint, pruebas y las de navegador del
+  Mercado en los cuatro motores; en pantalla, claro y oscuro, ordenador, tableta y móvil.
+  **Sin comprobar:** un iPhone de verdad.
+
 **Lo que decidió Mario al verlo, la misma tarde.** Lo vio en local y pidió tres
 cambios; están en el diseño, en «Lo que decidió Mario al verlo»:
 
@@ -1786,13 +1831,10 @@ cambios; están en el diseño, en «Lo que decidió Mario al verlo»:
   países. Se descartó una lista de países como primera pantalla (un toque más).
 - **Lo buscado sale coloreado**, como en WhatsApp. El color es el acento que elige
   cada persona, no siempre el dorado.
-- **«Encajan · De PH» ya no es toda la cartera**, sino los jugadores de PH que un
-  responsable pone **en el mercado** desde la vista «Jugadores» (antes «Jugadores de
-  fuera»), con una nota corta de por qué se mueven. Mario: un jugador que no se va a
-  mover a corto plazo no aporta nada en la lista. Se marca desde el Mercado, no
-  desde la ficha del campograma; la ficha solo dice si está en el mercado.
+- **Solo se ofrecía a los de PH que un responsable ponía «en el mercado».** Duró hasta el
+  2026-12-16: ver abajo, «Ofrecer a toda la cartera».
 
-**La 059 (`market_ph_players`), aplicada el 2026-12-14.** Es una tabla del Mercado y
+**La 059 (`market_ph_players`), aplicada el 2026-12-14 y sin uso desde el 2026-12-16.** Es una tabla del Mercado y
 no una columna de la cartera, porque una columna la podría cambiar todo Agentes. La
 reservó esta sesión (la otra pensaba usar ese número para el recordatorio de plazos
 y pasa al siguiente libre). Antes de aplicarla, revisión de seguridad aprobada; después,
@@ -1818,21 +1860,38 @@ hay botón para dar de alta un jugador de fuera: arranca con los clubes del Exce
 probando el rol «Agente» desde el apartado Debug de Ajustes. Con ese rol no sale
 «Dar de baja», así que la prueba «dar de baja pide motivo» del campograma falla.
 Es del entorno, no del código: vuelve a pasar en cuanto la cuenta deja de probar
-ese rol. **Y al revés, desde el 2026-12-15:** la cuenta ya no prueba Agente, así que
-fallan las del Mercado que necesitan a alguien que no edite («sin editar_mercado no
-sale ningún botón de cambiar» y las que pulsan una sugerencia sin contar con el botón
-«Ofrecer»).
+ese rol. Las del Mercado ya no dependen del rol de la cuenta (2026-12-16): dan o quitan
+`editar_mercado` en el perfil que lee el navegador, sin tocar la base.
 
-**Un solo botón para añadir jugador (Mario, 2026-12-15).** En Jugadores
-había dos, «Añadir de PH» y «Nuevo jugador de fuera», y cargaban la cabecera. Queda
-«Añadir jugador», y el panel pregunta arriba «De PH» o «De fuera»
-(`add-player-form.tsx`). Los dos formularios siguen montados y solo se esconde uno:
-cambiar de lado para mirar no borra lo escrito, y cerrar pregunta aunque lo escrito esté
-en el lado que no se ve. Ese botón, «Nuevo club» y el selector ya son de Mochi.
-**Comprobado:** tipos, lint, las 473 pruebas unitarias, las de navegador del alta
-(Chrome de escritorio y Android, con datos inventados y sin escribir en la base) y a ojo
-en ordenador y a 375 px, en oscuro. **Sin comprobar:** el motor de Safari, en claro y un
-iPhone de verdad.
+**Ofrecer a toda la cartera (Isma y Mario, 2026-12-16).** Isma vio que para proponer a un
+jugador de PH había que añadirlo antes al Mercado, volver y buscarlo. Ahora la cartera
+entera está ahí, y lo que se cuida es no enseñarla de golpe. Mario aprobó un boceto que se
+podía tocar; qué se decidió y qué se descartó está en el diseño, en «El cambio de rumbo».
+
+- **En la ficha de un club** ya no salen sugerencias: un botón «Ofrecer jugador» por
+  necesidad abre a quién, con los de su nivel primero y los demás plegados. Se marcan
+  varios y se guardan de una vez.
+- **En la de un jugador**, los clubes que buscan su posición con «Ofrecer» en cada uno.
+- **«Añadir jugador» es solo para los de fuera.** Fuera también la nota de por qué se mueve
+  uno de PH: no había ninguna escrita.
+- **Los botones de cada necesidad** (editar, cubrir, borrar) van en «…»: con el de ofrecer
+  eran cuatro por necesidad.
+- **La tabla `market_ph_players` se queda, sin uso** y con tres filas. Desde el 2026-12-16
+  tampoco la lee producción; retirarla pide una migración y el «sí» de Mario.
+
+Una revisión aparte encontró nueve cosas, todas cerradas. Las que enseñan algo: entre marcar y
+ofrecer, otra persona puede borrar al jugador o cubrir la necesidad, así que lo marcado se
+vuelve a mirar en cada recarga (`stillOfferable`); y si la cartera no cargaba, cada reintento
+cerraba la hoja abierta con lo escrito dentro (ya pasaba antes).
+
+**Comprobado:** las 650 pruebas unitarias, tipos, lint y compilación; las de navegador de
+Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los datos
+reales y las escrituras cortadas, en móvil, tableta y ordenador. La de Lista con el teclado
+falla de vez en cuando por Mochi (F2.20). Mario le dio el visto bueno ese día. **Sin
+comprobar:** un iPhone de verdad y guardar un ofrecimiento real.
+
+**Por mirar:** un mediocentro tiene casi sesenta clubes que lo buscan. Salen seis, los de su
+nivel primero, y un botón para el resto, que es una lista larga. Si cansa, se agruparía por país.
 
 ### 2. La 055 y la 060 en la base, y la limpieza del código (2026-12-15)
 
@@ -1856,7 +1915,8 @@ de una operación que se deshace, y al aplicarlas no salió ningún aviso.
   independiente de ninguna de las dos.
 
 La 061 y la 063 están aplicadas (2026-12-16) y la **062** está reservada para la fase 1 del
-plan de salida. El siguiente número libre es el **064**.
+plan de salida. La 064 y la 065 también están aplicadas (2026-12-17). El siguiente número
+libre es el **067**; la 066 está reservada (pendiente 20).
 
 **La limpieza.** Solo sale lo que nadie usa; no cambia nada en
 pantalla.
@@ -1867,9 +1927,7 @@ pantalla.
   las seis de FullCalendar y la del interruptor antiguo.
 - **La auditoría se equivocaba en una:** daba por muerta la clase `.mono`, y la usa la
   pantalla de entrada. Se queda.
-- **Se quedan a propósito:** `components/ui/tooltip.tsx`, su `TooltipProvider` (los usa
-  solo la campana) y `components/ui/textarea.tsx`, hasta que sus sitios pasen a Mochi;
-  `reviewStatusLabel` y `tallyVotes`, del feed de revisión, que está en espera.
+- **Se quedan a propósito:** `reviewStatusLabel` y `tallyVotes`, del feed de revisión, que está en espera.
 - **No es toda la fase 6 de la auditoría.** Falta lo que sí se vería: la letra de
   máquina de escribir en fechas y cifras, los fondos teñidos del acento, partir la
   ficha de diseño y el panel del campograma.
@@ -1950,7 +2008,18 @@ cada una, en `.claude/rules/componentes-ui.md`. Borrados `sheet`, `input`, `text
 probando el rol Agente, que no ve creativo. Es lo mismo que ya confundió a las pruebas
 de navegador (§1): ante una pantalla vacía, mirar primero si hay un rol de prueba.
 
-### 3. La primera salida a producción, preparada (2026-12-16)
+### 3. La primera salida a producción (2026-12-16)
+
+**Hecha ese día, con el «sí» de Mario:** `9bdc8f6` en `main`, publicada en `phsport.app`, y la
+función de borrar cuentas desplegada (versión 7). **Comprobado desde fuera:** lo publicado es
+idéntico a `preview`; sin sesión todo lleva a la entrada y los diseños no se sirven; la
+entrada y una invitación no válida, en Chrome y en el motor de Safari, sin errores; `/equipo`
+lleva a `/semana`; la función de borrar cuentas arranca y rechaza a quien no tiene sesión; y
+los registros, sin errores nuevos. **Sin comprobar:** entrar con una cuenta de cada rol en
+`phsport.app`. **Para volver atrás:** en Vercel, la publicación anterior es
+`phsport-ml5m8nqx5`, que funciona con esta misma base mientras no se aplique la 049.
+
+Lo que sigue es cómo se preparó.
 
 A Mario le urge tener Agentes en producción, para que entre Isma. No se puede separar del
 resto: comparte roles, navegación y piezas con todo `preview`. Así que sube todo, con
@@ -1982,15 +2051,186 @@ propios de `main`. Se resuelven con la versión de `preview` y el resultado es i
 entera. La revisión independiente de permisos no encontró nada que impida salir. Lo que
 aconseja para después lo tiene Mario: no va aquí porque el repositorio es público.
 
+**La segunda salida: solo el Mercado (2026-12-16, `eb33d63`).** La pidió Mario al dar por
+bueno lo de ofrecer. No es una unión con `preview`: es un commit sobre `main` con los
+archivos del Mercado, porque el resto de staging (la Semana de quien diseña, la entrada, Mochi
+0.6.0 y los avisos emergentes) todavía no lo ha visto él. No hay cambios de base.
+
+- **Producción sigue con Mochi 0.5.0 y los avisos emergentes de antes**, así que esos dos
+  `import` del Mercado son distintos allí. La próxima salida entera se lo lleva por delante:
+  `main` toma el árbol de `preview`.
+- **Separar una pantalla no es solo copiar sus archivos.** Tipos, pruebas y compilación daban
+  bien y aun así faltaban dos reglas de `globals.css` (`seg-fit` y el icono de «Borrar»): una
+  clase sin estilo no da error. Se vio al comparar las capturas con las de staging. Para la
+  próxima, comparar también qué clases de la pantalla existen en el CSS de cada compilación.
+
+**Comprobado:** tipos, lint, compilación y las 548 pruebas unitarias de esa versión; las de
+navegador de Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los
+datos reales y las escrituras cortadas. En `phsport.app`, ya publicado: se sirve esa versión y
+sin sesión se llega a la entrada sin errores. **Sin comprobar:** entrar allí con una cuenta.
+**Para volver atrás:** en Vercel, la publicación de `9bdc8f6`; la base sirve para las dos.
+
 ---
+
+### 4. Las pantallas rediseñadas (2026-12-16)
+
+Son las del pendiente 14, punto 5 («Cuatro pantallas con decisión»). Suben a staging de una
+en una; a producción, cuando Mario las vea.
+
+**La Semana de quien diseña** (P1.2 a P1.5; `a777c00`, `c44e5e6`), sin Drive. Inicio y Mi
+semana son una sola pantalla en `/mi-semana`, que es adonde llevan los avisos ya mandados;
+`/inicio` redirige. Qué sale en cada sitio se decide en `lib/utils/designer-week.ts`.
+
+- **Con Revisión escondida** son dos cifras y «Entregar». Al abrirla
+  (`REVIEW_OPEN_TO_TEAM`) salen solas la tercera cifra, «Te han pedido cambios» y «Subir».
+- **«Subir» abre la ficha:** hoy solo se sube desde ahí.
+- **«Vencen en 48 h» no cuenta lo atrasado**; si lo hay y nada vence hoy, lo avisa en rojo.
+- **Lo devuelto** se busca en las últimas 8 semanas. Más antiguo no saldría.
+- **Faltan** Drive y la casilla «Necesita revisión», a la espera de la cuenta de Google.
+
+**Entrada y contraseña** (P3.5 y P3.6; `8448ead`, `3ab5cee`, `075be29`). Entrar, recuperar,
+contraseña nueva e invitación van en una columna, sin el panel oscuro. Un enlace caducado lo
+dice y deja pedir otro (F3.11).
+
+- **La contraseña se cambia desde Ajustes**, comprobando antes la actual
+  (`lib/auth/change-password.ts`).
+- **Las nuevas piden 8 caracteres; entrar, no:** hay cuentas con 6.
+- **«Mira tu correo» no dice si la cuenta existe** ni promete que el correo vaya a llegar:
+  Supabase contesta «demasiados correos» solo cuando existe.
+- **Cambiar la contraseña ya no vuelve a leer el perfil** (`USER_UPDATED`): si fallaba la red
+  justo después de guardar, echaba a la persona a la entrada.
+- **Falta probarlo** con un correo, un iPhone y un llavero reales.
+
+**Debug apartado** (P3.7; `ce2cfab`). Vive en `/ajustes/debug`: la vista Creativo / Agentes, el
+rol de prueba y ver la app como una persona. Cómo se entra y por qué siempre hay dos salidas,
+en `.claude/rules/permisos.md`. Para el equipo, al final de Ajustes solo hay una línea con la
+versión (año y mes, sale sola al compilar).
+
+**Y los menús** (paso 5 de la fase 1; `f231416`, `a00bc57`). Campana, foto, pestañas y «?» son de
+Mochi. En la campana ya se entra con el teclado (F2.10).
+
+- **De las piezas antiguas queda `popover.tsx`,** solo para las sugerencias de jugador: el
+  panel de Mochi le quita el foco al campo mientras se escribe.
+- **Quedan sin uso seis dependencias de Radix:** dialog, dropdown-menu, select, slot, tabs y
+  tooltip. Se quitan con los remates.
+
+**Los filtros de Lista** (P4.3; `f127cc8`). En Campo se van las señales; en Lista, «Filtros»: En
+cesión, Pendiente de movimiento, Sin club y, para quien puede recuperar, De baja. Uno cada vez,
+sumado a la búsqueda. La lógica está en `lib/utils/campograma.ts`.
+
+- **La cifra de cada categoría sigue al filtro,** como ya hacía con la búsqueda. Es lo menos
+  obvio: falta que Mario lo vea.
+- **Se conserva** al cambiar de categoría y al ir a Campo y volver; al recargar, no.
+- **Trampa:** Safari resta la barra de desplazamiento al medir el ancho, y Mochi la quita al
+  abrir un panel. Con el corte justo en 1280, el botón cambiaba de forma al abrirlo y perdía el
+  foco; por eso está en 1150.
+
+**La barra de abajo** (P2.9; `1b9b221`). Es el `BottomNav` de Mochi, con los blancos y las medidas
+que ya había aprobado Mario, puestos en `.tab-bar` (`globals.css`). Parada se ve igual; lo que
+cambia es que la burbuja se estira hasta la pestaña tocada.
+
+- **La colocación sigue siendo de la app** (`placement="inline"`): la fija de Mochi va en la capa
+  900 y suma la zona segura del iPhone al margen, y el fundido de detrás se quedaría corto.
+- **Al irse el «+» la barra se ensancha con él** (2026-12-17). Mochi lo pinta o no lo pinta, sin
+  animar su hueco, y al pasar de Campo a Mercado la píldora saltaba 74 px de golpe. Su sitio
+  (`ActionSlot`, en `mobile-tab-bar.tsx`) lo abre y cierra con el muelle de Mochi. Lo suyo es que
+  lo traiga `BottomNav`: cuando se publique otra versión de Mochi, llevarlo allí y quitarlo de aquí.
+- **La barra lateral no cambia:** Mochi no tiene esa pieza.
+- **Sin resolver:** con seis pestañas a 360 px (alguien que sea gestor y de Agentes a la vez) los
+  nombres ya se tocaban, y ahora al de la pestaña actual se le recortan las puntas.
+- **Falta** verla en un iPhone.
+
+**Los recuadros** (de `bb189b0` a `1894753`). Toda la app usa uno solo, `Surface`, con la esquina y la
+sombra de Mochi; `card.tsx` ya no existe. Cuándo usar cada variante está en
+[`componentes-ui.md`](../.claude/rules/componentes-ui.md). Con ellos se van la letra de máquina
+(fechas y cifras llevan la de la app) y el dorado flojo de adorno, y Ajustes y Lista cargan con
+la forma de lo que va a llegar.
+
+- **Tailwind no lee `lib/`:** una clase escrita ahí solo se pinta si otro componente la repite.
+  Los dos archivos que tienen se nombran en `tailwind.config.ts`; uno nuevo hay que añadirlo.
+- **El campo podría crecer** unos 48 px en el ordenador: su alto aún descuenta la fila de las
+  señales, que ya no está.
+- **Faltan** las pestañas de Ajustes y el aviso «otras categorías» del campograma, a mano.
+
+**La campana y siete fallos sueltos** (de `179c73b` a `a9825e5`; detalle en
+[`fallos-fichados.md`](fallos-fichados.md)). La campana ya enseña lo que llega sin recargar.
+Mientras se guarda un formulario de la ficha de un jugador, no se cierra, como en el Mercado. Y
+Semana enseña también a quien ya no reparte si tiene diseños esa semana (`lib/utils/team-week.ts`).
+Su nombre sale también en la ficha, al editar, en Diseños y en Inicio (`useOutsideDesigners`; F1.14), y
+en tableta se lee la última columna de Mercado → Jugadores (F4.19).
+
+**Mochi 0.6.0 y los avisos emergentes** (`4928bc0`; F2.12). Publicada con el sí de Mario, en GitHub, con la
+etiqueta `v0.6.0`; `sonner` ya no está. Los avisos salen abajo, sobre la barra; con una ventana abierta,
+arriba, para no tapar «Guardar». Se quitan tocándolos y se ve uno cada vez. Se usan con `toast` de
+`components/ui/toast.tsx`.
+
+- **La página ya no encoge** 11 px al abrir una ventana en Chrome, en el ordenador: era de la 0.5.0, que
+  contaba dos veces el hueco de `scrollbar-gutter: stable`. En producción sigue pasando hasta que suba.
+- **Falta** ver los avisos con el teclado fuera en un iPhone.
+Que un gestor pueda leer el perfil de esa persona está visto en las políticas, no probado con la
+base real.
+
+### 5. Agente en solo lectura y los correos con el aspecto nuevo (2026-12-17)
+
+**Por qué.** Van a entrar 14 personas a Agentes que solo consultan, y hasta ese día cualquiera
+del departamento podía editar la cartera. La 064 da a Responsable un permiso nuevo,
+`editar_campograma`, y la base lo exige; la app esconde los botones a quien no lo tiene.
+
+Los correos tenían el diseño de agosto y solo iban en HTML. Ahora son como las pantallas de
+entrada (muestra aprobada por Mario) y llevan versión de solo texto, que los filtros agradecen.
+Se quitó la librería con la que se escribían: no hacía falta para cuatro correos. Publicados y
+probados con un aviso real a la cuenta de Mario.
+
+**Pendiente de pegar a mano:** `supabase/templates/recovery.html` en el panel de Supabase
+(Authentication → Emails → Reset password). El panel aún sirve una plantilla anterior.
+
+### 6. Invitar a un grupo con un solo enlace (2026-12-17)
+
+**Por qué.** Las 14 personas de Agentes eran 14 enlaces de un uso, y cada alta dependía de un
+correo de confirmación. El día antes ese correo se perdió y hubo que activar una cuenta a mano.
+
+**Cómo queda.** En Ajustes → Miembros → Invitar se elige «Una persona» (como siempre: 24 horas
+y entra directa) o «Un grupo»: hasta 50 plazas, 7 días y solo con un rol de Agentes sin
+permisos. Quien abre el enlace crea su cuenta y espera. Un Responsable le acepta o le rechaza en
+«Quieren entrar», y la pantalla de espera pasa sola a la app. **Ningún alta depende ya de un
+correo.** En Miembros también se ve quién entró con cada enlace, se anula, y se quita o se
+devuelve el acceso.
+
+**Dónde vive.** Lo que hay que saber al tocar permisos, en `.claude/rules/permisos.md`. La base,
+en la 065. Crear la cuenta, en `supabase/functions/register-with-invitation`. La app,
+`access-gate.tsx` (la espera) y `components/features/account/`.
+
+**Decisiones de Mario:** un enlace con aceptación y no uno por persona; acepta cualquier
+Responsable o él; 14 plazas y 7 días; sin código de comprobación; el sistema sirve con cualquier
+correo, sin preguntar cuál usa cada uno.
+
+**Decididas al construirlo, y se pueden cambiar:** rechazar borra la cuenta, para que esa
+dirección pueda volver a pedirlo, y quitar el acceso no. «Quitar acceso» solo sale en los
+Agentes. A quien entró antes de que se apuntara con qué invitación no se le devuelve desde la
+lista, sino dándole el rol. El aviso de que alguien quiere entrar suena a cualquier hora, una vez
+hasta que se lee.
+
+**Comprobado antes de aplicarla:** 168 casos contra una copia de la base en local, dos pasadas de
+revisión de seguridad independiente y las pantallas recorridas en móvil y ordenador, en Chrome y
+en el motor de Safari, con gente inventada.
+
+**Ensayado el mismo día contra la base real,** con seis cuentas inventadas que ya están borradas:
+pedir, aceptar, rechazar, volver a pedir, quitar, devolver, llenar, anular y caducar, en móvil
+(motor de Safari) y ordenador (Chrome). Cuatro personas a la vez por la última plaza: entra una.
+Dos Responsables a la vez sobre la misma solicitud: gana uno y el otro lo sabe. Quien espera lee
+solo su perfil y su solicitud, y un Agente no escribe en la cartera ni en el Mercado. No salió
+ningún correo, y el único aviso fue a la cuenta de desarrollador. El alta que usa producción hoy
+se simuló en la base y sigue igual. **Sin probar:** un iPhone de verdad, aceptar desde la cuenta de
+desarrollador y el correo «Ya tienes acceso», que no sale hasta encender los avisos. En el historial
+quedan 14 líneas de dar y quitar roles, sin autor, que son de esto.
 
 ## Qué queda pendiente
 
-### 1. Borrar `ANTHROPIC_API_KEY` de Vercel, tras el merge
+### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
 
 Antes decía «confirmarla»: era la clave del chat de creación de diseños, que salió
-de la app el 2026-11-16 (§7 de noviembre). Cuando producción tenga ese código, ya no
-la lee nadie: Mario la borra del panel de Vercel y, si no se usa para otra cosa, la
+de la app el 2026-11-16 (§7 de noviembre). Producción tiene ese código desde el
+2026-12-16, así que ya no la lee nadie: Mario la borra del panel de Vercel y, si no se usa para otra cosa, la
 anula en la consola de Anthropic, para no dejar una clave viva sin uso.
 
 ### 2. Una cuenta de pruebas
@@ -2232,7 +2472,7 @@ una por MCP con el nombre sin prefijo, que es como están las últimas.
   - **Lo que se podría hacer sin comprar datos:** que el agente apunte en el partido a un
     chico que le gusta y entre en el Mercado como jugador de fuera.
 
-### 11. Aplicar la 049 tras el merge a `main` (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
+### 11. Aplicar la 049: el merge a `main` ya está hecho (la 045, la 046, la 047, la 048, la 050, la 051, la 052, la 053 y la 054 ya están)
 
 **La 045 y la 046 se aplicaron el 2026-09-17** por MCP, registradas como
 `politicas_por_permiso` y `jugadores_y_archivos`, con permiso expreso de Mario
@@ -2242,16 +2482,16 @@ después, sesiones simuladas para las dos (§3 y §4 de septiembre). **La 047**
 (`kind_en_la_sesion`) se aplicó el 2026-09-21 con el mismo permiso: solo añade
 un trigger y rellena `app_metadata` de las ocho cuentas (§5 de septiembre).
 
-**Lo que queda es la 049, y va después del merge**, cuando Vercel tenga
-desplegado en producción el código de `preview`: borra `profiles.role`,
+**Lo que queda es la 049.** El merge se hizo el 2026-12-16, pero conviene esperar unos días:
+al aplicarla ya no se puede volver a la versión anterior de producción. Pide el «sí» de
+Mario. Borra `profiles.role`,
 `invitations.role`, `is_admin` y `role_enum` (con sus valores `JUGADOR`, de la
 046, y `AGENTE`, de la 050: un valor de un enum no se puede quitar suelto, se va
 con el tipo entero).
 Está descrita en el plan de permisos, tarea 11 (allí se llamaba 046; el número
 lo ocupó la de jugadores), con el relleno previo de `invitations.role_id` para
-las invitaciones antiguas. Aplicarla antes tumba producción. Con el merge va
-también el despliegue de la función de borrar cuentas (`admin-delete-user`),
-cuyo código ya está en el repo. **La 050 de Agentes no esperó al merge:** se
+las invitaciones antiguas. La función de borrar cuentas (`admin-delete-user`) se
+desplegó el 2026-12-16, con el merge. **La 050 de Agentes no esperó al merge:** se
 aplicó el 2026-10-12, antes de integrar su rama en `preview` (§1 de octubre).
 **La 058 y la 059, del Mercado, tampoco:** aplicadas el 2026-12-14 (§1 de diciembre).
 Solo añaden tablas; de lo que ya había cambian el nombre del rol («Director» pasa
@@ -2349,6 +2589,8 @@ de baja desde la app; al añadirlo, volver a la lista o cerrar.
    enseñar las cuentas `is_dev` en Miembros. El defecto de «Campograma» cortado en
    la barra de abajo se fue el 2026-11-10: la entrada pasó a llamarse «Campo» (§6).
 
+**El merge se hizo el 2026-12-16: ya se invita desde producción.** Lo que sigue es de antes.
+
 **No se invita a ningún agente real hasta el merge de `preview` a `main`**:
 usan producción, y `preview` va por delante con la tanda de roles sin validar
 del todo (pendiente 11). Mario quiere que ese merge espere.
@@ -2404,8 +2646,8 @@ El orden, tal como quedó hasta entonces:
    merge. Mario cambió de idea al ver el feed: es la ocasión de reordenar la
    interfaz para que sea «más cómoda, pulida y profesional, sin necesidad de tener
    mil botones por doquier». El feed es la primera pantalla que pasa a Mochi.
-   - **Instalación.** Desde GitHub por etiqueta: la 0.5.0 desde el 2026-12-15
-     (`github:RodzCantCode/mochi#v0.5.0`, nunca por nombre: en npm hay otro
+   - **Instalación.** Desde GitHub por etiqueta: la 0.6.0 desde el 2026-12-16
+     (`github:RodzCantCode/mochi#v0.6.0`, nunca por nombre: en npm hay otro
      `mochi-ui` de otra persona). Sus estilos se cargan en toda la app y el tema va
      también en `data-theme`. Comprobado el 2026-11-30 que no cambia nada visible
      (estilos calculados idénticos en 24 vistas). En `preview` desde el 2026-12-01.
@@ -2456,7 +2698,7 @@ El orden, tal como quedó hasta entonces:
        32 px, el dorado como texto en su tono hondo y un solo anillo de foco.
      - **B, navegación:** la píldora inferior y la barra lateral con la «burbuja
        blanca». Hecha en la app, porque la 0.5.0 de Mochi no había salido. Salió el
-       2026-12-15 y trae su barra de abajo: cambiarla es la P2.9.
+       2026-12-15 y trae su barra de abajo: puesta el 2026-12-16 (§4 de diciembre).
      - **C, ficha:** desde cero, con el jugador como título y la imagen en grande.
      - **D, listas:** una sola fila en Diseños, Semana, la página de cada diseñador
        y Mi semana; entregados plegados; semanas con ◀ ▶; el buscador mira en
@@ -2567,8 +2809,7 @@ El orden, tal como quedó hasta entonces:
        `fixed` dentro podía dejar de referirse a la pantalla). Me aparté de la
        maqueta en una cosa: Miembros sigue solo dentro de Ajustes, sin fila propia
        en la barra, para que esté en un solo sitio; se añade si Mario la quiere. El
-       selector Creativo / Agentes sigue en la barra hasta que exista el Debug
-       apartado (P3.7). En el móvil no cambia nada.
+       selector Creativo / Agentes pasó a Debug el 2026-12-16 (§4 de diciembre). En el móvil no cambia nada.
      - P4.1 ya era así (panel lateral en el ordenador, hoja desde abajo en el
        móvil): no se tocó. P4.6: al dar de alta o editar un jugador, tocar fuera no
        cierra el panel del ordenador, y cerrar con Esc, la X o arrastrando la hoja
@@ -2745,7 +2986,7 @@ El orden, tal como quedó hasta entonces:
      2026-12-14, en el commit `feat(mochi)`, subida a staging ese día.** Con el «sí» de
      Mario de ese día. Botones, ventanas,
      desplegables y campos esperaban a 0.5.0, publicada el 2026-12-15 (§2 de
-     diciembre); ya se pueden pasar, y después las barras (P2.9).
+     diciembre) y pasados entre ese día y el siguiente, con la barra de abajo.
      - **Esqueletos de carga:** los de Inicio, Diseños, Semana, la página de cada
        diseñador, Ajustes, Ayuda, Mi semana y la ficha, el de `Loader` y el de
        Miembros usan el `Skeleton` de Mochi. El del campograma y el de Mercado se
@@ -2768,8 +3009,8 @@ El orden, tal como quedó hasta entonces:
        Medido con la barra contraída: con 8 px la explicación sale 5 px por dentro
        del borde, montada sobre la barra; con 20 px sale 7 px por fuera. **Resuelto en
        Mochi 0.5.0** (2026-12-15, con el sí de Mario): `Tooltip` acepta `offset`. Las
-       de la barra pasaron con `offset={20}` ese día, y miden 20 px. La campana aún usa
-       `components/ui/tooltip.tsx` y el `TooltipProvider`.
+       de la barra pasaron con `offset={20}` ese día, y miden 20 px. La campana pasó
+       el 2026-12-16, y con ella se fue la pieza antigua.
      - **Aplazado, el campo largo de la tarjeta de diseño** (`design-card-item.tsx`):
        el de Mochi pone la etiqueta dentro y los demás campos de la tarjeta la llevan
        encima; cambiarlo solo descuadraría la tarjeta. Va con los campos, después de
@@ -2825,8 +3066,8 @@ El orden, tal como quedó hasta entonces:
        referencia: sin franja, campana y foto en la barra lateral; se pasa a la app
        así y se itera con un par de ajustes que Mario dirá.
      - P2.7: cerrar sesión sigue preguntando.
-     - P2.9: las barras de abajo y lateral esperaban a Mochi 0.5.0, que salió el
-       2026-12-15. Falta instalarla y pasarlas.
+     - P2.9: las barras de abajo y lateral esperaban a Mochi 0.5.0. La de abajo, hecha el
+       2026-12-16 (§4 de diciembre); la lateral se queda en la app.
      - P2.10: Semana tendrá una tarjeta «Sin asignar» al principio. Hecho el
        2026-12-04.
      - P2.11: «Semana» en todas partes, también en la dirección; la vieja (`/equipo`)
@@ -2933,7 +3174,7 @@ El orden, tal como quedó hasta entonces:
        cuántos tiene. Uno cada vez: elegirlo lo aplica y cierra el panel, sin
        «Aplicar», y el filtro puesto se ve arriba con una ✕. Ordenar por columnas
        sigue igual. Consecuencia: a las bajas solo se llega desde Lista → Filtros.
-       Pendiente de hacer.
+       Hecho el 2026-12-16 (§4 de diciembre).
 
      En conversación (2026-12-04): P4.8, cerrada el 2026-12-04 con la versión 2 de la maqueta
      como base, sujeta a cambios: todos los entrenadores en un solo campo de altura
@@ -2959,27 +3200,25 @@ El orden, tal como quedó hasta entonces:
      piezas reales en una copia aparte: no hay nada de eso en este repo. **Las dio por
      buenas como punto de partida el 2026-12-15**; si quiere algún ajuste, lo dirá. La
      página tiene vista de ordenador y de móvil.
-     - **Diseñador (P1.2 a P1.5):** Inicio y Mi semana se funden en «Semana», con tres
+     - **Diseñador (P1.2 a P1.5): hecha el 2026-12-16, sin Drive** (§4 de diciembre). Inicio y Mi semana se funden en «Semana», con tres
        cifras que se pulsan (pendientes, vencen en 48 h, devueltos), lo próximo a
        vencer con lo atrasado primero, lo devuelto con su motivo, la semana con ◀ ▶ y
        un «Subir» por fila. Con esto desaparece F1.13. Se quedan «Crear Diseños» y el
        aviso «N más a partir del…»; «El resto del equipo» deja de salir al diseñador.
-     - **Entrada y contraseña (P3.5, P3.6):** sin panel oscuro, campos de Mochi, un
+     - **Entrada y contraseña (P3.5, P3.6): hecha el 2026-12-16** (§4 de diciembre). Sin panel oscuro, campos de Mochi, un
        enlace caducado que dice lo que ha pasado (F3.11) y cambiar la contraseña desde
        Ajustes. El mínimo de 8 caracteres es una propuesta (hoy son 6).
-     - **Debug apartado (P3.7):** se abre con varios toques en el número de versión, al
+     - **Debug apartado (P3.7): hecho el 2026-12-16** (§4 de diciembre). Se abre con varios toques en el número de versión, al
        final de Ajustes. El selector Creativo/Agentes pasa ahí: sale de la barra lateral
        y, en el móvil, del menú del perfil.
      - **Revisión en el portátil (P2.2): hecha el 2026-12-16**, en staging y a la espera
        de que Mario la vea (cómo quedó, en el §9 de noviembre).
 
-     Las cuatro van antes de producción, en este orden: Revisión, Entrada y contraseña,
-     Debug y Diseñador (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Esperan
-     a que las piezas comunes pasen a Mochi. Drive entra con la del diseñador y es lo que
-     más trabajo lleva: arranca con la cuenta de Google de Mario.
-6. **Subir `preview` a `main`** (pendiente 11), cuando el campograma esté
-   hecho y probado y la app haya pasado a Mochi. Con merge, no con fast-forward
-   (ver «Dónde está cada cosa»).
+     Las cuatro están en staging desde el 2026-12-16, a la espera de que Mario las vea
+     (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Falta Drive, que va en la
+     del diseñador y es lo que más trabajo lleva: arranca con la cuenta de Google de Mario.
+6. ~~**Subir `preview` a `main`.**~~ HECHO el 2026-12-16, antes de acabar Mochi: se sale por
+   partes (§3 de diciembre).
 
 **Supabase Pro, aparcado a propósito.** Lo frena dirección y Mario lo sabe.
 Cuando llegue, lo primero es el pendiente 9, y detrás, las herramientas de
@@ -2990,10 +3229,9 @@ prueba de la cabina (pendiente 6).
 
 ### 15. Tocar fuera no cierra las hojas de la app
 
-**Casi cerrado (2026-12-16).** Las ventanas que pasaron a Mochi se cierran al tocar fuera,
-menos las que perderían algo escrito (§2 de diciembre, paso 4). Quedan con el fallo la hoja
-del perfil y la de la campana, que pasan a Mochi en el paso 5 de la fase 1. Lo de abajo es
-el diagnóstico de entonces.
+**CERRADO el 2026-12-16.** Todas las ventanas son de Mochi y se cierran al tocar fuera,
+menos las que perderían algo escrito (§2 de diciembre, paso 4). Las últimas fueron la hoja
+del perfil y la de la campana. Lo de abajo es el diagnóstico de entonces.
 
 Encontrado el 2026-11-04 al probar el campograma. **Ya pasaba antes** y no es de esa
 pantalla.
@@ -3169,17 +3407,31 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    «Agente» y no ve los botones de editar; las pruebas de navegador lo cubren con el
    rol simulado, pero nadie lo ha usado así con datos reales.
 4. **Un iPhone de verdad**, como el resto de la app.
-5. **Llegar antes a lo que se busca** (propuesto a Mario el 2026-12-15, sin decidir). La
-   prueba la puso él: alguien de 70 años tiene que saber en dos toques quién encaja en un
-   club. Hoy hay que abrir club a club, las posiciones van en siglas y el filtro de
-   posición no se ve. Propuesta: quién encaja ya en la lista, posiciones en botones con
-   palabras, y primero los clubes donde encaja alguien. Con un boceto antes.
-6. **Dos fallos vistos en pantalla, sin arreglar:** un jugador se sugiere al club en el
-   que ya juega, y un club cuya nota dice que no busca a nadie sale como «Sin datos aún».
+5. **Llegar antes a lo que se busca** (propuesto a Mario el 2026-12-15). La prueba la puso
+   él: alguien de 70 años tiene que saber en dos toques quién encaja en un club. **El
+   filtro, HECHO el 2026-12-16** con su boceto (§1 de diciembre). Queda sin decidir: ver
+   quién encaja ya en la lista, sin abrir club a club, y sin filtrar las posiciones siguen
+   en siglas.
+   **Ofrecer a toda la cartera, HECHO el 2026-12-16** (§1 de diciembre). Las dos cosas, en
+   producción desde ese día (§3 de diciembre). Falta ver cómo le va a Isma con ellas.
+6. ~~**Dos fallos vistos en pantalla.**~~ HECHO el 2026-12-16: un jugador ya no se sugiere a
+   su propio club (F4.16) y un club sin necesidades pero con nota enseña su nota en vez de
+   «Sin datos aún» (F4.17). El club se compara por el nombre entero: si en la ficha está
+   escrito de otra manera, se sigue sugiriendo.
 7. **Rellenar pegando un mensaje o una captura de WhatsApp, con IA** (idea de Mario,
    2026-12-15, sin decidir). Viable. La IA propone y una persona confirma; nunca guarda
    sola. Sirve de base lo retirado el 2026-11-16 (`docs/agente-parseo.md`; el código, en
    `4148ffe^`), que leía texto y no imágenes. Pide una clave de Anthropic nueva, decidir si
    los mensajes con datos de jugadores pueden salir a un proveedor externo y no guardar las
-   capturas. Para medir si acierta están las dos cargas del Excel, ya traducidas a mano:
+   capturas. Para medir si acierta están las tres cargas del Excel, ya traducidas a mano:
    se cotejan fuera del repo.
+
+### 20. La invitación de grupo, hasta producción (2026-12-17)
+
+1. ~~Ensayo con cuentas inventadas.~~ HECHO el 2026-12-17 (§6 de diciembre).
+2. Con el sí de Mario, a producción: solo esto, sin el resto de staging, y en ese momento la 066.
+   Después, repetir un alta completa.
+3. Encender los avisos (`access_notices_live()`), crear el enlace de las 14 plazas y mandarlo.
+
+De los correos falta, cada cosa con su sí: un remitente al que se pueda responder y los informes
+de DMARC, los dos en Cloudflare, y mirar si Resend rastrea aperturas y clics.

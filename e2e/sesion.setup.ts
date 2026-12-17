@@ -29,7 +29,7 @@ setup('iniciar sesión', async ({ page }) => {
   await page.goto('/login');
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(pass);
-  await page.getByRole('button', { name: /iniciar sesión/i }).click();
+  await page.getByRole('button', { name: 'Entrar' }).click();
 
   // El destino depende de la cara que ve la cuenta (mánager → /inicio,
   // diseñador → /mi-semana, agente → /campograma), así que esperamos a

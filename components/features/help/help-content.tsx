@@ -111,7 +111,7 @@ export function HelpContent() {
                     // La cabecera flota sobre el contenido: sin este margen de
                     // scroll, el ancla aterriza medio tapada por ella.
                     className={cn(
-                      'scroll-mt-24 rounded-xl px-2 py-3 transition-shadow duration-300 ease-out-expo md:py-2.5',
+                      'scroll-mt-24 rounded-nested px-2 py-3 transition-shadow duration-300 ease-out-expo md:py-2.5',
                       highlighted === tip.id && 'ring-2 ring-primary/50'
                     )}
                   >

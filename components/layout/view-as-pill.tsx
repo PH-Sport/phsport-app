@@ -1,7 +1,7 @@
 'use client';
 
 import { Eye, FlaskConical } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';

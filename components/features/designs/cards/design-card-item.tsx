@@ -8,7 +8,6 @@ import { Collapse } from '@/components/ui/collapse';
 import { SPRINGS } from '@/components/ui/animations';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Button, Select, TextArea, TextField } from 'mochi-ui';
-import { cn } from '@/lib/utils';
 import {
   CREATABLE_DESIGN_TYPES,
   DESIGN_TYPE_LABELS,
@@ -16,22 +15,23 @@ import {
   type DesignType,
 } from '@/lib/types/design';
 import { autoTitleFor, effectiveTitle, type DesignCard } from '@/lib/utils/design-cards';
-import type { Designer } from '@/lib/hooks/use-designers';
+import type { DesignerLike } from '@/lib/utils/designer-display';
 import { HelpHint } from '@/components/ui/help-hint';
+import { Surface } from '@/components/ui/surface';
 import { CardSummaryRow } from './card-summary-row';
 import { PlayerInput } from './player-input';
 import { TeamInput } from './team-input';
 
 export interface DesignCardItemProps {
   card: DesignCard;
-  /** 1-based; se muestra "01", "02"… en mono. */
+  /** 1-based; se muestra "01", "02"…. */
   index: number;
   open: boolean;
   onToggle: () => void;
   onChange: (patch: Partial<DesignCard>) => void;
   onRemove: () => void;
   canRemove: boolean;
-  designers: Designer[];
+  designers: DesignerLike[];
   loadingDesigners: boolean;
   /** El diálogo lo calcula con `isOutsideWeek`. */
   outsideWeek: boolean;
@@ -69,12 +69,7 @@ export function DesignCardItem({
   }));
 
   return (
-    <div
-      className={cn(
-        'rounded-xl border border-border bg-card transition-shadow hover:shadow-sm',
-        open && 'border-border/80 shadow-sm'
-      )}
-    >
+    <Surface variant="inset" padded={false}>
       <div
         role="button"
         tabIndex={0}
@@ -223,13 +218,13 @@ export function DesignCardItem({
                 onValueChange={(title) => onChange({ title, titleEdited: title.trim() !== '' })}
                 placeholder={autoTitleFor(card)}
               />
-              <span className="shrink-0 font-mono text-[11px] md:text-[10px] text-muted-foreground">
+              <span className="shrink-0 text-[11px] text-muted-foreground md:text-[10px]">
                 {card.titleEdited ? 'editado' : 'auto'}
               </span>
             </div>
           </Collapse>
         </div>
       </Collapse>
-    </div>
+    </Surface>
   );
 }

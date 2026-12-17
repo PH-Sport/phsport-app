@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { ScanEye } from 'lucide-react';
 import { Button, Skeleton, type ButtonStatus } from 'mochi-ui';
@@ -254,7 +254,7 @@ function RevisionContent() {
       maxWidth="5xl"
     >
       {demo && (
-        <p className="mx-auto mb-4 max-w-xl rounded-2xl bg-muted px-4 py-2.5 text-center text-sm text-muted-foreground">
+        <p className="mx-auto mb-4 max-w-xl rounded-nested bg-muted px-4 py-2.5 text-center text-sm text-muted-foreground">
           Demostración con diseños inventados: no se guarda nada ni se avisa a nadie.{' '}
           <Link href="/revision" className="font-medium text-foreground underline underline-offset-2">
             Salir

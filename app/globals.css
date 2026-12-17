@@ -12,10 +12,9 @@
     lib/theme/accent-colors.ts; aquí solo el valor por defecto.
   */
   :root {
-    /* Tipografía — Geist (display + body) + Azeret Mono (datos y textos técnicos).
-       Pila única: Tailwind (sans/heading/mono) referencia estas dos variables. */
+    /* Tipografía — Geist para todo; las cifras, con `tabular-nums`.
+       Pila única: Tailwind (sans/heading) referencia esta variable. */
     --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-    --font-mono: var(--font-mono-base), ui-monospace, SFMono-Regular, monospace;
 
     /* Fondo blanco y tinta de Mochi (#0D0D0E) */
     --background: 0 0% 100%;
@@ -200,12 +199,6 @@
   table, .tabular {
     font-variant-numeric: tabular-nums;
   }
-  /* Mono accent — datos, IDs, deadlines, eyebrows técnicos.
-     Azeret Mono trae el 0 limpio por defecto; no activar la feature `zero`,
-     que lo convierte en slashed. */
-  .mono {
-    font-family: var(--font-mono);
-  }
 }
 
 /* Frosted glass — acento raro, SOLO superficies flotantes (command palette,
@@ -220,19 +213,10 @@
     -webkit-backdrop-filter: blur(12px) saturate(120%);
     backdrop-filter: blur(12px) saturate(120%);
   }
-  /* Velo tras dialogs/sheets — oscurece y desenfoca el contenido de fondo */
-  .glass-scrim {
-    background-color: rgb(0 0 0 / 0.45);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
   /* Fallback sin backdrop-filter: superficie opaca, misma legibilidad */
   @supports not (backdrop-filter: blur(12px)) {
     .glass-panel {
       background-color: hsl(var(--panel));
-    }
-    .glass-scrim {
-      background-color: rgb(0 0 0 / 0.6);
     }
   }
 }
@@ -363,7 +347,8 @@ html .mochi-select {
 .side-panel .mochi-dialog__content {
   height: 60dvh;
 }
-.side-panel-form .mochi-dialog__content {
+.side-panel-form .mochi-dialog__content,
+.app-window-tall .mochi-dialog__content {
   height: 85dvh;
 }
 
@@ -379,4 +364,122 @@ html .mochi-select {
    pestañas, así que cambia con ellas. */
 .seg-fit .mochi-seg__tab {
   flex: none;
+}
+
+/* La barra de abajo (`components/layout/mobile-tab-bar.tsx`) es la de Mochi con los
+   blancos y las medidas que aprobó Mario: la de Mochi es una píldora negra de 56 px, tan
+   ancha como sus opciones; esta mide 64 y llena el hueco hasta el «+». El `html` de las
+   siguientes les gana a las de Mochi, que pesan igual y cargan después. */
+.tab-bar {
+  --mochi-solid: hsl(var(--card));
+  --mochi-solid-border: hsl(var(--border));
+  --mochi-on-solid: hsl(var(--foreground));
+  --mochi-on-solid-muted: hsl(var(--muted-foreground));
+  --mochi-shadow-surface: var(--mochi-shadow-overlay);
+  --mochi-accent: hsl(var(--primary-deep));
+  --mochi-bottomnav-bubble: hsl(var(--card));
+}
+/* La separación con el «+» la pone su hueco (`ActionSlot`), para que se abra y cierre con él. */
+html .tab-bar {
+  gap: 0;
+}
+html .tab-bar[data-variant="bubble"] {
+  --mochi-bottomnav-lift: inset 0 0 0 1px rgb(0 0 0 / 0.06), theme('boxShadow.bubble');
+}
+/* En oscuro la sombra no se ve sobre el carbón: la burbuja se aclara un punto. */
+html.dark .tab-bar[data-variant="bubble"] {
+  --mochi-bottomnav-bubble: hsl(var(--sidebar-hover));
+  --mochi-bottomnav-lift: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+/* `z-index`: la píldora tapa y destapa el «+» al moverse. Mientras se funde, el «+» se
+   pintaba por encima de ella y se cruzaban. */
+.tab-bar .mochi-bottomnav__pill {
+  z-index: 1;
+  flex: 1 1 0;
+  height: 64px;
+  padding: 7px;
+}
+.tab-bar .mochi-bottomnav__hi {
+  padding: 7px;
+}
+/* Mochi pinta el nombre de la pestaña actual dos veces: en gris debajo de la burbuja y en
+   negrita encima. Con dos grosores no casan y las letras salían sucias, así que aquí la
+   burbuja tapa el gris. Por eso no recibe toques (son del enlace, que queda debajo) y el
+   anillo de foco va por fuera de ella. */
+.tab-bar .mochi-bottomnav__indicator {
+  top: 7px;
+  bottom: 7px;
+  z-index: 1;
+  pointer-events: none;
+}
+.tab-bar .mochi-bottomnav__item {
+  z-index: auto;
+}
+.tab-bar .mochi-bottomnav__item[aria-current="page"]:focus-visible {
+  outline-offset: 0;
+}
+.tab-bar :is(.mochi-bottomnav__icon, .mochi-bottomnav__icon svg) {
+  width: 20px;
+  height: 20px;
+}
+/* Mochi corta con puntos el nombre que no cabe. Con cinco pestañas a 360 px les pasaba a
+   «Diseños» y «Mercado», que sobresalen un par de píxeles y se leen enteros. */
+.tab-bar .mochi-bottomnav__label {
+  max-width: none;
+  overflow: visible;
+  line-height: 16.5px;
+}
+/* El número de Revisión, como el de la barra lateral (`nav-count.tsx`). */
+.tab-bar .mochi-bottomnav__count {
+  left: calc(50% + 8px);
+  top: -6px;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* Avisos emergentes (`components/ui/toast.tsx`). Abajo, donde no tapan ni el título, ni la
+   campana, ni la foto (F2.12); en el móvil, por encima de la barra y, si está fuera, del
+   teclado. Con una ventana o una ficha abierta salen arriba: abajo taparían «Guardar»
+   justo cuando hay que volver a pulsarlo. Al cerrarla, el aviso vuelve abajo; como cambiar
+   de sitio sería un salto, cada sitio entra con su fundido (cambiar el nombre de la
+   animación la repite). Una ventana que se está cerrando ya es `inert`. */
+html .mochi-toaster {
+  --toast-rest: calc(env(safe-area-inset-bottom) + 1.5rem);
+  --toast-bottom: max(var(--toast-rest), calc(var(--keyboard-height, 0px) + 0.75rem));
+  animation: toast-from-bottom 0.2s ease-out;
+}
+@media (max-width: 767px) {
+  /* #main-content: el panel, que es donde hay barra. La entrada no la tiene. */
+  html:has(#main-content) .mochi-toaster {
+    --toast-rest: calc(env(safe-area-inset-bottom) + 5.5rem);
+  }
+  html:has(#main-content) .mochi-toaster.toaster-above-actions {
+    --toast-rest: calc(env(safe-area-inset-bottom) + 9.25rem);
+  }
+}
+/* Con la ventana estrecha, centrado en la pantalla pisaría tu foto, al pie de la barra
+   lateral (248 px): se centra en lo que queda a su derecha. */
+@media (min-width: 768px) and (max-width: 959px) {
+  html:has(#main-content) .mochi-toaster {
+    left: 248px;
+  }
+}
+html:has(:is(.mochi-dialog, .mochi-drawer):not([inert])) .mochi-toaster {
+  --toast-bottom: auto;
+  left: 0;
+  top: calc(var(--visible-top, 0px) + max(env(safe-area-inset-top), 0.75rem));
+  animation-name: toast-from-top;
+}
+@keyframes toast-from-bottom {
+  from { opacity: 0; }
+}
+@keyframes toast-from-top {
+  from { opacity: 0; }
+}
+/* Se quita tocándolo. Sin el cursor, Safari en el iPhone no avisa de la pulsación. */
+.mochi-toast {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }

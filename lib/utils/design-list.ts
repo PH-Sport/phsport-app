@@ -1,6 +1,6 @@
 /**
- * Lógica compartida de las listas de diseños (Diseños, Semana, la página de cada
- * diseñador y Mi semana), desde la fase D del plan de Mochi (2026-12-01): todas
+ * Lógica compartida de las listas de diseños (Diseños, las dos Semanas y la página
+ * de cada diseñador), desde la fase D del plan de Mochi (2026-12-01): todas
  * enseñan la misma fila, los pendientes primero y los entregados plegados al pie.
  */
 

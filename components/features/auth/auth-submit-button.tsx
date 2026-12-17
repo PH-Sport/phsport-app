@@ -4,17 +4,16 @@ interface AuthSubmitButtonProps {
   loading: boolean;
   loadingLabel: string;
   children: React.ReactNode;
-  disabled?: boolean;
 }
 
-/** Botón submit estándar de forms de auth, con loader integrado. */
-export function AuthSubmitButton({ loading, loadingLabel, children, disabled }: AuthSubmitButtonProps) {
+/** El botón principal de las pantallas de entrada. Mientras carga no atiende más pulsaciones. */
+export function AuthSubmitButton({ loading, loadingLabel, children }: AuthSubmitButtonProps) {
   return (
     <Button
       type="submit"
       variant="accent"
+      size="lg"
       fullWidth
-      disabled={disabled}
       status={loading ? 'loading' : 'idle'}
       loadingLabel={loadingLabel}
     >

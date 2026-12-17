@@ -295,6 +295,20 @@ export function tallyVotes(reviews: ReadonlyArray<{ verdict: ReviewVerdict }>) {
   };
 }
 
+/**
+ * Por qué ha vuelto un diseño, en una línea: los motivos y lo que escribió quien pidió
+ * los cambios («Caras · «La foto no es la suya»»). Las dos cosas son opcionales: si no
+ * hay ninguna, null.
+ */
+export function changesNote(
+  votes: ReadonlyArray<{ verdict: ReviewVerdict; reasons: readonly ReviewReason[]; note: string | null }>
+): string | null {
+  const asked = votes.filter((v) => v.verdict === 'changes');
+  const reasons = [...new Set(asked.flatMap((v) => v.reasons))].map((r) => REVIEW_REASON_LABELS[r]).join(', ');
+  const notes = asked.map((v) => v.note?.trim()).filter(Boolean).map((note) => `«${note}»`);
+  return [reasons, ...notes].filter(Boolean).join(' · ') || null;
+}
+
 /** Lo que hace falta de una pulsación para decidir si es un atajo de Revisión. */
 export interface ReviewKeyPress {
   key: string;

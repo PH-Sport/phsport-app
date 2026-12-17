@@ -34,7 +34,7 @@ import {
   type MenuEntry,
   type SelectOption,
 } from 'mochi-ui';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { DesignDetailSkeleton } from '@/components/skeletons/design-detail-skeleton';
 import {
   Pencil,
@@ -50,7 +50,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { resolveDesigner } from '@/lib/utils/designer-display';
 import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
@@ -64,6 +64,7 @@ import { designStateBadge } from '@/lib/utils/review';
 import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
+import { Surface } from '@/components/ui/surface';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import {
   DesignReviewHero,
@@ -117,14 +118,14 @@ export function DesignDetailSheet({
     if (options) setShownOptions(options);
   }, [options]);
 
-  const dz: ReturnType<typeof resolveDesigner> = design
-    ? resolveDesigner(design, designers)
-    : { kind: 'none' };
+  const { outside, loading: loadingNames } = useOutsideDesigners(design ? [design] : []);
   const notFound = error instanceof ApiError && error.status === 404;
   const urgency = design ? getUrgency(design.deadline_at, design.status === 'DELIVERED') : null;
 
-  const handleEditComplete = () => {
-    mutate();
+  // Lo guardado entra ya, sin esperar a volver a pedirlo: si no, la ventana de editar y la
+  // ficha enseñaban lo de antes mientras una se cerraba y la otra volvía (F3.17).
+  const handleEditComplete = (saved?: Design) => {
+    void (saved ? mutate(saved) : mutate());
     onDesignUpdated?.();
   };
 
@@ -158,7 +159,7 @@ export function DesignDetailSheet({
     },
   });
 
-  // Entregar y volver a pendiente: lo mismo que en Mi semana. Aquí la escritura es
+  // Entregar y volver a pendiente: lo mismo que en la Semana de quien diseña. Aquí la escritura es
   // optimista: la ficha cambia al momento y vuelve atrás si falla.
   const statusActions = useDesignStatusChange({
     confirm,
@@ -304,19 +305,24 @@ export function DesignDetailSheet({
   const state = design ? designStateBadge(design.status, design.review_status) : null;
   const late = urgency === 'overdue';
 
-  // Quien ya no está en el equipo sigue saliendo (sin poder elegirlo) para que la
-  // ficha diga a quién estaba asignado.
-  const designerOptions: SelectOption[] = designers.map((m) => ({
+  // Lo que dice el selector cuando no hay a quién marcar. Con la cuenta borrada queda el
+  // nombre, como en la lista (F1.15).
+  const holder = design ? resolveDesigner(design, designers) : null;
+  const noDesignerLabel =
+    holder?.kind === 'former'
+      ? `${holder.name} (exmiembro)`
+      : !design?.designer_id
+        ? 'Sin asignar'
+        : loadingNames
+          ? 'Cargando…'
+          : 'Sin nombre';
+
+  // Quien ya no reparte sale solo en lo que ya tiene: al pasárselo a otra persona deja de
+  // ser una opción (F1.14).
+  const designerOptions: SelectOption[] = [...designers, ...outside].map((m) => ({
     value: m.id,
     label: m.displayName,
   }));
-  if (design?.designer_id && dz.kind === 'former') {
-    designerOptions.push({
-      value: design.designer_id,
-      label: `${dz.name} · exmiembro`,
-      disabled: true,
-    });
-  }
 
   const menuItems: MenuEntry[] = design
     ? [
@@ -502,14 +508,14 @@ export function DesignDetailSheet({
 
               {/* Lo que se cambia aquí mismo: el diseñador. Los detalles del encargo
                 van debajo, en la misma tarjeta, porque son de quien lo hace. */}
-              <div className="rounded-[24px] border border-border px-4">
+              <Surface variant="inset" padded={false} className="px-4">
                 <div className="flex min-h-14 items-center justify-between gap-3 py-2">
                   <span className="text-sm text-muted-foreground">Diseñador</span>
                   {/* Un solo control. En el móvil abre el selector del propio teléfono. */}
                   <Select
                     size="sm"
                     label="Diseñador"
-                    placeholder="Sin asignar"
+                    placeholder={noDesignerLabel}
                     value={design.designer_id ?? undefined}
                     options={designerOptions}
                     onValueChange={(id) => void handleAssign(id)}
@@ -521,7 +527,7 @@ export function DesignDetailSheet({
                     <p className="mt-1 whitespace-pre-wrap text-sm">{design.details}</p>
                   </div>
                 )}
-              </div>
+              </Surface>
 
               <DesignReviewSection designId={design.id} actions={reviewActions} />
             </div>

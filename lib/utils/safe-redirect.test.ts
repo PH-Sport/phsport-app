@@ -32,5 +32,12 @@ describe('safeNextPath', () => {
   it('rechaza barras invertidas, que algunos navegadores tratan como //', () => {
     expect(safeNextPath('/\\evil.com')).toBe('/');
     expect(safeNextPath('\\\\evil.com')).toBe('/');
+    expect(safeNextPath('/disenos\\nuevo')).toBe('/');
+  });
+
+  it('rechaza caracteres de control: ninguna ruta de la app los lleva', () => {
+    for (const path of ['/\tinicio', '/ini\ncio', '/inicio\r\n', '/inicio\u0000', '/inicio\u007f']) {
+      expect(safeNextPath(path)).toBe('/');
+    }
   });
 });

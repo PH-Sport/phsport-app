@@ -24,7 +24,7 @@ ni avisa a nadie, para enseñar cómo funciona.
 semana a la que pertenece cada entrega, y reasignación manual desde el detalle.
 
 **Vistas por rol.** Mánager: dashboard de equipo, carga y vencimientos. Diseñador:
-«Mi semana», con lo pendiente y lo entregado agrupado por semanas.
+«Semana», una sola pantalla con lo próximo a vencer, lo atrasado y cada semana suya.
 
 **Campograma.** La cartera de jugadores del departamento de Agentes, por demarcación
 y categoría: campo, lista ordenable, ficha y búsqueda. Los agentes dan de alta, editan,
@@ -38,8 +38,8 @@ consulta todo Agentes; lo editan los Responsables.
 **Avisos.** Notificaciones dentro de la app, por correo y push, cuando te asignan
 trabajo o se acerca una entrega.
 
-**Equipo y ajustes.** Alta por invitación, roles, perfil, preferencias de aviso y
-tema claro/oscuro que sigue al dispositivo.
+**Equipo y ajustes.** Alta por invitación, de una persona o de un grupo, roles,
+perfil, preferencias de aviso y tema claro/oscuro que sigue al dispositivo.
 
 **Ayuda.** Consejos sobre lo que la app hace por debajo y la pantalla no puede
 decir sola —el alcance de cada vista, cómo pondera el reparto, qué se guarda por

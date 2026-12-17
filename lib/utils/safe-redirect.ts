@@ -10,7 +10,8 @@ export function safeNextPath(next: string | null | undefined, fallback = '/'): s
   // Solo rutas internas: han de empezar por '/' y no escapar al host.
   if (!next.startsWith('/')) return fallback;
   if (next.startsWith('//')) return fallback;
-  if (next.startsWith('/\\')) return fallback;
+  // Ninguna ruta de la app lleva barras invertidas ni caracteres de control.
+  if (/[\p{Cc}\\]/u.test(next)) return fallback;
 
   return next;
 }

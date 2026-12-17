@@ -56,6 +56,16 @@ describe('cn — tokens propios del proyecto', () => {
     it('rounded-2xl deshace rounded-surface', () => {
       expect(cn('rounded-surface', 'rounded-2xl')).toBe('rounded-2xl');
     });
+
+    it('las esquinas de Mochi compiten entre sí y con las de Tailwind', () => {
+      expect(cn('rounded-md', 'rounded-overlay')).toBe('rounded-overlay');
+      expect(cn('rounded-surface', 'rounded-nested')).toBe('rounded-nested');
+      expect(cn('rounded-nested', 'rounded-row')).toBe('rounded-row');
+    });
+
+    it('la última esquina interior que se fija es la que queda', () => {
+      expect(cn('[--mochi-nested-radius:16px]', '[--mochi-nested-radius:24px]')).toBe('[--mochi-nested-radius:24px]');
+    });
   });
 
   describe('los modificadores de viewport no se pisan', () => {

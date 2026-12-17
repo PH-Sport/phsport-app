@@ -167,6 +167,16 @@ export function countByCategory(players: PortfolioPlayer[], query: string): Reco
   return counts;
 }
 
+/**
+ * Lo que el lector de pantalla dice de un disco del campo: lo mismo que su cifra, que
+ * buscando es la de las coincidencias.
+ */
+export function positionCountLabel(position: Position, count: number): string {
+  return withCount(POSITION_LABEL[position], count);
+}
+
+const withCount = (title: string, count: number) => `${title}, ${count} jugador${count === 1 ? '' : 'es'}`;
+
 /** Las demás categorías con coincidencias: a ellas se ofrece saltar. */
 export function otherCategoriesWithHits(
   categories: PortfolioCategory[],
@@ -176,17 +186,72 @@ export function otherCategoriesWithHits(
   return categories.filter((c) => c.id !== activeId && (counts[c.id] ?? 0) > 0);
 }
 
-export type Signal = 'loaned' | 'pending' | 'noClub';
+export type PlayerFilter = 'loaned' | 'pending' | 'noClub' | 'inactive';
 
-/** Los contadores de cabecera no filtran el campo (decisión de PH): abren su lista. */
-export const SIGNALS: Record<Signal, { title: string; matches: (p: PortfolioPlayer) => boolean }> = {
-  loaned: { title: 'En cesión', matches: (p) => p.situation === 'loaned' },
-  pending: { title: 'Pendiente de movimiento', matches: (p) => p.situation === 'pending' },
-  noClub: { title: 'Sin club confirmado', matches: (p) => !p.ownerClub },
+/**
+ * Los filtros de Lista, en el orden del panel (Mario, P4.3 de la auditoría de cierre,
+ * 2026-12-07). El nombre de cada uno sale solo de aquí: con una lista en el botón y otra
+ * en el panel, «Sin club» se llamaba de dos maneras (F4.9).
+ */
+const FILTER_TITLE: Record<PlayerFilter, string> = {
+  loaned: 'En cesión',
+  pending: 'Pendiente de movimiento',
+  noClub: 'Sin club',
+  inactive: 'De baja',
 };
 
-export function signalPlayers(players: PortfolioPlayer[], signal: Signal): PortfolioPlayer[] {
-  return players.filter(SIGNALS[signal].matches);
+export function filterTitle(filter: PlayerFilter): string {
+  return FILTER_TITLE[filter];
+}
+
+/** Lo que va en el sitio de la cuenta cuando no se sabe. */
+export const NOT_LOADED = 'sin cargar';
+
+/** A los de baja solo los ve quien puede recuperarlos. */
+export function availableFilters(canReactivate: boolean): PlayerFilter[] {
+  return (Object.keys(FILTER_TITLE) as PlayerFilter[]).filter((f) => f !== 'inactive' || canReactivate);
+}
+
+/** Los de baja no son de ningún otro filtro, aunque se fueran cedidos o sin club. */
+export function filterPlayers(
+  players: PortfolioPlayer[],
+  inactive: InactivePlayer[],
+  filter: PlayerFilter | null
+): (PortfolioPlayer | InactivePlayer)[] {
+  if (filter === null) return players;
+  if (filter === 'inactive') return inactive;
+  return players.filter((p) => (filter === 'noClub' ? !p.ownerClub : p.situation === filter));
+}
+
+/**
+ * Cuántos se verían al elegir cada filtro: los de la categoría que encajan con la
+ * búsqueda. Sin los de baja (`inactive` nulo: no han cargado), esa cuenta es nula y no
+ * cero, que diría que no hay ninguno (V16).
+ */
+export function countByFilter(
+  players: PortfolioPlayer[],
+  inactive: InactivePlayer[] | null,
+  categoryId: string | undefined,
+  query: string
+): Record<PlayerFilter, number | null> {
+  const count = (filter: PlayerFilter) =>
+    filterPlayers(players, inactive ?? [], filter).filter((p) => p.categoryId === categoryId && matchesSearch(p, query))
+      .length;
+  return {
+    loaned: count('loaned'),
+    pending: count('pending'),
+    noClub: count('noClub'),
+    inactive: inactive && count('inactive'),
+  };
+}
+
+/** Lo que el lector de pantalla dice de una opción del panel. */
+export function filterCountLabel(filter: PlayerFilter, count: number | null): string {
+  return count === null ? `${FILTER_TITLE[filter]}, ${NOT_LOADED}` : withCount(FILTER_TITLE[filter], count);
+}
+
+export function emptyFilterText(filter: PlayerFilter): string {
+  return `Nadie ${FILTER_TITLE[filter].toLowerCase()} en esta categoría`;
 }
 
 export type PlayerSortKey = 'name' | 'year' | 'club' | 'position';
@@ -199,11 +264,7 @@ const SORT_VALUE: Record<PlayerSortKey, (p: PortfolioPlayer) => string | number 
 };
 
 /** Lo que falta va al final en los dos sentidos: un hueco no es «el más joven» ni «el más viejo». */
-export function sortPlayers(
-  players: PortfolioPlayer[],
-  key: PlayerSortKey,
-  dir: 1 | -1
-): PortfolioPlayer[] {
+export function sortPlayers<T extends PortfolioPlayer>(players: T[], key: PlayerSortKey, dir: 1 | -1): T[] {
   const value = SORT_VALUE[key];
   return [...players].sort((x, y) => {
     const a = value(x);
@@ -428,6 +489,19 @@ export function describeChange(
 export interface InactivePlayer extends PortfolioPlayer {
   deactivatedAt: string;
   deactivationReason: string;
+}
+
+/**
+ * Dónde está ahora un jugador que se estaba mirando: puede que otra persona lo haya dado
+ * de baja mientras tanto. Quien no recibe la lista de bajas lo ve como `gone`.
+ */
+export function playerPresence(
+  id: string,
+  players: PortfolioPlayer[],
+  inactive: InactivePlayer[]
+): 'active' | 'inactive' | 'gone' {
+  if (players.some((p) => p.id === id)) return 'active';
+  return inactive.some((p) => p.id === id) ? 'inactive' : 'gone';
 }
 
 export function toInactivePlayer(

@@ -5,19 +5,21 @@ import { assignableProfiles } from '@/lib/services/profiles/assignable';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor } from '@/lib/utils/access';
 import type { Design } from '@/lib/types/design';
-import { DEFAULT_WEEKLY_CAPACITY } from '@/lib/utils/workload';
+import {
+  groupTeamWeek,
+  idsOutsideTeam,
+  toTeamDesigner,
+  type DesignerWithDesigns,
+  type TeamProfileRow,
+} from '@/lib/utils/team-week';
 import { endOfDayInTeamZone, startOfDayInTeamZone } from '@/lib/utils/week';
 
-export interface DesignerWithDesigns {
-  id: string;
-  full_name: string;
-  display_name: string;
-  avatar_url?: string | null;
-  weekly_capacity: number;
-  designs: Design[];
-}
+export type { DesignerWithDesigns };
+
+const PROFILE_COLUMNS = 'id, full_name, display_name, avatar_url, weekly_capacity';
 
 interface TeamWeek {
+  /** Quien recibe diseños y, además, quien ya no los recibe pero tiene alguno esa semana. */
   designers: DesignerWithDesigns[];
   /** Los de la semana sin diseñador (nunca lo tuvieron o se fue). */
   unassigned: Design[];
@@ -35,13 +37,10 @@ const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Prom
   const supabase = createClient();
 
   // 1. Quien recibe diseños en el reparto
-  const { data: designersData, error: designersError } = await assignableProfiles<{
-    id: string;
-    full_name: string | null;
-    display_name: string | null;
-    avatar_url: string | null;
-    weekly_capacity: number | null;
-  }>(supabase, 'id, full_name, display_name, avatar_url, weekly_capacity');
+  const { data: designersData, error: designersError } = await assignableProfiles<TeamProfileRow>(
+    supabase,
+    PROFILE_COLUMNS
+  );
 
   if (designersError) throw designersError;
 
@@ -56,30 +55,19 @@ const fetchTeamData = async ([, weekStart, weekEnd]: [string, Date, Date]): Prom
 
   if (designsError) throw designsError;
 
-  // 3. Group designs by designer
-  const designerMap = new Map<string, DesignerWithDesigns>();
+  // 3. Quien ya no reparte pero tiene diseños esta semana (V6). Casi nunca hay nadie, y
+  // entonces no se pide nada más.
+  const team = designersData ?? [];
+  const designs = (designsData ?? []) as Design[];
+  const outsideIds = idsOutsideTeam(team, designs);
+  let outside: TeamProfileRow[] = [];
+  if (outsideIds.length > 0) {
+    const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).in('id', outsideIds);
+    if (error) throw error;
+    outside = data ?? [];
+  }
 
-  (designersData || []).forEach((d) => {
-    designerMap.set(d.id, {
-      id: d.id,
-      full_name: d.full_name || 'Sin nombre',
-      display_name: d.display_name || d.full_name || 'Sin nombre',
-      avatar_url: d.avatar_url ?? undefined,
-      weekly_capacity: d.weekly_capacity ?? DEFAULT_WEEKLY_CAPACITY,
-      designs: [],
-    });
-  });
-
-  const unassigned: Design[] = [];
-  (designsData || []).forEach((design) => {
-    if (!design.designer_id) {
-      unassigned.push(design);
-    } else if (designerMap.has(design.designer_id)) {
-      designerMap.get(design.designer_id)!.designs.push(design);
-    }
-  });
-
-  return { designers: Array.from(designerMap.values()), unassigned };
+  return groupTeamWeek(team, outside, designs);
 };
 
 export function useTeamData(weekStart: Date, weekEnd: Date): UseTeamDataReturn {
@@ -99,4 +87,28 @@ export function useTeamData(weekStart: Date, weekEnd: Date): UseTeamDataReturn {
     error: error ?? null,
     mutate,
   };
+}
+
+/**
+ * Una persona suelta, para su página en una semana en la que ni reparte ni tiene diseños:
+ * ahí `useTeamData` no la trae, y sin esto, al pasar de semana, su página decía que no
+ * está en el equipo. Con `id` nulo no pide nada.
+ */
+export function useTeamMember(id: string | null) {
+  const { profile, status } = useAuth();
+  const isManager = status === 'AUTHENTICATED' && viewModeFor(profile) === 'manager';
+
+  const { data, isLoading } = useSWR<DesignerWithDesigns | null>(
+    isManager && id ? ['team-member', id] : null,
+    async ([, memberId]: [string, string]) => {
+      const { data: row, error } = await createClient()
+        .from('profiles')
+        .select(PROFILE_COLUMNS)
+        .eq('id', memberId)
+        .maybeSingle();
+      if (error) throw error;
+      return row && toTeamDesigner(row);
+    }
+  );
+  return { member: data ?? null, isLoading };
 }

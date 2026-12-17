@@ -27,6 +27,8 @@ export function routeDepartment(pathname: string): Department | null {
 
 type DepartmentAccess = Pick<Access, 'inDepartment' | 'departments'>;
 type RouteAccess = DepartmentAccess & Pick<Access, 'review'>;
+/** Lo que hace falta para el menú: además de lo de las rutas, si recibe diseños. */
+export type NavAccess = RouteAccess & Pick<Access, 'can'>;
 
 /**
  * Sin ningún departamento —alta a medias, o la sesión aún resolviendo— se
@@ -79,11 +81,18 @@ const KEY_DEPARTMENT: Record<NavKey, Department> = {
   mercado: 'agentes',
 };
 
-/** Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento. */
-export function navKeysFor(access: RouteAccess, view?: Department | null): NavKey[] {
+/**
+ * Con `view` (la vista de la cuenta de desarrollador), solo las de ese departamento.
+ *
+ * Quien recibe diseños no tiene Inicio: lo que le enseñaba está en su Semana (P1.4 de la
+ * auditoría de cierre), que es también su pantalla de entrada (`homeFor`). Es la misma
+ * regla que decide la cara de diseñador en `viewModeFor`.
+ */
+export function navKeysFor(access: NavAccess, view?: Department | null): NavKey[] {
   const keys: NavKey[] = [];
   if (showsCreative(access)) {
-    keys.push('inicio', 'semana', 'disenos');
+    if (!access.can('recibir_asignaciones')) keys.push('inicio');
+    keys.push('semana', 'disenos');
     if (access.review) keys.push('revision');
   }
   if (access.inDepartment('agentes')) keys.push('campo', 'lista', 'mercado');
@@ -134,6 +143,22 @@ export function activeNavHref(hrefs: readonly string[], pathname: string): strin
   return hrefs
     .filter((href) => pathname === href || pathname.startsWith(href + '/'))
     .sort((a, b) => b.length - a.length)[0];
+}
+
+/** Lo que crea el «+» de la barra del móvil. */
+export type CreateAction = 'player' | 'design';
+
+/**
+ * Qué crea el «+» en cada pantalla, o null si ahí no hay. En el campograma da de alta un
+ * jugador, y eso es de quien edita la cartera. Crear diseños es de creativo, desde cualquier
+ * otra pantalla: a un agente se le abriría un diálogo que la base no le deja usar. En la
+ * vista Agentes de la cuenta de desarrollador no pinta nada: no tiene diseños delante.
+ */
+export function createActionFor(pathname: string, access: NavAccess, view?: Department | null): CreateAction | null {
+  if (pathname === '/campograma' || pathname.startsWith('/campograma/')) {
+    return access.can('editar_campograma') ? 'player' : null;
+  }
+  return showsCreative(access) && view !== 'agentes' ? 'design' : null;
 }
 
 /**

@@ -6,6 +6,7 @@ import { es } from 'date-fns/locale';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { Popover, Select } from 'mochi-ui';
 import { Calendar } from '@/components/ui/calendar';
+import { minuteOptions } from '@/lib/utils/deadline';
 
 interface DateTimePickerProps {
   /** Va dentro del campo, como en los demás de Mochi. */
@@ -18,7 +19,6 @@ interface DateTimePickerProps {
 
 const twoDigits = (n: number) => ({ value: String(n), label: String(n).padStart(2, '0') });
 const HOURS = Array.from({ length: 24 }, (_, i) => twoDigits(i));
-const MINUTES = [0, 15, 30, 45].map(twoDigits);
 
 /**
  * Fecha y hora de entrega. Mochi no tiene campo de fecha: el botón se pinta con las
@@ -31,7 +31,7 @@ export function DateTimePicker({ label, value, onChange, disabled = false, minDa
 
   // Sin fecha, la hora de partida son las 12:00.
   const selectedHour = value ? value.getHours() : 12;
-  const selectedMinute = value ? Math.floor(value.getMinutes() / 15) * 15 : 0;
+  const selectedMinute = value ? value.getMinutes() : 0;
 
   const handleDateSelect = (date: Date | undefined) => {
     if (!date) {
@@ -77,7 +77,7 @@ export function DateTimePicker({ label, value, onChange, disabled = false, minDa
               size="sm"
               label="Minutos"
               value={String(selectedMinute)}
-              options={MINUTES}
+              options={minuteOptions(selectedMinute).map(twoDigits)}
               onValueChange={(m) => handleTimeChange(selectedHour, Number(m))}
             />
           </div>

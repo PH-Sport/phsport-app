@@ -2,8 +2,8 @@
 
 /**
  * Panel de Miembros (dentro de Ajustes) — lenguaje del concepto D.
- * Tarjetas del equipo (clic → popup), las invitaciones sin usar (con «Anular»)
- * e invitar. Lo ve quien invita o reparte
+ * Quién quiere entrar, el equipo (clic → popup), los enlaces de invitación e
+ * invitar. Lo ve quien invita o reparte
  * roles en algún departamento, y solo ve a la gente de esos departamentos
  * (`membersVisibleTo`): un responsable ve únicamente a Agentes.
  *
@@ -17,18 +17,21 @@
  *   otro rol y pulsar «Guardar» no lo guardaba ni avisaba. Se elige POR
  *   DEPARTAMENTO (un rol por persona y departamento) y solo en los que esta
  *   cuenta puede repartir (`departmentsManagedBy`).
- * - Eliminar: en el «⋯» de arriba, con su pregunta. Conserva los diseños del
+ * - Quitar acceso: en el «⋯» de arriba, con su pregunta. Solo para gente de Agentes: le
+ *   quita el rol y deja la cuenta, así que se puede devolver.
+ * - Eliminar: en el mismo «⋯», con su pregunta. Conserva los diseños del
  *   usuario y sigue siendo solo de quien gestiona roles.
  */
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Trash2, ChevronRight, MoreHorizontal } from 'lucide-react';
-import { toast } from 'sonner';
+import { Plus, Trash2, ChevronRight, MoreHorizontal, UserMinus } from 'lucide-react';
+import { toast } from '@/components/ui/toast';
 import { format } from 'date-fns';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { AppWindow } from '@/components/ui/app-window';
 import { cn } from '@/lib/utils';
+import { Surface } from '@/components/ui/surface';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { Button, Menu, Select, Skeleton, TextField } from 'mochi-ui';
 import {
@@ -49,8 +52,10 @@ import { useRoles } from '@/lib/hooks/use-roles';
 import { useLastValue } from '@/lib/hooks/use-last-value';
 import { CreateInvitationDialog } from '@/components/invitations/create-invitation-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { usePendingInvitations } from '@/lib/hooks/use-pending-invitations';
-import { PendingInvitations } from './pending-invitations';
+import { removeAccess, useInvitations } from '@/lib/hooks/use-invitations';
+import { sortInvitations } from '@/lib/utils/invitations';
+import { AccessRequests, RemovedAccess } from './access-requests';
+import { InvitationLinks } from './invitation-links';
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -60,11 +65,18 @@ const rise = {
 export function MembersPanel() {
   const { profile, access } = useAuth();
   const { users: allUsers, isLoading: usersLoading, error: usersError, mutate } = useUsersData();
-  const users = membersVisibleTo(allUsers, access);
   const managed = departmentsManagedBy(access);
   const canRename = access.can('gestionar_roles');
   const { roles } = useRoles();
-  const { invitations, mutate: mutateInvitations } = usePendingInvitations();
+  const { invitations, error: invitationsError, mutate: mutateInvitations } = useInvitations();
+  const { requests, single, groups, removed } = sortInvitations(invitations);
+  // Quien espera o ya no tiene acceso sale en su propia lista, no en la del equipo.
+  const outside = new Set([...requests, ...removed].map((u) => u.user_id));
+  const users = membersVisibleTo(allUsers, access).filter((m) => !outside.has(m.id));
+  const refresh = () => {
+    mutate();
+    void mutateInvitations();
+  };
 
   const [inviteOpen, setInviteOpen] = useState(false);
   // Quién está abierto. `member` se queda con el último mientras la ventana se cierra.
@@ -79,7 +91,8 @@ export function MembersPanel() {
   // El departamento cuyo rol se está cambiando: abre la ventana de cambiar rol.
   const [openedDept, setOpenedDept] = useState<Department | null>(null);
   const roleDept = useLastValue(openedDept);
-  const [busy, setBusy] = useState<null | 'save' | 'roles' | 'delete'>(null);
+  const [busy, setBusy] = useState<null | 'save' | 'roles' | 'remove' | 'delete'>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isSelf = member?.id === profile?.id;
@@ -93,6 +106,10 @@ export function MembersPanel() {
         (d) => member.roles.some((r) => r.department === d) || (!isSelf && managed.includes(d))
       )
     : [];
+
+  // Solo en Agentes: es donde entra y sale gente. En creativo se cambia el rol o se elimina.
+  const canRemoveAccess =
+    !isSelf && managed.includes('agentes') && !!member?.roles.some((r) => r.department === 'agentes');
 
   const openMember = (m: Member) => {
     setOpenedMember(m);
@@ -183,6 +200,23 @@ export function MembersPanel() {
     }
   };
 
+  const handleRemoveAccess = async () => {
+    if (!member) return;
+    setBusy('remove');
+    try {
+      const removed = await removeAccess(member.id, 'agentes');
+      if (removed) toast.success('Acceso quitado');
+      else toast('Ya no tenía acceso.');
+      closeMember();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+      setConfirmRemove(false);
+      refresh();
+    }
+  };
+
   const handleDelete = async () => {
     if (!member) return;
     setBusy('delete');
@@ -223,90 +257,103 @@ export function MembersPanel() {
       variants={{ show: { transition: { staggerChildren: STAGGER } } }}
       className="space-y-4"
     >
+      <AccessRequests requests={requests} team={allUsers.filter((m) => m.roles.length > 0)} onChanged={refresh} />
+      {invitationsError && invitations.length === 0 && (
+        <p className="px-1 text-sm text-muted-foreground">
+          No se ha podido mirar si alguien quiere entrar.{' '}
+          <button
+            type="button"
+            onClick={() => void mutateInvitations()}
+            className="font-medium text-foreground underline underline-offset-2"
+          >
+            Reintentar
+          </button>
+        </p>
+      )}
+
       {/* Filas compactas en una tarjeta, y no una tarjeta grande por persona (fase E
           del plan de Mochi, 2026-12-01): con el equipo entero se ve de un vistazo.
           Cada fila abre la ventana de la persona; invitar va al pie. */}
-      <motion.div
-        variants={rise}
-        className="overflow-hidden rounded-surface border border-border bg-card p-2 shadow-raised"
-      >
-        {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
-            «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
-            auditoría del 2026-12-02). */}
-        {users.length === 0 && usersLoading && (
-          <ul aria-label="Cargando el equipo">
-            {[0, 1, 2].map((i) => (
-              <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
-                <Skeleton shape="circle" size={36} />
-                <Skeleton shape="block" width={160} height={16} />
+      <motion.div variants={rise}>
+        <Surface padded="rows">
+          {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
+              «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
+              auditoría del 2026-12-02). */}
+          {users.length === 0 && usersLoading && (
+            <ul aria-label="Cargando el equipo">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex min-h-14 items-center gap-3 px-3 py-2">
+                  <Skeleton shape="circle" size={36} />
+                  <Skeleton shape="block" width={160} height={16} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {users.length === 0 && !usersLoading && usersError && (
+            <p className="px-3 py-3 text-sm text-muted-foreground">
+              No se ha podido cargar el equipo.{' '}
+              <button
+                type="button"
+                onClick={() => mutate()}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Reintentar
+              </button>
+            </p>
+          )}
+          <ul>
+            {users.map((m) => (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  onClick={() => openMember(m)}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-nested px-3 py-2 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <UserAvatar
+                    name={m.full_name}
+                    src={m.avatar_url}
+                    className="h-9 w-9 shrink-0"
+                    fallbackClassName={cn('text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
+                    {m.full_name || 'Sin nombre'}
+                  </span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{roleBadgeLabel(m)}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                </button>
               </li>
             ))}
           </ul>
-        )}
-        {users.length === 0 && !usersLoading && usersError && (
-          <p className="px-3 py-3 text-sm text-muted-foreground">
-            No se ha podido cargar el equipo.{' '}
+
+          {departmentsInvitableBy(access).length > 0 && (
             <button
               type="button"
-              onClick={() => mutate()}
-              className="font-medium text-foreground underline underline-offset-2"
+              onClick={() => setInviteOpen(true)}
+              className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-nested px-3 text-left text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              Reintentar
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
+                <Plus className="h-4 w-4" aria-hidden />
+              </span>
+              Invitar miembro
             </button>
-          </p>
-        )}
-        <ul>
-          {users.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                onClick={() => openMember(m)}
-                className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <UserAvatar
-                  name={m.full_name}
-                  src={m.avatar_url}
-                  className="h-9 w-9 shrink-0"
-                  fallbackClassName={cn('font-mono text-xs font-semibold', VIEW_MODE_ACCENT[viewModeFor(m)])}
-                />
-                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
-                  {m.full_name || 'Sin nombre'}
-                </span>
-                <span className="shrink-0 text-sm text-muted-foreground">{roleBadgeLabel(m)}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {departmentsInvitableBy(access).length > 0 && (
-          <button
-            type="button"
-            onClick={() => setInviteOpen(true)}
-            className="mt-1 flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border">
-              <Plus className="h-4 w-4" aria-hidden />
-            </span>
-            Invitar miembro
-          </button>
-        )}
+          )}
+        </Surface>
       </motion.div>
 
-      <PendingInvitations
-        invitations={invitations}
+      <InvitationLinks
+        single={single}
+        groups={groups}
         roles={roles}
         people={allUsers}
         onChanged={() => void mutateInvitations()}
       />
 
+      <RemovedAccess removed={removed} onChanged={refresh} />
+
       <CreateInvitationDialog
         open={inviteOpen}
         onOpenChange={setInviteOpen}
-        onCreated={() => {
-          mutate();
-          void mutateInvitations();
-        }}
+        onCreated={refresh}
       />
 
       {/* ───── Ventana de una persona ───── */}
@@ -322,26 +369,40 @@ export function MembersPanel() {
                   name={member.full_name}
                   src={member.avatar_url}
                   className="h-10 w-10"
-                  fallbackClassName={cn('font-mono text-sm font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
+                  fallbackClassName={cn('text-sm font-semibold', VIEW_MODE_ACCENT[viewModeFor(member)])}
                 />
               </span>
               <span className="min-w-0">{member.full_name || 'Sin nombre'}</span>
             </span>
           }
           headerActions={
-            // Eliminar es lo que casi nunca se hace: dentro de un «⋯», con su pregunta.
-            !isSelf && access.can('gestionar_roles') ? (
+            // Lo que casi nunca se hace: dentro de un «⋯», con su pregunta.
+            canRemoveAccess || (!isSelf && access.can('gestionar_roles')) ? (
               <Menu
                 label="Más acciones"
                 placement="bottom-end"
                 items={[
-                  {
-                    id: 'eliminar',
-                    label: 'Eliminar usuario',
-                    icon: <Trash2 className="h-4 w-4" />,
-                    destructive: true,
-                    onSelect: () => setConfirmDelete(true),
-                  },
+                  ...(canRemoveAccess
+                    ? [
+                        {
+                          id: 'quitar-acceso',
+                          label: 'Quitar acceso',
+                          icon: <UserMinus className="h-4 w-4" />,
+                          onSelect: () => setConfirmRemove(true),
+                        },
+                      ]
+                    : []),
+                  ...(access.can('gestionar_roles')
+                    ? [
+                        {
+                          id: 'eliminar',
+                          label: 'Eliminar usuario',
+                          icon: <Trash2 className="h-4 w-4" />,
+                          destructive: true,
+                          onSelect: () => setConfirmDelete(true),
+                        },
+                      ]
+                    : []),
                 ]}
               >
                 <Button variant="surface" size="sm" iconOnly aria-label="Más acciones">
@@ -464,6 +525,17 @@ export function MembersPanel() {
           </div>
         </AppWindow>
       )}
+
+      <ConfirmDialog
+        open={confirmRemove}
+        onOpenChange={(o) => !o && setConfirmRemove(false)}
+        onConfirm={handleRemoveAccess}
+        title={`¿Quitar el acceso a ${member?.full_name || 'esta persona'}?`}
+        description="Dejará de ver la cartera y el Mercado. Se le puede devolver."
+        confirmLabel="Quitar acceso"
+        variant="danger"
+        loading={busy === 'remove'}
+      />
 
       <ConfirmDialog
         open={confirmDelete}

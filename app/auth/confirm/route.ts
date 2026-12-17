@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { failedLinkPath } from '@/lib/utils/auth-link';
 import { safeNextPath } from '@/lib/utils/safe-redirect';
 
 /**
@@ -26,5 +27,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(new URL('/login?error=auth_error', requestUrl.origin));
+  return NextResponse.redirect(new URL(failedLinkPath(type), requestUrl.origin));
 }

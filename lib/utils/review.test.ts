@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   reviewKeyAction,
   canReviewFromSheet,
+  changesNote,
   primaryReviewAction,
   designStateBadge,
   afterDecision,
@@ -25,6 +26,27 @@ import {
 } from './review';
 
 const base = { status: 'pending' as const, isAuthor: false, isLatestVersion: true };
+
+describe('changesNote', () => {
+  const changes = (reasons: ('dato' | 'cara' | 'colores')[], note: string | null = null) => ({
+    verdict: 'changes' as const,
+    reasons,
+    note,
+  });
+  it('los motivos y, entre comillas, lo que escribió', () => {
+    expect(changesNote([changes(['cara'], 'La foto no es la suya')])).toBe('Caras · «La foto no es la suya»');
+    expect(changesNote([changes(['dato', 'colores'])])).toBe('Dato erróneo, Colores');
+    expect(changesNote([changes([], ' El dorsal es el 14 ')])).toBe('«El dorsal es el 14»');
+  });
+  it('sin motivo ni nota no hay nada que decir: son opcionales', () => {
+    expect(changesNote([changes([], '  ')])).toBeNull();
+    expect(changesNote([])).toBeNull();
+  });
+  it('los vistos buenos no cuentan, y un motivo repetido se dice una vez', () => {
+    const approve = { verdict: 'approve' as const, reasons: [], note: 'Muy bien' };
+    expect(changesNote([approve, changes(['cara']), changes(['cara', 'dato'])])).toBe('Caras, Dato erróneo');
+  });
+});
 
 describe('decideReview', () => {
   it('un responsable que da el visto bueno lo aprueba', () => {

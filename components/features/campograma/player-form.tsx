@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Button, Select, TextField, type SelectProps } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 import { createPlayer, listPlayerNames, PortfolioWriteError, updatePlayer } from '@/lib/services/portfolio';
 import { cn } from '@/lib/utils';
 import {
@@ -58,6 +59,8 @@ interface PlayerFormProps {
   onCancel: () => void;
   /** Avisa de si hay algo escrito sin guardar, para preguntar antes de cerrar (P4.6). */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Avisa de si se está guardando: mientras tanto no se cierra (F4.18). */
+  onSavingChange?: (saving: boolean) => void;
 }
 
 /**
@@ -71,6 +74,7 @@ export function PlayerFormView({
   onSaved,
   onCancel,
   onDirtyChange,
+  onSavingChange,
 }: PlayerFormProps) {
   // Cómo se abrió: contra eso se mide si hay algo escrito que se perdería.
   const [initialForm] = useState<PlayerForm>(() =>
@@ -85,6 +89,10 @@ export function PlayerFormView({
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
   const [errors, setErrors] = useState<PlayerFormErrors>({});
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    onSavingChange?.(saving);
+    return () => onSavingChange?.(false);
+  }, [saving, onSavingChange]);
   /** Posibles duplicados encontrados al guardar; con ellos a la vista, se pregunta. */
   const [duplicates, setDuplicates] = useState<{ id: string; name: string }[]>([]);
 
@@ -98,14 +106,14 @@ export function PlayerFormView({
     const found = validatePlayerForm(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    if (player && !hasPlayerChanges(player, form)) {
-      await onSaved(player.id);
-      return;
-    }
     // `saving` no vuelve a falso tras guardar: el formulario sigue en pantalla mientras
     // se recarga la cartera, y con mala cobertura un segundo toque repetiría el alta.
     setSaving(true);
     try {
+      if (player && !hasPlayerChanges(player, form)) {
+        await onSaved(player.id);
+        return;
+      }
       // Al editar solo se pregunta si cambia el nombre o el año: si no, una pareja que
       // ya se aceptó como dos personas avisaría en cada cambio de club.
       const identityChanged =
@@ -208,10 +216,12 @@ export function PlayerFormView({
       />
 
       {duplicates.length > 0 && (
-        <div
+        <Surface
+          variant="inset"
+          padded={false}
           data-duplicate-warning
           role="alert"
-          className="space-y-3 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 text-sm"
+          className="space-y-3 border-status-warning/40 bg-status-warning/10 p-3 text-sm"
         >
           <p>
             Ya hay {duplicates.length === 1 ? 'alguien' : `${duplicates.length} jugadores`} con ese nombre y año
@@ -231,7 +241,7 @@ export function PlayerFormView({
               Revisar
             </Button>
           </div>
-        </div>
+        </Surface>
       )}
 
       <div className="flex justify-end gap-2 pt-1">

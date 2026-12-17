@@ -21,6 +21,15 @@ describe('persistableEntries', () => {
     expect(persistableEntries(map)).toEqual([['designs', [1]]]);
   });
 
+  it('las invitaciones tampoco: llevan el enlace y correos de quien aún no ha entrado', () => {
+    const map = new Map<string, unknown>([
+      ['designs', [1]],
+      ['invitations', [{ token: 't' }]],
+      ['invitations/mine/u1', 'pending'],
+    ]);
+    expect(persistableEntries(map)).toEqual([['designs', [1]]]);
+  });
+
   it('el número de Revisión tampoco: la barra se pinta en el servidor, que no lo sabe', () => {
     const map = new Map<string, unknown>([
       ['designs', [1]],

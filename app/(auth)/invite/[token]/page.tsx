@@ -1,25 +1,36 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { LinkButton, TextField } from 'mochi-ui';
-import { Badge } from '@/components/ui/badge';
-import { Loader2, AlertCircle, MailCheck } from 'lucide-react';
+import { Button, LinkButton, TextField } from 'mochi-ui';
+import { Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { toast } from 'sonner';
-import { logger } from '@/lib/utils/logger';
-import { signUpResult } from '@/lib/utils/invitations';
+import { signUpWithInvitation } from '@/lib/services/invitations/sign-up';
+import { queryErrorMessage } from '@/lib/utils/auth-copy';
+import { PASSWORD_HINT, newPasswordProblem } from '@/lib/utils/password';
 import { AuthHeading } from '@/components/features/auth/auth-heading';
-import { AuthSuccess } from '@/components/features/auth/auth-success';
+import { AuthError } from '@/components/features/auth/auth-error';
 import { AuthSubmitButton } from '@/components/features/auth/auth-submit-button';
 import { PasswordInput } from '@/components/features/auth/password-input';
 
 interface Invitation {
-  id: string;
   /** Nombre del rol que da la invitación («Diseñador»). */
   roleName: string | null;
+  /** Las de grupo: no se entra hasta que alguien acepta. */
+  needsApproval: boolean;
 }
+
+type Closed = 'gone' | 'full';
+
+const CLOSED: Record<Closed, { title: string; subtitle: string }> = {
+  gone: { title: 'Esta invitación ya no vale', subtitle: 'Pide otra a quien te invitó.' },
+  full: { title: 'Esta invitación está completa', subtitle: 'Pide otra a quien te invitó.' },
+};
+
+const FAILED = 'No se ha podido crear la cuenta. Inténtalo de nuevo.';
+const ACCOUNT_EXISTS = 'Ya hay una cuenta con este correo. Entra con ella.';
+const OFFLINE = 'Se ha cortado la conexión. Revísala y vuelve a probar.';
 
 export default function InvitePage() {
   const params = useParams();
@@ -27,201 +38,157 @@ export default function InvitePage() {
 
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Closed | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   const [givenName, setGivenName] = useState('');
   const [familyName, setFamilyName] = useState('');
   const [alias, setAlias] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [formError, setFormError] = useState('');
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState<'ready' | 'confirm' | null>(null);
+  const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     const validateToken = async () => {
       const supabase = createClient();
 
-      // Validación por token vía RPC SECURITY DEFINER: no expone la tabla
-      // invitations a anon (evita enumeración de tokens/roles).
-      const { data, error: fetchError } = await supabase.rpc('get_invitation_by_token', {
-        p_token: token,
-      });
+      // Por el código del enlace y con una función de la base: la tabla no se abre a
+      // quien no ha entrado.
+      const { data, error: fetchError, status } = await supabase.rpc('invitation_info', { p_token: token });
 
       const row = Array.isArray(data) ? data[0] : null;
 
-      if (fetchError || !row) {
-        setError('Pide otra a quien te invitó.');
-        setLoading(false);
-        return;
-      }
-
-      if (!row.valid) {
-        setError('Pide otra a quien te invitó.');
-        setLoading(false);
-        return;
-      }
-
-      setInvitation({ id: row.id, roleName: row.role_name ?? null });
+      // Una invitación que no vale no es un error: llega sin fila, o dice por qué.
+      if (fetchError) setLoadError(queryErrorMessage(status, 'Inténtalo de nuevo.'));
+      else if (row?.state !== 'open') setClosed(row?.state === 'full' ? 'full' : 'gone');
+      else setInvitation({ roleName: row.role_name ?? null, needsApproval: row.needs_approval });
       setLoading(false);
     };
 
     validateToken();
-  }, [token]);
+  }, [token, attempt]);
+
+  const retryLoad = () => {
+    setLoadError('');
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!invitation) return;
+    if (!invitation || submitting) return;
+    setFormError('');
+
+    const problem = newPasswordProblem(password);
+    setPasswordError(problem);
+    if (problem) {
+      passwordRef.current?.focus();
+      return;
+    }
 
     setSubmitting(true);
 
-    try {
-      const supabase = createClient();
+    const outcome = await signUpWithInvitation({
+      token,
+      given_name: givenName,
+      family_name: familyName,
+      alias,
+      email,
+      password,
+    });
 
-      const { data: isValid, error: validateError } = await supabase.rpc('validate_invitation', {
-        p_invitation_id: invitation.id,
-      });
-
-      if (validateError || !isValid) {
-        toast.error('Esta invitación ya no vale. Pide otra.');
-        setSubmitting(false);
-        return;
-      }
-
-      // El rol se aplica server-side dentro de use_invitation(), nunca se pasa desde el cliente.
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            given_name: givenName.trim(),
-            family_name: familyName.trim() || null,
-            alias: alias.trim() || null,
-          },
-        },
-      });
-
-      if (signUpError) {
-        if (signUpError.message.includes('already registered')) {
-          toast.error('Ya hay una cuenta con este correo. Entra con ella.');
-        } else {
-          toast.error(signUpError.message);
-        }
-        setSubmitting(false);
-        return;
-      }
-
-      const result = signUpResult(authData);
-      if (!authData.user || result === 'failed' || result === 'exists') {
-        toast.error(
-          result === 'exists'
-            ? 'Ya hay una cuenta con este correo. Entra con ella.'
-            : 'No se ha podido crear la cuenta. Inténtalo de nuevo.'
-        );
-        setSubmitting(false);
-        return;
-      }
-
-      const { error: useError } = await supabase.rpc('use_invitation', {
-        p_invitation_id: invitation.id,
-        p_user_id: authData.user.id,
-        p_email: email,
-        p_full_name: `${givenName.trim()} ${familyName.trim()}`.trim(),
-      });
-
-      if (useError) {
-        logger.error('Error using invitation:', useError);
-        toast.error(useError.message || 'Esta invitación ya no vale. Pide otra.');
-        setSubmitting(false);
-        return;
-      }
-
-      setSuccess(result);
-      // Hasta que confirme el correo no puede entrar: llevarle al login era mandarle
-      // contra un error. Se queda aquí, con lo que tiene que hacer a la vista.
-      if (result === 'confirm') return;
-      toast.success('Cuenta creada');
-
-      // Si el alta abrió sesión, el cliente pudo leer el perfil ANTES de que
-      // use_invitation le diera el rol: se queda con uno viejo, sin permisos.
-      // Se cierra la sesión y se recarga de verdad, como hace el login; el
-      // usuario entra limpio.
-      setTimeout(async () => {
-        await supabase.auth.signOut();
-        window.location.assign('/login');
-      }, 2000);
-    } catch {
-      toast.error('No se ha podido crear la cuenta. Inténtalo de nuevo.');
-      setSubmitting(false);
+    if (outcome === 'pending' || outcome === 'ready') {
+      setSuccess(true);
+      // Si no llega a entrar, la cuenta ya está: la entrada le pide el correo y la contraseña.
+      await createClient()
+        .auth.signInWithPassword({ email, password })
+        .catch(() => null);
+      // Recarga de verdad. Con la sesión abierta, `/login` lleva a cada uno a su pantalla, o
+      // a la espera si le tienen que aceptar.
+      window.location.assign('/login');
+      return;
     }
+
+    setSubmitting(false);
+    if (outcome === 'gone' || outcome === 'full') setClosed(outcome);
+    else if (outcome === 'weak_password') {
+      setPasswordError('Es fácil de adivinar. Elige otra.');
+      passwordRef.current?.focus();
+    } else setFormError(outcome === 'exists' ? ACCOUNT_EXISTS : outcome === 'offline' ? OFFLINE : FAILED);
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-text" />
+      <div className="flex justify-center py-20" role="status" aria-label="Comprobando la invitación">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
-  if (error) {
+  if (loadError) {
     return (
-      <div className="text-center py-10">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-          <AlertCircle className="h-8 w-8 text-destructive" />
-        </div>
-        <h1 className="mb-2 text-2xl font-bold text-foreground">Invitación no válida</h1>
-        <p className="mb-6 text-muted-foreground">{error}</p>
-        <LinkButton as={Link} href="/login" variant="surface">
-          Ir al login
+      <div>
+        <AuthHeading takeFocus={attempt > 0} title="No se ha podido abrir la invitación" subtitle={loadError} />
+        <Button variant="accent" size="lg" fullWidth onClick={retryLoad}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
+
+  if (closed) {
+    return (
+      <div>
+        <AuthHeading key={closed} takeFocus={attempt > 0 || invitation !== null} {...CLOSED[closed]} />
+        <LinkButton as={Link} href="/login" variant="surface" size="lg" fullWidth>
+          Ir a la entrada
         </LinkButton>
       </div>
     );
   }
 
-  if (success === 'confirm') {
-    return (
-      <AuthSuccess
-        title="Confirma tu correo"
-        description="Te hemos enviado un enlace. Púlsalo y ya estarás dentro."
-        icon={MailCheck}
-      />
-    );
-  }
-
   if (success) {
-    return <AuthSuccess title="¡Cuenta creada!" description="Redirigiendo al login..." />;
+    return <AuthHeading key="done" takeFocus title={invitation?.needsApproval ? 'Solicitud enviada' : 'Cuenta creada'} />;
   }
 
   return (
     <div>
-      <AuthHeading title="Has sido invitado" subtitle="Crea tu cuenta en PHSPORT" />
-      <div className="mb-8 -mt-4">
-        <Badge variant="outline" className="text-sm">
-          Rol: {invitation?.roleName ?? 'Miembro'}
-        </Badge>
-      </div>
+      <AuthHeading
+        takeFocus={attempt > 0}
+        title="Crea tu cuenta"
+        subtitle={
+          invitation?.needsApproval
+            ? 'Cuando te acepten, podrás entrar.'
+            : invitation?.roleName
+              ? `Te han invitado como ${invitation.roleName}.`
+              : 'Te han invitado a PHSPORT.'
+        }
+      />
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form method="post" className="space-y-4" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3">
           <TextField
             id="givenName"
             name="givenName"
             label="Nombre"
             required
-            placeholder="Tu nombre"
             value={givenName}
             onValueChange={setGivenName}
-            disabled={submitting}
+            readOnly={submitting}
           />
           <TextField
             id="familyName"
             name="familyName"
             label="Primer apellido"
             required
-            placeholder="Tu apellido"
             value={familyName}
             onValueChange={setFamilyName}
-            disabled={submitting}
+            readOnly={submitting}
           />
         </div>
 
@@ -232,7 +199,7 @@ export default function InvitePage() {
           placeholder={givenName || 'Cómo quieres que te muestren'}
           value={alias}
           onValueChange={setAlias}
-          disabled={submitting}
+          readOnly={submitting}
         />
 
         <TextField
@@ -240,26 +207,33 @@ export default function InvitePage() {
           name="email"
           label="Correo"
           type="email"
+          autoComplete="email"
           required
-          placeholder="tu@email.com"
           value={email}
           onValueChange={setEmail}
-          disabled={submitting}
+          readOnly={submitting}
         />
 
         <PasswordInput
+          ref={passwordRef}
           id="password"
           label="Contraseña"
-          description="Mínimo 6 caracteres."
+          autoComplete="new-password"
+          description={PASSWORD_HINT}
+          error={passwordError}
           required
-          minLength={6}
           value={password}
-          onChange={setPassword}
-          disabled={submitting}
+          onValueChange={(value) => {
+            setPassword(value);
+            setPasswordError(null);
+          }}
+          readOnly={submitting}
         />
 
-        <AuthSubmitButton loading={submitting} loadingLabel="Creando cuenta...">
-          Crear cuenta
+        <AuthError message={formError} />
+
+        <AuthSubmitButton loading={submitting} loadingLabel="Creando la cuenta">
+          {invitation?.needsApproval ? 'Pedir acceso' : 'Crear cuenta'}
         </AuthSubmitButton>
       </form>
     </div>

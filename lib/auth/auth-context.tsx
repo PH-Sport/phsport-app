@@ -202,9 +202,13 @@ export function AuthProvider({
 
       if (event === 'SIGNED_OUT') {
         setState(signedOut);
-      } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+      } else if (event === 'SIGNED_IN') {
         // Re-run full check to ensure profile is consistent
         initializeAuth();
+      } else if (event === 'USER_UPDATED') {
+        // Aquí solo lo lanza cambiar la contraseña, y nada de lo que guarda este contexto
+        // sale de ahí. Volver a leerlo todo echaba a la persona a la entrada si la red
+        // fallaba justo después de guardar.
       } else if (event === 'TOKEN_REFRESHED') {
         // Just update token, state remains authenticated usually
         // But safe to do nothing if we trust the session is valid

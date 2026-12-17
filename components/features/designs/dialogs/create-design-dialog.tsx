@@ -4,7 +4,7 @@ import React, { useId, useMemo, useRef } from 'react';
 import { Button } from 'mochi-ui';
 import { Save, Layers, Info, RotateCcw } from 'lucide-react';
 import { AppWindow } from '@/components/ui/app-window';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 
 import type { Design } from '@/lib/types/design';
 import { isOutsideWeek } from '@/lib/utils/design-form';
@@ -16,11 +16,13 @@ import { useDesignDraft } from '@/lib/hooks/use-design-draft';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Surface } from '@/components/ui/surface';
 
 interface CreateDesignDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDesignCreated: () => void;
+  /** Al editar, con el diseño ya guardado: quien lo enseña no espera a volver a pedirlo. */
+  onDesignCreated: (saved?: Design) => void;
   design?: Design | null;
   /** Start of the week currently visible in the designs page. When provided, the dialog
    * warns if a deadline falls outside this range (design would be created but not appear
@@ -40,6 +42,8 @@ export function CreateDesignDialog({
 }: CreateDesignDialogProps) {
   const { designers, loading: loadingDesigners } = useDesigners();
   const isEditMode = !!design;
+  // Al editar, también quien lo tiene aunque ya no reparta; al crear, nunca (F1.14).
+  const { outside, loading: loadingOutside } = useOutsideDesigners(design ? [design] : []);
   const isMobile = useIsMobile();
 
   const { cards, openId, setOpenId, addCard, updateCard, removeCard, reset } = useDesignDraft({
@@ -71,9 +75,9 @@ export function CreateDesignDialog({
   const { loading, submit } = useDesignSubmit({
     design,
     cards,
-    onSuccess: () => {
+    onSuccess: (saved) => {
       reset();
-      onDesignCreated();
+      onDesignCreated(saved);
       onOpenChange(false);
     },
   });
@@ -177,13 +181,13 @@ export function CreateDesignDialog({
             <>
               <div className="flex w-full flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground md:mr-auto md:w-auto md:justify-start">
                 <span>
-                  <span className="font-mono">{cards.length}</span> diseño
+                  <span className="tabular-nums">{cards.length}</span> diseño
                   {cards.length !== 1 ? 's' : ''} · peso{' '}
-                  <span className="font-mono">{cardsWeight(cards)}</span>
+                  <span className="tabular-nums">{cardsWeight(cards)}</span>
                 </span>
                 {incompleteCount > 0 && (
                   <span className="text-status-warning">
-                    · <span className="font-mono">{incompleteCount}</span> incompleto
+                    · <span className="tabular-nums">{incompleteCount}</span> incompleto
                     {incompleteCount !== 1 ? 's' : ''}
                   </span>
                 )}
@@ -217,7 +221,11 @@ export function CreateDesignDialog({
       >
         <form id={formId} onSubmit={handleFormSubmit}>
           {outsideWeekCount > 0 && weekRangeLabel && (
-            <div className="mb-3 flex items-start gap-2 rounded-2xl border border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning">
+            <Surface
+              variant="inset"
+              padded={false}
+              className="mb-3 flex items-start gap-2 border-status-warning/30 bg-status-warning/5 p-3 text-sm text-status-warning"
+            >
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <span className="font-medium">
@@ -227,7 +235,7 @@ export function CreateDesignDialog({
                   ? 'son de otra semana. Se crean igual, pero no los verás hasta cambiar de semana.'
                   : 'es de otra semana. Se crea igual, pero no lo verás hasta cambiar de semana.'}
               </div>
-            </div>
+            </Surface>
           )}
 
           {isEditMode ? (
@@ -239,8 +247,8 @@ export function CreateDesignDialog({
               onChange={(patch) => updateCard(cards[0].id, patch)}
               onRemove={() => undefined}
               canRemove={false}
-              designers={designers}
-              loadingDesigners={loadingDesigners}
+              designers={[...designers, ...outside]}
+              loadingDesigners={loadingDesigners || loadingOutside}
               outsideWeek={isOutsideWeek(cards[0].deadline_at, activeWeekStart, activeWeekEnd)}
             />
           ) : (

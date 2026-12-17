@@ -6,9 +6,9 @@ import { CreateDesignButton } from '@/components/features/designs/dialogs/create
 import { EmptyState } from '@/components/ui/empty-state';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { DesignsSkeleton } from '@/components/skeletons/designs-skeleton';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { useFormerDesigners } from '@/lib/hooks/use-former-designers';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
@@ -52,6 +52,7 @@ function DesignsPageContent() {
     designerFilter: filters.designerFilter,
     search: filters.debouncedSearchQuery,
   });
+  const { outside } = useOutsideDesigners(items);
 
   // Show toast when revalidation fails (even if we have cached data)
   useEffect(() => {
@@ -144,7 +145,7 @@ function DesignsPageContent() {
       ) : (
         <DesignsList
           items={items}
-          designers={designers}
+          designers={[...designers, ...outside]}
           searching={searching}
           statusFilter={filters.statusFilter}
           onOpenDetail={handleOpenDetail}

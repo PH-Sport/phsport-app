@@ -1,6 +1,7 @@
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
+import { WeekNavSkeleton } from './week-nav-skeleton';
 
 /**
  * Skeleton de /semana/[id] — la página de UN diseñador (maxWidth 4xl), tal como
@@ -17,13 +18,9 @@ export function DesignerDetailSkeleton() {
           <Skeleton shape="circle" size={40} />
           <Skeleton shape="block" width={176} height={32} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Skeleton shape="block" width={96} height={36} />
-          <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-raised">
-            <Skeleton shape="block" width={28} height={28} />
-            <Skeleton shape="block" width={128} height={28} />
-            <Skeleton shape="block" width={28} height={28} />
-          </div>
+          <WeekNavSkeleton />
         </div>
       </div>
 

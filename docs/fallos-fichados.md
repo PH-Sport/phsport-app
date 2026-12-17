@@ -1,6 +1,6 @@
 # Fallos fichados
 
-> **Actualizado:** 2026-12-16 (F3.4, F3.5, F3.13, F4.11 y F4.12, arreglados; F3.16, F4.14 y F4.15, nuevos). En qué fase cae cada uno de los que
+> **Actualizado:** 2026-12-16 (lo cerrado ese día, en «Arreglados»). En qué fase cae cada uno de los que
 > quedan: [`plan-salida-a-produccion.md`](plan-salida-a-produccion.md). Antes, 2026-12-09 (la fase 2 entera, siete sueltos, F2.9, F2.16 y F3.15, arreglados el 2026-12-08 y subidos a staging el 2026-12-09; F1.13, nuevo). Lista
 > viva de los fallos conocidos que siguen abiertos, para que nadie los apunte dos
 > veces y para ver qué queda. Sale de la
@@ -14,7 +14,7 @@
 >
 > **Al arreglar uno:** pásalo a «Arreglados» con fecha y commit, y actualiza la
 > página de capturas (abajo, «Capturas») con su «después». Uno nuevo entra con el siguiente
-> número de su capa (F1.14, F2.17…) o, si no se ha podido reproducir, como V17,
+> número de su capa (F1.17, F2.18…) o, si no se ha podido reproducir, como V17,
 > V18…
 
 **Fase** es la del orden de trabajo del
@@ -24,17 +24,15 @@ resuelve esa decisión de Mario (ver el estado, pendiente 14). «—»: suelto.
 
 ## Abiertos
 
-### Inicio y Mi semana
+### Inicio y la Semana de quien diseña
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F1.6 | Inicio del diseñador: el bloque rojo «Entrega más próxima» desaparece si hay algo atrasado, y su sombra sale cortada | P1.4 |
-| F1.12 | «Pendientes» da números distintos en Inicio y en Mi semana | P1.4 |
-| F1.13 | Mi semana vacía: el consejo de arriba se despliega con animación y empuja la tarjeta «Semana despejada» unos 135 px hacia abajo | — |
+Nada abierto (F1.6, F1.12 y F1.13, arreglados el 2026-12-16 al juntar Inicio y Mi semana).
 
 ### Diseños y crear
 
-Nada abierto (F1.1, F1.8 y F1.10, arreglados el 2026-12-08).
+| Código | Qué se ve | Fase |
+|---|---|---|
+| F1.16 | El filtro por diseñador no ofrece a quien ya no reparte, aunque lo suyo sale en la lista | — |
 
 ### Semana
 
@@ -42,68 +40,47 @@ Nada abierto (F2.5 y F2.6, arreglados el 2026-12-08).
 
 ### Revisión, entrada y contraseña
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F3.11 | Un enlace de recuperar contraseña caducado lleva a la entrada sin decir por qué | P3.6 |
+Nada abierto (F3.11, arreglado el 2026-12-16).
 
 ### Barra lateral, campana y avisos
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F2.10 | En el ordenador, con el teclado no se entra en el panel de la campana | 3 |
-| F2.12 | En el móvil, un aviso emergente tapa 5 s el título, la campana y la foto | 3 |
 | F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
-| F2.15 | El cuadrito del aviso «Instala PHSPORT» no tiene fondo | 6 |
+| F2.19 | En Chrome, en el ordenador, al abrir una ventana el fondo se oscurece menos los 11 px de la derecha, los de la barra de desplazamiento | — |
+| F2.20 | En el ordenador, si se pulsa Esc a las pocas milésimas de abrir «Filtros», el panel de Mochi se cierra a la vista pero no se quita del todo. No se nota: el botón sigue abriendo. Hace fallar de vez en cuando la prueba de Lista con el teclado. Es de Mochi | — |
 
 ### Ajustes y Miembros
 
-| Código | Qué se ve | Fase |
-|---|---|---|
-| F3.10 | Mientras carga, Ajustes enseña un «Guardar» que ya no existe y la página salta | 3 |
-| F3.16 | Guardar la edición de un diseño borra el borrador que hubiera en «Crear Diseños» (leído en el código, sin reproducir) | — |
+Nada abierto (F3.17, arreglado el 2026-12-16).
 
 ### Campograma
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F4.1 | La ficha se queda abierta y en blanco si el jugador desaparece | — |
-| F4.2 | Al dar de baja, la ficha se queda en blanco y después se cierra | — |
-| F4.4 | Una categoría vacía en Lista no enseña nada, ni un mensaje | — |
-| F4.5 | Después de editar desaparece la flecha «Volver a…» | — |
-| F4.7 | Una foto con el enlace roto sale como imagen rota | — |
-| F4.8 | El lector de pantalla dice «1 jugadores», y la cuenta no atiende a la búsqueda | — |
-| F4.9 | El botón dice «Sin club» y el panel que abre, «Sin club confirmado» | P4.3 |
-| F4.10 | Mientras carga Lista se dibuja la forma del campo | 3 |
 | F4.13 | En Lista, en el ordenador, «sin confirmar» se parte en dos líneas (no se reproduce al capturarlo: ver «Capturas») | — |
 
 ### Mercado
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F4.14 | Clubes, en una tableta de pie (820 px) con la barra lateral abierta: las posiciones se apilan de una en una y se cortan por la derecha | — |
-| F4.15 | En el móvil, tocar fuera de «Dar de baja» cierra la hoja y pierde el motivo escrito (leído en el código, sin reproducir) | — |
+| F4.20 | En una tableta de pie, con la barra lateral abierta, el título se corta («Merca…») | — |
 
 ### Vistos en el código, sin reproducir
 
 No cuentan como fallo hasta verlos, pero su causa sigue en el código. Al
-capturarlos (2026-12-07) se vieron V2, V6, V8, V12 y V14 en la app tal cual, y V15
-y V16 fingiendo los datos: ya no son solo sospechas. Conservan su código.
+capturarlos (2026-12-07) se vieron V8 y V14 en la app tal cual: ya no son solo
+sospechas. Conservan su código.
 
 | Código | Qué pasaría | Fase |
 |---|---|---|
-| V2 | La hora de entrega solo deja elegir cuartos; editar un diseño con otros minutos los redondearía sin avisar | — |
-| V3 | Mi semana: el grupo más antiguo de «Entregadas» es media semana | P1.5 |
 | V5 | En Android, la barra del navegador sale crema sobre la página blanca | — |
-| V6 | Semana no enseña los diseños de quien ya no reparte | — |
 | V7 | La lista de la campana parpadea «cargando» con cada cambio | — |
 | V8 | La barra lateral anuncia «⌘B» también en Windows | — |
 | V10 | Al invitar dice «copiado» aunque no se haya podido copiar | — |
 | V11 | Darse de alta por invitación son tres pasos hechos desde el navegador | — |
-| V12 | Algunos errores de la entrada salen en inglés | — |
 | V13 | El apartado de avisos al móvil se queda callado si el servicio de avisos no arranca | — |
 | V14 | En Ayuda, alguien de Agentes ve el consejo de los avisos al móvil, que no puede usar | — |
-| V15 | Si todos los jugadores estuvieran de baja: «cartera vacía» y sin camino a De baja | — |
-| V16 | Si falla la carga de los jugadores de baja, no se dice nada | — |
 
 Sin saber todavía: el texto y el enlace del recordatorio de plazos (viven en una
 función de la base que no está en el repo) y, en un iPhone de verdad, el teclado
@@ -128,6 +105,73 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-16** (`718dd9c`): F3.13, el ojo de la contraseña: 40 px y se llega con el
   tabulador.
 - **2026-12-16** (`9cee873`), con las ventanas de Mochi: F3.4, F3.5, F4.11 y F4.12.
+- **2026-12-16** (`c44e5e6`), al juntar Inicio y Mi semana de quien diseña en
+  una sola pantalla, «Semana»: F1.6 (el bloque rojo ya no está; lo atrasado y lo de las
+  próximas 48 h salen juntos, por días), F1.12 (una sola cifra de pendientes, que cuenta lo
+  de la semana en curso), F1.13 (sin el consejo, nada empuja la pantalla vacía) y V3 (los
+  entregados son los de la semana que se mira, entera).
+- **2026-12-16** (`8448ead` y `075be29`), con la entrada nueva: F3.11. Un enlace de
+  contraseña caducado o ya usado lleva a «Ese enlace ya no vale», que deja pedir otro, se
+  llegue como se llegue: por nuestras rutas, con el error de Supabase detrás de la
+  almohadilla, abriendo `/reset-password` sin sesión o con la sesión abierta (antes, a
+  Inicio sin decir nada). El de confirmar el correo, que pasa por la misma ruta, lo dice en
+  la entrada; con la sesión abierta lleva dentro, porque ya está confirmado. Y V12: los errores de entrar, recuperar, contraseña nueva e invitación salen
+  en castellano (`lib/utils/auth-copy.ts`).
+- **2026-12-16** (`cdc24dc`), Campograma: F4.1, si otra persona da de baja al
+  jugador que se mira, se vuelve a la lista de la que se venía (o se cierra) y se dice;
+  editándolo, el formulario ya no se convierte en el de un alta, que podía duplicarlo.
+  F4.2, F4.5, F4.7, F4.8 y F4.4 («No hay jugadores en esta categoría»). F4.15, que
+  pasaba también en el ordenador: «Dar de baja» ya no se cierra al tocar fuera y pregunta antes
+  de descartar, como editar; por eso en el móvil su hoja mide ahora lo mismo.
+- **2026-12-16** (`cc50175`): F3.16, guardar la edición de un diseño ya no borra
+  el borrador de «Crear Diseños».
+- **2026-12-16** (`59dea27`), Mercado, dos nuevos: F4.16, un jugador se sugería
+  al club en el que ya juega (se compara el nombre entero, sin tildes ni mayúsculas: si
+  está escrito de otra manera, se sigue sugiriendo); y F4.17, un club sin necesidades pero
+  con nota salía «Sin datos aún»: ahora sale su nota.
+- **2026-12-16** (`f231416`), con los menús de Mochi: F2.10. Con el teclado se
+  entra en la campana, se recorre, Esc la cierra y el foco vuelve a ella; en la papelera de
+  un aviso, Intro lo borra, que antes lo abría. Y con él se acaba «tocar fuera no cierra»
+  (pendiente 15 del estado): las dos hojas que quedaban, la campana y el perfil, ya se
+  cierran. También arreglado, nuevo: con la ventana estrecha y ratón, la opción de un «⋯»
+  en la cabecera de una hoja («Eliminar usuario», en Miembros) no respondía. Con el dedo, sí.
+- **2026-12-16** (`f127cc8`), con los filtros de Lista (P4.3): F4.9. Ya no hay
+  botón y panel con un nombre cada uno: «Sin club» se llama igual en la opción, en el filtro
+  puesto y en el aviso de la lista vacía, y los tres salen del mismo sitio.
+- **2026-12-16** (de `bb189b0` a `1894753`), con los recuadros: F2.15 (el cuadrito de «Instala
+  PHSPORT», en gris: el dorado flojo que le tocaba no existía en la escala y no se pintaba),
+  F3.10 (al cargar, Ajustes mide lo mismo que cargado) y F4.10 (al cargar Lista se ve una
+  lista, y el campo ya no baja al llegar la barra de categorías). Y uno nuevo, visto al
+  juntarlos: en Miembros, los gestores y los de Agentes no tenían círculo tras las iniciales.
+- **2026-12-16** (`179c73b` y `ff4d8ea`), Campograma: F4.18, cerrar la ficha mientras «Recuperar»
+  guarda ya no la vuelve a abrir. A editar y al alta les pasaba lo mismo (preguntaban «¿Descartar
+  lo escrito?» con lo escrito ya en camino, y la ficha volvía), y dar de baja preguntaba igual:
+  ahora, como en el Mercado, mientras se guarda no se cierra. V15, con todos de baja y permiso
+  para verlos, se llega a ellos como siempre, por Lista → «Filtros»; sin ese permiso sigue
+  saliendo «La cartera está vacía». V16, si los de baja no cargan, el filtro dice «sin cargar» en
+  vez de 0, y dentro se puede reintentar.
+- **2026-12-16** (`b1d05a4`), Mercado: F4.14, en una tableta cada club va en dos líneas, como
+  en el móvil, y las posiciones caben.
+- **2026-12-16** (`45b2239` y `6aed30b`), diseños: F3.17, la ventana y la ficha enseñan lo guardado
+  desde el primer momento. V2, si la hora no cae en un cuarto, sus minutos salen entre las opciones:
+  antes se veía «00», y cambiar solo el día la redondeaba.
+- **2026-12-16** (`ff6b9de`), Semana: V6, quien ya no reparte sale, detrás del equipo, las
+  semanas en las que tiene algún diseño.
+- **2026-12-16** (`a9825e5`), la campana: F2.17, lo que llegaba no se veía hasta recargar. Hay dos
+  campanas en la página (cabecera del móvil y barra lateral) y compartían canal: el navegador lo
+  cerraba nada más abrirse. El número de Revisión se refresca por esa misma escucha.
+- **2026-12-16** (`c6d5651`), diseños: F1.14, el diseño de quien ya no reparte lleva su
+  nombre en la ficha y al editarlo. Pasaba también en la lista de Diseños y en «Vencimientos», en
+  Inicio. Esa persona solo sale como opción en lo que ya tiene: en cuanto pasa a otra, deja de salir.
+- **2026-12-16** (`01f331c`), diseños: F1.15, con la cuenta borrada la ficha dice «Nombre (exmiembro)», como
+  la lista, y no «Sin asignar».
+- **2026-12-16** (`981e655`), Mercado: F4.19, en una tableta cada jugador va en dos líneas,
+  como los clubes. En una sola (desde 1024 px), la última columna tiene un ancho mínimo: a 1024
+  tampoco cabía.
+- **2026-12-16** (`4928bc0`), con los avisos emergentes de Mochi: F2.12. En el
+  móvil salen abajo, sobre la barra, y el título, la campana y la foto quedan a mano. Con
+  una ventana abierta salen arriba, para no tapar «Guardar»; con el teclado fuera, por
+  encima de él. Se quitan tocándolos. El teclado se probó simulado: falta verlo en un iPhone.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un
@@ -153,7 +197,8 @@ Al capturarlos salió esto, que corrige la auditoría:
 
 - **F4.13 no se reproduce:** en Chrome y en Safari, de 1024 a 1440 px de ancho, la
   columna Año se ensancha y «sin confirmar» cabe en una línea. Sigue en su tabla
-  hasta que se vea partido en alguna pantalla o se descarte.
+  hasta que se vea partido en alguna pantalla o se descarte. El 2026-12-16 tampoco:
+  Chromium y WebKit, de 1024 a 1920 px, con la barra lateral abierta y plegada.
 - **F3.4, en el ordenador, ya solo es el velo corto:** desde que la campana está en
   la barra lateral (`21233a3`) queda por debajo de la franja sin cubrir. En el móvil
   sí se pulsa a través, como decía la auditoría.

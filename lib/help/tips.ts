@@ -103,7 +103,8 @@ export const HELP_TIPS: readonly HelpTip[] = [
     title: 'El punto que late junto a la semana',
     body: 'Hay trabajo en semanas posteriores.',
     section: 'buscar',
-    audience: 'todos',
+    // Solo sale en Inicio y en el móvil; a quien diseña, su Semana se lo dice con palabras.
+    audience: 'manager',
     keywords: ['punto', 'dorado', 'parpadea', 'futuro', 'próxima semana'],
   },
 
@@ -172,7 +173,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
     id: 'crear-desde-cualquier-sitio',
     // El id se queda aunque ya no sea «desde cualquier sitio»: es un ancla pública.
     title: 'Dónde se crean los diseños',
-    body: 'En el móvil, con el «+» de abajo. En el ordenador, desde Inicio o Diseños.',
+    body: 'En el móvil, con el «+» de abajo. En el ordenador, al entrar en la app o en Diseños.',
     section: 'taller',
     audience: 'todos',
     keywords: ['crear', 'nuevo', 'botón', 'móvil'],

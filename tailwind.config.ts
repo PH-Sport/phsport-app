@@ -7,15 +7,19 @@ const config: Config = {
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
+    // Los únicos dos archivos de `lib/` con clases: el recuadro de la app y el color de cada
+    // rol. Sin nombrarlos, llegaban a los estilos solo si alguien las repetía a mano en otro
+    // componente; en Miembros, gestores y agentes salían sin círculo tras las iniciales.
+    './lib/ui/surface-variants.ts',
+    './lib/utils/access.ts',
   ],
   theme: {
     extend: {
-      // Las pilas completas (con sus fallbacks) viven en globals.css: --font-sans
-      // y --font-mono son la única fuente de verdad. Aquí solo se referencian.
+      // La pila completa (con sus fallbacks) vive en globals.css: --font-sans es la
+      // única fuente de verdad. Aquí solo se referencia.
       fontFamily: {
         sans: ['var(--font-sans)'],
         heading: ['var(--font-sans)'],
-        mono: ['var(--font-mono)'],
       },
       // Escala de espaciado semántica (4pt) — p-md, gap-lg, space-y-sm…
       // Regla: cards default=lg(24), cards compact=md(16). Fin del p-4/5/6 ad-hoc.
@@ -43,11 +47,11 @@ const config: Config = {
         // viewport sin duplicarlo, y duplicarlo sería peor.
         eyebrow: ['0.8125rem', { lineHeight: '1.125rem', letterSpacing: '0', fontWeight: '600' }],
       },
-      // Elevación — las sombras de Mochi (shadow-surface y shadow-overlay), para
-      // que las tarjetas de la app y las piezas de Mochi se levanten igual.
+      // Elevación — las sombras de Mochi, para que las tarjetas de la app y las piezas
+      // de Mochi se levanten igual.
       boxShadow: {
-        raised: '0 1px 1.5px rgb(0 0 0 / 0.06), 0 10px 28px -10px rgb(0 0 0 / 0.18)',
-        overlay: '0 24px 60px -12px rgb(0 0 0 / 0.30), 0 2px 6px rgb(0 0 0 / 0.08)',
+        raised: 'var(--mochi-shadow-surface)',
+        overlay: 'var(--mochi-shadow-overlay)',
         // La pestaña activa de la navegación: blanca sobre blanco, se levanta solo
         // con esta sombra en capas (la «burbuja» que eligió Mario).
         bubble:
@@ -136,8 +140,14 @@ const config: Config = {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
-        // Tarjeta — el radio de tarjeta de Mochi (radius-xl, 32 px).
-        surface: '32px',
+        // Las esquinas de Mochi: la tarjeta (32 px), lo que flota sobre la página (22 px)
+        // y la fila resaltada de una lista que flota (14 px).
+        surface: 'var(--mochi-radius-xl)',
+        overlay: 'var(--mochi-radius-lg)',
+        row: 'var(--mochi-radius-row)',
+        // Lo que va dentro de una tarjeta, una ventana o un panel: la fija quien lo
+        // contiene, como a los botones de Mochi (16 px en las de 32, 11 en las de 22).
+        nested: 'var(--mochi-nested-radius, var(--mochi-radius-xl-control))',
       },
       keyframes: {
         'page-enter': {

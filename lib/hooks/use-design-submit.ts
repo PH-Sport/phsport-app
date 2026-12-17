@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import type { Design } from '@/lib/types/design';
 import {
   type DesignCard,
@@ -13,8 +13,8 @@ import {
 interface UseDesignSubmitParams {
   design?: Design | null;
   cards: DesignCard[];
-  /** Called after a successful create/edit. Use to refresh data and close. */
-  onSuccess: () => void;
+  /** Tras crear o guardar bien: refrescar y cerrar. Al editar, con el diseño ya guardado. */
+  onSuccess: (saved?: Design) => void;
 }
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -27,6 +27,7 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
     setLoading(true);
 
     try {
+      let saved: Design | undefined;
       if (isEditMode && design) {
         const card = cards[0];
 
@@ -67,6 +68,7 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
           throw new Error(error.error || 'No se ha podido guardar el diseño');
         }
 
+        saved = (await response.json()) as Design;
         toast.success('Diseño actualizado');
       } else {
         const validCards = cards.filter(isCardValid);
@@ -104,7 +106,7 @@ export function useDesignSubmit({ design, cards, onSuccess }: UseDesignSubmitPar
         );
       }
 
-      onSuccess();
+      onSuccess(saved);
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'No se han podido guardar los datos');
     } finally {

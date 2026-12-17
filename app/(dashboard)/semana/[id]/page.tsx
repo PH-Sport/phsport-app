@@ -5,7 +5,6 @@ import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
 import { LinkButton } from 'mochi-ui';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DashboardPage } from '@/components/ui/dashboard-page';
@@ -13,7 +12,7 @@ import { DesignerDetailSkeleton } from '@/components/skeletons/designer-detail-s
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
-import { useTeamData } from '@/lib/hooks/use-team-data';
+import { useTeamData, useTeamMember } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
@@ -38,7 +37,9 @@ function DesignerDetailPage() {
   const weekEnd = useMemo(() => endOfWeek(selectedWeek, { weekStartsOn: 1 }), [selectedWeek]);
 
   const { designers, isLoading, mutate } = useTeamData(weekStart, weekEnd);
-  const designer = designers.find((d) => d.id === id) ?? null;
+  const inWeek = designers.find((d) => d.id === id) ?? null;
+  const { member, isLoading: memberLoading } = useTeamMember(isLoading || inWeek ? null : id);
+  const designer = inWeek ?? member;
 
   // Solo admins
   useEffect(() => {
@@ -66,7 +67,7 @@ function DesignerDetailPage() {
   const designs = designer?.designs ?? [];
   const { pending: backlog, delivered } = splitByDelivery(designs);
 
-  const showSkeleton = (isLoading && designers.length === 0) || authLoading;
+  const showSkeleton = (isLoading && designers.length === 0) || memberLoading || authLoading;
 
   // Más sencilla desde la P2.12 de la auditoría de cierre (2026-12-03): su semana con
   // ◀ ▶ y la lista de siempre. Sin las tres cifras de arriba (pendientes, entregados
@@ -114,24 +115,18 @@ function DesignerDetailPage() {
       }
     >
       {!designer ? (
-        <Card>
-          <CardContent className="flex h-64 items-center justify-center">
-            {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
-            <p className="text-center text-muted-foreground">
-              No encontramos a esta persona en el equipo.
-            </p>
-          </CardContent>
-        </Card>
+        <Surface className="flex min-h-64 items-center justify-center">
+          {/* Sin botón propio: «← Semana» ya está arriba, y dos para volver sobraban. */}
+          <p className="text-center text-muted-foreground">
+            No encontramos a esta persona en el equipo.
+          </p>
+        </Surface>
       ) : (
         <>
           {designs.length === 0 ? (
-            <Card>
-              <CardContent className="flex h-40 items-center justify-center">
-                <p className="text-sm text-muted-foreground">
-                  Sin diseños asignados esta semana.
-                </p>
-              </CardContent>
-            </Card>
+            <Surface className="flex min-h-40 items-center justify-center">
+              <p className="text-sm text-muted-foreground">Sin diseños asignados esta semana.</p>
+            </Surface>
           ) : (
             // Las mismas filas que en Semana: los pendientes y, plegados, los entregados.
             <Surface padded={false} className="px-2 py-2 md:p-md">

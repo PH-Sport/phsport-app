@@ -96,7 +96,7 @@ export function AvatarUploadDialog({
         </>
       }
     >
-      <div className="relative h-64 w-full overflow-hidden rounded-xl bg-muted">
+      <div className="relative h-64 w-full overflow-hidden rounded-nested bg-muted">
         {imageUrl && status !== 'error' && (
           <Cropper
             image={imageUrl}

@@ -1,6 +1,6 @@
 # Plan de salida a producción
 
-> **Actualizado:** 2026-12-16. Mario le dio el visto bueno ese día. Dice
+> **Actualizado:** 2026-12-17. Mario le dio el visto bueno el 2026-12-16. Dice
 > qué queda antes de juntar `preview` con `main`, en qué orden y cuándo está hecha cada
 > fase. El detalle de cada cosa vive donde se enlaza; aquí solo van el orden, las
 > dependencias y el final de cada fase. Al cerrar un paso, táchalo aquí con su fecha.
@@ -22,9 +22,17 @@ lista de lo que queda, pero ya no frenan la salida.
 1. ~~Esconder Revisión.~~ HECHO el 2026-12-16.
 2. ~~Repaso por rol, cambio de versión con la app abierta, invitación ensayada y revisión
    independiente de permisos.~~ HECHO el 2026-12-16 (estado, §3 de diciembre).
-3. El «sí» final de Mario y los pasos 1 a 4 de la fase 8.
+3. ~~El «sí» final de Mario, la unión con `main` y la función de borrar cuentas.~~ HECHO el
+   2026-12-16 (`9bdc8f6`). Queda entrar en producción con una cuenta de cada rol.
 4. Mario invita a Isma **desde producción**, como Responsable: el enlace lleva al sitio desde
    el que se crea.
+
+**La segunda, el mismo día:** solo el Mercado (`eb33d63`), sin el resto de staging. Cómo se
+separó, en el estado, §3 de diciembre.
+
+**La siguiente: la invitación de grupo**, también sola. Es lo más urgente: hay 14 personas de
+Agentes esperando. Está en staging desde el 2026-12-17; lo que falta, en el pendiente 20 del
+estado.
 
 ## De un vistazo
 
@@ -64,23 +72,23 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
 
 1. ~~**Instalar la 0.5.0**, quitar los dos apaños de ancho y pasar las explicaciones de la
    barra lateral (estado, §2 de diciembre).~~ HECHO el 2026-12-15.
-2. ~~**Botones** (28).~~ HECHO el 2026-12-15 en 26. La campana pasa en el paso 5. El
-   selector de fecha ya es un campo de Mochi (paso 4), pero su calendario sigue usando el
-   antiguo: cuando pasen los dos se borra `components/ui/button.tsx`. Qué variante toca a cada botón, en
+2. ~~**Botones** (28).~~ HECHO el 2026-12-15; los dos últimos, con el paso 5. Qué variante toca a cada botón, en
    `.claude/rules/componentes-ui.md`.
 3. **Campos, los de las pantallas**: ~~entrada, invitación, contraseña, Ajustes, los
    buscadores y los filtros~~. HECHO el 2026-12-16; arregla F3.13.
 4. ~~**Ventanas y confirmaciones**, con sus campos dentro: Ajustes, crear y editar diseños,
-   Campograma y Mercado.~~ HECHO el 2026-12-16; arregla F3.4, F3.5, F4.11 y F4.12. Quedan dos
-   ventanas antiguas, la del perfil y la de la campana en el móvil, que son del paso 5;
-   entonces se borra `components/ui/dialog.tsx`.
-5. **Menús, pestañas, perfil y campana.** Arregla F2.10.
-6. **Recuadros** (superficies, 20; tarjetas, 6).
-7. **Avisos emergentes.** A los de Mochi les faltan el tono de error y la descripción:
-   antes hace falta una versión nueva de Mochi. Arregla F2.12.
-8. **Barra de abajo y barra lateral** (P2.9).
-9. **Remates:** la letra de máquina en fechas y cifras, los fondos teñidos del acento,
-   F2.15, F3.10 y F4.10. Y **el modo oscuro de Mochi**: sus grises tiran a marrón y los
+   Campograma y Mercado.~~ HECHO el 2026-12-16; arregla F3.4, F3.5, F4.11 y F4.12.
+5. ~~**Menús, pestañas, perfil y campana.**~~ HECHO el 2026-12-16 (§4 de diciembre del
+   estado); arregla F2.10.
+6. ~~**Recuadros** (superficies, 20; tarjetas, 6).~~ HECHO el 2026-12-16 (§4 de diciembre
+   del estado).
+7. ~~**Avisos emergentes.**~~ HECHO el 2026-12-16, con Mochi 0.6.0 (§4 de diciembre del
+   estado); arregla F2.12.
+8. ~~**Barra de abajo** (P2.9).~~ HECHO el 2026-12-16 (§4 de diciembre del estado). La
+   barra lateral se queda en la app: Mochi no tiene esa pieza.
+9. **Remates:** ~~la letra de máquina en fechas y cifras, los fondos teñidos del acento,
+   F2.15, F3.10 y F4.10~~, HECHOS el 2026-12-16. Quedan las pestañas de Ajustes y el aviso
+   «otras categorías» del campograma, dibujados a mano. Y **el modo oscuro de Mochi**: sus grises tiran a marrón y los
    de la app a azul, y en una ventana oscura «Cancelar» se nota de otro tono. En claro
    ya se ajustó (`app/globals.css`); en oscuro falta, y el tono lo elige Mario.
 
@@ -186,11 +194,14 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 
 1. ~~**Revisión en el portátil.**~~ Hecha el 2026-12-16; falta que Mario la vea en
    staging.
-2. **Entrada y contraseña.** Arregla F3.11. Cambiar la contraseña se prueba con la cuenta
-   de prueba, que después se borra con el «sí» de Mario.
-3. **Debug apartado.**
-4. **La página del diseñador.** La más grande. Arregla F1.6, F1.12 y F1.13. Lleva
-   dentro **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado
+2. ~~**Entrada y contraseña.**~~ Hecha el 2026-12-16 (§4 de diciembre del estado); falta que
+   Mario la vea en staging. Queda probar de verdad el cambio de contraseña con la cuenta de
+   prueba, que después se borra con el «sí» de Mario.
+3. ~~**Debug apartado.**~~ Hecho el 2026-12-16 (§4 de diciembre del estado); falta que
+   Mario lo vea en staging.
+4. **La página del diseñador.** ~~La pantalla~~, hecha el 2026-12-16 (§4 de diciembre del
+   estado); falta que Mario la vea en staging. Queda lo que iba
+   dentro, **Drive**, que arranca con la cuenta de Google de Mario (2026-12-04, confirmado
    el 2026-12-15). Es provisional: mientras, se resuelve la cuenta de PH o se estudia que
    cada persona conecte la suya. Construirlo de modo que cambiar de cuenta no obligue a
    rehacerlo.
@@ -199,12 +210,14 @@ construir». Cada uno sube a staging y Mario lo ve antes de empezar el siguiente
 
 ## Fase 5 · Campograma y Mercado
 
-1. **Filtros del campograma** (P4.3, decidido). Arregla F4.9.
+1. ~~**Filtros del campograma** (P4.3).~~ HECHO el 2026-12-16 (§4 de diciembre del estado);
+   arregla F4.9. Falta que Mario los vea en staging.
 2. **Entrenadores en un solo campo** (P4.8, decidido). Guardarlos como fichas cambia la
    base: pide el «sí» de Mario antes de aplicarlo.
-3. **Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8, F4.11 y F4.13.
-4. **Mercado:** los dos fallos y hacerlo más directo (pendiente 19, puntos 5 y 6). Lo
-   segundo está sin decidir: primero, un boceto.
+3. ~~**Fallos sueltos del campograma:** F4.1, F4.2, F4.4, F4.5, F4.7, F4.8 y F4.11.~~ HECHO
+   el 2026-12-16. F4.13 no se reproduce.
+4. ~~**Mercado:** los dos fallos, el filtro y ofrecer a toda la cartera.~~ HECHO el
+   2026-12-16 y en producción desde ese día (estado, §3 de diciembre).
 
 **Hecha cuando:** esos puntos están cerrados en [`fallos-fichados.md`](fallos-fichados.md)
 y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.
@@ -233,9 +246,9 @@ Durante esta fase no entra nada nuevo.
 
 ## Fase 8 · Salida
 
-1. Avisar al equipo del día, de qué cambia y del aviso nuevo de las mañanas.
-2. Juntar `preview` con `main`, con merge (`main` tiene dos commits propios).
-3. Desplegar la función de borrar cuentas, cuyo código ya está en el repo.
+1. Avisar al equipo de qué cambia y del aviso nuevo de las mañanas. El texto lo tiene Mario.
+2. ~~Juntar `preview` con `main`, con merge.~~ HECHO el 2026-12-16 (`9bdc8f6`).
+3. ~~Desplegar la función de borrar cuentas.~~ HECHO el 2026-12-16.
 4. Comprobar producción con una cuenta de cada rol.
 
 Los avisos del feed ya no van aquí: se encienden al abrir Revisión (fase 6, paso 4).

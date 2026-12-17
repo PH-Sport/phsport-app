@@ -1,6 +1,7 @@
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
+import { WeekNavSkeleton } from './week-nav-skeleton';
 
 /** Anchos variados para que las filas parezcan títulos reales, no barras iguales. */
 const ROW_WIDTHS = [160, 112, 176];
@@ -18,12 +19,7 @@ export function TeamSkeleton() {
         <div>
           <Skeleton shape="block" width={160} height={36} />
         </div>
-        {/* Placa WeekNav (chevron · etiqueta · chevron) */}
-        <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-raised">
-          <Skeleton shape="block" width={28} height={28} />
-          <Skeleton shape="block" width={128} height={28} />
-          <Skeleton shape="block" width={28} height={28} />
-        </div>
+        <WeekNavSkeleton />
       </div>
 
       {/* Grid de placas de diseñador */}
@@ -39,7 +35,7 @@ export function TeamSkeleton() {
             </div>
             <ul className="-mx-2 space-y-1">
               {ROW_WIDTHS.map((w, j) => (
-                <li key={j} className="flex items-center gap-3 rounded-xl px-2 py-2">
+                <li key={j} className="flex items-center gap-3 px-2 py-2">
                   <Skeleton shape="circle" size={6} />
                   <Skeleton shape="block" width={w} height={16} />
                   <div className="flex-1" />

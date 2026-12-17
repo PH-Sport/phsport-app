@@ -3,9 +3,10 @@
 import { useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import { Download, Loader2, Maximize2 } from 'lucide-react';
 import { LinkButton } from 'mochi-ui';
+import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useDesignReview } from '@/lib/hooks/use-design-review';
 import { uploadDesignVersion } from '@/lib/hooks/review-actions';
@@ -106,7 +107,7 @@ export function DesignReviewHero({ designTitle, actions }: { designTitle: string
         aria-label="Ver el original a tamaño completo"
         // Contenida y no recortada: en una revisión no puede faltar un trozo de la
         // imagen. Lo que sobra a los lados queda en gris.
-        className="relative block aspect-[4/5] max-h-[46vh] w-full overflow-hidden rounded-[24px] bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="relative block aspect-[4/5] max-h-[46vh] w-full overflow-hidden rounded-nested bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <ReviewImage src={latest.preview_url} alt={designTitle} className="h-full w-full object-contain" />
         <span
@@ -137,7 +138,7 @@ export function DesignReviewSection({ designId, actions }: { designId: string; a
   if (!latest) return null;
 
   return (
-    <section aria-label="Revisión" className="space-y-3 rounded-[24px] border border-border p-4">
+    <Surface as="section" variant="inset" aria-label="Revisión" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm text-muted-foreground">
           Versión {latest.version} · subida{' '}
@@ -156,6 +157,6 @@ export function DesignReviewSection({ designId, actions }: { designId: string; a
         <p className="text-sm text-muted-foreground">Aprobado por {review.approved_by_name}</p>
       )}
       <VoteList votes={review?.votes ?? []} />
-    </section>
+    </Surface>
   );
 }

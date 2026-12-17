@@ -1,18 +1,11 @@
 'use client';
 
-import { useState, useRef, useCallback, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
+import { motion } from 'framer-motion';
+import { Popover } from 'mochi-ui';
+import { AppWindow } from '@/components/ui/app-window';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { RowSeparator } from '@/components/ui/row';
 import { HelpCircle, LogOut, Settings, Users } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -21,7 +14,6 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
-import { DevViewSwitch } from '@/components/layout/dev-view-switch';
 import { cn } from '@/lib/utils';
 
 /**
@@ -46,32 +38,18 @@ export function UserMenu({
     useViewAs();
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // En el ordenador, la pregunta espera a que el menú acabe de cerrarse: al irse, el menú
-  // devuelve el foco a la foto, y con la pregunta ya abierta se lo quitaría.
-  const askLogout = useRef(false);
-  // Móvil: el perfil es una hoja desde abajo, la misma que Notificaciones
-  // (asa, arrastrar o tocar fuera para cerrar). Escritorio: el desplegable.
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Móvil: el perfil es una hoja desde abajo, la misma que Avisos. Escritorio: un panel
+  // junto a la foto.
   const isMobile = useIsMobile();
-  // Altura medida en píxeles (subpíxel exacto) para el despliegue del menú.
-  // Animar height a un número — en vez de 'auto' — evita el swap final de framer
-  // (el "microcorte"). El ResizeObserver la mantiene al día si el contenido cambia
-  // de alto.
-  const roRef = useRef<ResizeObserver | null>(null);
-  const [menuHeight, setMenuHeight] = useState(0);
 
-  // Callback ref: mide la altura real en píxeles (subpíxel exacto) en cuanto el
-  // contenido monta en el portal, y la mantiene al día con ResizeObserver.
-  // Animar height a ese número — en vez de 'auto' — evita el swap final de framer
-  // (el "microcorte"); el RO deja crecer el contenido sin recortarse.
-  const measureRef = useCallback((node: HTMLDivElement | null) => {
-    roRef.current?.disconnect();
-    if (!node) return;
-    const measure = () => setMenuHeight(node.getBoundingClientRect().height);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(node);
-    roRef.current = ro;
-  }, []);
+  const askLogout = () => {
+    // La pregunta devuelve el foco a lo que lo tuviera al abrirse, y «Cerrar sesión» se va
+    // con el menú: el foco pasa antes a la foto.
+    triggerRef.current?.focus({ preventScroll: true });
+    setMenuOpen(false);
+    setLogoutDialogOpen(true);
+  };
 
   const handleLogout = async () => {
     setLogoutDialogOpen(false);
@@ -108,14 +86,36 @@ export function UserMenu({
   const avatarName = realName || label;
   const canMembers = canSeeMembers(access);
 
+  // En el ordenador, abrirlo y anunciarlo lo pone `Popover`.
+  const triggerProps = {
+    ref: triggerRef,
+    type: 'button' as const,
+    'aria-label': `Menú de usuario — ${label}`,
+    ...(isMobile && {
+      'aria-haspopup': 'dialog' as const,
+      'aria-expanded': menuOpen,
+      onClick: () => setMenuOpen(true),
+    }),
+  };
+
+  const roleBadge = realProfile && (
+    <span
+      className={cn(
+        'mt-1.5 block w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider md:text-[10px]',
+        VIEW_MODE_ACCENT[realViewMode]
+      )}
+    >
+      {roleBadgeLabel(realProfile)}
+    </span>
+  );
+
   // Táctil: el botón mide 44px aunque el avatar siga viéndose de 32px;
   // en escritorio vuelve a ceñirse al avatar. El ring abraza al avatar.
   const trigger = inSidebar ? (
     // En la barra, una fila como las de navegación: la foto y, desplegada, el nombre.
     <button
-      type="button"
-      aria-label={`Menú de usuario — ${label}`}
-      className="flex h-11 w-full items-center overflow-hidden rounded-full px-[6px] text-left outline-none transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=open]:bg-sidebar-hover"
+      {...triggerProps}
+      className="flex h-11 w-full items-center overflow-hidden rounded-full px-[6px] text-left outline-none transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <UserAvatar
         name={avatarName}
@@ -134,9 +134,8 @@ export function UserMenu({
     </button>
   ) : (
     <button
-      type="button"
-      aria-label={`Menú de usuario — ${label}`}
-      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 focus-visible:[&>span]:ring-2 data-[state=open]:[&>span]:ring-2 data-[state=open]:[&>span]:ring-primary/60"
+      {...triggerProps}
+      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 focus-visible:[&>span]:ring-2 aria-expanded:[&>span]:ring-2 aria-expanded:[&>span]:ring-primary/60"
     >
       <UserAvatar
         name={avatarName}
@@ -168,40 +167,35 @@ export function UserMenu({
     };
     return (
       <>
-        <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-          <DialogTrigger asChild>{trigger}</DialogTrigger>
-          <DialogContent mobileSheet focusPanelOnOpen className="flex flex-col gap-0 p-0">
-            <div className="flex items-center gap-3 border-b border-border px-4 pb-4 pt-1">
+        {trigger}
+        <AppWindow
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          origin={triggerRef}
+          presentation="sheet"
+          title={
+            <span className="flex items-center gap-3">
               <UserAvatar
                 name={avatarName}
                 src={realAvatarUrl}
                 className="h-12 w-12 shrink-0"
                 fallbackClassName="bg-muted text-sm font-semibold text-foreground"
               />
-              <div className="min-w-0 flex-1">
-                <DialogTitle className="truncate text-base font-semibold">{label}</DialogTitle>
-                <p className="truncate text-xs text-muted-foreground">{realEmail}</p>
-                {realProfile && (
-                  <span
-                    className={cn(
-                      'mt-1.5 inline-block w-fit rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider',
-                      VIEW_MODE_ACCENT[realViewMode]
-                    )}
-                  >
-                    {roleBadgeLabel(realProfile)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Solo la cuenta de desarrollador: en móvil no hay barra lateral donde ponerlo. */}
-            <DevViewSwitch className="border-b border-border px-4 py-3" onChoose={() => setMenuOpen(false)} />
-
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-semibold">{label}</span>
+                <span className="block truncate text-xs font-normal text-muted-foreground">{realEmail}</span>
+                {roleBadge}
+              </span>
+            </span>
+          }
+        >
+          {/* De borde a borde: los márgenes deshacen el relleno de la hoja. */}
+          <div className="-mx-[22px] -mb-2 border-t border-border">
             <ul className="py-1">
               <SheetRow icon={Settings} label="Ajustes" onClick={() => go('/ajustes')} />
               {canMembers && (
                 <>
-                  <RowSeparator inset={52} />
+                  <RowSeparator inset={54} />
                   <SheetRow
                     icon={Users}
                     label="Miembros"
@@ -209,94 +203,54 @@ export function UserMenu({
                   />
                 </>
               )}
-              <RowSeparator inset={52} />
+              <RowSeparator inset={54} />
               {/* En móvil no hay barra lateral, así que esta es la única
                   puerta a la ayuda: por eso está aquí y no solo allí. */}
               <SheetRow icon={HelpCircle} label="Ayuda" onClick={() => go('/ayuda')} />
             </ul>
 
-            <div className="border-t border-border py-1">
-              <SheetRow
-                icon={LogOut}
-                label="Cerrar sesión"
-                destructive
-                onClick={() => {
-                  setMenuOpen(false);
-                  setLogoutDialogOpen(true);
-                }}
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
+            <ul className="border-t border-border pt-1">
+              <SheetRow icon={LogOut} label="Cerrar sesión" destructive onClick={askLogout} />
+            </ul>
+          </div>
+        </AppWindow>
         {logoutDialog}
       </>
     );
   }
 
   return (
-    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <AnimatePresence>
-        {menuOpen && (
-          <DropdownMenuPrimitive.Portal forceMount>
-            <DropdownMenuPrimitive.Content
-              asChild
-              side={inSidebar ? 'right' : 'bottom'}
-              align="end"
-              sideOffset={inSidebar ? 16 : 8}
-              forceMount
-              onCloseAutoFocus={() => {
-                if (askLogout.current) setLogoutDialogOpen(true);
-                askLogout.current = false;
-              }}
+    <>
+      {/* `Popover` y no `Menu`: el menú de Mochi solo admite opciones, y aquí va antes
+          quién eres. La opción se pinta como las de sus menús. */}
+      <Popover
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        label="Tu cuenta"
+        placement={inSidebar ? 'top-start' : 'bottom-end'}
+        width={272}
+        content={
+          <div className="-mx-3 -mb-3">
+            <div className="border-b border-border px-3 pb-3">
+              <p className="truncate text-sm font-medium">{label}</p>
+              <p className="truncate text-xs text-muted-foreground">{realEmail}</p>
+              {roleBadge}
+            </div>
+            <button
+              type="button"
+              onClick={askLogout}
+              className="mt-2 flex h-10 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-medium text-[var(--mochi-danger-strong)] outline-none transition-colors hover:bg-[var(--mochi-danger)] hover:text-[var(--mochi-on-accent)] focus-visible:bg-[var(--mochi-danger)] focus-visible:text-[var(--mochi-on-accent)]"
             >
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: menuHeight }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={SPRINGS.smooth}
-                className="z-50 w-72 overflow-hidden rounded-md shadow-xl md:w-56"
-              >
-                <div
-                  ref={measureRef}
-                  className="rounded-md border border-border bg-popover p-1 text-popover-foreground"
-                >
-                  <DropdownMenuLabel className="text-foreground">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium">{label}</p>
-                      <p className="text-xs text-muted-foreground truncate">{realEmail}</p>
-                      {realProfile && (
-                        <span
-                          className={cn(
-                            'mt-1 inline-block w-fit rounded-full px-2 py-0.5 text-[11px] md:text-[10px] font-semibold uppercase tracking-wider',
-                            VIEW_MODE_ACCENT[realViewMode]
-                          )}
-                        >
-                          {roleBadgeLabel(realProfile)}
-                        </span>
-                      )}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-border" />
-
-                  <DropdownMenuItem
-                    onClick={() => {
-                      askLogout.current = true;
-                    }}
-                    className="text-destructive hover:bg-destructive/10 focus:bg-destructive/10 cursor-pointer"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Cerrar Sesión</span>
-                  </DropdownMenuItem>
-                </div>
-              </motion.div>
-            </DropdownMenuPrimitive.Content>
-          </DropdownMenuPrimitive.Portal>
-        )}
-      </AnimatePresence>
-
+              <LogOut className="h-[18px] w-[18px]" aria-hidden />
+              Cerrar Sesión
+            </button>
+          </div>
+        }
+      >
+        {trigger}
+      </Popover>
       {logoutDialog}
-    </DropdownMenu>
+    </>
   );
 }
 
@@ -319,7 +273,7 @@ function SheetRow({
         type="button"
         onClick={onClick}
         className={cn(
-          'flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] outline-none transition-colors active:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          'flex min-h-12 w-full items-center gap-3 px-[22px] text-left text-[15px] outline-none transition-colors active:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
           destructive ? 'text-destructive' : 'text-foreground'
         )}
       >

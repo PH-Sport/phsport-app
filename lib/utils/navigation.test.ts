@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveAccess, homeForProfile, type ProfileRole } from './access';
-import { activeNavHref, canEnterRoute, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout } from './navigation';
+import { activeNavHref, canEnterRoute, createActionFor, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout } from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -98,6 +98,29 @@ describe('navKeysFor', () => {
   it('creativo ve sus tres entradas: Revisión aún no es para el equipo', () => {
     expect(navKeysFor(accessWith(role('creativo')))).toEqual(['inicio', 'semana', 'disenos']);
   });
+  // Inicio y Mi semana se funden en una sola pantalla para quien recibe diseños (P1.4).
+  describe('quien recibe diseños', () => {
+    const disenador: ProfileRole = { ...role('creativo'), permissions: ['recibir_asignaciones'] };
+    it('no tiene Inicio: su entrada es Semana', () => {
+      expect(navKeysFor(accessWith(disenador))).toEqual(['semana', 'disenos']);
+      expect(navKeysFor(deriveAccess({ kind: 'AGENCIA', roles: [disenador] }, true))).toEqual(['semana', 'disenos', 'revision']);
+    });
+    it('si además reparte, tampoco: la cara que ve es la de diseñador', () => {
+      const gestor: ProfileRole = { ...role('creativo'), id: 'gestor', permissions: ['aprobar_disenos', 'gestionar_roles'] };
+      expect(navKeysFor(accessWith(gestor, disenador))).toEqual(['semana', 'disenos']);
+      expect(navKeysFor(accessWith(gestor))).toEqual(['inicio', 'semana', 'disenos']);
+    });
+    it('con Agentes, conserva lo de Agentes detrás', () => {
+      expect(navKeysFor(accessWith(disenador, role('agentes')))).toEqual(['semana', 'disenos', 'campo', 'lista', 'mercado']);
+    });
+    it('la cuenta de desarrollador probando ese rol ve lo mismo', () => {
+      const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [], dev_role: disenador });
+      expect(navKeysFor(dev)).toEqual(['semana', 'disenos']);
+    });
+    it('la dirección /inicio sigue siendo suya: la pantalla le lleva a la buena', () => {
+      expect(canEnterRoute('/inicio', accessWith(disenador))).toBe(true);
+    });
+  });
   it('un agente solo ve el campograma y el Mercado', () => {
     expect(navKeysFor(accessWith(role('agentes')))).toEqual(['campo', 'lista', 'mercado']);
   });
@@ -165,6 +188,30 @@ describe('activeNavHref', () => {
   });
   it('sin coincidencia, nada', () => {
     expect(activeNavHref(hrefs, '/ajustes')).toBeUndefined();
+  });
+});
+
+describe('createActionFor', () => {
+  const responsable = accessWith({ ...role('agentes'), permissions: ['editar_campograma'] });
+  it('en el campograma da de alta un jugador, y solo a quien edita la cartera', () => {
+    expect(createActionFor('/campograma', responsable)).toBe('player');
+    expect(createActionFor('/campograma/lista', responsable)).toBe('player');
+    expect(createActionFor('/campograma', accessWith(role('agentes')))).toBeNull();
+  });
+  it('a quien es solo de Agentes no le sale fuera del campograma', () => {
+    expect(createActionFor('/mercado', responsable)).toBeNull();
+    expect(createActionFor('/ajustes', responsable)).toBeNull();
+  });
+  it('a creativo le sale en todas sus pantallas', () => {
+    for (const p of ['/inicio', '/semana', '/disenos', '/ajustes']) {
+      expect(createActionFor(p, accessWith(role('creativo')))).toBe('design');
+    }
+  });
+  it('en la vista Agentes de la cuenta de desarrollador, solo en el campograma', () => {
+    const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [] });
+    expect(createActionFor('/mercado', dev, 'agentes')).toBeNull();
+    expect(createActionFor('/campograma', dev, 'agentes')).toBe('player');
+    expect(createActionFor('/inicio', dev, 'creativo')).toBe('design');
   });
 });
 

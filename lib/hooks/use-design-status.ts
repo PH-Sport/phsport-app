@@ -11,10 +11,10 @@
  * dado por hecho y no tiene un «Deshacer» a mano.
  *
  * Cómo se escribe y qué se refresca lo pone cada pantalla (`write`): la ficha lo
- * hace optimista y Mi semana marca la fila que está esperando.
+ * hace optimista y la Semana de quien diseña marca la fila que está esperando.
  */
 
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 import type { Design, DesignStatus } from '@/lib/types/design';
 import { getDesignName } from '@/lib/utils/design-list';
 import {

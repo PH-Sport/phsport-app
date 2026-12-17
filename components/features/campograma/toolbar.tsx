@@ -3,70 +3,22 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Search } from 'lucide-react';
-import { Button, Select } from 'mochi-ui';
+import { Button, SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
-import { Tabs, TabsList, TabsTriggerSliding } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { SIGNALS, type PortfolioCategory, type Signal } from '@/lib/utils/campograma';
-
-/**
- * Las señales de la categoría (en cesión, pendientes de movimiento, sin club y, para
- * quien puede recuperar, las bajas) como botones que abren su lista. Solo las que
- * tienen alguien: un cero no lleva a ninguna parte (fase E del plan de Mochi,
- * 2026-12-01). Antes había además un «Jugadores» que repetía el número de la
- * categoría, y las cifras sueltas no parecían botones.
- */
-function Signals({
-  bySignal,
-  onOpenSignal,
-  inactive,
-}: {
-  bySignal: Record<Signal, number>;
-  onOpenSignal: (signal: Signal) => void;
-  inactive?: { count: number; onOpen: () => void };
-}) {
-  const LABEL: Record<Signal, string> = { loaned: 'En cesión', pending: 'Pendiente de movimiento', noClub: 'Sin club' };
-  const chip =
-    'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm shadow-raised outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring';
-  const shown = (Object.keys(SIGNALS) as Signal[]).filter((signal) => bySignal[signal] > 0);
-  if (shown.length === 0 && !(inactive && inactive.count > 0)) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {shown.map((signal) => (
-        <button
-          key={signal}
-          type="button"
-          data-signal={signal}
-          onClick={() => onOpenSignal(signal)}
-          className={chip}
-        >
-          <b className="font-semibold tabular-nums">{bySignal[signal]}</b>
-          <span className="text-muted-foreground">{LABEL[signal]}</span>
-        </button>
-      ))}
-      {inactive && inactive.count > 0 && (
-        <button type="button" data-signal="inactive" onClick={inactive.onOpen} className={chip}>
-          <b className="font-semibold tabular-nums">{inactive.count}</b>
-          <span className="text-muted-foreground">De baja</span>
-        </button>
-      )}
-    </div>
-  );
-}
+import type { PortfolioCategory } from '@/lib/utils/campograma';
+import { ActiveFilter, FilterButton, type ListFilters } from './filters';
 
 interface ToolbarProps {
   categories: PortfolioCategory[];
   categoryId: string | undefined;
   onCategoryChange: (id: string) => void;
-  /** Coincidencias por categoría; sin búsqueda, sus jugadores. */
+  /** Lo que se vería en cada categoría, con la búsqueda y el filtro puestos. */
   counts: Record<string, number>;
   query: string;
   onQueryChange: (query: string) => void;
-  bySignal: Record<Signal, number>;
-  onOpenSignal: (signal: Signal) => void;
-  /** La lista de bajas: solo para quien puede recuperar. */
-  inactive?: { count: number; onOpen: () => void };
+  /** Solo en Lista: el campo no se filtra. */
+  filters?: ListFilters;
 }
 
 export function Toolbar({
@@ -76,9 +28,7 @@ export function Toolbar({
   counts,
   query,
   onQueryChange,
-  bySignal,
-  onOpenSignal,
-  inactive,
+  filters,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
   const inputRef = useRef<HTMLInputElement>(null);
@@ -96,28 +46,27 @@ export function Toolbar({
           transición la suma de anchos se pasaba y los controles bajaban de línea y
           volvían a subir. */}
       <div className="flex flex-nowrap items-center gap-2">
-        <Tabs value={categoryId} onValueChange={onCategoryChange} className="hidden lg:block">
-          <TabsList>
-            {categories.map((c) => (
-              <TabsTriggerSliding
-                key={c.id}
-                value={c.id}
-                active={c.id === categoryId}
-                indicatorId="campograma-categoria"
-              >
-                {c.shortName}
-                <span
-                  className={cn(
-                    'ml-1.5 text-xs tabular-nums text-muted-foreground',
-                    filtering && (counts[c.id] ?? 0) > 0 && 'font-semibold text-foreground'
-                  )}
-                >
-                  {counts[c.id] ?? 0}
-                </span>
-              </TabsTriggerSliding>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="hidden shrink-0 lg:block">
+          <SegmentedControl
+            aria-label="Categoría"
+            className="seg-fit"
+            value={categoryId}
+            onValueChange={onCategoryChange}
+            options={categories.map((c) => ({
+              value: c.id,
+              label: (
+                <>
+                  {c.shortName}
+                  <span
+                    className={cn('ml-1.5 text-xs tabular-nums', filtering && (counts[c.id] ?? 0) > 0 && 'font-bold')}
+                  >
+                    {counts[c.id] ?? 0}
+                  </span>
+                </>
+              ),
+            }))}
+          />
+        </div>
 
         {/* En táctil, el de Mochi abre la rueda del sistema. */}
         <div className={cn('min-w-0 flex-1 lg:hidden', searchOpen && 'hidden')}>
@@ -166,10 +115,11 @@ export function Toolbar({
             e.currentTarget.blur();
           }}
         />
+
+        {filters && <FilterButton {...filters} />}
       </div>
 
-      {/* Debajo de categoría y buscador, que son lo primero que se toca. */}
-      <Signals bySignal={bySignal} onOpenSignal={onOpenSignal} inactive={inactive} />
+      {filters && <ActiveFilter active={filters.active} onClear={filters.onClear} />}
     </div>
   );
 }
@@ -185,12 +135,15 @@ export function SearchElsewhere({
   activeHits,
   others,
   counts,
+  filtered,
   onJump,
 }: {
   category: PortfolioCategory | undefined;
   activeHits: number;
   others: PortfolioCategory[];
   counts: Record<string, number>;
+  /** Con un filtro puesto, el nombre puede estar bien y ser el filtro lo que no encaja. */
+  filtered: boolean;
   onJump: (id: string) => void;
 }) {
   const empty = activeHits === 0;
@@ -216,7 +169,11 @@ export function SearchElsewhere({
           {c.shortName} <span className="font-semibold tabular-nums">{counts[c.id]}</span>
         </button>
       ))}
-      {others.length === 0 && <span className="text-muted-foreground">Prueba con otro nombre o club.</span>}
+      {others.length === 0 && (
+        <span className="text-muted-foreground">
+          {filtered ? 'Prueba con otro nombre o club, o quita el filtro.' : 'Prueba con otro nombre o club.'}
+        </span>
+      )}
     </div>
   );
 }

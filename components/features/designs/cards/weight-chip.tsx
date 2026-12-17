@@ -16,7 +16,7 @@ const WEIGHT_COLORS: Record<DesignWeight, string> = {
 
 /**
  * Píldora de peso de una tarjeta de diseño. Sin tipo elegido → aviso
- * punteado ("Sin tipo"); con tipo → label + peso numérico en mono,
+ * punteado ("Sin tipo"); con tipo → label + peso numérico,
  * coloreados según `DESIGN_TYPE_WEIGHT`.
  */
 export function WeightChip({ type }: { type: DesignType | null }) {
@@ -38,7 +38,7 @@ export function WeightChip({ type }: { type: DesignType | null }) {
       )}
     >
       {DESIGN_TYPE_LABELS[type]}
-      <span className="font-mono text-[11px] md:text-[10px]">{getDesignWeightValue(type)}</span>
+      <span className="text-[11px] tabular-nums md:text-[10px]">{getDesignWeightValue(type)}</span>
     </span>
   );
 }

@@ -6,6 +6,7 @@ import {
   departmentsInvitableBy,
   departmentsManagedBy,
   homeFor,
+  isDevAccount,
   membersVisibleTo,
   normalizeProfile,
   roleBadgeLabel,
@@ -176,18 +177,24 @@ describe('roleSummary', () => {
       'Crea y reparte diseños y recibe diseños.'
     );
   });
-  it('Responsable: la cartera, sus tres poderes y el mercado', () => {
+  it('Responsable: lo que ve, lo que edita y a quién gestiona', () => {
     expect(
       roleSummary({
         department: 'agentes',
-        permissions: ['dar_de_baja_jugadores', 'gestionar_agentes', 'invitar_agentes', 'editar_mercado'],
+        permissions: [
+          'dar_de_baja_jugadores',
+          'gestionar_agentes',
+          'invitar_agentes',
+          'editar_mercado',
+          'editar_campograma',
+        ],
       })
     ).toBe(
-      'Ve y edita la cartera, invita agentes, cambia sus roles, da de baja y recupera jugadores y edita el mercado.'
+      'Ve la cartera y el mercado, invita agentes, cambia sus roles, edita la cartera, da de baja y recupera jugadores y edita el mercado.'
     );
   });
-  it('Agente: solo la cartera', () => {
-    expect(roleSummary({ department: 'agentes', permissions: [] })).toBe('Ve y edita la cartera.');
+  it('Agente: solo mira', () => {
+    expect(roleSummary({ department: 'agentes', permissions: [] })).toBe('Ve la cartera y el mercado.');
   });
 });
 
@@ -319,6 +326,14 @@ describe('la cartera', () => {
     expect(deriveAccess({ ...base, roles: [agente] }).can('dar_de_baja_jugadores')).toBe(false);
     expect(deriveAccess({ ...base, roles: [gestor] }).can('dar_de_baja_jugadores')).toBe(false);
   });
+
+  it('un agente ve la cartera pero no la edita', () => {
+    const responsable = { ...director, permissions: [...director.permissions, 'editar_campograma'] as const };
+    const a = deriveAccess({ ...base, roles: [agente] });
+    expect(a.inDepartment('agentes')).toBe(true);
+    expect(a.can('editar_campograma')).toBe(false);
+    expect(deriveAccess({ ...base, roles: [responsable] }).can('editar_campograma')).toBe(true);
+  });
 });
 
 // La cuenta de desarrollador es el «admin absoluto» (pendiente 6, 2026-11-02):
@@ -366,7 +381,7 @@ describe('la cuenta de desarrollador', () => {
   });
 });
 
-// El apartado Debug (migración 054): la cuenta elige con qué rol trabaja y, mientras
+// La página Debug (migración 054): la cuenta elige con qué rol trabaja y, mientras
 // tanto, cuenta ese rol y nada más, ni los suyos ni el acceso total.
 describe('la cuenta de desarrollador probando un rol', () => {
   const directorConBaja = {
@@ -378,6 +393,13 @@ describe('la cuenta de desarrollador probando un rol', () => {
     is_dev: true,
     roles: [gestor],
     dev_role,
+  });
+
+  it('sigue siendo la cuenta de desarrollador: puede volver a Debug a quitarlo', () => {
+    expect(isDevAccount(probando(agente))).toBe(true);
+    expect(isDevAccount({ ...base, is_dev: false })).toBe(false);
+    expect(isDevAccount({ ...base, kind: 'JUGADOR', is_dev: true })).toBe(false);
+    expect(isDevAccount(null)).toBe(false);
   });
 
   it('como Agente solo hay Agentes: ni sus roles reales ni el acceso total', () => {

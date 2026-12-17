@@ -1,27 +1,4 @@
-/**
- * El enlace de invitación: un token corto y aleatorio que caduca a las 24 h
- * y sirve una vez.
- */
-
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-
-export function generateInviteToken(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  let token = '';
-  for (let i = 0; i < 16; i++) token += ALPHABET.charAt(bytes[i] % ALPHABET.length);
-  return token;
-}
-
-export const INVITE_HOURS = 24;
-
-export function inviteExpiry(now = new Date()): Date {
-  const d = new Date(now);
-  d.setHours(d.getHours() + INVITE_HOURS);
-  return d;
-}
-
+/** La dirección de una invitación. El código lo genera la base (`create_invitation`). */
 export function inviteUrl(token: string): string {
-  if (typeof window === 'undefined') return `/invite/${token}`;
   return `${window.location.origin}/invite/${token}`;
 }

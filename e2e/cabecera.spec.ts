@@ -61,15 +61,20 @@ test.describe('Cabecera móvil', () => {
     // la campana y el perfil salían del servidor como menú y del navegador como
     // ventana. React daba error de hidratación y el globo de Next tapaba la tab bar.
     const hidratacion: string[] = [];
-    page.on('console', (m) => {
-      if (m.type() === 'error' && /hydrat/i.test(m.text())) hidratacion.push(m.text().split('\n')[0]);
-    });
+    // Compilada, React no dice «hydration», solo un número: 418, 423 o 425.
+    const apuntar = (texto: string) => {
+      if (/hydrat|React error #4(18|23|25)/i.test(texto)) hidratacion.push(texto.split('\n')[0]);
+    };
+    page.on('console', (m) => m.type() === 'error' && apuntar(m.text()));
+    page.on('pageerror', (e) => apuntar(e.message));
     await page.goto('/inicio');
-    // Cuando la campana ya es una ventana, la hidratación ha terminado.
-    await expect(page.getByRole('button', { name: /^avisos/i })).toHaveAttribute(
-      'aria-haspopup',
-      'dialog'
-    );
+    // Cuando la campana abre su hoja, la hidratación ha terminado. Se insiste porque
+    // antes de eso el toque no hace nada.
+    const hoja = page.getByRole('dialog', { name: 'Avisos' });
+    await expect(async () => {
+      if (!(await hoja.isVisible())) await page.getByRole('button', { name: /^avisos/i }).click();
+      await expect(hoja.getByRole('button', { name: 'Cerrar' })).toBeVisible({ timeout: 1000 });
+    }).toPass();
     expect(hidratacion, hidratacion.join(' | ')).toHaveLength(0);
   });
 

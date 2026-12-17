@@ -18,7 +18,7 @@ function WarningChip({ children }: { children: React.ReactNode }) {
 
 export interface CardSummaryRowProps {
   card: DesignCard;
-  /** 1-based; se muestra "01", "02"… en mono. */
+  /** 1-based; se muestra "01", "02"…. */
   index?: number;
   /** Nombre ya resuelto del diseñador; 'Auto' cuando la asignación es automática. */
   designerName?: string;
@@ -37,7 +37,7 @@ export function CardSummaryRow({
   return (
     <>
       {index !== undefined && (
-        <span className="shrink-0 font-mono text-xs text-muted-foreground">
+        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
           {String(index).padStart(2, '0')}
         </span>
       )}
@@ -48,7 +48,7 @@ export function CardSummaryRow({
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <WeightChip type={card.type} />
           <span className="text-xs text-muted-foreground">{designerName}</span>
-          <span className="font-mono text-xs text-muted-foreground">{dateLabel}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{dateLabel}</span>
           {outsideWeek && <WarningChip>Fuera de semana</WarningChip>}
         </div>
       </div>

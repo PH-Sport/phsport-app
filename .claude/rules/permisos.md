@@ -40,8 +40,16 @@ gestor más. Con acceso total trabaja por **vistas** (Creativo o Agentes, cookie
 `phsport-vista`, `devViewFor` en `navigation.ts`): la vista solo filtra la navegación
 y la pantalla de entrada, nunca permisos.
 
+**Todo lo que es solo de esa cuenta está en `/ajustes/debug`**: la vista, el rol de prueba
+y ver la app como una persona. Se entra con cinco toques seguidos en la versión, al final
+de Ajustes; a los demás los toques no les hacen nada y la dirección les lleva a Ajustes. Lo
+decide `isDevAccount` (`access.ts`), que mira la cuenta real y no lo que puede en ese
+momento: con un rol de prueba puesto o viendo la app como una persona hay que poder
+volver a entrar para quitarlo. La otra salida es la píldora de arriba
+(`view-as-pill.tsx`). Si cambias una, deja siempre la otra.
+
 **Esa cuenta puede estar probando un rol** (`profiles.dev_role_id`, migración 054,
-apartado Debug de Ajustes): mientras tanto cuenta ese rol y nada más, ni sus roles
+se elige en Debug): mientras tanto cuenta ese rol y nada más, ni sus roles
 reales ni el acceso total, en la base y en la app. Por eso una política o una función
 nueva no debe leer `profile_roles` para preguntar por quien llama: tiene que pasar por
 `has_permission` o `in_department`, o la prueba dejará de valer. Para recorrer personas,
@@ -54,13 +62,26 @@ pestaña, la ruta, subir desde la ficha, el número y la fila de Ajustes → Avi
 de Revisión pregunta por `access.review`. Para abrirla, el interruptor y los avisos
 (`review_notices_live()`, 057) **a la vez**.
 
-**La cartera de Agentes** (`portfolio_*`, migración 051): verla, dar de alta y
-editar es de todo el departamento (`in_department(…, 'agentes')`); dar de baja
+**Entrar en la app son dos cosas: tener cuenta y tener rol.** Con un enlace de grupo
+(`create_invitation` con plazas, 065) la cuenta nace sin rol y espera a que la acepten:
+`is_staff` es falso y no lee nada de nadie. La app le enseña la espera
+(`access-gate.tsx`, con `isStaff`), y toda política o ruta nueva tiene que contar con que
+esas cuentas existen: «tiene sesión» no quiere decir «es del equipo». Aceptan quienes
+invitan a ese departamento (`can_admit`); repartir roles no basta. Un enlace de grupo solo
+da un rol de Agentes **sin ningún permiso** (`is_group_role`): si a Agente se le da uno,
+los enlaces de grupo dejan de funcionar, y es a propósito. Quitar el acceso es quitar el
+rol (`remove_department_access`), no borrar la cuenta. El registro de quién entró con qué
+invitación (`invitation_uses`) lo mantiene un disparador de `profile_roles`: no lo escribas
+a mano. Sus avisos tienen interruptor, `access_notices_live()`, como los de Revisión.
+
+**La cartera de Agentes** (`portfolio_*`, migraciones 051 y 064): verla es de todo el
+departamento (`in_department(…, 'agentes')`); dar de alta y editar, de quien tenga
+`editar_campograma`, que es de Responsable: un Agente solo consulta. Y dar de baja
 y recuperar es `dar_de_baja_jugadores`, de Responsable. Esa diferencia la guarda un
 trigger, no la RLS, porque la RLS no distingue columnas. Creativo solo llega a
 `portfolio_names()` (nombre y equipo).
 
-**El Mercado** (`market_*`, migraciones 058 y 059) va al revés que la cartera: lo **lee**
+**El Mercado** (`market_*`, migraciones 058 y 059) va igual que la cartera: lo **lee**
 todo Agentes y solo **escribe** quien tenga `editar_mercado`, que es de Responsable
 (decisión de Mario, 2026-12-14: lectura por defecto, edición para unos pocos). Aquí
 sí basta la RLS, porque el permiso es para la fila entera. Sin permiso, un UPDATE o
@@ -68,5 +89,5 @@ un DELETE no falla, se queda en cero filas: el cliente pide la fila de vuelta y 
 trata como error, igual que en la cartera. La 058 encontró el rol por su permiso
 `gestionar_agentes`, no por el nombre, porque el mismo bloque lo renombraba. Lo que el
 Mercado apunte de un jugador de la cartera va en una tabla suya y no en una columna de
-`portfolio_players`: una columna la podría cambiar todo Agentes. Así nació
+`portfolio_players`: una columna la podría cambiar quien edita la cartera. Así nació
 `market_ph_players` (059), sin uso desde el 2026-12-16.

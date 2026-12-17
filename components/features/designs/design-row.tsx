@@ -12,37 +12,47 @@ import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 
 /**
- * La fila de un diseño, la misma en Diseños, Semana, la página de cada diseñador y
- * Mi semana (fase D del plan de Mochi, 2026-12-01). El jugador es el título, como
- * en la ficha; debajo, qué pieza es. A la derecha, cuándo vence y, si pasa algo con
- * la revisión, qué. Toda la fila abre la ficha; la acción de la fila (entregar) va
- * aparte, para que tocarla no abra nada.
+ * La fila de un diseño, la misma en Diseños, en las dos Semanas (la de quien reparte y
+ * la de quien diseña) y en la página de cada diseñador (fase D del plan de Mochi,
+ * 2026-12-01). El jugador es el título, como en la ficha; debajo, qué pieza es. A la
+ * derecha, cuándo vence y, si pasa algo con la revisión, qué. Toda la fila abre la
+ * ficha; la acción de la fila va aparte, para que tocarla no abra nada.
  */
 export function DesignRow({
   design,
   meta,
+  when,
+  returned = false,
   onOpen,
   action,
 }: {
   design: Design;
   /** Segunda línea. Por defecto, la competición (o el partido, si no hay jugador). */
   meta?: string;
+  /** En vez de la fecha, cuando la lista ya dice el día y basta la hora. */
+  when?: string;
+  /**
+   * En la lista de lo devuelto con cambios: se lee como trabajo por hacer aunque conste
+   * como entregado (subir a revisión ya cuenta como entrega), la segunda línea trae el
+   * motivo y no se corta, y «Cambios pedidos» sobra porque lo dice el título.
+   */
+  returned?: boolean;
   onOpen: (id: string) => void;
   action?: ReactNode;
 }) {
-  const delivered = design.status === 'DELIVERED';
-  const urgency = getUrgency(design.deadline_at, delivered);
+  const delivered = design.status === 'DELIVERED' && !returned;
+  const urgency = getUrgency(design.deadline_at, design.status === 'DELIVERED');
   const pressing = urgency === 'h24' || urgency === 'overdue';
   const heading = getDesignName(design);
   const second = meta ?? (design.player ? design.title : '');
-  const state = rowState(design);
+  const state = returned ? null : rowState(design);
 
   return (
-    <div className="flex items-center gap-1 rounded-2xl transition-colors hover:bg-muted/50">
+    <div className="flex items-center gap-1 rounded-nested transition-colors hover:bg-muted/50">
       <button
         type="button"
         onClick={() => onOpen(design.id)}
-        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-nested px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {/* El punto dice la prisa (ámbar, rojo) o que ya está entregado (verde). */}
         <span className="flex w-2 shrink-0 justify-center">
@@ -63,7 +73,11 @@ export function DesignRow({
           >
             {heading}
           </span>
-          {second && <span className="block truncate text-sm text-muted-foreground">{second}</span>}
+          {second && (
+            <span className={cn('text-sm text-muted-foreground', returned ? 'line-clamp-3 break-words' : 'block truncate')}>
+              {second}
+            </span>
+          )}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
           <span
@@ -72,7 +86,7 @@ export function DesignRow({
               !delivered && pressing ? 'font-semibold text-destructive' : 'text-muted-foreground'
             )}
           >
-            {urgency === 'overdue' ? 'Atrasado' : formatDeadline(new Date(design.deadline_at))}
+            {when ?? (urgency === 'overdue' ? 'Atrasado' : formatDeadline(new Date(design.deadline_at)))}
           </span>
           {state && <span className={cn('text-xs font-medium', state.tone)}>{state.label}</span>}
         </span>
@@ -117,7 +131,7 @@ export function DeliveredFold({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-11 w-full items-center gap-2 rounded-nested px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <motion.span initial={false} animate={{ rotate: open ? 0 : -90 }} transition={SPRINGS.snappy}>
           <ChevronDown className="h-4 w-4" aria-hidden />

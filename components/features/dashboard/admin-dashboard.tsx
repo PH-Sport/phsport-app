@@ -12,7 +12,7 @@ import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { cn } from '@/lib/utils';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { Design } from '@/lib/types/design';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded, loadPercent } from '@/lib/utils/workload';
 import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
@@ -61,19 +61,19 @@ function KpiPlate({
 }) {
   return (
     // Columna de un bloque compartido en movil: su bg-card tapa el bg-border del
-    // contenedor, y el hueco de 1px entre celdas ES el hairline. Escritorio (md:):
-    // recupera su tarjeta propia, borde + fondo + sombra, como antes.
-    <div className="bg-card p-sm sm:p-lg md:rounded-surface md:border md:border-border md:bg-card md:shadow-raised">
+    // contenedor, y el hueco de 1px entre celdas ES el hairline. Desde md: es una tarjeta.
+    <Surface variant="plain" padded={false} className="bg-card p-sm sm:p-lg">
       <p className="text-eyebrow text-muted-foreground">{label}</p>
-      <p className={cn('mt-2 font-mono tabular text-3xl sm:text-4xl font-semibold leading-none', TONE_TEXT[tone])}>
+      <p className={cn('mt-2 text-3xl font-semibold leading-none tabular-nums tracking-tight sm:text-4xl', TONE_TEXT[tone])}>
         {value}
       </p>
-    </div>
+    </Surface>
   );
 }
 
 export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: AdminDashboardProps) {
   const { designers } = useDesigners();
+  const { outside } = useOutsideDesigners(items);
 
   const now = new Date();
   const nowMs = now.getTime();
@@ -121,14 +121,8 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
   const hasAlerts =
     atRisk > 5 || overloadedDesigners.length > 0 || criticalCount > 0 || unassignedCount > 0;
 
-  const designerNameMap = useMemo(
-    () => new Map(designers.map((d) => [d.id, d.displayName])),
-    [designers]
-  );
-  const designerAvatarMap = useMemo(
-    () => new Map(designers.map((d) => [d.id, d.avatar_url ?? null])),
-    [designers]
-  );
+  // Con quien ya no reparte: lo suyo no está sin asignar (F1.14).
+  const people = new Map([...designers, ...outside].map((d) => [d.id, d]));
 
   // Extraido para no recortar dos veces: el map y el indice del separador
   // necesitan la misma lista visible.
@@ -143,7 +137,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
       {/* El plegado recorta lo que sobresale: el margen negativo con su relleno deja
           sitio a la sombra de la tarjeta sin mover nada de su sitio. */}
       <Collapse open={hasAlerts} className="-mx-3 -mb-6 px-3 pb-6">
-        <section className="flex flex-col gap-4 rounded-surface border border-border bg-card p-md shadow-raised sm:p-lg md:flex-row md:items-center md:justify-between">
+        <Surface as="section" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-eyebrow text-muted-foreground">Avisos</p>
             <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
@@ -196,7 +190,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
               {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
             </button>
           )}
-        </section>
+        </Surface>
       </Collapse>
 
       {/* Dos cifras y no cuatro (fase E del plan de Mochi): «Activos» y «Equipo»
@@ -246,12 +240,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                 const deadline = new Date(design.deadline_at);
                 const urgency = getUrgency(design.deadline_at, false, now);
                 const isOverdue = urgency === 'overdue';
-                const designerName = design.designer_id
-                  ? designerNameMap.get(design.designer_id)
-                  : null;
-                const designerAvatar = design.designer_id
-                  ? designerAvatarMap.get(design.designer_id)
-                  : null;
+                const designer = design.designer_id ? people.get(design.designer_id) : null;
 
                 return (
                   <li key={design.id}>
@@ -259,17 +248,17 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                   <button
                     type="button"
                     onClick={() => onDesignClick(design.id)}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-nested px-2 py-2 text-left transition-colors hover:bg-muted/40 md:min-h-0"
                   >
-                    {designerName ? (
+                    {design.designer_id ? (
                       <UserAvatar
-                        name={designerName}
-                        src={designerAvatar}
+                        name={designer?.displayName}
+                        src={designer?.avatar_url}
                         className="h-8 w-8 shrink-0"
-                        fallbackClassName="bg-muted text-foreground font-mono text-[11px] font-semibold"
+                        fallbackClassName="bg-muted text-[11px] font-semibold text-foreground"
                       />
                     ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-warning/15 font-mono text-[11px] font-semibold text-status-warning">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-status-warning/15 text-[11px] font-semibold text-status-warning">
                         ?
                       </div>
                     )}
@@ -279,8 +268,8 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                       <p className="truncate text-sm font-medium">{getDesignName(design)}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {design.player?.trim() && `${design.title} · `}
-                        {designerName ? (
-                          designerName
+                        {design.designer_id ? (
+                          designer?.displayName
                         ) : (
                           <span className="text-status-warning">Sin asignar</span>
                         )}
@@ -290,7 +279,7 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                       <UrgencyDot level={urgency} />
                       <span
                         className={cn(
-                          'font-mono tabular text-xs',
+                          'text-xs tabular-nums',
                           urgency === 'h24' || isOverdue
                             ? 'font-semibold text-destructive'
                             : 'text-muted-foreground'
@@ -329,11 +318,11 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                           name={designer.name}
                           src={designer.avatar_url}
                           className="h-6 w-6"
-                          fallbackClassName="bg-muted font-mono text-[10px] font-semibold text-foreground"
+                          fallbackClassName="bg-muted text-[10px] font-semibold text-foreground"
                         />
                         {designer.displayName}
                       </span>
-                      <span className="font-mono tabular text-xs text-muted-foreground">
+                      <span className="text-xs tabular-nums text-muted-foreground">
                         {designer.active}
                         {overloaded && <span className="ml-1.5 text-status-warning">▲</span>}
                       </span>

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
-import { Azeret_Mono } from 'next/font/google';
 // No te fíes de este orden: compilada, la app carga los estilos de Mochi DESPUÉS de
 // los suyos (medido el 2026-12-15), así que una clase suelta de Tailwind en una pieza
 // de Mochi (`hidden`, `ml-auto`) pierde. Va en un envoltorio: ver
@@ -8,20 +7,13 @@ import { Azeret_Mono } from 'next/font/google';
 // --font-geist-sans, que pone GeistSans en <html>).
 import 'mochi-ui/styles.css';
 import './globals.css';
-
-const fontMono = Azeret_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono-base',
-  display: 'swap',
-});
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
 import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { getServerAuth } from '@/lib/auth/get-server-auth';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/ui/toast';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { InstallCapture } from '@/components/pwa/install-prompt';
 import {
@@ -84,7 +76,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es"
-      className={`${GeistSans.variable} ${fontMono.variable}`}
+      className={GeistSans.variable}
       suppressHydrationWarning
     >
       <head>
@@ -105,19 +97,17 @@ export default async function RootLayout({
             `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
             Quitar cualquiera de las dos deja media app en el tema equivocado. */}
         <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
-          <TooltipProvider delayDuration={200}>
-            <MotionProvider>
-              <AuthProvider initialUser={user} initialProfile={profile}>
-                <AccentSync />
-                <ServiceWorkerRegister />
-                <SWRProvider>
-                  {children}
-                </SWRProvider>
-                {/* Solo escucha el evento de instalar; lo que se ve está en Inicio y Ajustes. */}
-                <InstallCapture />
-              </AuthProvider>
-            </MotionProvider>
-          </TooltipProvider>
+          <MotionProvider>
+            <AuthProvider initialUser={user} initialProfile={profile}>
+              <AccentSync />
+              <ServiceWorkerRegister />
+              <SWRProvider>
+                {children}
+              </SWRProvider>
+              {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
+              <InstallCapture />
+            </AuthProvider>
+          </MotionProvider>
           <Toaster />
         </ThemeProvider>
       </body>

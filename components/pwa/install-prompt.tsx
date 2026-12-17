@@ -53,7 +53,7 @@ export function InstallCapture() {
   return null;
 }
 
-/** El aviso flotante, una sola vez, en Inicio. */
+/** El aviso flotante, una sola vez, en la pantalla de entrada: Inicio o la Semana de quien diseña. */
 export function InstallNotice() {
   const { mode, install } = useInstall();
   const { device, hasLiveDevice } = usePush();
@@ -92,7 +92,9 @@ export function InstallNotice() {
           exit={{ opacity: 0, y: 24 }}
           transition={SPRINGS.smooth}
           className={cn(
-            'fixed z-50 rounded-2xl border border-border bg-card text-card-foreground shadow-overlay',
+            // Flota como los menús de Mochi: su esquina y, para los botones, la de dentro.
+            'fixed z-50 rounded-overlay border border-border bg-card text-card-foreground shadow-overlay',
+            '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
             'inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)]',
             'md:inset-x-auto md:right-6 md:bottom-6 md:w-[22rem]'
           )}
@@ -100,7 +102,7 @@ export function InstallNotice() {
           <div className="flex items-start gap-3 p-4">
             <span
               aria-hidden
-              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary-text"
+              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground"
             >
               <Download className="h-5 w-5" />
             </span>
@@ -160,7 +162,7 @@ export function InstallSettingsRow() {
     <div className="flex items-center gap-3">
       <span
         aria-hidden
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground"
       >
         <Download className="h-5 w-5" />
       </span>

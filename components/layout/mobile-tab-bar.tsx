@@ -6,14 +6,17 @@
  * Píldora de pestañas flotante y, separado a su derecha (zona del pulgar), el
  * círculo de acción — como Apple Music (buscar), Fitness o Teléfono (teclado).
  *
- * Desde el 2026-12-01 (fase B del plan de Mochi) es la «burbuja blanca» que eligió
- * Mario en el lienzo: la píldora es blanca, con el filo y la sombra de las
- * tarjetas, y la pestaña en la que estás es otra burbuja blanca que se levanta
- * solo con sombra. Como blanco sobre blanco no se distingue por color, la marcan
- * el icono en el acento hondo (3:1 sobre blanco) y la etiqueta en negro y negrita
- * frente al gris de las demás. El «+» va en el mismo acento hondo: es lo único
- * relleno de color en la barra. Mochi 0.5.0 traerá esta pieza; hasta entonces es
- * de la app.
+ * Es el `BottomNav` de Mochi en su variante `bubble`, la «burbuja blanca» que eligió
+ * Mario: la píldora es blanca, con el filo y la sombra de las tarjetas, y la pestaña
+ * en la que estás es otra burbuja blanca que se levanta solo con sombra. Como blanco
+ * sobre blanco no se distingue por color, la marcan el icono en el acento hondo (3:1
+ * sobre blanco) y la etiqueta en negro y negrita frente al gris de las demás. El «+»
+ * va en el mismo acento hondo: es lo único relleno de color en la barra. Los blancos
+ * y las medidas que aprobó Mario se los pone `.tab-bar`, en `app/globals.css`.
+ *
+ * La burbuja se mueve sola y solo en horizontal. Con un `layoutId` de framer-motion, que
+ * guarda la posición dentro del documento, cruzaba en diagonal al cambiar de pestaña
+ * desde una página desplazada: no vuelvas a él.
  *
  * Crear aquí es GLOBAL: abre el diálogo desde cualquier sección y revalida
  * las listas de diseños vivas vía SWR. En escritorio nada de esto existe:
@@ -24,23 +27,74 @@
  * `@media (display-mode: standalone)`.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { useSWRConfig } from 'swr';
 import { Plus } from 'lucide-react';
-import { SPRINGS } from '@/components/ui/animations';
+import { BottomNav, MorphBox, Presence } from 'mochi-ui';
+import { springs, useSprings } from 'mochi-ui/motion';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { viewModeFor } from '@/lib/utils/access';
-import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
+import { activeNavHref, createActionFor } from '@/lib/utils/navigation';
 import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
-import { NavCount } from './nav-count';
+import { reviewBadge } from '@/lib/utils/review';
 import { useReviewCount } from '@/lib/hooks/use-review-count';
-import { cn } from '@/lib/utils';
+
+/** Lo que cada enlace necesita de la barra: Mochi solo deja elegir con qué se pinta. */
+const TabContext = createContext<{ routeHref?: string; onPick: (href: string) => void }>({ onPick: () => {} });
+
+/**
+ * El enlace de cada pestaña. Fuera de `MobileTabBar` a propósito: definido dentro sería
+ * un componente nuevo en cada pintado y los enlaces se montarían otra vez.
+ *
+ * `aria-current` sigue a la ruta y no al dedo: Mochi se lo pondría a la pestaña tocada,
+ * y un lector de pantalla diría «página actual» antes de que la página llegue.
+ */
+function TabLink({ href, ...props }: ComponentProps<typeof Link>) {
+  const { routeHref, onPick } = useContext(TabContext);
+  return (
+    <Link
+      {...props}
+      href={href}
+      aria-current={href === routeHref ? 'page' : undefined}
+      onClick={() => onPick(String(href))}
+    />
+  );
+}
+
+/** El lado del círculo del «+», igual que el alto de la píldora (`.tab-bar`, en `globals.css`). */
+const ACTION_SIZE = 64;
+/** Lo que lo separa de la píldora. Va aquí y no en la barra para que se cierre con su hueco. */
+const ACTION_GAP = 10;
+
+/**
+ * El sitio del «+». Al irse, cierra su hueco con el muelle de Mochi y la píldora, que llena
+ * lo que queda, se ensancha con él; al volver, al revés. Mochi pinta la acción o no la pinta,
+ * y sin esto la píldora saltaba 74 px de un fotograma al siguiente.
+ *
+ * El círculo no se encoge: se funde en su sitio, pegado a la derecha, y la píldora le pasa por
+ * delante.
+ */
+function ActionSlot({ show, children }: { show: boolean; children: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const open = show ? ACTION_SIZE + ACTION_GAP : 0;
+  // El ancho del primer pintado, también en el servidor; desde ahí lo escribe el muelle.
+  const [initial] = useState({ width: open });
+  useSprings({ w: open }, springs.morph, ({ w }) => {
+    if (slot.current) slot.current.style.width = `${Math.max(0, w).toFixed(2)}px`;
+  });
+  return (
+    <div ref={slot} className="flex justify-end" style={initial}>
+      <Presence show={show} className="flex-none">
+        {children}
+      </Presence>
+    </div>
+  );
+}
 
 export function MobileTabBar() {
   const { profile, access } = useAuth();
@@ -60,32 +114,17 @@ export function MobileTabBar() {
   // Solo las secciones principales: Ajustes ya vive en el dropdown del perfil.
   const { devView } = useViewAs();
   const items = buildNavItems(viewModeFor(profile), access, devView);
-  // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
-  // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
-  // y eso es de Agentes.
-  const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
-  const createsPlayer = onCampograma && access.inDepartment('agentes');
-  // En la vista Agentes de la cuenta de desarrollador, fuera del campograma (Ajustes,
-  // Ayuda), el «+» de diseños no pinta nada: esa vista no tiene diseños delante.
-  const canCreateDesigns = !onCampograma && showsCreative(access) && devView !== 'agentes';
+  // Si el destino tocado no lleva «+», se va ya, a la vez que la burbuja. Si lo lleva y esta
+  // pantalla no, espera a llegar: antes no habría nada que lo atendiera.
+  const create = createActionFor(pathname, access, devView);
+  const showCreate = create !== null && createActionFor(pendingHref ?? pathname, access, devView) !== null;
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
   const routeHref = activeNavHref(
     items.map(({ href }) => href),
     pathname
   );
-  const shownHref = pendingHref ?? routeHref;
-  // Posición de la pastilla, en celdas. En una pantalla que no es ninguna pestaña
-  // (Ajustes, Ayuda) no se marca ninguna: antes caía en la primera y parecía que
-  // estabas en Inicio. La pastilla se apaga, pero recuerda dónde estaba para volver
-  // a salir desde ahí.
-  const foundIndex = items.findIndex(({ href }) => href === shownHref);
-  const lastIndex = useRef(0);
-  useEffect(() => {
-    if (foundIndex >= 0) lastIndex.current = foundIndex;
-  }, [foundIndex]);
-  const activeIndex = foundIndex >= 0 ? foundIndex : lastIndex.current;
-  const pillVisible = foundIndex >= 0;
+  const tabs = useMemo(() => ({ routeHref, onPick: setPendingHref }), [routeHref]);
 
   // Cualquier cambio de ruta suelta el optimismo y devuelve el mando a la
   // realidad — tanto si llegamos al destino tocado como si acabamos en otro.
@@ -128,89 +167,46 @@ export function MobileTabBar() {
         aria-hidden
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(env(safe-area-inset-bottom)+6.5rem)] bg-gradient-to-t from-background via-background to-transparent md:hidden"
       />
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 md:hidden">
-        <nav
-          aria-label="Navegación principal"
-          className="h-16 min-w-0 flex-1 rounded-full border border-border bg-card p-1.5 shadow-overlay"
-        >
-          <ul
-            className="relative grid h-full"
-            style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-          >
-            {/* La pastilla NO se monta y desmonta entre pestañas: es una sola,
-                fuera de las celdas, que se desplaza con su propio transform.
-                Con layoutId, framer guardaba su posición en coordenadas de
-                documento; al navegar, el scroll volvía a 0 y la pastilla
-                recorría esa diferencia — de ahí la diagonal. Un transform
-                propio no depende de medida alguna, así que es inmune. */}
-            <motion.span
-              aria-hidden
-              initial={false}
-              animate={{ x: `${activeIndex * 100}%`, opacity: pillVisible ? 1 : 0 }}
-              transition={SPRINGS.smooth}
-              // El ancho sale del número real de secciones, no de un w-1/3
-              // fijo: si algún día son dos o cuatro, la pastilla sigue casando.
-              style={{ width: `${100 / items.length}%` }}
-              className="pointer-events-none absolute inset-y-0 left-0"
-            >
-              {/* En oscuro la sombra no se ve sobre el carbón: la burbuja se aclara un
-                  punto para levantarse. */}
-              <span className="block h-full w-full rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none" />
-            </motion.span>
-
-            {items.map(({ href, label, icon: Icon }) => {
-              const active = href === routeHref;
-              const shown = shownHref === href;
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setPendingHref(href)}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'relative flex h-full flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-colors duration-200',
-                      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-                      shown ? 'text-foreground' : 'text-muted-foreground'
-                    )}
-                  >
-                    <Icon
-                      className={cn('relative z-10 h-5 w-5 transition-colors duration-200', shown && 'text-primary-deep')}
-                      aria-hidden
-                    />
-                    <span
-                      className={cn(
-                        'relative z-10 text-[11px]',
-                        shown ? 'font-semibold' : 'font-medium'
-                      )}
-                    >
-                      {label}
-                    </span>
-                    {href === '/revision' && <NavCount count={reviewCount} className="absolute left-1/2 top-0 ml-2" />}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {/* Acción separada (trailing) — el CTA primario de la app. Redonda y de la
-            misma altura que la píldora: pieza de la misma familia, no un círculo
-            ajeno. En el acento hondo: el dorado de siempre se perdería contra el
-            blanco (2,3:1). */}
-        {(canCreateDesigns || createsPlayer) && (
-          <button
-            type="button"
-            onClick={createsPlayer ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
-            aria-label={createsPlayer ? 'Nuevo jugador' : 'Crear diseños'}
-            className={cn(
-              'flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-deep text-primary-foreground shadow-overlay',
-              'outline-none transition-transform duration-200 ease-out-expo active:scale-95',
-              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-            )}
-          >
-            <Plus className="h-6 w-6" aria-hidden />
-          </button>
-        )}
+      {/* La colocación es nuestra (`inline`): la fija de Mochi va por encima de casi todo
+          (capa 900) y suma la zona segura del iPhone al margen en vez de absorberlo, así
+          que la barra subiría y el fundido de arriba se quedaría corto. */}
+      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden">
+        <TabContext.Provider value={tabs}>
+          <BottomNav
+            className="tab-bar"
+            variant="bubble"
+            placement="inline"
+            aria-label="Navegación principal"
+            as={TabLink}
+            // En una pantalla que no es ninguna pestaña (Ajustes, Ayuda), ninguna.
+            current={pendingHref ?? routeHref}
+            items={items.map(({ href, label, icon: Icon }) => ({
+              href,
+              label,
+              icon: <Icon aria-hidden />,
+              ...(href === '/revision' && { count: reviewCount, countLabel: reviewBadge(reviewCount)?.label }),
+            }))}
+            action={
+              // Acción separada: el CTA primario de la app. `MorphBox` y no `Button`: es la
+              // misma forma, pero a la altura de la píldora (64 px; `Button` llega a 56).
+              <ActionSlot show={showCreate}>
+                <MorphBox
+                  as="button"
+                  type="button"
+                  tone="accent"
+                  contentKey="create"
+                  width={ACTION_SIZE}
+                  height={ACTION_SIZE}
+                  pressScale={0.965}
+                  onClick={create === 'player' ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
+                  aria-label={create === 'player' ? 'Nuevo jugador' : 'Crear diseños'}
+                >
+                  <Plus className="h-6 w-6" aria-hidden />
+                </MorphBox>
+              </ActionSlot>
+            }
+          />
+        </TabContext.Provider>
       </div>
 
       {createMounted && (

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { AccessGate } from '@/components/features/auth/access-gate';
 import { AppLayout } from '@/components/layout/app-layout';
 import { DepartmentGate } from '@/components/layout/department-gate';
 import { PushInvite } from '@/components/pwa/push-invite';
@@ -14,13 +15,15 @@ export default async function DashboardLayout({
   // La barra lateral se pinta ya abierta o plegada, como la dejó (F2.9).
   const sidebarExpanded = parseSidebarExpanded((await cookies()).get(SIDEBAR_COOKIE)?.value);
   return (
-    <ViewAsProvider>
-      <PushProvider>
-        <AppLayout sidebarExpanded={sidebarExpanded}>
-          <DepartmentGate>{children}</DepartmentGate>
-          <PushInvite />
-        </AppLayout>
-      </PushProvider>
-    </ViewAsProvider>
+    <AccessGate>
+      <ViewAsProvider>
+        <PushProvider>
+          <AppLayout sidebarExpanded={sidebarExpanded}>
+            <DepartmentGate>{children}</DepartmentGate>
+            <PushInvite />
+          </AppLayout>
+        </PushProvider>
+      </ViewAsProvider>
+    </AccessGate>
   );
 }

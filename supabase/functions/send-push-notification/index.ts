@@ -50,6 +50,24 @@ Deno.serve(async (req: Request) => {
     const n = (await req.json()) as NotificationRow;
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
 
+    // Solo se envía lo que ha pedido la base: el código nace con cada envío (061) y nadie
+    // más puede leerlo. A quién va se lee de ahí. El texto sí viene en la petición: el
+    // resumen de la mañana (063) no es el que guarda el aviso.
+    const { data: receipt, error: receiptError } = n.id && n.receipt_code
+      ? await supabase
+          .from("push_receipts")
+          .select("notifications(user_id)")
+          .eq("notification_id", n.id)
+          .eq("code", n.receipt_code)
+          .maybeSingle()
+      : { data: null, error: null };
+    if (receiptError) console.error("push receipt lookup error:", receiptError);
+    const recipient = (receipt as { notifications: { user_id: string } | null } | null)?.notifications;
+    if (!recipient) {
+      return new Response(JSON.stringify({ skipped: "unknown_notice" }), { status: 200 });
+    }
+    n.user_id = recipient.user_id;
+
     // 1. Preferencia push del usuario para este tipo (default true, retrocompatible).
     const { data: profile } = await supabase
       .from("profiles")

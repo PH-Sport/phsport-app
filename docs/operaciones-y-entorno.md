@@ -144,15 +144,20 @@ suscripciones push existentes dejan de valer.
 
 Esta es la parte que más tiempo ha costado, y la que peor se deduce del código.
 
-**Emisor 1 — Supabase Auth, por SMTP.** Manda la recuperación de contraseña y la
-confirmación de cuenta. Va por `smtp.resend.com:465`, usuario `resend`, remitente
+**Emisor 1 — Supabase Auth, por SMTP.** Manda la recuperación de contraseña. La confirmación de
+cuenta, solo a quien se dé de alta desde la versión de producción anterior a la invitación de
+grupo: con la función `register-with-invitation` (2026-12-17) la cuenta nace confirmada y el alta
+no manda ningún correo. Va por `smtp.resend.com:465`, usuario `resend`, remitente
 `noreply@phsport.app`. **El nombre visible del remitente vive en el panel**
 (Authentication → Emails → SMTP Settings, campo `Sender name`), **no en el
 código**: buscarlo en el repositorio es perder el rato.
 
 **Emisor 2 — la edge function `send-notification-email`.** Manda los avisos de
 diseños llamando a la API de Resend. Aquí el nombre del remitente **sí está en el
-código**, así que cambiarlo obliga a **volver a desplegar la función**.
+código**, así que cambiarlo obliga a **volver a desplegar la función**. Desde el 2026-12-17
+los correos se escriben en `email.ts`, al lado: HTML a mano y sin librería, con su versión
+de solo texto y sus pruebas (`npx vitest run supabase/functions`). De la petición la función
+solo toma qué entrega es; a quién va y qué dice lo lee de la base.
 
 Que los dos digan lo mismo importa más de lo que parece: **el avatar de colores
 que pinta Gmail se genera a partir del nombre del remitente**, así que mientras
@@ -169,9 +174,9 @@ El DNS de `phsport.app` está en **Cloudflare**. SPF y DKIM estaban verificados
 desde el principio, pero **no existía registro DMARC**, y esa ausencia era
 exactamente lo que hacía que **Gmail borrase el enlace del correo de
 recuperación**. Se publicó el 4 de agosto de 2026 como TXT en `_dmarc`, en
-política de observación (`p=none`) con informes al correo de Mario. Si algún día
-molestan los informes, se pueden quitar, **pero el registro tiene que seguir
-existiendo**.
+política de observación (`p=none`). Iba con informes al correo de Mario; mirado el
+2026-12-17, ya no los lleva. Se pueden volver a poner o no, **pero el registro tiene que
+seguir existiendo**.
 
 ### Las plantillas y la trampa que tumbó producción
 

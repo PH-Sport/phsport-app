@@ -3,18 +3,11 @@
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { Surface } from '@/components/ui/surface';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
-import { resolveDesigner } from '@/lib/utils/designer-display';
+import { resolveDesigner, type DesignerLike } from '@/lib/utils/designer-display';
 import { SEARCH_LIMIT, splitByDelivery } from '@/lib/utils/design-list';
 import { getDesignContext } from '@/lib/types/design';
 import type { Design } from '@/lib/types/design';
 import type { DesignStatus } from '@/lib/types/filters';
-
-interface Designer {
-  id: string;
-  name: string;
-  displayName: string;
-  avatar_url?: string | null;
-}
 
 /**
  * La lista de Diseños (fase D del plan de Mochi, 2026-12-01). Sustituye a la tabla
@@ -33,7 +26,8 @@ export function DesignsList({
   onOpenDetail,
 }: {
   items: Design[];
-  designers: Designer[];
+  /** Quien reparte y, además, quien tiene alguno de estos diseños aunque ya no reparta. */
+  designers: DesignerLike[];
   searching: boolean;
   statusFilter: DesignStatus | 'all';
   onOpenDetail: (designId: string) => void;
@@ -41,7 +35,11 @@ export function DesignsList({
   const meta = (design: Design) => {
     const dz = resolveDesigner(design, designers);
     const who =
-      dz.kind === 'active' ? dz.displayName : dz.kind === 'former' ? `${dz.name} (exmiembro)` : 'Sin asignar';
+      dz.kind === 'active'
+        ? dz.displayName
+        : dz.kind === 'former'
+          ? `${dz.name} (exmiembro)`
+          : dz.kind === 'none' && 'Sin asignar';
     const what = design.player ? design.title : getDesignContext(design);
     return [what, who].filter(Boolean).join(' · ');
   };

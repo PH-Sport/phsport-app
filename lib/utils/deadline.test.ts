@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDeadline, formatDeadlineInPhrase, getUrgency } from './deadline';
+import { formatDeadline, formatDeadlineInPhrase, getUrgency, minuteOptions } from './deadline';
 
 // Fechas en hora local: la función formatea en la zona de quien mira.
 const now = new Date(2026, 11, 3, 10, 0); // jueves 3 de diciembre de 2026, 10:00
@@ -57,5 +57,17 @@ describe('getUrgency', () => {
   it('un diseño entregado nunca tiene prisa, aunque su fecha ya pasara', () => {
     expect(getUrgency(iso(-5), true, now)).toBeNull();
     expect(getUrgency(iso(3), true, now)).toBeNull();
+  });
+});
+
+describe('minuteOptions', () => {
+  it('ofrece los cuartos', () => {
+    expect(minuteOptions(0)).toEqual([0, 15, 30, 45]);
+    expect(minuteOptions(45)).toEqual([0, 15, 30, 45]);
+  });
+
+  it('si la hora que hay no cae en un cuarto, también la suya, en su sitio (V2)', () => {
+    expect(minuteOptions(10)).toEqual([0, 10, 15, 30, 45]);
+    expect(minuteOptions(59)).toEqual([0, 15, 30, 45, 59]);
   });
 });

@@ -144,10 +144,9 @@ suscripciones push existentes dejan de valer.
 
 Esta es la parte que más tiempo ha costado, y la que peor se deduce del código.
 
-**Emisor 1 — Supabase Auth, por SMTP.** Manda la recuperación de contraseña. La confirmación de
-cuenta, solo a quien se dé de alta desde la versión de producción anterior a la invitación de
-grupo: con la función `register-with-invitation` (2026-12-17) la cuenta nace confirmada y el alta
-no manda ningún correo. Va por `smtp.resend.com:465`, usuario `resend`, remitente
+**Emisor 1 — Supabase Auth, por SMTP.** Manda solo la recuperación de contraseña: con la función
+`register-with-invitation` (2026-12-17) la cuenta nace confirmada y el alta no manda ningún
+correo. Va por `smtp.resend.com:465`, usuario `resend`, remitente
 `noreply@phsport.app`. **El nombre visible del remitente vive en el panel**
 (Authentication → Emails → SMTP Settings, campo `Sender name`), **no en el
 código**: buscarlo en el repositorio es perder el rato.

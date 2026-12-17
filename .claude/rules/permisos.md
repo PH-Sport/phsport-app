@@ -72,7 +72,9 @@ da un rol de Agentes **sin ningún permiso** (`is_group_role`): si a Agente se l
 los enlaces de grupo dejan de funcionar, y es a propósito. Quitar el acceso es quitar el
 rol (`remove_department_access`), no borrar la cuenta. El registro de quién entró con qué
 invitación (`invitation_uses`) lo mantiene un disparador de `profile_roles`: no lo escribas
-a mano. Sus avisos tienen interruptor, `access_notices_live()`, como los de Revisión.
+a mano. Una cuenta solo nace de una invitación (066): crearla desde el panel de Supabase da
+error. Sus avisos tienen interruptor, `access_notices_live()`, encendido desde la 067: apágalo
+antes de ensayar altas.
 
 **La cartera de Agentes** (`portfolio_*`, migraciones 051 y 064): verla es de todo el
 departamento (`in_department(…, 'agentes')`); dar de alta y editar, de quien tenga

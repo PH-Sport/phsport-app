@@ -1,9 +1,10 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-17. **Se puede invitar a un grupo con un solo enlace**: cada uno
-> pide entrar y un Responsable le acepta. La 065 y la función `register-with-invitation`,
-> aplicadas; las pantallas, en staging; sus avisos, apagados para el equipo (§6 de diciembre y
-> pendiente 20). Ese día, también: **un Agente consulta la cartera y solo la edita un Responsable**
+> **Actualizado:** 2026-12-17. **Todo lo que había en staging está en producción** (`be5cdbf`),
+> con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
+> grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
+> anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14
+> plazas (§3 y §6 de diciembre, pendiente 20). Ese día, también: **un Agente consulta la cartera y solo la edita un Responsable**
 > (064, aplicada), y los correos estrenan el aspecto de la app: las dos funciones de envío,
 > desplegadas (§5 de diciembre). Antes, 2026-12-16: **el Mercado nuevo está en producción** (`eb33d63`): se ofrece a
 > toda la cartera de PH y se filtra con un solo botón, también por las categorías de cada país. Ha
@@ -145,15 +146,15 @@
 | `main` | Lo que corre en producción. |
 | `preview` | Donde se implementa. |
 
-**`main` y `preview` se igualaron el 2026-12-16** (`9bdc8f6`, la primera salida, §3 de
-diciembre). Desde entonces se sube por partes: cada tarea terminada va a staging, Mario la
-mira y pasa a `main` con su «sí». La vez anterior fue el 2026-08-22, cuando
+**`main` y `preview` se igualaron el 2026-12-17** (`be5cdbf`, la tercera salida, §3 de
+diciembre). Se sube por partes: cada tarea terminada va a staging, Mario la mira y pasa a
+`main` con su «sí». La primera salida fue el 2026-12-16 (`9bdc8f6`). La vez anterior fue el 2026-08-22, cuando
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
 arreglos del alta por invitación. Fue un fast-forward limpio, sin merge commit.
 
 **`main` tiene commits que `preview` no tiene**: los dos del autocompletado (`d411ba8` y
-`80da24a`, §1 de noviembre) y el de unión. Su contenido ya está en `preview`, así que cada
+`80da24a`, §1 de noviembre), el del Mercado (`eb33d63`) y los de unión. Su contenido ya está en `preview`, así que cada
 subida es un merge normal, no un fast-forward (avance directo de la rama, sin commit de
 unión), y mientras nadie trabaje en `main` no choca.
 
@@ -174,7 +175,7 @@ acuerdo tácito y no constaba en ningún sitio.
 
 ### Cuidado: la base de datos va por delante del código
 
-**Desde el 2026-12-16 van igualados**, salvo la 049, que está sin aplicar (pendiente 11). Lo
+**Van igualados desde el 2026-12-16**, salvo la 049, que está sin aplicar (pendiente 11). Lo
 que sigue cuenta cómo estaba antes.
 
 **Fue por delante desde el 2026-09-16, y esa vez a propósito.** La
@@ -1915,8 +1916,8 @@ de una operación que se deshace, y al aplicarlas no salió ningún aviso.
   independiente de ninguna de las dos.
 
 La 061 y la 063 están aplicadas (2026-12-16) y la **062** está reservada para la fase 1 del
-plan de salida. La 064 y la 065 también están aplicadas (2026-12-17). El siguiente número
-libre es el **067**; la 066 está reservada (pendiente 20).
+plan de salida. De la 064 a la 067 también están aplicadas (2026-12-17). El siguiente número
+libre es el **068**.
 
 **La limpieza.** Solo sale lo que nadie usa; no cambia nada en
 pantalla.
@@ -2068,14 +2069,39 @@ archivos del Mercado, porque el resto de staging (la Semana de quien diseña, la
 navegador de Mercado y Campograma en los cuatro motores, con datos inventados; y a ojo con los
 datos reales y las escrituras cortadas. En `phsport.app`, ya publicado: se sirve esa versión y
 sin sesión se llega a la entrada sin errores. **Sin comprobar:** entrar allí con una cuenta.
-**Para volver atrás:** en Vercel, la publicación de `9bdc8f6`; la base sirve para las dos.
+**Para volver atrás:** ver la tercera salida.
+
+**La tercera salida: todo lo de staging (2026-12-17, `be5cdbf`).** La pidió Mario: «súbelo todo
+a main». Una unión con `preview`, cuyo árbol es idéntico al suyo. Llega al equipo lo del §4, §5 y
+§6: menús, avisos emergentes y barra de abajo de Mochi, la entrada y el cambio de contraseña, la
+Semana de quien diseña, los filtros de Lista, un Agente sin botones de editar y la invitación de
+grupo. Revisión sigue escondida. Lo que solo estaba en `main` ya había salido de `preview`.
+
+**En la base, ese día y por este orden:** la 066, que cierra las altas anteriores, una vez
+publicada la versión nueva; un alta completa; un correo «Ya tienes acceso» a Mario; y la 067, que
+enciende los avisos de acceso.
+
+**Comprobado antes:** tipos, lint, compilación, 681 pruebas unitarias y la matriz entera de
+navegadores. De 468, 422 bien, 38 omitidas y 8 fallos, ninguno de la app. Dos no se repiten. Seis
+son porque la cuenta de desarrollador estaba probando el rol Responsable, que no tiene «Inicio»
+ni puede «Ver como una persona»: para pasar la matriz, ponla antes en Acceso total. Esas dos cosas
+se probaron aparte con gente inventada. También, el cambio de versión con la app abierta, con los
+cuatro roles y en los dos motores. **Y después, en `phsport.app`:** la entrada, un enlace vivo,
+uno usado y uno inventado, sin errores; sin sesión no se sirve nada; y dos altas inventadas con la
+función real, ya borradas. **Sin comprobar:** entrar allí con una cuenta del equipo y un iPhone de
+verdad.
+
+**Para volver atrás ya no basta con Vercel.** La publicación anterior (`eb33d63`) funciona, pero
+con la 066 aplicada no crea invitaciones ni cuentas. Si hay que volver y además dar de alta a
+alguien, se deshace la 066: las cuatro funciones y `invitations_insert_one_person` están en la
+065; `invitations_delete_inviters`, en la 050. Mejor arreglar hacia delante.
 
 ---
 
 ### 4. Las pantallas rediseñadas (2026-12-16)
 
-Son las del pendiente 14, punto 5 («Cuatro pantallas con decisión»). Suben a staging de una
-en una; a producción, cuando Mario las vea.
+Son las del pendiente 14, punto 5 («Cuatro pantallas con decisión»). En producción desde el
+2026-12-17 (§3).
 
 **La Semana de quien diseña** (P1.2 a P1.5; `a777c00`, `c44e5e6`), sin Drive. Inicio y Mi
 semana son una sola pantalla en `/mi-semana`, que es adonde llevan los avisos ya mandados;
@@ -2119,7 +2145,7 @@ cesión, Pendiente de movimiento, Sin club y, para quien puede recuperar, De baj
 sumado a la búsqueda. La lógica está en `lib/utils/campograma.ts`.
 
 - **La cifra de cada categoría sigue al filtro,** como ya hacía con la búsqueda. Es lo menos
-  obvio: falta que Mario lo vea.
+  obvio.
 - **Se conserva** al cambiar de categoría y al ir a Campo y volver; al recargar, no.
 - **Trampa:** Safari resta la barra de desplazamiento al medir el ancho, y Mochi la quita al
   abrir un panel. Con el corte justo en 1280, el botón cambiaba de forma al abrirlo y perdía el
@@ -2219,10 +2245,18 @@ pedir, aceptar, rechazar, volver a pedir, quitar, devolver, llenar, anular y cad
 (motor de Safari) y ordenador (Chrome). Cuatro personas a la vez por la última plaza: entra una.
 Dos Responsables a la vez sobre la misma solicitud: gana uno y el otro lo sabe. Quien espera lee
 solo su perfil y su solicitud, y un Agente no escribe en la cartera ni en el Mercado. No salió
-ningún correo, y el único aviso fue a la cuenta de desarrollador. El alta que usa producción hoy
-se simuló en la base y sigue igual. **Sin probar:** un iPhone de verdad, aceptar desde la cuenta de
-desarrollador y el correo «Ya tienes acceso», que no sale hasta encender los avisos. En el historial
-quedan 14 líneas de dar y quitar roles, sin autor, que son de esto.
+ningún correo, y el único aviso fue a la cuenta de desarrollador. En el historial quedan unas
+líneas de dar y quitar roles, sin autor, que son de esto.
+
+**En producción desde ese día, con los avisos encendidos.** La 066 hace que una cuenta solo pueda
+nacer de una invitación: **tampoco se puede crear desde el panel de Supabase**. Con ella puesta se
+repitió el alta desde `phsport.app`, de grupo y de una persona, y las dos salen bien. El correo
+«Ya tienes acceso» llegó a la bandeja de entrada de Mario (Gmail) en un segundo. **Sin probar:** un
+iPhone de verdad, aceptar desde la cuenta de desarrollador y ese correo en una dirección de
+Microsoft.
+
+**Para ensayar altas otra vez, apaga antes los avisos** (`access_notices_live()`): encendidos,
+cada solicitud inventada suena a los Responsables y cada aceptación manda un correo.
 
 ## Qué queda pendiente
 
@@ -3214,7 +3248,7 @@ El orden, tal como quedó hasta entonces:
      - **Revisión en el portátil (P2.2): hecha el 2026-12-16**, en staging y a la espera
        de que Mario la vea (cómo quedó, en el §9 de noviembre).
 
-     Las cuatro están en staging desde el 2026-12-16, a la espera de que Mario las vea
+     Las cuatro están en producción desde el 2026-12-17, la de Revisión escondida
      (fase 4 del [plan de salida](plan-salida-a-produccion.md)). Falta Drive, que va en la
      del diseñador y es lo que más trabajo lleva: arranca con la cuenta de Google de Mario.
 6. ~~**Subir `preview` a `main`.**~~ HECHO el 2026-12-16, antes de acabar Mochi: se sale por
@@ -3426,12 +3460,14 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    capturas. Para medir si acierta están las tres cargas del Excel, ya traducidas a mano:
    se cotejan fuera del repo.
 
-### 20. La invitación de grupo, hasta producción (2026-12-17)
+### 20. La invitación de grupo: falta mandar el enlace (2026-12-17)
 
 1. ~~Ensayo con cuentas inventadas.~~ HECHO el 2026-12-17 (§6 de diciembre).
-2. Con el sí de Mario, a producción: solo esto, sin el resto de staging, y en ese momento la 066.
-   Después, repetir un alta completa.
-3. Encender los avisos (`access_notices_live()`), crear el enlace de las 14 plazas y mandarlo.
+2. ~~A producción, la 066 y repetir un alta completa.~~ HECHO el 2026-12-17, con todo lo demás
+   de staging (§3 de diciembre).
+3. ~~Encender los avisos.~~ HECHO el 2026-12-17 (067).
+4. **Crear el enlace de las 14 plazas y mandarlo.** Lo crean Mario o un Responsable en Ajustes →
+   Miembros → Invitar → Un grupo. Cuenta 7 días desde que se crea.
 
 De los correos falta, cada cosa con su sí: un remitente al que se pueda responder y los informes
 de DMARC, los dos en Cloudflare, y mirar si Resend rastrea aperturas y clics.

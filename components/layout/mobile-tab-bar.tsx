@@ -27,17 +27,18 @@
  * `@media (display-mode: standalone)`.
  */
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSWRConfig } from 'swr';
 import { Plus } from 'lucide-react';
-import { BottomNav, MorphBox } from 'mochi-ui';
+import { BottomNav, MorphBox, Presence } from 'mochi-ui';
+import { springs, useSprings } from 'mochi-ui/motion';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { viewModeFor } from '@/lib/utils/access';
-import { activeNavHref, showsCreative } from '@/lib/utils/navigation';
+import { activeNavHref, createActionFor } from '@/lib/utils/navigation';
 import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
 import { reviewBadge } from '@/lib/utils/review';
@@ -65,6 +66,36 @@ function TabLink({ href, ...props }: ComponentProps<typeof Link>) {
   );
 }
 
+/** El lado del círculo del «+», igual que el alto de la píldora (`.tab-bar`, en `globals.css`). */
+const ACTION_SIZE = 64;
+/** Lo que lo separa de la píldora. Va aquí y no en la barra para que se cierre con su hueco. */
+const ACTION_GAP = 10;
+
+/**
+ * El sitio del «+». Al irse, cierra su hueco con el muelle de Mochi y la píldora, que llena
+ * lo que queda, se ensancha con él; al volver, al revés. Mochi pinta la acción o no la pinta,
+ * y sin esto la píldora saltaba 74 px de un fotograma al siguiente.
+ *
+ * El círculo no se encoge: se funde en su sitio, pegado a la derecha, y la píldora le pasa por
+ * delante.
+ */
+function ActionSlot({ show, children }: { show: boolean; children: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const open = show ? ACTION_SIZE + ACTION_GAP : 0;
+  // El ancho del primer pintado, también en el servidor; desde ahí lo escribe el muelle.
+  const [initial] = useState({ width: open });
+  useSprings({ w: open }, springs.morph, ({ w }) => {
+    if (slot.current) slot.current.style.width = `${Math.max(0, w).toFixed(2)}px`;
+  });
+  return (
+    <div ref={slot} className="flex justify-end" style={initial}>
+      <Presence show={show} className="flex-none">
+        {children}
+      </Presence>
+    </div>
+  );
+}
+
 export function MobileTabBar() {
   const { profile, access } = useAuth();
   const pathname = usePathname() ?? '';
@@ -83,14 +114,10 @@ export function MobileTabBar() {
   // Solo las secciones principales: Ajustes ya vive en el dropdown del perfil.
   const { devView } = useViewAs();
   const items = buildNavItems(viewModeFor(profile), access, devView);
-  // Crear diseños es de creativo: a un agente el «+» le abriría un diálogo
-  // que la base no le deja usar. En el campograma, el «+» da de alta un jugador,
-  // y eso es de quien puede editar la cartera.
-  const onCampograma = pathname === '/campograma' || pathname.startsWith('/campograma/');
-  const createsPlayer = onCampograma && access.can('editar_campograma');
-  // En la vista Agentes de la cuenta de desarrollador, fuera del campograma (Ajustes,
-  // Ayuda), el «+» de diseños no pinta nada: esa vista no tiene diseños delante.
-  const canCreateDesigns = !onCampograma && showsCreative(access) && devView !== 'agentes';
+  // Si el destino tocado no lleva «+», se va ya, a la vez que la burbuja. Si lo lleva y esta
+  // pantalla no, espera a llegar: antes no habría nada que lo atendiera.
+  const create = createActionFor(pathname, access, devView);
+  const showCreate = create !== null && createActionFor(pendingHref ?? pathname, access, devView) !== null;
 
   // La ruta manda en cuanto llega; hasta entonces manda el dedo.
   const routeHref = activeNavHref(
@@ -162,21 +189,21 @@ export function MobileTabBar() {
             action={
               // Acción separada: el CTA primario de la app. `MorphBox` y no `Button`: es la
               // misma forma, pero a la altura de la píldora (64 px; `Button` llega a 56).
-              (canCreateDesigns || createsPlayer) && (
+              <ActionSlot show={showCreate}>
                 <MorphBox
                   as="button"
                   type="button"
                   tone="accent"
                   contentKey="create"
-                  width={64}
-                  height={64}
+                  width={ACTION_SIZE}
+                  height={ACTION_SIZE}
                   pressScale={0.965}
-                  onClick={createsPlayer ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
-                  aria-label={createsPlayer ? 'Nuevo jugador' : 'Crear diseños'}
+                  onClick={create === 'player' ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
+                  aria-label={create === 'player' ? 'Nuevo jugador' : 'Crear diseños'}
                 >
                   <Plus className="h-6 w-6" aria-hidden />
                 </MorphBox>
-              )
+              </ActionSlot>
             }
           />
         </TabContext.Provider>

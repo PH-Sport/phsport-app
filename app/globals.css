@@ -368,8 +368,8 @@ html .mochi-select {
 
 /* La barra de abajo (`components/layout/mobile-tab-bar.tsx`) es la de Mochi con los
    blancos y las medidas que aprobó Mario: la de Mochi es una píldora negra de 56 px, tan
-   ancha como sus opciones; esta mide 64 y llena el hueco hasta el «+». El `html` de la
-   segunda regla le gana a la de Mochi, que pesa igual y carga después. */
+   ancha como sus opciones; esta mide 64 y llena el hueco hasta el «+». El `html` de las
+   siguientes les gana a las de Mochi, que pesan igual y cargan después. */
 .tab-bar {
   --mochi-solid: hsl(var(--card));
   --mochi-solid-border: hsl(var(--border));
@@ -379,6 +379,10 @@ html .mochi-select {
   --mochi-accent: hsl(var(--primary-deep));
   --mochi-bottomnav-bubble: hsl(var(--card));
 }
+/* La separación con el «+» la pone su hueco (`ActionSlot`), para que se abra y cierre con él. */
+html .tab-bar {
+  gap: 0;
+}
 html .tab-bar[data-variant="bubble"] {
   --mochi-bottomnav-lift: inset 0 0 0 1px rgb(0 0 0 / 0.06), theme('boxShadow.bubble');
 }
@@ -387,7 +391,10 @@ html.dark .tab-bar[data-variant="bubble"] {
   --mochi-bottomnav-bubble: hsl(var(--sidebar-hover));
   --mochi-bottomnav-lift: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
+/* `z-index`: la píldora tapa y destapa el «+» al moverse. Mientras se funde, el «+» se
+   pintaba por encima de ella y se cruzaban. */
 .tab-bar .mochi-bottomnav__pill {
+  z-index: 1;
   flex: 1 1 0;
   height: 64px;
   padding: 7px;

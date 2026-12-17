@@ -145,6 +145,22 @@ export function activeNavHref(hrefs: readonly string[], pathname: string): strin
     .sort((a, b) => b.length - a.length)[0];
 }
 
+/** Lo que crea el «+» de la barra del móvil. */
+export type CreateAction = 'player' | 'design';
+
+/**
+ * Qué crea el «+» en cada pantalla, o null si ahí no hay. En el campograma da de alta un
+ * jugador, y eso es de quien edita la cartera. Crear diseños es de creativo, desde cualquier
+ * otra pantalla: a un agente se le abriría un diálogo que la base no le deja usar. En la
+ * vista Agentes de la cuenta de desarrollador no pinta nada: no tiene diseños delante.
+ */
+export function createActionFor(pathname: string, access: NavAccess, view?: Department | null): CreateAction | null {
+  if (pathname === '/campograma' || pathname.startsWith('/campograma/')) {
+    return access.can('editar_campograma') ? 'player' : null;
+  }
+  return showsCreative(access) && view !== 'agentes' ? 'design' : null;
+}
+
 /**
  * La parte `?…` de una dirección sin una de sus claves, lista para pegar detrás de
  * la ruta: `?q=copa`, o vacía si no queda nada. La usa la ficha para quitar el

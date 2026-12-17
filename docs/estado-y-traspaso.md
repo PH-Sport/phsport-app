@@ -2131,6 +2131,10 @@ cambia es que la burbuja se estira hasta la pestaña tocada.
 
 - **La colocación sigue siendo de la app** (`placement="inline"`): la fija de Mochi va en la capa
   900 y suma la zona segura del iPhone al margen, y el fundido de detrás se quedaría corto.
+- **Al irse el «+» la barra se ensancha con él** (2026-12-17). Mochi lo pinta o no lo pinta, sin
+  animar su hueco, y al pasar de Campo a Mercado la píldora saltaba 74 px de golpe. Su sitio
+  (`ActionSlot`, en `mobile-tab-bar.tsx`) lo abre y cierra con el muelle de Mochi. Lo suyo es que
+  lo traiga `BottomNav`: cuando se publique otra versión de Mochi, llevarlo allí y quitarlo de aquí.
 - **La barra lateral no cambia:** Mochi no tiene esa pieza.
 - **Sin resolver:** con seis pestañas a 360 px (alguien que sea gestor y de Agentes a la vez) los
   nombres ya se tocaban, y ahora al de la pestaña actual se le recortan las puntas.

@@ -18,7 +18,7 @@ const FULL_ACCESS = 'acceso-total';
 const NOBODY = 'nadie';
 
 const VIEWS: { value: Department; label: string }[] = [
-  { value: 'creativo', label: 'Creativo' },
+  { value: 'creativo', label: 'Marketing' },
   { value: 'agentes', label: 'Agentes' },
 ];
 

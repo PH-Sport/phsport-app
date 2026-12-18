@@ -36,9 +36,11 @@ uno, cambia el otro. La marca solo se pone desde el panel de Supabase; no abras
 nunca una vía para escribirla desde el cliente (columna, función, ruta o una
 política de INSERT en `profiles`, que hoy no tiene), porque es la llave de todo.
 **No tiene rol real** (055): no le des uno, o volverá a salir en Miembros como un
-gestor más. Con acceso total trabaja por **vistas** (Creativo o Agentes, cookie
+gestor más. Con acceso total trabaja por **vistas** (Marketing o Agentes, cookie
 `phsport-vista`, `devViewFor` en `navigation.ts`): la vista solo filtra la navegación
 y la pantalla de entrada, nunca permisos.
+La misma vista la tiene quien tiene rol en **dos departamentos** (`usesDepartmentView`; Diego,
+2026-12-18), que la elige en el selector del perfil (`department-switch.tsx`).
 
 **Todo lo que es solo de esa cuenta está en `/ajustes/debug`**: la vista, el rol de prueba
 y ver la app como una persona. Se entra con cinco toques seguidos en la versión, al final

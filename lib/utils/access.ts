@@ -255,16 +255,18 @@ export function homeFor(mode: ViewMode): string {
 }
 
 /**
- * Página de entrada contando con la vista de la cuenta de desarrollador: en
- * Agentes entra en el campograma; en Creativo, como un gestor. Para el resto de
- * cuentas la vista no cuenta. La regla de qué vista cuenta es `devViewFor`
- * (navigation.ts); aquí se repite la condición para no importar en círculo.
+ * Página de entrada contando con la vista elegida (la cuenta de desarrollador y quien
+ * está en dos departamentos): en Agentes entra en el campograma; en Marketing, como
+ * siempre. Para el resto de cuentas la vista no cuenta. La regla de quién elige vista es
+ * `usesDepartmentView` (navigation.ts); aquí se repite para no importar en círculo.
  */
 export function homeForProfile(
   profile: Pick<ProfileWithRoles, 'kind' | 'roles' | 'is_dev' | 'dev_role'> | null | undefined,
   view: Department
 ): string {
-  const usesView = !!profile?.is_dev && profile.kind === 'AGENCIA' && !profile.dev_role;
+  const usesView =
+    profile?.kind === 'AGENCIA' &&
+    (profile.is_dev ? !profile.dev_role : new Set(profile.roles.map((r) => r.department)).size > 1);
   if (usesView && view === 'agentes') return homeFor('agent');
   return homeFor(viewModeFor(profile));
 }

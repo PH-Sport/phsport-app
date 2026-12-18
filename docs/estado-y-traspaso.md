@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-17. **Todo lo que había en staging está en producción** (`be5cdbf`),
+> **Actualizado:** 2026-12-18. **Quien está en dos departamentos elige cuál ve** (pendiente 21), en
+> staging. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
 > anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14
@@ -3472,7 +3473,7 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
 De los correos falta, cada cosa con su sí: un remitente al que se pueda responder y los informes
 de DMARC, los dos en Cloudflare, y mirar si Resend rastrea aperturas y clics.
 
-### 21. Una app de toda la agencia, por departamentos, y personas con dos roles (2026-12-17)
+### 21. Una app de toda la agencia, por departamentos, y personas con dos roles (2026-12-17; selector, 2026-12-18)
 
 Mario: la app ya no es solo del equipo de diseño. Hay que tratarla como la de PHSPORT entera,
 dividida por departamentos, y contar con personas que están en dos (un revisor de diseños que
@@ -3489,8 +3490,21 @@ Miembros deja ponerlos. Hoy nadie tiene dos.
 - el «+» en el Mercado crearía un diseño (`createActionFor` solo lo evita con la vista Agentes);
 - siempre se entraría por creativo (`homeFor`).
 
-**Propuesta, sin decidir:** un departamento cada vez, con un cambio a la vista para quien tenga
-dos. Es la vista Creativo / Agentes que ya usa la cuenta de desarrollador desde Debug
-(`devViewFor`), y resuelve las tres. Quien solo está en uno no notaría nada. La campana, Ajustes
-y Miembros, comunes. Conviene hacerlo antes de dar a nadie el segundo rol. Va unido a decidir
-quién cierra revisiones (pendiente 18): aprobar diseños hoy solo lo da ser Gestor.
+**Hecho el 2026-12-18 (decidido por Mario): un departamento cada vez, y quien está en dos
+elige.** Es la misma vista que ya usaba la cuenta de desarrollador (`devViewFor`), abierta a
+quien tiene rol en dos departamentos (`usesDepartmentView`, en `navigation.ts`). El selector
+Marketing | Agentes (`components/layout/department-switch.tsx`) va en la hoja del perfil en el
+móvil y encima del perfil en la barra lateral del ordenador; con la barra plegada, dentro del
+menú del perfil. Al cambiar se vuelve a la última pantalla de ese departamento (por pestaña), y
+un enlace o un aviso de otro departamento cambia la vista solo. La vista no da ni quita
+permisos. Quien está en un solo departamento no ve nada nuevo. Probado con personas inventadas
+(dos roles, un rol de cada tipo) en el motor de Safari y en Chrome; no en un iPhone de verdad.
+La base no necesitó cambios: ninguna función espera un solo rol por persona y dar un rol de
+Agentes solo toca los de Agentes. **Queda** dar a Diego el rol Agente en Miembros.
+
+**Decidido para después (Mario, 2026-12-18), sin hacer:** en el ordenador, Ajustes y Ayuda
+pasan al menú del perfil y abajo quedan el selector, el perfil y un botón pequeño de plegar.
+Inicio sale de Marketing cuando se abra Revisión («Repartir sin asignar» solo está en Inicio:
+hay que llevarlo a Semana). Un solo «+» por departamento; en Agentes, con menú (jugador de PH,
+de fuera o club). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
+lo da ser Gestor.

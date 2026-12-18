@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
+import { DepartmentSwitch } from './department-switch';
 import { cn } from '@/lib/utils';
 
 /**
@@ -189,8 +190,10 @@ export function UserMenu({
             </span>
           }
         >
+          {/* Marketing | Agentes, solo para quien está en los dos (y la cuenta de desarrollador). */}
+          <DepartmentSwitch onChange={() => setMenuOpen(false)} />
           {/* De borde a borde: los márgenes deshacen el relleno de la hoja. */}
-          <div className="-mx-[22px] -mb-2 border-t border-border">
+          <div className="-mx-[22px] -mb-2 mt-4 border-t border-border first:mt-0">
             <ul className="py-1">
               <SheetRow icon={Settings} label="Ajustes" onClick={() => go('/ajustes')} />
               {canMembers && (
@@ -236,6 +239,12 @@ export function UserMenu({
               <p className="truncate text-xs text-muted-foreground">{realEmail}</p>
               {roleBadge}
             </div>
+            {/* Con la barra plegada el selector no cabe encima del perfil: va aquí. */}
+            {inSidebar && !expanded && (
+              <div className="mt-2 px-1">
+                <DepartmentSwitch onChange={() => setMenuOpen(false)} />
+              </div>
+            )}
             <button
               type="button"
               onClick={askLogout}

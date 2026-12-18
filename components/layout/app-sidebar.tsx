@@ -56,6 +56,7 @@ import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavAccess, type NavKey 
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
+import { DepartmentSwitch } from '@/components/layout/department-switch';
 import { cn } from '@/lib/utils';
 import { useReviewCount } from '@/lib/hooks/use-review-count';
 import { NavCount } from './nav-count';
@@ -269,6 +270,13 @@ function SidebarBody({
           onClick={onItemClick}
         />
         {showToggle && <ToggleRow expanded={expanded} />}
+        {/* Marketing | Agentes encima del perfil (Mario, 2026-12-18), solo desplegada:
+            plegada no cabe y va dentro del menú del perfil. */}
+        {showToggle && expanded && (
+          <div className="px-1 py-1">
+            <DepartmentSwitch />
+          </div>
+        )}
         {/* Tu foto y tu nombre, al pie: su menú lleva quién eres y «Cerrar sesión». */}
         {showToggle && <UserMenu variant="sidebar" expanded={expanded} />}
       </div>

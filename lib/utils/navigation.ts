@@ -124,15 +124,26 @@ export function parseSidebarExpanded(raw: string | null | undefined): boolean {
 }
 
 /**
- * La vista que cuenta para este perfil, o null si no le toca: solo la cuenta de
- * desarrollador con acceso total. Probando un rol manda el rol, y cualquier otra
- * cuenta ve lo de sus departamentos como siempre.
+ * La vista que cuenta para este perfil, o null si no le toca. La tienen la cuenta de
+ * desarrollador con acceso total y quien tiene rol en dos departamentos (Mario,
+ * 2026-12-18: Diego es Gestor en Marketing y Agente): la barra enseña uno cada vez.
+ * Probando un rol manda el rol, y quien está en un solo departamento ve lo suyo como
+ * siempre. La vista no da ni quita permisos: eso lo deciden los roles en la base.
  */
 export function devViewFor(
-  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev' | 'dev_role'> | null | undefined,
+  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev' | 'dev_role' | 'roles'> | null | undefined,
   stored: Department
 ): Department | null {
-  return profile?.is_dev && profile.kind === 'AGENCIA' && !profile.dev_role ? stored : null;
+  return usesDepartmentView(profile) ? stored : null;
+}
+
+/** Si la cuenta elige departamento: la de desarrollador con acceso total, o roles en dos. */
+export function usesDepartmentView(
+  profile: Pick<ProfileWithRoles, 'kind' | 'is_dev' | 'dev_role' | 'roles'> | null | undefined
+): boolean {
+  if (!profile || profile.kind !== 'AGENCIA') return false;
+  if (profile.is_dev) return !profile.dev_role;
+  return new Set(profile.roles.map((r) => r.department)).size > 1;
 }
 
 /**

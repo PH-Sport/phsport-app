@@ -18,6 +18,9 @@ import {
 } from '@/lib/utils/access';
 import { DEV_VIEW_COOKIE, devViewFor, parseDevView, routeDepartment } from '@/lib/utils/navigation';
 
+/** Clave de la última pantalla de cada departamento (más el departamento) en sessionStorage. */
+const LAST_SCREEN_KEY = 'phsport:ultima:';
+
 const STORAGE_KEY = 'phsport:view-as';
 
 interface ViewAsState {
@@ -125,7 +128,8 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
 
   const testRole = isDev ? (realProfile?.dev_role ?? null) : null;
 
-  // Vista de trabajo (navigation.ts, `DEV_VIEW_COOKIE`). Sigue a la pantalla: en
+  // Vista de trabajo (navigation.ts, `DEV_VIEW_COOKIE`): la de la cuenta de desarrollador
+  // y la de quien está en dos departamentos. Sigue a la pantalla: en
   // una de creativo es Creativo, en el campograma es Agentes, y eso se guarda. Solo
   // en las comunes (Ajustes, Ayuda) se usa lo guardado. Derivarla de la ruta hace
   // que el servidor y el navegador pinten lo mismo sin leer la cookie al pintar.
@@ -153,10 +157,30 @@ export function ViewAsProvider({ children }: { children: React.ReactNode }) {
     if (devView && routeView && routeView !== storedView) saveView(routeView);
   }, [devView, routeView, storedView, saveView]);
 
+  // La última pantalla de cada departamento, por pestaña del navegador: al volver a uno
+  // se sigue donde se estaba (en la Lista, en la ficha de un club) y no en su entrada.
+  useEffect(() => {
+    if (!devView || !routeView) return;
+    try {
+      sessionStorage.setItem(`${LAST_SCREEN_KEY}${routeView}`, pathname + window.location.search);
+    } catch {
+      /* sin sessionStorage se vuelve a la entrada del departamento */
+    }
+  }, [devView, routeView, pathname]);
+
   const chooseDevView = useCallback(
     (view: Department) => {
       saveView(view);
-      router.push(homeForProfile(realProfile, view));
+      let last: string | null = null;
+      try {
+        last = sessionStorage.getItem(`${LAST_SCREEN_KEY}${view}`);
+      } catch {
+        /* sin sessionStorage, la entrada */
+      }
+      // Solo una pantalla de ese departamento: lo guardado viene de esta misma pestaña,
+      // pero se comprueba igual antes de navegar a ello.
+      const target = last && last.startsWith('/') && routeDepartment(last.split('?')[0]) === view ? last : null;
+      router.push(target ?? homeForProfile(realProfile, view));
     },
     [saveView, router, realProfile]
   );

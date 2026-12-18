@@ -226,11 +226,29 @@ describe('la vista de la cuenta de desarrollador', () => {
   it('sin vista, todo como antes', () => {
     expect(navKeysFor(devAccess)).toEqual(['inicio', 'semana', 'disenos', 'revision', 'campo', 'lista', 'mercado']);
   });
-  it('la vista solo vale con acceso total: ni a otras cuentas ni probando un rol', () => {
+  it('la vista vale con acceso total y con roles en dos departamentos; no probando un rol', () => {
     expect(devViewFor(dev, 'agentes')).toBe('agentes');
     expect(devViewFor({ ...dev, dev_role: role('creativo') }, 'agentes')).toBeNull();
-    expect(devViewFor({ kind: 'AGENCIA' }, 'agentes')).toBeNull();
+    expect(devViewFor({ kind: 'AGENCIA', roles: [] }, 'agentes')).toBeNull();
     expect(devViewFor(null, 'agentes')).toBeNull();
+  });
+  // Mario, 2026-12-18: Diego es Gestor en Marketing y Agente, y elige qué ve.
+  it('quien está en dos departamentos elige; quien está en uno, no', () => {
+    const both = { kind: 'AGENCIA' as const, roles: [role('creativo'), role('agentes')] };
+    expect(devViewFor(both, 'agentes')).toBe('agentes');
+    expect(devViewFor(both, 'creativo')).toBe('creativo');
+    expect(devViewFor({ kind: 'AGENCIA', roles: [role('creativo')] }, 'agentes')).toBeNull();
+    expect(devViewFor({ kind: 'AGENCIA', roles: [role('agentes')] }, 'creativo')).toBeNull();
+    // Dos roles del mismo departamento no son dos departamentos.
+    expect(devViewFor({ kind: 'AGENCIA', roles: [role('creativo'), role('creativo')] }, 'agentes')).toBeNull();
+    expect(homeForProfile(both, 'agentes')).toBe('/campograma');
+    expect(homeForProfile(both, 'creativo')).toBe('/inicio');
+    // La vista no da permisos: lo que ve en cada lado sale de sus roles.
+    const access = deriveAccess(both);
+    expect(navKeysFor(access, 'creativo')).not.toContain('campo');
+    expect(navKeysFor(access, 'agentes')).toEqual(['campo', 'lista', 'mercado']);
+    expect(createActionFor('/campograma', access, 'agentes')).toBeNull();
+    expect(createActionFor('/semana', access, 'agentes')).toBeNull();
   });
   it('lo guardado se lee con cuidado: si no es una vista, Creativo', () => {
     expect(parseDevView('agentes')).toBe('agentes');

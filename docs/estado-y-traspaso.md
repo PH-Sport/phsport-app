@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
 > **Actualizado:** 2026-12-18. **Quien está en dos departamentos elige cuál ve** (pendiente 21), en
-> staging. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
+> producción; `main` y `preview` iguales. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
 > anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14
@@ -147,8 +147,8 @@
 | `main` | Lo que corre en producción. |
 | `preview` | Donde se implementa. |
 
-**`main` y `preview` se igualaron el 2026-12-17** (`be5cdbf`, la tercera salida, §3 de
-diciembre). Se sube por partes: cada tarea terminada va a staging, Mario la mira y pasa a
+**`main` y `preview` se igualaron por última vez el 2026-12-18**, con la salida del selector de
+departamento (§3 de diciembre). La tercera salida, la grande, fue el 2026-12-17 (`be5cdbf`). Se sube por partes: cada tarea terminada va a staging, Mario la mira y pasa a
 `main` con su «sí». La primera salida fue el 2026-12-16 (`9bdc8f6`). La vez anterior fue el 2026-08-22, cuando
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
@@ -2096,6 +2096,12 @@ verdad.
 con la 066 aplicada no crea invitaciones ni cuentas. Si hay que volver y además dar de alta a
 alguien, se deshace la 066: las cuatro funciones y `invitations_insert_one_person` están en la
 065; `invitations_delete_inviters`, en la 050. Mejor arreglar hacia delante.
+
+**La salida del selector de departamento (2026-12-18).** La pidió Mario: «Dale, súbelo a
+main». Solo el selector Marketing | Agentes (pendiente 21; `b4b162e`), para que Diego pueda usar
+los dos departamentos. Sin cambios en la base. Una unión con `preview`, cuyo árbol es idéntico al
+suyo. **Para volver atrás:** volver a publicar en Vercel la versión anterior (`239c75c`) basta,
+porque no hubo migración.
 
 ---
 

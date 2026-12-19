@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-19. **La barra lateral del ordenador, rehecha** (pendiente 21), en
-> staging. **Quien está en dos departamentos elige cuál ve**, en producción. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
+> **Actualizado:** 2026-12-19. **La barra lateral del ordenador, rehecha** (pendiente 21), y
+> **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
 > anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14

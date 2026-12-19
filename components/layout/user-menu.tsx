@@ -14,15 +14,14 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { VIEW_MODE_ACCENT, canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
-import { DepartmentSwitch } from './department-switch';
+import { DEPARTMENT_LABEL, DepartmentSwitch } from './department-switch';
 import { cn } from '@/lib/utils';
 
 /**
  * `variant="sidebar"`: la foto al pie de la barra lateral del ordenador, en una fila
- * con el nombre (P2.5 y P2.6 de la auditoría de cierre, 2026-12-04). En el ordenador
- * el menú se queda con quién eres y «Cerrar sesión»: Ajustes y Ayuda ya están en la
- * barra, y Miembros dentro de Ajustes. En el móvil, sin barra lateral, la hoja sigue
- * siendo la puerta a todo.
+ * con el nombre (P2.5 y P2.6 de la auditoría de cierre, 2026-12-04). Desde el
+ * 2026-12-18 (Mario) su menú lleva lo mismo que la hoja del móvil: Marketing | Agentes,
+ * Ajustes, Miembros, Ayuda y Cerrar sesión; la barra se queda con las secciones.
  */
 export function UserMenu({
   variant = 'header',
@@ -35,7 +34,7 @@ export function UserMenu({
   const router = useRouter();
   // status/logout/access (efectivo) de useAuth; identidad REAL de useViewAs.
   const { status, logout, access } = useAuth();
-  const { realName, realDisplayName, realEmail, realProfile, realViewMode, realAvatarUrl } =
+  const { realName, realDisplayName, realEmail, realProfile, realViewMode, realAvatarUrl, devView } =
     useViewAs();
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -128,9 +127,11 @@ export function UserMenu({
         initial={false}
         animate={{ opacity: expanded ? 1 : 0 }}
         transition={SPRINGS.smooth}
-        className="ml-2.5 truncate whitespace-nowrap text-sm font-medium text-foreground"
+        className="ml-2.5 flex min-w-0 flex-col whitespace-nowrap leading-tight"
       >
-        {label}
+        <span className="truncate text-sm font-medium text-foreground">{label}</span>
+        {/* Quien elige departamento ve debajo en cuál está. */}
+        {devView && <span className="truncate text-xs text-muted-foreground">{DEPARTMENT_LABEL[devView]}</span>}
       </motion.span>
     </button>
   ) : (
@@ -222,6 +223,11 @@ export function UserMenu({
     );
   }
 
+  const goDesktop = (href: string) => {
+    setMenuOpen(false);
+    router.push(href);
+  };
+
   return (
     <>
       {/* `Popover` y no `Menu`: el menú de Mochi solo admite opciones, y aquí va antes
@@ -239,12 +245,19 @@ export function UserMenu({
               <p className="truncate text-xs text-muted-foreground">{realEmail}</p>
               {roleBadge}
             </div>
-            {/* Con la barra plegada el selector no cabe encima del perfil: va aquí. */}
-            {inSidebar && !expanded && (
+            {/* Marketing | Agentes, solo para quien está en los dos (y la cuenta de desarrollador). */}
+            {devView && (
               <div className="mt-2 px-1">
                 <DepartmentSwitch onChange={() => setMenuOpen(false)} />
               </div>
             )}
+            <div className="mt-2 border-b border-border pb-2">
+              <MenuRow icon={Settings} label="Ajustes" onClick={() => goDesktop('/ajustes')} />
+              {canMembers && (
+                <MenuRow icon={Users} label="Miembros" onClick={() => goDesktop('/ajustes?tab=miembros')} />
+              )}
+              <MenuRow icon={HelpCircle} label="Ayuda" onClick={() => goDesktop('/ayuda')} />
+            </div>
             <button
               type="button"
               onClick={askLogout}
@@ -260,6 +273,30 @@ export function UserMenu({
       </Popover>
       {logoutDialog}
     </>
+  );
+}
+
+// ─── Opción del panel del ordenador ──────────────────────────
+
+/** Como las opciones de los menús de Mochi: la misma altura, radio y tipo que «Cerrar sesión». */
+function MenuRow({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-10 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
+    >
+      <Icon className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
+      {label}
+    </button>
   );
 }
 

@@ -40,7 +40,18 @@ function PanelContent({ children }: { children: ReactNode }) {
   );
 }
 
-export function NotificationsDropdown() {
+/**
+ * `variant="sidebar"` (Mario, 2026-12-18): en el ordenador la campana es una fila más de
+ * la barra lateral, «Avisos» con su número, justo encima de la burbuja del perfil. Plegada
+ * la barra, queda el icono y el punto, a la misma altura: no se mueve nada al plegar.
+ */
+export function NotificationsDropdown({
+  variant = 'header',
+  expanded = true,
+}: {
+  variant?: 'header' | 'sidebar';
+  expanded?: boolean;
+} = {}) {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, deleteAllNotifications } = useNotifications();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -132,6 +143,42 @@ export function NotificationsDropdown() {
         </button>
       </Tooltip>
     </div>
+  );
+
+  const triggerLabel = unreadCount > 0 ? `Avisos (${unreadCount} sin leer)` : 'Avisos';
+
+  // La fila de la barra lateral: misma huella que las de navegación (NavRow).
+  const sidebarTrigger = (
+    <Tooltip content="Avisos" disabled={expanded} side="right" offset={20}>
+      <button
+        ref={bellRef}
+        type="button"
+        aria-label={triggerLabel}
+        className="relative flex h-10 w-full items-center rounded-full px-[10px] text-muted-foreground outline-none transition-colors hover:bg-sidebar-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <Bell className="h-5 w-5 shrink-0" aria-hidden />
+        <span
+          className={cn(
+            'ml-3 truncate whitespace-nowrap text-sm font-medium transition-opacity duration-150',
+            expanded ? 'opacity-100' : 'opacity-0'
+          )}
+        >
+          Avisos
+        </span>
+        {unreadCount > 0 &&
+          (expanded ? (
+            <span
+              className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary-deep px-1 text-[11px] font-semibold leading-none tabular-nums text-primary-foreground"
+              aria-hidden
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          ) : (
+            // Plegada, el número no cabe: un punto en la esquina del icono.
+            <span className="absolute left-[24px] top-[9px] h-2.5 w-2.5 rounded-full border-2 border-card bg-primary-deep" aria-hidden />
+          ))}
+      </button>
+    </Tooltip>
   );
 
   const trigger = (
@@ -279,6 +326,7 @@ export function NotificationsDropdown() {
         onOpenChange={setOpen}
         label="Avisos"
         width={384}
+        placement={variant === 'sidebar' ? 'top-start' : undefined}
         content={
           <PanelContent>
             <div className="flex items-center justify-between px-4 pb-2 pt-3">
@@ -290,7 +338,7 @@ export function NotificationsDropdown() {
           </PanelContent>
         }
       >
-        {trigger}
+        {variant === 'sidebar' ? sidebarTrigger : trigger}
       </Popover>
       {confirmClear}
     </>

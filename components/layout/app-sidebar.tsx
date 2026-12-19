@@ -39,14 +39,12 @@ import {
   ArrowLeftRight,
   CalendarRange,
   Goal,
-  HelpCircle,
   Home,
   List,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
   ScanEye,
-  Settings,
 } from 'lucide-react';
 import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -56,7 +54,6 @@ import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavAccess, type NavKey 
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
-import { DepartmentSwitch } from '@/components/layout/department-switch';
 import { cn } from '@/lib/utils';
 import { useReviewCount } from '@/lib/hooks/use-review-count';
 import { NavCount } from './nav-count';
@@ -234,12 +231,9 @@ function SidebarBody({
   );
   return (
     <div className="flex h-full flex-col p-3">
-      {/* En el ordenador ya no hay franja arriba (P2.5, 2026-12-04): la campana vive
-          aquí, junto al logo; plegada la barra, debajo de él. */}
-      <div className={cn('flex', expanded ? 'items-center justify-between' : 'flex-col items-start gap-1.5')}>
-        <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
-        {showToggle && <NotificationsDropdown />}
-      </div>
+      {/* Arriba solo el logo, abierta o plegada: así las secciones no bajan al plegar
+          (Mario, 2026-12-18). Plegada, el logo es el botón de expandir. */}
+      <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
 
       <nav className="mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
         {items.map((item) => (
@@ -254,31 +248,19 @@ function SidebarBody({
         ))}
       </nav>
 
+      {/* Abajo, «Avisos» y tu burbuja, en el mismo sitio abierta o plegada. Ajustes y Ayuda
+          viven en el menú de la burbuja, como en el móvil (Mario, 2026-12-18). */}
       <div className="flex flex-col gap-1.5 border-t border-sidebar-border/60 pt-3">
-        {/* Ayuda vive en el pie, no entre las secciones de arriba: se consulta
-            de uvas a peras y no compite con el trabajo del día. */}
-        <NavRow
-          item={{ href: '/ayuda', label: 'Ayuda', icon: HelpCircle }}
-          active={isItemActive(pathname, '/ayuda')}
-          expanded={expanded}
-          onClick={onItemClick}
-        />
-        <NavRow
-          item={{ href: '/ajustes', label: 'Ajustes', icon: Settings }}
-          active={isItemActive(pathname, '/ajustes')}
-          expanded={expanded}
-          onClick={onItemClick}
-        />
-        {showToggle && <ToggleRow expanded={expanded} />}
-        {/* Marketing | Agentes encima del perfil (Mario, 2026-12-18), solo desplegada:
-            plegada no cabe y va dentro del menú del perfil. */}
-        {showToggle && expanded && (
-          <div className="px-1 py-1">
-            <DepartmentSwitch />
+        {showToggle && <NotificationsDropdown variant="sidebar" expanded={expanded} />}
+        {showToggle && (
+          <div className="flex items-center gap-1">
+            <div className="min-w-0 flex-1">
+              <UserMenu variant="sidebar" expanded={expanded} />
+            </div>
+            {/* Plegar, a la derecha del perfil. Plegada no cabe: se expande con el logo. */}
+            {expanded && <CollapseButton />}
           </div>
         )}
-        {/* Tu foto y tu nombre, al pie: su menú lleva quién eres y «Cerrar sesión». */}
-        {showToggle && <UserMenu variant="sidebar" expanded={expanded} />}
       </div>
     </div>
   );
@@ -287,6 +269,25 @@ function SidebarBody({
 // ─── Marca ───────────────────────────────────────────────────
 
 function SidebarBrand({ expanded, onLinkClick }: { expanded: boolean; onLinkClick?: () => void }) {
+  const { toggle } = useSidebar();
+  if (!expanded) {
+    // Plegada, el logo expande la barra: al pasar el ratón (o con el foco) se vuelve el
+    // icono de expandir, como en ChatGPT o Claude (Mario, 2026-12-18). Así no hace falta
+    // otro botón que empuje las secciones o se meta entre la campana y la burbuja.
+    return (
+      <Tooltip content="Expandir (⌘B)" side="right" offset={20}>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label="Expandir barra lateral"
+          className="group flex h-10 w-10 items-center justify-center rounded-full text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <PhSportMark decorative className="h-6 group-hover:hidden group-focus-visible:hidden" />
+          <PanelLeftOpen className="hidden h-5 w-5 group-hover:block group-focus-visible:block" aria-hidden />
+        </button>
+      </Tooltip>
+    );
+  }
   return (
     <Link
       href="/inicio"
@@ -368,34 +369,20 @@ function NavRow({
   );
 }
 
-// ─── Toggle (footer) ─────────────────────────────────────────
+// ─── Plegar (junto al perfil) ────────────────────────────────
 
-function ToggleRow({ expanded }: { expanded: boolean }) {
+function CollapseButton() {
   const { toggle } = useSidebar();
-  const Icon = expanded ? PanelLeftClose : PanelLeftOpen;
-  const label = expanded ? 'Contraer' : 'Expandir';
   return (
-    <Tooltip content={`${label} (⌘B)`} disabled={expanded} side="right" offset={20}>
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={`${label} barra lateral`}
-      className={cn(
-        'flex h-10 items-center overflow-hidden rounded-full px-[10px] outline-none transition-colors',
-        'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
-      )}
-    >
-      <Icon className="h-5 w-5 shrink-0" aria-hidden />
-      <motion.span
-        initial={false}
-        animate={{ opacity: expanded ? 1 : 0 }}
-        transition={TWEENS.fast}
-        className="ml-3 whitespace-nowrap text-sm font-medium"
+    <Tooltip content="Plegar (⌘B)" side="top">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label="Plegar barra lateral"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-sidebar-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        Contraer
-      </motion.span>
-    </button>
+        <PanelLeftClose className="h-5 w-5" aria-hidden />
+      </button>
     </Tooltip>
   );
 }

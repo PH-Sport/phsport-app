@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-18. **Quien está en dos departamentos elige cuál ve** (pendiente 21), en
-> producción; `main` y `preview` iguales. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
+> **Actualizado:** 2026-12-19. **La barra lateral del ordenador, rehecha** (pendiente 21), en
+> staging. **Quien está en dos departamentos elige cuál ve**, en producción. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
 > anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14
@@ -3508,9 +3508,16 @@ permisos. Quien está en un solo departamento no ve nada nuevo. Probado con pers
 La base no necesitó cambios: ninguna función espera un solo rol por persona y dar un rol de
 Agentes solo toca los de Agentes. **Queda** dar a Diego el rol Agente en Miembros.
 
-**Decidido para después (Mario, 2026-12-18), sin hacer:** en el ordenador, Ajustes y Ayuda
-pasan al menú del perfil y abajo quedan el selector, el perfil y un botón pequeño de plegar.
-Inicio sale de Marketing cuando se abra Revisión («Repartir sin asignar» solo está en Inicio:
+**La barra lateral del ordenador, rehecha el 2026-12-19 (decidido por Mario):** arriba, solo
+el logo y las secciones; abajo, la fila «Avisos» (la campana, con su número) y la burbuja del
+perfil con el botón de plegar a su derecha. Plegada, campana y burbuja no se mueven y no se añade
+nada: el logo se vuelve «expandir» al pasar el ratón, como en ChatGPT o Claude (⌘B sigue
+valiendo). Ajustes, Miembros, Ayuda y Marketing | Agentes van en el menú de la burbuja, como en
+el móvil. **Descartado:** un botón redondo en el borde de la barra («queda horrible») y poner
+«expandir» entre la campana y la burbuja (las mueve al plegar). Probado con datos inventados en
+Chrome y en el motor de Safari; no en un ordenador de verdad.
+
+**Decidido para después (Mario, 2026-12-18), sin hacer:** Inicio sale de Marketing cuando se abra Revisión («Repartir sin asignar» solo está en Inicio:
 hay que llevarlo a Semana). Un solo «+» por departamento; en Agentes, con menú (jugador de PH,
 de fuera o club). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
 lo da ser Gestor.

@@ -89,9 +89,8 @@ los archivos que usaban la pieza antigua el 2026-12-15. Cada paso sube a staging
    barra lateral se queda en la app: Mochi no tiene esa pieza.
 9. **Remates:** ~~la letra de máquina en fechas y cifras, los fondos teñidos del acento,
    F2.15, F3.10 y F4.10~~, HECHOS el 2026-12-16. ~~Las pestañas de Ajustes y el aviso
-   «otras categorías» del campograma~~, HECHOS el 2026-12-22. Falta solo **el modo oscuro de Mochi**: sus grises tiran a marrón y los
-   de la app a azul, y en una ventana oscura «Cancelar» se nota de otro tono. En claro
-   ya se ajustó (`app/globals.css`); en oscuro falta, y el tono lo elige Mario.
+   «otras categorías» del campograma~~, HECHOS el 2026-12-22. ~~El modo oscuro
+   de Mochi~~, HECHO el 2026-12-22: Mario eligió el gris azulado de la app.
 
 **Hecha cuando:** una búsqueda no encuentra ninguna pieza antigua y Mario ha visto cada
 paso en staging, en ordenador y en su iPhone.

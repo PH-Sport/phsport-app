@@ -127,8 +127,8 @@ Lo que no se ve en el código:
   «Marcar leídos»), pon `data-autofocus` y `tabIndex={-1}` en el contenido.
 - **Si desaparece lo que tenía el foco** (borrar un aviso), el foco cae en la página y el
   siguiente Tab la recorre. Hay que devolverlo al panel, como hace la campana.
-- **En oscuro, los paneles y las hojas de Mochi son de un gris cálido**, y `bg-muted` se ve
-  azul encima. Un fondo neutro ahí dentro va con `bg-foreground/5` (un aviso sin leer).
+- **En oscuro, los grises de Mochi son los de la app** (`html.dark` en `globals.css`): el suyo es
+  cálido y no casa. Si una versión nueva de Mochi trae otro color de fondo, se añade ahí.
 - **`SegmentedControl` reparte el ancho a partes iguales**: con nombres largos o muchos, las
   pestañas se montan. `className="seg-fit"` deja cada una a su medida (`globals.css`).
 - **`SegmentedControl` pinta cada etiqueta dos veces**, la segunda en claro sobre lo elegido:

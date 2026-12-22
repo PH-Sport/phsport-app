@@ -116,8 +116,7 @@ export function NotificationsDropdown({
       }}
       className={cn(
         "flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors group",
-        // Sin leer, en gris y no en el acento, que queda para la acción principal. Es tinta
-        // rebajada y no `muted`: en oscuro ese gris tira a azul sobre el panel de Mochi.
+        // Sin leer, en gris y no en el acento, que queda para la acción principal.
         notification.read
           ? "hover:bg-accent focus-visible:bg-accent"
           : "bg-foreground/5 hover:bg-foreground/10 focus-visible:bg-foreground/10"

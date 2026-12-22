@@ -301,6 +301,16 @@ html:not(.dark) {
   --mochi-scrim: rgba(13, 13, 14, 0.18);
 }
 
+/* Y en oscuro. Los grises de Mochi tiran a marrón y los de la app a azul: una ventana
+   sobre la página se veía de otro color. Mandan los de la app (Mario, 2026-12-22): el
+   lienzo es `--background`; la superficie, `--card`; lo sólido, `--sidebar-hover`. */
+html.dark {
+  --mochi-canvas: hsl(var(--background));
+  --mochi-surface: hsl(var(--card));
+  --mochi-solid: hsl(var(--sidebar-hover));
+  --mochi-scrim: hsl(var(--background) / 0.6);
+}
+
 /* Dentro de una ventana, un panel o un cajón, Mochi pinta los botones claros y los
    campos con el color del lienzo y sin sombra, para que se distingan de la
    superficie. Con el lienzo en blanco (bloque de arriba) quedarían blanco sobre

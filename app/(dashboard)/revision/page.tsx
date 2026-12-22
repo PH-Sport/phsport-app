@@ -51,12 +51,22 @@ function RevisionSkeleton() {
         <Skeleton shape="block" width="60%" height={16} />
       </div>
       <div className={cn('mx-auto w-full max-w-xl space-y-4 lg:space-y-0', COLUMNS, COLUMNS_HEIGHT)}>
-        <Skeleton
-          shape="block"
-          height="auto"
-          className="max-h-[46dvh] md:max-h-[56vh] lg:row-span-2 lg:!h-full lg:!max-h-none"
-          style={{ aspectRatio: '4 / 5', borderRadius: 'var(--mochi-radius-lg)' }}
-        />
+        {/* La tarjeta: en el móvil lleva debajo de la imagen el nombre, el partido y la entrega. */}
+        <div className="overflow-hidden rounded-[var(--mochi-radius-lg)] border border-border lg:row-span-2 lg:h-full lg:border-0">
+          <Skeleton
+            shape="block"
+            height="auto"
+            className="max-h-[46dvh] md:max-h-[56vh] lg:!h-full lg:!max-h-none"
+            style={{ aspectRatio: '4 / 5', borderRadius: 0 }}
+          />
+          <div className="p-md sm:p-lg lg:hidden">
+            <div className="flex h-[68px] flex-col justify-between py-1">
+              <Skeleton shape="block" width="60%" height={20} />
+              <Skeleton shape="block" width="45%" height={14} />
+              <Skeleton shape="block" width="70%" height={12} />
+            </div>
+          </div>
+        </div>
         <div className="hidden space-y-3 lg:block">
           <Skeleton shape="block" width="75%" height={28} />
           <Skeleton shape="block" width="50%" height={18} />

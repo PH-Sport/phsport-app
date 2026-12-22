@@ -2,6 +2,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
+import { DesignRowSkeleton } from './design-row-skeleton';
 import { WeekNavSkeleton } from './week-nav-skeleton';
 
 const pill = { borderRadius: 'var(--mochi-radius-full)' };
@@ -9,15 +10,12 @@ const pill = { borderRadius: 'var(--mochi-radius-full)' };
 /** Una fila: punto, jugador y competición, cuándo vence y su botón (redondo en el móvil). */
 function Row({ width, dateWidth }: { width: number; dateWidth: number }) {
   return (
-    <li className="flex min-h-14 items-center gap-3 px-3 py-2">
-      <Skeleton shape="circle" size={8} />
-      <div className="min-w-0 flex-1 space-y-2">
-        <Skeleton shape="block" width={width} height={16} />
-        <Skeleton shape="block" width={96} height={12} />
-      </div>
-      <Skeleton shape="block" width={dateWidth} height={12} />
-      <Skeleton shape="block" width={96} height={36} className="!w-11 md:!w-24" style={pill} />
-    </li>
+    <DesignRowSkeleton
+      width={width}
+      metaWidth={96}
+      dateWidth={dateWidth}
+      action={<Skeleton shape="block" width={96} height={36} className="!w-11 md:!w-24" style={pill} />}
+    />
   );
 }
 
@@ -57,7 +55,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
         <div className={cn('grid grid-cols-1 items-start gap-4', review && 'xl:grid-cols-2')}>
           {/* Próximos vencimientos, por días */}
           <Surface as="section">
-            <Skeleton shape="block" width={176} height={20} />
+            <Skeleton shape="block" width={176} height={24} />
             <div className="-mx-2">
               {[152, 128].map((width) => (
                 <div key={width}>
@@ -75,7 +73,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
           {/* Te han pedido cambios */}
           {review && (
             <Surface as="section">
-              <Skeleton shape="block" width={176} height={20} />
+              <Skeleton shape="block" width={176} height={24} />
               <ul className="-mx-2 mt-1">
                 <Row width={136} dateWidth={88} />
               </ul>
@@ -86,7 +84,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
         {/* Tu semana, con ◀ ▶ */}
         <Surface as="section">
           <div className="mb-1 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <Skeleton shape="block" width={96} height={20} />
+            <Skeleton shape="block" width={96} height={24} />
             <WeekNavSkeleton />
           </div>
           <ul className="-mx-2">

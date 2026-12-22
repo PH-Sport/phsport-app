@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
-import { Button, SegmentedControl, Skeleton } from 'mochi-ui';
+import { Button, SegmentedControl } from 'mochi-ui';
 import { ClubFormView } from '@/components/features/mercado/club-form';
 import { ClubPanel, positionsText } from '@/components/features/mercado/club-panel';
 import { ClubsView } from '@/components/features/mercado/clubs-view';
@@ -20,8 +20,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { PageContainer } from '@/components/ui/page-container';
 import { SidePanel } from '@/components/ui/side-panel';
+import { MarketSkeleton } from '@/components/skeletons/market-skeleton';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useMarket } from '@/lib/hooks/use-market';
@@ -74,16 +74,6 @@ type PanelView =
 const isForm = (view: PanelView | null) =>
   view?.kind === 'clubForm' || view?.kind === 'playerForm' || view?.kind === 'needForm';
 
-function MercadoSkeleton() {
-  return (
-    <PageContainer>
-      <Skeleton shape="block" width={160} height={36} />
-      <Skeleton shape="block" height={56} />
-      <Skeleton shape="block" height={288} style={{ borderRadius: 32 }} />
-    </PageContainer>
-  );
-}
-
 const withSearch = (pathname: string, params: URLSearchParams) => {
   const rest = params.toString();
   return rest ? `${pathname}?${rest}` : pathname;
@@ -92,7 +82,7 @@ const withSearch = (pathname: string, params: URLSearchParams) => {
 // useSearchParams pide un Suspense por encima (Next), como en /revision.
 export default function MercadoPage() {
   return (
-    <Suspense fallback={<MercadoSkeleton />}>
+    <Suspense fallback={<MarketSkeleton />}>
       <MercadoContent />
     </Suspense>
   );
@@ -562,7 +552,7 @@ function MercadoContent() {
       // Si la cartera falla se reintenta sola. Con el esqueleto en cada intento, la hoja
       // abierta se iba con lo que se estuviera escribiendo.
       loading={status === 'INITIALIZING' || market.isLoading || (portfolio.isLoading && !portfolio.error)}
-      skeleton={<MercadoSkeleton />}
+      skeleton={<MarketSkeleton />}
       actions={
         (hasData || newButton) && (
           <>

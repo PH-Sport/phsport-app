@@ -1,6 +1,7 @@
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
+import { PageHeaderSkeleton } from './page-header-skeleton';
 
 /**
  * Skeleton de /inicio, la pantalla de quien reparte — espeja el dashboard real:
@@ -11,13 +12,11 @@ export function DashboardSkeleton() {
   return (
     <PageContainer>
       {/* Header: saludo + subtítulo · acción */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <Skeleton shape="block" width={224} height={36} className="mb-2" />
-          <Skeleton shape="block" width={160} height={20} />
+      <PageHeaderSkeleton width={224} subtitleWidth={184}>
+        <div className="hidden md:block">
+          <Skeleton shape="block" width={161} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
         </div>
-        <Skeleton shape="block" width={144} height={40} />
-      </div>
+      </PageHeaderSkeleton>
 
       {/* KPIs */}
       {/* Espejo exacto del layout real: un bloque tonal en móvil (hairlines por
@@ -26,8 +25,8 @@ export function DashboardSkeleton() {
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-surface bg-border border border-border shadow-raised md:border-0 md:shadow-none md:gap-4 md:overflow-visible md:rounded-none md:bg-transparent">
         {[...Array(2)].map((_, i) => (
           <Surface key={i} variant="plain" padded={false} className="bg-card p-sm sm:p-lg">
-            <Skeleton shape="block" width={64} height={16} />
-            <Skeleton shape="block" width={56} height={36} className="mt-2" />
+            <Skeleton shape="block" width={64} height={18} />
+            <Skeleton shape="block" width={40} height={40} className="mt-2 !h-[30px] sm:!h-10" />
           </Surface>
         ))}
       </section>
@@ -36,8 +35,8 @@ export function DashboardSkeleton() {
       <div className="grid gap-4 lg:grid-cols-[2fr,1fr]">
         {/* Izquierda: vencimientos — lista que se toca, 'grouped' */}
         <Surface as="section" variant="grouped">
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div className="space-y-2">
+          <div className="mb-3 flex min-h-11 items-end justify-between gap-4 md:min-h-0">
+            <div className="space-y-1.5">
               <Skeleton shape="block" width={112} height={16} />
               <Skeleton shape="block" width={128} height={20} />
             </div>
@@ -45,7 +44,7 @@ export function DashboardSkeleton() {
           </div>
           <ul className="-mx-2">
             {[...Array(4)].map((_, i) => (
-              <li key={i} className="flex items-center gap-3 px-2 py-2">
+              <li key={i} className="flex min-h-14 items-center gap-3 px-2 py-2 md:min-h-0">
                 <Skeleton shape="circle" size={32} />
                 <div className="min-w-0 flex-1 space-y-2">
                   <Skeleton shape="block" width={160} height={16} />
@@ -59,7 +58,7 @@ export function DashboardSkeleton() {
 
         {/* Derecha: carga del equipo — solo lectura, 'plain' */}
         <Surface as="section" variant="plain">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Skeleton shape="block" width={112} height={16} />
             <Skeleton shape="block" width={128} height={20} />
           </div>

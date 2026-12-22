@@ -455,7 +455,7 @@ export function DesignDetailSheet({
           {reviewActions.fileInput}
 
           {isLoading ? (
-            <DesignDetailSkeleton />
+            <DesignDetailSkeleton withImage={access.review} />
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-5 px-6 py-12 text-center">
               <div

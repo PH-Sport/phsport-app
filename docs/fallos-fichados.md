@@ -46,7 +46,6 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F2.19 | En Chrome, en el ordenador, al abrir una ventana el fondo se oscurece menos los 11 px de la derecha, los de la barra de desplazamiento | — |
 | F2.20 | En el ordenador, si se pulsa Esc a las pocas milésimas de abrir «Filtros», el panel de Mochi se cierra a la vista pero no se quita del todo. No se nota: el botón sigue abriendo. Hace fallar de vez en cuando la prueba de Lista con el teclado. Es de Mochi | — |
 | F2.18 | En Ajustes → Avisos, si no se pueden leer los aparatos de la cuenta, el primer recuadro se queda en blanco y los interruptores, apagados, sin decir por qué | — |
 
@@ -166,6 +165,11 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   móvil salen abajo, sobre la barra, y el título, la campana y la foto quedan a mano. Con
   una ventana abierta salen arriba, para no tapar «Guardar»; con el teclado fuera, por
   encima de él. Se quitan tocándolos. El teclado se probó simulado: falta verlo en un iPhone.
+- **2026-12-22**, los saltos al cargar: F2.19 (el velo de una ventana cubre ya todo el ancho) y
+  uno sin fichar: en Safari, con ratón, el contenido se movía 11 px al pasar de una pantalla corta
+  a una larga. La barra de desplazamiento está ahora siempre (`app/globals.css`). Y las pantallas
+  de carga miden lo que la pantalla que llega. Quedan dos huecos: en Inicio, «Avisos» empuja lo de
+  debajo al llegar, y la ficha de un diseño crece unos 94 px, según lo que tenga.
 - **2026-12-22**, los remates de Mochi: F2.13 (en el móvil, «Viendo
   como…» y el rol de prueba van en su propia franja, encima de la cabecera), V5 (la barra del
   navegador, blanca como la página; falta verlo en un Android), V7 (la lista de la campana ya

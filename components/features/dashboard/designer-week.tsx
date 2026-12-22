@@ -5,10 +5,11 @@ import { addWeeks, endOfWeek, format, isSameWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronRight, Loader2, RefreshCw, Undo2, Upload, type LucideIcon } from 'lucide-react';
-import { Button, Skeleton, Tooltip } from 'mochi-ui';
+import { Button, Tooltip } from 'mochi-ui';
 import { SPRINGS, TWEENS } from '@/components/ui/animations';
 import { Surface } from '@/components/ui/surface';
 import { WeekNav } from '@/components/ui/week-nav';
+import { DesignRowSkeleton } from '@/components/skeletons/design-row-skeleton';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { useDesignReview } from '@/lib/hooks/use-design-review';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
@@ -482,14 +483,7 @@ function WeekListSkeleton() {
   return (
     <ul className="-mx-2" aria-hidden>
       {[160, 128].map((width) => (
-        <li key={width} className="flex min-h-14 items-center gap-3 px-3 py-2">
-          <Skeleton shape="circle" size={8} />
-          <div className="min-w-0 flex-1 space-y-2">
-            <Skeleton shape="block" width={width} height={16} />
-            <Skeleton shape="block" width={96} height={12} />
-          </div>
-          <Skeleton shape="block" width={80} height={12} />
-        </li>
+        <DesignRowSkeleton key={width} width={width} metaWidth={96} dateWidth={80} />
       ))}
     </ul>
   );

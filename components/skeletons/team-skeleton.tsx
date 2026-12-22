@@ -1,6 +1,8 @@
 import { PageContainer } from '@/components/ui/page-container';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
+import { DesignRowSkeleton } from './design-row-skeleton';
+import { PageHeaderSkeleton } from './page-header-skeleton';
 import { WeekNavSkeleton } from './week-nav-skeleton';
 
 /** Anchos variados para que las filas parezcan títulos reales, no barras iguales. */
@@ -15,32 +17,24 @@ export function TeamSkeleton() {
   return (
     <PageContainer>
       {/* Header: título + WeekNav. Sin subtítulo: la página ya no lo tiene. */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <Skeleton shape="block" width={160} height={36} />
-        </div>
+      <PageHeaderSkeleton width={120}>
         <WeekNavSkeleton />
-      </div>
+      </PageHeaderSkeleton>
 
       {/* Grid de placas de diseñador */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {[...Array(4)].map((_, i) => (
           <Surface key={i}>
-            <div className="mb-3 flex items-center gap-3">
+            <div className="mb-3 flex h-10 items-center gap-3">
               <Skeleton shape="circle" size={36} />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <Skeleton shape="block" width={128} height={16} />
                 <Skeleton shape="block" width={64} height={12} />
               </div>
             </div>
-            <ul className="-mx-2 space-y-1">
-              {ROW_WIDTHS.map((w, j) => (
-                <li key={j} className="flex items-center gap-3 px-2 py-2">
-                  <Skeleton shape="circle" size={6} />
-                  <Skeleton shape="block" width={w} height={16} />
-                  <div className="flex-1" />
-                  <Skeleton shape="block" width={64} height={12} />
-                </li>
+            <ul className="-mx-2">
+              {ROW_WIDTHS.map((width) => (
+                <DesignRowSkeleton key={width} width={width} />
               ))}
             </ul>
           </Surface>

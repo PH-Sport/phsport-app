@@ -229,8 +229,8 @@
    · El ancho de la PISTA (::-webkit-scrollbar) es FIJO. Lo único que cambia al
      hover/agarre es el grosor del borde transparente del thumb, no la pista, así
      que el contenido jamás se reflowea cuando la barra "engorda".
-   · scrollbar-gutter: stable reserva ese hueco SIEMPRE (Chromium, Firefox y
-     Safari 18.2+): aparecer/desaparecer tampoco desplaza nada.
+   · Ese hueco está SIEMPRE, quepa o no la página en la pantalla, así que pasar de
+     una corta a una larga tampoco desplaza nada (abajo, en `html`).
    · El borde transparente sigue siendo parte del thumb, así que su área de clic
      ocupa la pista completa — se agarra con facilidad aunque se vea finísimo.
 
@@ -242,6 +242,21 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+  }
+  /* Con ratón, la barra de la página siempre puesta; sin nada que desplazar no se ve,
+     porque la pista es transparente. No basta `scrollbar-gutter: stable`: Safari dice que
+     lo entiende, pero en la página no reserva nada y el contenido saltaba 11 px al pasar
+     de una pantalla corta a una larga (medido el 2026-12-22). Y va en su lugar, no
+     encima: con él, Chrome guarda el hueco también con una ventana abierta y el velo no
+     lo cubría (F2.19). Al abrir una ventana, Mochi quita la barra y compensa su ancho.
+     `overflow-x` va escrito porque, al llevar `html` un `overflow`, el de `body` deja de
+     valer para la página. En táctil no se toca: allí la barra no ocupa. */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scrollbar-gutter: auto;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
   }
   /* Firefox — scrollbar-width/-color son propiedades estándar y HEREDABLES. En
      Chromium 121+ su mera presencia DESACTIVA ::-webkit-scrollbar en ese

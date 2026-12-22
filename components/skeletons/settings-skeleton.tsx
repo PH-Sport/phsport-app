@@ -118,6 +118,10 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
           <div className="space-y-6 py-2">
             <Surface variant="inset">
               <Line width={240} />
+              {/* En el móvil la frase parte en dos líneas. */}
+              <div className="md:hidden">
+                <Line width={120} />
+              </div>
             </Surface>
             <Surface variant="inset">
               <div className="flex items-center gap-3">

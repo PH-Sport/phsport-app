@@ -5,6 +5,8 @@ import { Skeleton } from 'mochi-ui';
 import { PageContainer } from '@/components/ui/page-container';
 import { RowSeparator } from '@/components/ui/row';
 import { Surface } from '@/components/ui/surface';
+import { useAuth } from '@/lib/auth/auth-context';
+import { PageHeaderSkeleton } from './page-header-skeleton';
 
 const pill = { borderRadius: 'var(--mochi-radius-full)' };
 
@@ -18,13 +20,21 @@ const NAMES = [128, 160, 112, 144, 176, 120, 152, 136];
  */
 export function CampogramaSkeleton() {
   const list = usePathname() === '/campograma/lista';
+  // Quien solo consulta no tiene «Nuevo jugador», y sin él la cabecera es más baja.
+  const canEdit = useAuth().access.can('editar_campograma');
   return (
     <PageContainer>
-      <div className="pb-3 md:flex md:h-11 md:items-center md:pb-0">
-        <Skeleton shape="block" width={192} height={36} />
-      </div>
+      <PageHeaderSkeleton width={192}>
+        {canEdit && (
+          <div className="hidden md:block">
+            <Skeleton shape="block" width={161} height={44} style={pill} />
+          </div>
+        )}
+      </PageHeaderSkeleton>
       <Toolbar filters={list} />
       {list ? <List /> : <Pitch />}
+      {/* Entrenadores, plegado. */}
+      <Skeleton shape="block" height={46} style={{ borderRadius: 'var(--mochi-radius-xl)' }} />
     </PageContainer>
   );
 }

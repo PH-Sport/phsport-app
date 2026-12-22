@@ -4,13 +4,14 @@ import { useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from '@/components/ui/toast';
-import { Download, Loader2, Maximize2 } from 'lucide-react';
-import { LinkButton } from 'mochi-ui';
+import { Download, Maximize2 } from 'lucide-react';
+import { LinkButton, Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
+import { cn } from '@/lib/utils';
 import { useDesignReview } from '@/lib/hooks/use-design-review';
 import { uploadDesignVersion } from '@/lib/hooks/review-actions';
-import { ACCEPTED_MIME_TYPES, canReviewFromSheet, primaryReviewAction } from '@/lib/utils/review';
+import { ACCEPTED_MIME_TYPES, canReviewFromSheet, primaryReviewAction, type ReviewStatus } from '@/lib/utils/review';
 import { ReviewImage } from './review-image';
 import { ReviewZoomDialog } from './review-zoom-dialog';
 import { VoteList } from './vote-list';
@@ -25,10 +26,13 @@ import { VoteList } from './vote-list';
 export function useDesignReviewActions({
   designId,
   designerId,
+  knownStatus,
   onChanged,
 }: {
   designId: string | null;
   designerId?: string | null;
+  /** El estado que consta en el propio diseño, que se sabe antes que la revisión. */
+  knownStatus?: ReviewStatus | null;
   /** Tras subir: la ficha y las listas tienen que enterarse de que ya está entregado. */
   onChanged: () => void;
 }) {
@@ -49,6 +53,18 @@ export function useDesignReviewActions({
   });
   // Mientras carga no se propone nada: «Subir» saldría un instante y cambiaría.
   const primary = isLoading || !review ? null : primaryReviewAction({ hasVersion: !!latest, status, canReview });
+
+  // Mientras carga, qué va a haber, para guardarle el sitio: sin estado no se ha subido
+  // nada y toca subir; con él, hay imagen y puede tocar revisarla o subir otra.
+  const expects =
+    designId && isLoading
+      ? {
+          version: !!knownStatus,
+          approved: knownStatus === 'approved',
+          changes: knownStatus === 'changes',
+          action: knownStatus === 'pending' ? !!user && designerId !== user.id : knownStatus !== 'approved',
+        }
+      : null;
 
   const handleFile = async (file: File | undefined) => {
     if (!file || !designId) return;
@@ -82,6 +98,7 @@ export function useDesignReviewActions({
     status,
     latest,
     primary,
+    expects,
     uploading,
     pickFile: () => inputRef.current?.click(),
     fileInput,
@@ -90,15 +107,18 @@ export function useDesignReviewActions({
 
 export type DesignReviewActions = ReturnType<typeof useDesignReviewActions>;
 
+/** La caja de la imagen, igual con ella que esperándola. */
+const HERO_BOX = 'aspect-[4/5] max-h-[46vh] w-full rounded-nested';
+
 /**
  * La imagen de la última versión, en grande: es lo que se revisa, así que manda en
  * la ficha (fase C del plan de Mochi, 2026-12-01). Se toca para verla a tamaño
  * completo. Sin versión todavía no se pinta nada: la acción de abajo ya dice «Subir».
  */
 export function DesignReviewHero({ designTitle, actions }: { designTitle: string; actions: DesignReviewActions }) {
-  const { latest } = actions;
+  const { latest, expects } = actions;
   const [zoomOpen, setZoomOpen] = useState(false);
-  if (!latest) return null;
+  if (!latest) return expects?.version ? <div className={cn(HERO_BOX, 'bg-muted')} /> : null;
   return (
     <>
       <button
@@ -107,7 +127,10 @@ export function DesignReviewHero({ designTitle, actions }: { designTitle: string
         aria-label="Ver el original a tamaño completo"
         // Contenida y no recortada: en una revisión no puede faltar un trozo de la
         // imagen. Lo que sobra a los lados queda en gris.
-        className="relative block aspect-[4/5] max-h-[46vh] w-full overflow-hidden rounded-nested bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={cn(
+          HERO_BOX,
+          'relative block overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+        )}
       >
         <ReviewImage src={latest.preview_url} alt={designTitle} className="h-full w-full object-contain" />
         <span
@@ -130,10 +153,32 @@ export function DesignReviewHero({ designTitle, actions }: { designTitle: string
  * al «⋯» de la ficha: es raro y no merece un botón a la vista.
  */
 export function DesignReviewSection({ designId, actions }: { designId: string; actions: DesignReviewActions }) {
-  const { review, isLoading, status, latest } = actions;
+  const { review, isLoading, status, latest, expects } = actions;
 
   if (isLoading) {
-    return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Cargando la revisión" />;
+    // Sin nada subido no va a salir ninguna tarjeta. Con algo, se le guarda el sitio. No se
+    // sabe cuántos han opinado, pero sí que alguien lo ha hecho si está aprobado o con
+    // cambios (y entonces suele traer motivo o nota: una línea más).
+    if (!expects?.version) return null;
+    return (
+      <Surface variant="inset" className="space-y-3" role="status" aria-label="Cargando la revisión">
+        <div className="flex items-center justify-between gap-3">
+          <Skeleton shape="block" width={176} height={14} />
+          <Skeleton shape="block" width={104} height="var(--mochi-button-height-sm, 36px)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+        </div>
+        {expects.approved && (
+          <div className="flex h-5 items-center">
+            <Skeleton shape="block" width={136} height={14} />
+          </div>
+        )}
+        {(expects.approved || expects.changes) && (
+          <div className={cn('flex items-start gap-2.5', expects.changes ? 'h-12' : 'h-8')}>
+            <Skeleton shape="circle" size={32} />
+            <Skeleton shape="block" width={160} height={16} className="mt-2" />
+          </div>
+        )}
+      </Surface>
+    );
   }
   if (!latest) return null;
 

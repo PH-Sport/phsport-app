@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from 'mochi-ui';
 import { Plus } from 'lucide-react';
-import { CreateDesignDialog } from './create-design-dialog';
+import { CreateDesignDialog } from '@/components/features/designs/design-windows';
 import type { Design } from '@/lib/types/design';
 
 interface CreateDesignButtonProps {

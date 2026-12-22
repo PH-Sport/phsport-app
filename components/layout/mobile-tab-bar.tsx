@@ -37,12 +37,13 @@ import { BottomNav, Menu, MorphBox, Presence } from 'mochi-ui';
 import { springs, useSprings } from 'mochi-ui/motion';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
+import { CreateDesignDialog } from '@/components/features/designs/design-windows';
 import { viewModeFor } from '@/lib/utils/access';
 import { activeNavHref, agentCreateOptions, createActionFor, type AgentCreateOption } from '@/lib/utils/navigation';
 import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
 import { reviewBadge } from '@/lib/utils/review';
+import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useReviewCount } from '@/lib/hooks/use-review-count';
 
 /** Lo que cada enlace necesita de la barra: Mochi solo deja elegir con qué se pinta. */
@@ -138,6 +139,12 @@ export function MobileTabBar() {
     prevPathname.current = pathname;
     setPendingHref(null);
   }, [pathname]);
+
+  // El código de la ventana, ya traído cuando se toque el «+»: solo donde el botón se ve.
+  const isMobile = useIsMobile();
+  useEffect(() => {
+    if (isMobile && create === 'design') return CreateDesignDialog.preload();
+  }, [isMobile, create]);
 
   const openCreate = () => {
     setCreateMounted(true);

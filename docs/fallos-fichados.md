@@ -168,8 +168,9 @@ tapando «Guardar» y los desplegables dentro de la hoja.
 - **2026-12-22**, los saltos al cargar: F2.19 (el velo de una ventana cubre ya todo el ancho) y
   uno sin fichar: en Safari, con ratón, el contenido se movía 11 px al pasar de una pantalla corta
   a una larga. La barra de desplazamiento está ahora siempre (`app/globals.css`). Y las pantallas
-  de carga miden lo que la pantalla que llega. Quedan dos huecos: en Inicio, «Avisos» empuja lo de
-  debajo al llegar, y la ficha de un diseño crece unos 94 px, según lo que tenga.
+  de carga miden lo que la pantalla que llega. Los dos huecos que quedaban se cerraron ese día
+  (estado, §8 de diciembre): «Avisos» en Inicio y la ficha de un diseño. Aún pueden moverse una vez
+  en la primera visita, o al abrir un diseño desde un enlace si su título ocupa varias líneas.
 - **2026-12-22**, los remates de Mochi: F2.13 (en el móvil, «Viendo
   como…» y el rol de prueba van en su propia franja, encima de la cabecera), V5 (la barra del
   navegador, blanca como la página; falta verlo en un Android), V7 (la lista de la campana ya

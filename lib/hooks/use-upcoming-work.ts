@@ -20,7 +20,7 @@ const VACIO: UpcomingWork = { count: 0, firstDeadline: null };
  * caché). Este pide su propio tramo — del lunes siguiente al techo del
  * horizonte — y solo sirve para la coletilla del rótulo.
  */
-export function useUpcomingWork(): UpcomingWork {
+export function useUpcomingWork(): UpcomingWork & { loading: boolean } {
   const { profile, status } = useAuth();
 
   const weekEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
@@ -36,7 +36,7 @@ export function useUpcomingWork(): UpcomingWork {
       }).toString()}`
     : null;
 
-  const { data } = useSWR<Design[]>(url, designsFetcher);
+  const { data, isLoading } = useSWR<Design[]>(url, designsFetcher);
 
-  return useMemo(() => (data ? summarizeUpcoming(data) : VACIO), [data]);
+  return useMemo(() => ({ ...(data ? summarizeUpcoming(data) : VACIO), loading: isLoading }), [data, isLoading]);
 }

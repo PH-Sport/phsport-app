@@ -32,8 +32,13 @@ test.describe('Títulos de página', () => {
       const titulo = page.locator('h1').first();
       await expect(titulo).toBeVisible();
 
-      const caja = await titulo.boundingBox();
-      expect(caja, 'sin caja para el título').not.toBeNull();
+      // El primer título lo pinta el servidor con el esqueleto y la pantalla lo releva al
+      // cargar: medido en ese instante, no tiene caja. Se insiste hasta dar con el que queda.
+      let caja: Awaited<ReturnType<typeof titulo.boundingBox>> = null;
+      await expect(async () => {
+        caja = await titulo.boundingBox({ timeout: 1000 });
+        expect(caja, 'sin caja para el título').not.toBeNull();
+      }).toPass({ timeout: 5000 });
 
       if (!isMobile) return; // en escritorio la barra empuja y no hay solape posible
 

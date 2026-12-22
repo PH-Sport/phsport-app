@@ -77,6 +77,10 @@ que `rounded-nested` y `rounded-lg` se pisan y deja las dos.
 dibuja a mano al lado (la semana, un hueco de carga) usa la misma variable:
 `h-[var(--mochi-button-height-md)]`, o `height="var(--mochi-button-height-md)"` en un `Skeleton`.
 
+**La ficha de un diseño y la ventana de crear se importan de
+`components/features/designs/design-windows.tsx`**, no de su archivo: así no viajan con cada página.
+Otra ventana pesada, igual, con `lazyWindow`.
+
 **Los mandos de una lista, en una fila y sin recuadro.** En el móvil el buscador es una lupa:
 `useSearchToggle` y `SearchToggleButton` (`components/ui/search-toggle.tsx`), con `collapsesBelow` en
 el `SearchField`. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y

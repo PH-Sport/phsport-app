@@ -33,16 +33,3 @@ export const TWEENS = {
 
 /** Retardo entre hijos en entradas orquestadas (stagger) */
 export const STAGGER = 0.04;
-
-// ============================================
-// Animations (movimientos: initial → animate → exit)
-// ============================================
-
-export const animations = {
-  /** Opacidad + movimiento vertical sutil (contenido que aparece) */
-  fadeSlide: {
-    initial: { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -4 },
-  },
-} as const;

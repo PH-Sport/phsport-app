@@ -17,6 +17,48 @@ export interface Notification {
   created_at: string;
 }
 
+type Client = ReturnType<typeof createClient>;
+
+/** Los últimos 30 avisos y cuántos hay sin leer (nulo si no se ha podido contar). */
+async function loadNotifications(supabase: Client, userId: string) {
+  const [{ data, error }, { count, error: countError }] = await Promise.all([
+    supabase
+      .from('notifications')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(30),
+    supabase
+      .from('notifications')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('read', false),
+  ]);
+  if (error) throw error;
+
+  return { list: (data ?? []) as Notification[], unread: countError ? null : (count ?? 0) };
+}
+
+let firstLoad: { userId: string; result: ReturnType<typeof loadNotifications> } | null = null;
+
+/**
+ * La primera carga, una sola para las dos campanas, que se montan a la vez. Solo esa: lo
+ * que se relee por un aviso nuevo va siempre a la base, o una petición empezada antes de
+ * que llegara la dejaría sin él.
+ */
+function loadFirst(supabase: Client, userId: string) {
+  if (firstLoad?.userId !== userId) {
+    const result = loadNotifications(supabase, userId);
+    const mine = { userId, result };
+    firstLoad = mine;
+    const release = () => {
+      if (firstLoad === mine) firstLoad = null;
+    };
+    result.then(release, release);
+  }
+  return firstLoad.result;
+}
+
 export function useNotifications() {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -30,35 +72,16 @@ export function useNotifications() {
   // releerla por un cambio, vaciarla era un parpadeo (V7).
   const loadedFor = useRef<string | null>(null);
 
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(async (load = loadNotifications) => {
     if (!user) return;
-    
+
     try {
       if (loadedFor.current !== user.id) setLoading(true);
-      
-      // Fetch latest 30 notifications
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(30);
 
-      if (error) throw error;
-      
-      setNotifications(data || []);
+      const { list, unread } = await load(supabase, user.id);
+      setNotifications(list);
       loadedFor.current = user.id;
-      
-      // Count unread
-      const { count, error: countError } = await supabase
-        .from('notifications')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .eq('read', false);
-        
-      if (!countError) {
-        setUnreadCount(count || 0);
-      }
+      if (unread !== null) setUnreadCount(unread);
     } catch (error) {
       logger.error('Error fetching notifications:', error);
     } finally {
@@ -71,7 +94,7 @@ export function useNotifications() {
     if (!user) return;
 
     // Fetch initial data
-    fetchNotifications();
+    fetchNotifications(loadFirst);
 
     // La campana está puesta dos veces (cabecera del móvil y barra lateral), y cada una
     // escucha por su canal: con el mismo nombre, Supabase les da el mismo, la segunda le

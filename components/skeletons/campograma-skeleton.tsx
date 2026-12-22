@@ -28,11 +28,16 @@ export function CampogramaSkeleton() {
         {canEdit && <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />}
       </PageHeaderSkeleton>
       <Toolbar filters={list} />
-      {list ? <List /> : <Pitch />}
+      <CampogramaViewSkeleton />
       {/* Entrenadores, plegado. */}
       <Skeleton shape="block" height={46} style={{ borderRadius: 'var(--mochi-radius-xl)' }} />
     </PageContainer>
   );
+}
+
+/** El campo o la lista, sin lo que las dos vistas comparten. */
+export function CampogramaViewSkeleton() {
+  return usePathname() === '/campograma/lista' ? <List /> : <Pitch />;
 }
 
 /**

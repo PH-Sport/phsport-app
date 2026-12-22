@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
 > **Actualizado:** 2026-12-22. **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
-> solo «+» en Agentes** (§7 de diciembre), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
+> solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
 > **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
@@ -2290,6 +2290,36 @@ una maqueta de antes y después, y esto es lo que quedó. En staging; no en prod
 Lo que costó en Mochi: la revisión independiente encontró que los botones a todo el ancho crecían
 desde cero al cargar, porque el alto que pone el CSS se conoce un instante después que el ancho.
 Las pruebas de entonces no lo veían; las de ahora miran los primeros fotogramas.
+
+### 8. La app se ve desde el primer momento (2026-12-22)
+
+En staging; no en producción. Medido sobre el compilado, con un móvil lento y red lenta contra una
+base falsa (Pixel 7, CPU ×4, 1,6 Mb/s, mediana de tres):
+
+| | Antes | Ahora |
+|---|---|---|
+| Primer esqueleto a la vista, en frío | 3,0 s | 0,6 s |
+| Primera respuesta al ir a Revisión, Lista o Mercado | 0,4 s | 0,02-0,03 s |
+| Código inicial de Inicio y Diseños | 334 y 331 kB | 271 y 267 kB |
+
+**Los datos llegan casi a la vez que antes** (unos 3,5 s en esa red): lo que se gana es no ver el
+centro vacío. Bajar de ahí pide traer los datos desde el servidor, que es otra obra.
+
+- **El servidor pinta el esqueleto de la pantalla** (`route-skeleton.tsx`, con las reglas en
+  `lib/utils/route-skeleton.ts`). A quien van a mandar a otro sitio no se le pinta ninguno. Una
+  pantalla nueva necesita su caso ahí y su `loading.tsx`.
+- **Crear y la ficha de un diseño viajan aparte** y se traen cuando el navegador queda libre. Se
+  importan de `design-windows.tsx`: desde su archivo volverían a pesar en cada página. No es
+  `next/dynamic` porque, sin red o con la app recién actualizada, ese tira la pantalla entera.
+- **La ficha se pinta con el diseño de la lista**, pero ninguna acción escribe hasta que contesta la
+  base: guardar con un dato viejo pisaría lo que otra persona acaba de cambiar. Esa
+  comprobación va en una petición propia, con un tope de 8 s: esperar a la de la pantalla dejaba el
+  botón muerto si se quedaba colgada por mala cobertura (lo encontró la revisión independiente).
+- **Inicio guarda el sitio de «Avisos»** con lo que midió la última vez (cookie `phsp-avisos`).
+- **El contenido ya no sube 12 px al entrar**, solo funde: con el esqueleto en su sitio, ese
+  recorrido era lo único que se movía.
+
+Sin comprobar: un iPhone de verdad y la base real con esta carga.
 
 ## Qué queda pendiente
 

@@ -1,4 +1,6 @@
 import { Skeleton } from 'mochi-ui';
+import { PageContainer } from '@/components/ui/page-container';
+import { PageHeader } from '@/components/ui/page-header';
 import { Surface } from '@/components/ui/surface';
 
 /**
@@ -29,5 +31,15 @@ export function HelpSkeleton() {
         </section>
       ))}
     </div>
+  );
+}
+
+/** La pantalla entera, para cuando todavía no está la página que pone la cabecera. */
+export function HelpPageSkeleton() {
+  return (
+    <PageContainer maxWidth="4xl">
+      <PageHeader title="Ayuda" />
+      <HelpSkeleton />
+    </PageContainer>
   );
 }

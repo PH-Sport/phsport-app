@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Users, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -17,6 +17,7 @@ import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded, loadPercent } from '@/lib/utils/workload';
 import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
+import { saveHomeAlertsHeight } from '@/lib/utils/home-alerts';
 import { getManagerAlerts } from '@/lib/utils/manager-alerts';
 
 interface AdminDashboardProps {
@@ -121,6 +122,16 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
   const hasAlerts =
     atRisk > 5 || overloadedDesigners.length > 0 || criticalCount > 0 || unassignedCount > 0;
 
+  // Lo que mide la tarjeta, para que el próximo esqueleto le guarde el sitio.
+  const alertsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const card = alertsRef.current?.firstElementChild;
+    if (!hasAlerts || !card) return saveHomeAlertsHeight(0);
+    const observer = new ResizeObserver(() => saveHomeAlertsHeight(card.getBoundingClientRect().height));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [hasAlerts]);
+
   // Con quien ya no reparte: lo suyo no está sin asignar (F1.14).
   const people = new Map([...designers, ...outside].map((d) => [d.id, d]));
 
@@ -137,60 +148,62 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
       {/* El plegado recorta lo que sobresale: el margen negativo con su relleno deja
           sitio a la sombra de la tarjeta sin mover nada de su sitio. */}
       <Collapse open={hasAlerts} className="-mx-3 -mb-6 px-3 pb-6">
-        <Surface as="section" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-eyebrow text-muted-foreground">Avisos</p>
-            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-              {criticalCount > 0 && (
-                <li>
-                  <span className="font-medium text-destructive">
-                    {criticalCount} diseño{criticalCount !== 1 ? 's' : ''}
-                  </span>{' '}
-                  {criticalCount !== 1 ? 'vencen' : 'vence'} en menos de 24 h.
-                </li>
-              )}
-              {atRisk > 5 && (
-                <li>
-                  <span className="font-medium text-foreground">{atRisk} diseños</span> pueden no llegar a
-                  tiempo.
-                </li>
-              )}
-              {overloadedDesigners.length > 0 && (
-                <li>
-                  <Link
-                    href="/semana"
-                    className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span className="font-medium text-foreground">
-                      {overloadedDesigners.length} diseñador
-                      {overloadedDesigners.length !== 1 ? 'es' : ''}
+        <div ref={alertsRef}>
+          <Surface as="section" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-eyebrow text-muted-foreground">Avisos</p>
+              <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
+                {criticalCount > 0 && (
+                  <li>
+                    <span className="font-medium text-destructive">
+                      {criticalCount} diseño{criticalCount !== 1 ? 's' : ''}
                     </span>{' '}
-                    con sobrecarga ({overloadedDesigners.map((d) => d.displayName).join(', ')})
-                    <ArrowRight className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
-                  </Link>
-                </li>
-              )}
-              {unassignedCount > 0 && (
-                <li>
-                  <span className="font-medium text-foreground">
-                    {unassignedCount} diseño{unassignedCount !== 1 ? 's' : ''}
-                  </span>{' '}
-                  sin asignar.
-                </li>
-              )}
-            </ul>
-          </div>
-          {unassignedCount > 0 && (
-            <button
-              onClick={onAssign}
-              disabled={assigning}
-              className="flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60 md:h-10 md:self-auto"
-            >
-              <Users className="h-4 w-4" />
-              {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
-            </button>
-          )}
-        </Surface>
+                    {criticalCount !== 1 ? 'vencen' : 'vence'} en menos de 24 h.
+                  </li>
+                )}
+                {atRisk > 5 && (
+                  <li>
+                    <span className="font-medium text-foreground">{atRisk} diseños</span> pueden no llegar a
+                    tiempo.
+                  </li>
+                )}
+                {overloadedDesigners.length > 0 && (
+                  <li>
+                    <Link
+                      href="/semana"
+                      className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="font-medium text-foreground">
+                        {overloadedDesigners.length} diseñador
+                        {overloadedDesigners.length !== 1 ? 'es' : ''}
+                      </span>{' '}
+                      con sobrecarga ({overloadedDesigners.map((d) => d.displayName).join(', ')})
+                      <ArrowRight className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+                    </Link>
+                  </li>
+                )}
+                {unassignedCount > 0 && (
+                  <li>
+                    <span className="font-medium text-foreground">
+                      {unassignedCount} diseño{unassignedCount !== 1 ? 's' : ''}
+                    </span>{' '}
+                    sin asignar.
+                  </li>
+                )}
+              </ul>
+            </div>
+            {unassignedCount > 0 && (
+              <button
+                onClick={onAssign}
+                disabled={assigning}
+                className="flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60 md:h-10 md:self-auto"
+              >
+                <Users className="h-4 w-4" />
+                {assigning ? 'Repartiendo…' : 'Repartir sin asignar'}
+              </button>
+            )}
+          </Surface>
+        </div>
       </Collapse>
 
       {/* Dos cifras y no cuatro (fase E del plan de Mochi): «Activos» y «Equipo»

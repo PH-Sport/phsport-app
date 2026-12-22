@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { Skeleton } from 'mochi-ui';
+import { PageContainer } from '@/components/ui/page-container';
+import { PageHeader } from '@/components/ui/page-header';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { usePush } from '@/lib/push/push-context';
@@ -160,5 +162,15 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
         </SectionSkeleton>
       </div>
     </div>
+  );
+}
+
+/** La pantalla entera, para cuando todavía no está la página que pone la cabecera. */
+export function SettingsPageSkeleton() {
+  return (
+    <PageContainer maxWidth="4xl">
+      <PageHeader title="Ajustes" />
+      <SettingsSkeleton />
+    </PageContainer>
   );
 }

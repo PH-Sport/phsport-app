@@ -149,15 +149,6 @@ const config: Config = {
         // contiene, como a los botones de Mochi (16 px en las de 32, 11 en las de 22).
         nested: 'var(--mochi-nested-radius, var(--mochi-radius-xl-control))',
       },
-      keyframes: {
-        'page-enter': {
-          from: { opacity: '0', transform: 'translateY(4px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
-        },
-      },
-      animation: {
-        'page-enter': 'page-enter 0.3s ease-out',
-      },
     },
   },
   plugins: [animate],

@@ -1,6 +1,6 @@
-import { HelpSkeleton } from '@/components/skeletons/help-skeleton';
+import { HelpPageSkeleton } from '@/components/skeletons/help-skeleton';
 
 /** Fallback de navegación de /ayuda (clic instantáneo). */
 export default function Loading() {
-  return <HelpSkeleton />;
+  return <HelpPageSkeleton />;
 }

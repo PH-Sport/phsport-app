@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DashboardPage } from '@/components/ui/dashboard-page';
@@ -9,7 +8,7 @@ import { DesignsSkeleton } from '@/components/skeletons/designs-skeleton';
 import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { useFormerDesigners } from '@/lib/hooks/use-former-designers';
 import { toast } from '@/components/ui/toast';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { CreateDesignDialog, DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
 import { useDesignSheetWithUrl } from '@/lib/hooks/use-design-sheet';
@@ -167,6 +166,7 @@ function DesignsPageContent() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={items.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

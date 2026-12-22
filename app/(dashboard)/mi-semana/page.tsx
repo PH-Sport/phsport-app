@@ -8,7 +8,7 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DesignerWeek } from '@/components/features/dashboard/designer-week';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { InstallNotice } from '@/components/pwa/install-prompt';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -119,6 +119,7 @@ function MyWeek() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={data.designs.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={data.refresh}
       />

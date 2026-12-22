@@ -1,8 +1,8 @@
 'use client';
 
-import { AnimatePresence, motion, Transition } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ReactNode } from 'react';
-import { animations, SPRINGS, TWEENS } from './animations';
+import { TWEENS } from './animations';
 
 interface PageTransitionProps {
   children: ReactNode;
@@ -11,9 +11,9 @@ interface PageTransitionProps {
 }
 
 /**
- * Cruce entre el esqueleto de una pantalla y su contenido: fundido con un
- * recorrido corto hacia arriba. «Se asienta»: posición con muelle, opacidad con
- * tween.
+ * Cruce entre el esqueleto de una pantalla y su contenido: un fundido, sin moverse.
+ * Hasta el 2026-12-22 lo cargado subía 12 px al entrar; con el esqueleto ya en su sitio
+ * exacto, ese recorrido era lo único que se movía, y se notaba como un salto.
  *
  * @example
  * <PageTransition loading={loading} skeleton={<Skeleton />}>
@@ -21,36 +21,33 @@ interface PageTransitionProps {
  * </PageTransition>
  */
 export function PageTransition({ children, loading, skeleton }: PageTransitionProps) {
-  const { initial, animate, exit } = animations.fadeSlide;
-  const enter = { opacity: TWEENS.base, y: SPRINGS.gentle } as Transition;
+  // La SALIDA va siempre con el tween rápido, nunca con un muelle. Con mode="wait", el
+  // contenido no se monta hasta que el esqueleto termina de irse: medido el 2026-09-21
+  // con el muelle «gentle», los datos llegaban a los 330 ms y el contenido no aparecía
+  // hasta los 970. Ese hueco era la sensación de lentitud, no la red.
+  const exitTarget = { opacity: 0, transition: TWEENS.fast };
 
-  // La SALIDA va siempre con el tween rápido, nunca con el muelle. Con
-  // mode="wait", el contenido no se monta hasta que el esqueleto termina de
-  // irse, y un muelle «gentle» tarda ~600 ms en asentarse aunque el recorrido
-  // sea de 4 px: medido el 2026-09-21, los datos de Jugadores llegaban a los
-  // 330 ms y el contenido no aparecía hasta los 970. Ese hueco era la
-  // sensación de lentitud, no la red. La ENTRADA conserva su muelle.
-  const exitTarget = { ...exit, transition: TWEENS.fast };
-
+  // Si la pantalla empieza cargando, su esqueleto releva a otro igual que ya se ve (el
+  // del servidor o el de `loading.tsx`): con fundido de entrada, parpadeaba.
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={!loading}>
       {loading ? (
         <motion.div
           key="skeleton"
-          initial={initial}
-          animate={animate}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={exitTarget}
-          transition={enter}
+          transition={TWEENS.base}
         >
           {skeleton}
         </motion.div>
       ) : (
         <motion.div
           key="content"
-          initial={initial}
-          animate={animate}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={exitTarget}
-          transition={enter}
+          transition={TWEENS.base}
         >
           {children}
         </motion.div>

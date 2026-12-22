@@ -7,9 +7,9 @@ import { AnimatePresence } from 'framer-motion';
 import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { ScanEye } from 'lucide-react';
-import { Button, Skeleton, type ButtonStatus } from 'mochi-ui';
+import { Button, type ButtonStatus } from 'mochi-ui';
+import { REVIEW_COLUMNS, REVIEW_COLUMNS_HEIGHT, ReviewSkeleton } from '@/components/skeletons/review-skeleton';
 import { DashboardPage } from '@/components/ui/dashboard-page';
-import { PageContainer } from '@/components/ui/page-container';
 import { Surface } from '@/components/ui/surface';
 import { ReviewCard, type SwipeDirection } from '@/components/features/review/review-card';
 import { ReviewDetails } from '@/components/features/review/review-details';
@@ -28,61 +28,8 @@ import { cn } from '@/lib/utils';
 /** En la demostración no hay red: una pausa corta para que se vea el botón cargando. */
 const DEMO_DELAY_MS = 350;
 
-/**
- * En el ordenador, la imagen a la izquierda y los datos con los botones a la derecha
- * (P2.2), en un alto que cabe en la ventana: lo de fuera es la cabecera y los márgenes
- * de la página, y la demostración suma su aviso. Con tope arriba, para que en una
- * pantalla grande no quede una franja gris encima y debajo de la imagen; y abajo, para
- * que en una ventana muy baja la imagen siga viéndose.
- */
-const COLUMNS =
-  'lg:grid lg:max-w-none lg:min-h-[24rem] lg:max-h-[52rem] lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-6 lg:gap-y-5';
-const COLUMNS_HEIGHT = 'lg:h-[calc(100dvh-9.25rem)]';
+/** Con el aviso de la demostración encima, la rejilla tiene menos sitio. */
 const COLUMNS_HEIGHT_DEMO = 'lg:h-[calc(100dvh-14.25rem)]';
-
-// Las medidas van en `style` y no en clases: las reglas de Mochi para el hueco
-// pesan más que una clase suelta y la taparían.
-function RevisionSkeleton() {
-  return (
-    <PageContainer maxWidth="5xl">
-      {/* El alto del título con su frase, que en el móvil ocupa dos líneas. */}
-      <div className="h-[4.5rem] space-y-2 md:h-[3.75rem]">
-        <Skeleton shape="block" width={160} height={32} />
-        <Skeleton shape="block" width="60%" height={16} />
-      </div>
-      <div className={cn('mx-auto w-full max-w-xl space-y-4 lg:space-y-0', COLUMNS, COLUMNS_HEIGHT)}>
-        {/* La tarjeta: en el móvil lleva debajo de la imagen el nombre, el partido y la entrega. */}
-        <div className="overflow-hidden rounded-[var(--mochi-radius-lg)] border border-border lg:row-span-2 lg:h-full lg:border-0">
-          <Skeleton
-            shape="block"
-            height="auto"
-            className="max-h-[46dvh] md:max-h-[56vh] lg:!h-full lg:!max-h-none"
-            style={{ aspectRatio: '4 / 5', borderRadius: 0 }}
-          />
-          <div className="p-md sm:p-lg lg:hidden">
-            <div className="flex h-[68px] flex-col justify-between py-1">
-              <Skeleton shape="block" width="60%" height={20} />
-              <Skeleton shape="block" width="45%" height={14} />
-              <Skeleton shape="block" width="70%" height={12} />
-            </div>
-          </div>
-        </div>
-        <div className="hidden space-y-3 lg:block">
-          <Skeleton shape="block" width="75%" height={28} />
-          <Skeleton shape="block" width="50%" height={18} />
-        </div>
-        {/* `flex: 1 1 0` a mano: el hueco de Mochi trae `flex: none` y ancho del
-            100 %, así que dos en fila no se reparten la línea: la segunda se sale
-            por la derecha, el móvil ve una página el doble de ancha, se aleja para
-            que quepa y la barra de abajo desaparece hasta que llega el feed. */}
-        <div className="flex gap-3 lg:mb-7 lg:grid">
-          <Skeleton shape="block" height={44} style={{ flex: '1 1 0', borderRadius: 'var(--mochi-radius-full)' }} />
-          <Skeleton shape="block" height={44} style={{ flex: '1 1 0', borderRadius: 'var(--mochi-radius-full)' }} />
-        </div>
-      </div>
-    </PageContainer>
-  );
-}
 
 /** Cuánto se ve el check del botón tras aprobar, antes de volver a su texto. */
 const APPROVED_CHECK_MS = 900;
@@ -99,7 +46,7 @@ function resultMessage(status: ReviewStatus, item: ReviewFeedItem): string {
 // useSearchParams pide un Suspense por encima (Next), como en /disenos.
 export default function RevisionPage() {
   return (
-    <Suspense fallback={<RevisionSkeleton />}>
+    <Suspense fallback={<ReviewSkeleton />}>
       <RevisionContent />
     </Suspense>
   );
@@ -260,7 +207,7 @@ function RevisionContent() {
       icon={ScanEye}
       subtitle={subtitle}
       loading={isLoading}
-      skeleton={<RevisionSkeleton />}
+      skeleton={<ReviewSkeleton />}
       maxWidth="5xl"
     >
       {demo && (
@@ -293,7 +240,7 @@ function RevisionContent() {
           </p>
         </Surface>
       ) : (
-        <div className={cn('mx-auto w-full max-w-xl', COLUMNS, demo ? COLUMNS_HEIGHT_DEMO : COLUMNS_HEIGHT)}>
+        <div className={cn('mx-auto w-full max-w-xl', REVIEW_COLUMNS, demo ? COLUMNS_HEIGHT_DEMO : REVIEW_COLUMNS_HEIGHT)}>
           <div className="relative lg:row-span-2 lg:min-h-0">
             <AnimatePresence mode="popLayout" custom={exitDirection} onExitComplete={() => setExitDirection(null)}>
               <ReviewCard

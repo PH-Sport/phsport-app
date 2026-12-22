@@ -17,7 +17,7 @@ import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { TeamSkeleton } from '@/components/skeletons/team-skeleton';
 import { useTeamData, type DesignerWithDesigns } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { splitByDelivery } from '@/lib/utils/design-list';
@@ -204,6 +204,8 @@ function TeamPage() {
     return null;
   }
 
+  const weekDesigns = [...designers.flatMap((d) => d.designs), ...unassigned];
+
   const weekLabel = `${format(weekStart, "d 'de' MMM", { locale: es })} - ${format(weekEnd, "d 'de' MMM", { locale: es })}`;
   const isCurrentWeek =
     format(weekStart, 'yyyy-MM-dd') ===
@@ -263,6 +265,7 @@ function TeamPage() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={weekDesigns.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

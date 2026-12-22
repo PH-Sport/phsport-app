@@ -20,6 +20,11 @@
  * porque dos capas de sistemas distintos se pelean por el foco. Editar no se abre
  * encima: la ficha se aparta mientras se edita y vuelve al terminar. Datos vía
  * useDesign (SWR), mutaciones optimistas con rollback.
+ *
+ * Se pinta de entrada con el diseño de la lista desde la que se abre (`knownDesign`), que
+ * trae las mismas columnas, y se confirma por detrás. Con eso se mira, pero no se escribe:
+ * toda acción espera a lo que diga la base (`confirmed`), o guardar una edición abierta
+ * con datos de hace un rato pisaría lo que otra persona acaba de cambiar.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -35,7 +40,11 @@ import {
   type SelectOption,
 } from 'mochi-ui';
 import { toast } from '@/components/ui/toast';
-import { DesignDetailSkeleton } from '@/components/skeletons/design-detail-skeleton';
+import {
+  DesignDetailActionSkeleton,
+  DesignDetailSkeleton,
+  DesignDetailSubtitleSkeleton,
+} from '@/components/skeletons/design-detail-skeleton';
 import {
   Pencil,
   ExternalLink,
@@ -56,16 +65,17 @@ import { useDesign } from '@/lib/hooks/use-design';
 import { useConfirm } from '@/lib/hooks/use-confirm';
 import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
 import { DESIGN_STATUS_COPY } from '@/lib/utils/design-status-copy';
-import { ApiError } from '@/lib/utils/api-fetcher';
+import { ApiError, apiFetcher } from '@/lib/utils/api-fetcher';
 import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 import { getDesignContext } from '@/lib/types/design';
+import { mergeDesigns } from '@/lib/utils/designer-week';
 import { designStateBadge } from '@/lib/utils/review';
 import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { Surface } from '@/components/ui/surface';
-import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
+import { CreateDesignDialog } from '@/components/features/designs/design-windows';
 import {
   DesignReviewHero,
   DesignReviewSection,
@@ -79,10 +89,17 @@ import {
  */
 const CORNER_GAP = 'block pr-[84px]';
 
+/** Lo que se espera a la base antes de dar una acción por imposible. */
+const CONFIRM_TIMEOUT_MS = 8000;
+/** Por qué se corta esa espera cuando no es por tiempo. */
+const CLOSED = 'closed';
+
 interface DesignDetailSheetProps {
   designId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** El diseño tal como lo tiene la lista de debajo, si está en ella. */
+  knownDesign?: Design | null;
   /** También se llama al eliminar el diseño: la pantalla de debajo vuelve a cargar. */
   onDesignUpdated?: () => void;
 }
@@ -91,6 +108,7 @@ export function DesignDetailSheet({
   designId,
   open,
   onOpenChange,
+  knownDesign,
   onDesignUpdated,
 }: DesignDetailSheetProps) {
   const [editing, setEditing] = useState(false);
@@ -99,7 +117,7 @@ export function DesignDetailSheet({
   const contentRef = useRef<HTMLDivElement>(null);
   const [updating, setUpdating] = useState(false);
 
-  const { design: loaded, error, isLoading, mutate } = useDesign(designId, open);
+  const { design: loaded, error, isLoading, isValidating, mutate } = useDesign(designId, open);
   const { designers } = useDesigners();
   const { access } = useAuth();
   const { confirm, isOpen, options, handleConfirm, handleCancel } = useConfirm();
@@ -107,10 +125,47 @@ export function DesignDetailSheet({
   // Las pantallas sueltan el diseño al cerrar, antes de que la ventana de Mochi
   // acabe de irse: sin esto se vaciaría a media salida. Se queda el último.
   const [lastDesign, setLastDesign] = useState<Design | null>(null);
+  // De lo pedido y lo de la lista, lo que se tocó más tarde; a igualdad, lo pedido. Si la
+  // petición falla, la lista no cuenta: puede ser un diseño que ya no existe.
+  const known = !error && knownDesign?.id === designId ? knownDesign : null;
+  const [current] = mergeDesigns(loaded ? [loaded] : [], known ? [known] : []);
   useEffect(() => {
-    if (loaded) setLastDesign(loaded);
-  }, [loaded]);
-  const design = loaded ?? (open ? undefined : (lastDesign ?? undefined));
+    if (open && current) setLastDesign(current);
+  }, [open, current]);
+  const design = open ? current : (lastDesign ?? undefined);
+  const loading = isLoading && !design;
+
+  // Lo que se ve es lo que acaba de decir la base. No basta con que haya contestado: la
+  // lista de debajo puede traer algo más nuevo, y al reabrir enseguida no se vuelve a pedir.
+  const isFresh = !!loaded && current === loaded && !isValidating && !error;
+  const checking = useRef<AbortController | null>(null);
+  // Al cerrar o pasar a otro diseño, lo que se tocó en este ya no va con nadie.
+  useEffect(() => () => checking.current?.abort(CLOSED), [open, designId]);
+  // El diseño sobre el que se escribe, o nada si no se ha podido comprobar. Se pide aparte,
+  // con un tope de espera: una petición colgada por mala cobertura dejaba el botón muerto.
+  const confirmed = async (): Promise<Design | null> => {
+    if (isFresh) return loaded;
+    if (!designId || checking.current) return null;
+    const check = new AbortController();
+    checking.current = check;
+    const timer = setTimeout(() => check.abort(), CONFIRM_TIMEOUT_MS);
+    setUpdating(true);
+    try {
+      const fresh = await apiFetcher<Design>(`/api/designs/${designId}`, check.signal);
+      await mutate(fresh, { revalidate: false });
+      return check.signal.reason === CLOSED ? null : fresh;
+    } catch (e) {
+      if (check.signal.reason === CLOSED) return null;
+      // Ya no existe: que lo diga la propia ficha.
+      if (e instanceof ApiError && e.status === 404) void mutate();
+      else toast.error('No se ha podido conectar. Prueba otra vez.');
+      return null;
+    } finally {
+      clearTimeout(timer);
+      checking.current = null;
+      setUpdating(false);
+    }
+  };
 
   // La pregunta también se va con animación: guarda su texto mientras se cierra.
   const [shownOptions, setShownOptions] = useState(options);
@@ -190,16 +245,16 @@ export function DesignDetailSheet({
   // 2026-12-04). Hasta entonces solo se podía desde Diseños. Puede quien puede
   // abrir la ficha: la base deja borrar a todo el departamento creativo.
   const handleDelete = async () => {
-    if (!design) return;
-    const target = design;
-    const confirmed = await confirm({
+    const target = await confirmed();
+    if (!target) return;
+    const accepted = await confirm({
       title: '¿Eliminar este diseño?',
       description: `«${getDesignName(target)}» se borra para todo el equipo. No se puede deshacer.`,
       confirmText: 'Eliminar',
       cancelText: 'Cancelar',
       variant: 'danger',
     });
-    if (!confirmed) return;
+    if (!accepted) return;
     setUpdating(true);
     try {
       const res = await fetch(`/api/designs/${target.id}`, { method: 'DELETE' });
@@ -218,8 +273,8 @@ export function DesignDetailSheet({
   };
 
   const handleAssign = async (designerId: string) => {
-    if (!design || design.designer_id === designerId) return;
-    const target = design;
+    const target = await confirmed();
+    if (!target || target.designer_id === designerId) return;
     const previous = target.designer_id ?? null;
     const targetName = designers.find((u) => u.id === designerId)?.displayName ?? 'otra persona';
     try {
@@ -253,11 +308,23 @@ export function DesignDetailSheet({
     }
   };
 
+  // Si mientras tanto alguien ya lo ha entregado, o lo ha devuelto, no se repite: la ficha
+  // ya enseña cómo está.
+  const deliver = async () => {
+    const target = await confirmed();
+    if (target?.status === 'BACKLOG') await statusActions.deliver(target);
+  };
+  const backToPending = async () => {
+    const target = await confirmed();
+    if (target?.status === 'DELIVERED') await statusActions.backToPending(target);
+  };
+
   // La revisión: su acción principal va al pie, junto al «⋯» (paso 3 de la ficha).
   // Sin diseño no pide nada ni propone subir: así se queda con Revisión escondida.
   const reviewActions = useDesignReviewActions({
     designId: access.review ? (design?.id ?? null) : null,
     designerId: design?.designer_id,
+    knownStatus: design?.review_status,
     onChanged: () => {
       // Subir lo da por entregado: la ficha y la lista de fuera lo tienen que ver.
       mutate();
@@ -288,7 +355,7 @@ export function DesignDetailSheet({
       fullWidth
       icon={<CheckCircle2 className="h-4 w-4" />}
       disabled={updating}
-      onClick={() => void statusActions.deliver(design)}
+      onClick={() => void deliver()}
     >
       Entregar
     </Button>
@@ -330,7 +397,8 @@ export function DesignDetailSheet({
           id: 'editar',
           label: 'Editar',
           icon: <Pencil className="h-4 w-4" />,
-          onSelect: () => setEditing(true),
+          disabled: updating,
+          onSelect: () => void confirmed().then((target) => target && setEditing(true)),
         },
         ...(design.folder_url
           ? [
@@ -361,7 +429,7 @@ export function DesignDetailSheet({
                 label: 'Entregar sin subir',
                 icon: <CheckCircle2 className="h-4 w-4" />,
                 disabled: updating,
-                onSelect: () => void statusActions.deliver(design),
+                onSelect: () => void deliver(),
               },
             ]
           : []),
@@ -373,7 +441,7 @@ export function DesignDetailSheet({
                 label: 'Volver a pendiente',
                 icon: <Undo2 className="h-4 w-4" />,
                 disabled: updating,
-                onSelect: () => void statusActions.backToPending(design),
+                onSelect: () => void backToPending(),
               },
             ]
           : []),
@@ -403,13 +471,15 @@ export function DesignDetailSheet({
           <Button
             variant="surface"
             disabled={updating}
-            onClick={() => void statusActions.deliver(design)}
+            onClick={() => void deliver()}
           >
             Entregar sin subir
           </Button>
         )}
         <div className="min-w-0 flex-1">{primaryButton}</div>
       </div>
+    ) : loading || reviewActions.expects?.action ? (
+      <DesignDetailActionSkeleton />
     ) : undefined;
 
   return (
@@ -425,7 +495,13 @@ export function DesignDetailSheet({
               (error ? (notFound ? 'Diseño no encontrado' : 'No se ha podido cargar') : 'Diseño')}
           </span>
         }
-        description={subtitle ? <span className={CORNER_GAP}>{subtitle}</span> : undefined}
+        description={
+          subtitle ? (
+            <span className={CORNER_GAP}>{subtitle}</span>
+          ) : loading ? (
+            <DesignDetailSubtitleSkeleton />
+          ) : undefined
+        }
         actions={footer}
         initialFocus={contentRef}
       >
@@ -454,7 +530,7 @@ export function DesignDetailSheet({
 
           {reviewActions.fileInput}
 
-          {isLoading ? (
+          {loading ? (
             <DesignDetailSkeleton withImage={access.review} />
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-5 px-6 py-12 text-center">
@@ -517,6 +593,7 @@ export function DesignDetailSheet({
                     label="Diseñador"
                     placeholder={noDesignerLabel}
                     value={design.designer_id ?? undefined}
+                    disabled={updating}
                     options={designerOptions}
                     onValueChange={(id) => void handleAssign(id)}
                   />

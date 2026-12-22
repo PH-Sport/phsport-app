@@ -34,7 +34,7 @@ export function MyWeekSkeleton({ review = false }: { review?: boolean }) {
           <Skeleton shape="block" width={184} height={20} />
         </div>
         <div className="hidden md:block">
-          <Skeleton shape="block" width={144} height={40} style={pill} />
+          <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />
         </div>
       </div>
 

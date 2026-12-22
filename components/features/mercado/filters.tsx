@@ -3,6 +3,7 @@
 import type { Ref } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { Button, Checkbox, Popover } from 'mochi-ui';
+import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { POSITION_LABEL, POSITIONS, type Position } from '@/lib/utils/campograma';
 
@@ -80,6 +81,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 export function FilterButton({ filters, buttonRef }: { filters: MarketFilters; buttonRef: Ref<HTMLButtonElement> }) {
   const { positions, onPositionsChange, category, result } = filters;
   const count = positions.length + (category?.value.length ?? 0);
+  // En el móvil, solo el icono; lo marcado ya sale debajo. En JS porque Mochi pide saberlo.
+  const iconOnly = useIsMobile();
   return (
     <Popover
       label="Filtros"
@@ -120,13 +123,21 @@ export function FilterButton({ filters, buttonRef }: { filters: MarketFilters; b
       )}
     >
       <Button
+        // Al girar la tableta pasa de palabra a icono: ver `campograma/filters.tsx`.
+        key={iconOnly ? 'icon' : 'label'}
         ref={buttonRef}
         variant="surface"
-        size="lg"
-        icon={<SlidersHorizontal className="h-[18px] w-[18px]" />}
+        iconOnly={iconOnly}
+        icon={iconOnly ? undefined : <SlidersHorizontal className="h-[18px] w-[18px]" />}
         aria-label={count > 0 ? `Filtros, ${count} ${count === 1 ? 'puesto' : 'puestos'}` : 'Filtros'}
       >
-        {count > 0 ? `Filtros · ${count}` : 'Filtros'}
+        {iconOnly ? (
+          <SlidersHorizontal className={cn('h-[18px] w-[18px]', count > 0 && 'text-primary-text')} />
+        ) : count > 0 ? (
+          `Filtros · ${count}`
+        ) : (
+          'Filtros'
+        )}
       </Button>
     </Popover>
   );

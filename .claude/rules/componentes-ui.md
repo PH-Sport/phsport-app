@@ -72,6 +72,16 @@ Mochi. No se dibuja ninguno a mano:
 Una clase nueva de este tipo hay que declararla en `lib/utils/index.ts`: si no, `cn` no sabe
 que `rounded-nested` y `rounded-lg` se pisan y deja las dos.
 
+**El alto de un botón o un campo no se escribe en la pantalla.** Sale de las variables de
+`app/globals.css` (`--mochi-button-height-md` y compañía): 44 px en táctil, 36 con ratón. Lo que se
+dibuja a mano al lado (la semana, un hueco de carga) usa la misma variable:
+`h-[var(--mochi-button-height-md)]`, o `height="var(--mochi-button-height-md)"` en un `Skeleton`.
+
+**Los mandos de una lista, en una fila y sin recuadro.** En el móvil el buscador es una lupa:
+`useSearchToggle` y `SearchToggleButton` (`components/ui/search-toggle.tsx`), con `collapsesBelow` en
+el `SearchField`. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
+en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
+
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).
 

@@ -302,6 +302,32 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
+   Los altos de botones y campos (Mario, 2026-12-22), de una vez para toda la app. Mochi los
+   lee de aquí; lo que se dibuja a mano a su lado (la semana, un hueco de carga) usa la misma
+   variable, y así no se descuadra. En táctil, 44 px: es lo que pide un dedo. Más finos solo
+   con ratón; una tableta es ancha, pero se toca. */
+:root {
+  --mochi-button-height-md: 44px;
+  --mochi-button-height-lg: 48px;
+  --mochi-field-height: 48px;
+  --mochi-field-height-sm: 44px;
+  --mochi-select-height-sm: 44px;
+  --mochi-segment-height-md: 44px;
+  --mochi-segment-height-sm: 38px;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --mochi-button-height-md: 36px;
+    --mochi-button-height-lg: 44px;
+    --mochi-field-height: 44px;
+    --mochi-field-height-sm: 36px;
+    --mochi-select-height-sm: 36px;
+    --mochi-segment-height-md: 36px;
+    --mochi-segment-height-sm: 36px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
    Mochi en PHSPORT, modo claro (2026-12-01, fase A del plan de Mochi).
    Fuera de capas y con `html:not(.dark)` para pesar más que las reglas de Mochi
    (`:root` y `[data-theme]`), sin depender del orden de carga.

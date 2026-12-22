@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-19. **La barra lateral del ordenador, rehecha** (pendiente 21), y
+> **Actualizado:** 2026-12-22. **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
+> solo «+» en Agentes** (§7 de diciembre), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
 > **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
@@ -2265,6 +2266,31 @@ Microsoft.
 **Para ensayar altas otra vez, apaga antes los avisos** (`access_notices_live()`): encendidos,
 cada solicitud inventada suena a los Responsables y cada aceptación manda un correo.
 
+### 7. Más pantalla para la lista, y botones más finos (2026-12-22)
+
+Mario vio que los botones eran altos y que en el móvil los mandos se comían la pantalla. Aprobó
+una maqueta de antes y después, y esto es lo que quedó. En staging; no en producción.
+
+- **Los altos salen de un solo sitio**: las variables de `app/globals.css`. 44 px donde se toca con
+  el dedo y 36 con ratón. Una tableta es ancha pero se toca: por eso la regla mira también el tipo
+  de puntero. Para esto salió **Mochi 0.7.0**, que lee esas variables; sus valores de fábrica no
+  cambian, así que los otros proyectos de Mario siguen igual.
+- **Diseños**: sin recuadro para los mandos. En el móvil, la semana, una lupa y un botón para el
+  diseñador en una fila; el estado y cuántos hay, en la otra. La lista va de borde a borde. En el
+  ordenador, todo en una fila.
+- **Mercado**: lo mismo. En el móvil el país (o el nivel) es un texto que se toca y abre un menú:
+  con doce países, la fila de pestañas se salía por la derecha.
+- **Un solo «+» en las tres pestañas de Agentes**: jugador de PH, jugador de fuera o club, según los
+  permisos de cada uno (`agentCreateOptions`). Si está en otra pantalla, va con `?nuevo=…` en la
+  dirección, y la pantalla lo quita al abrir el alta.
+- **Los huecos de carga miden lo mismo que lo que sustituyen**: medido con la red frenada en
+  Diseños, Semana, Campograma, Lista y Mercado, sin ningún salto.
+- **Next.js 15.5.31**, por los arreglos de seguridad (`4b25fe3`). El 16 queda sin decidir.
+
+Lo que costó en Mochi: la revisión independiente encontró que los botones a todo el ancho crecían
+desde cero al cargar, porque el alto que pone el CSS se conoce un instante después que el ancho.
+Las pruebas de entonces no lo veían; las de ahora miran los primeros fotogramas.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -3518,6 +3544,5 @@ el móvil. **Descartado:** un botón redondo en el borde de la barra («queda ho
 Chrome y en el motor de Safari; no en un ordenador de verdad.
 
 **Decidido para después (Mario, 2026-12-18), sin hacer:** Inicio sale de Marketing cuando se abra Revisión («Repartir sin asignar» solo está en Inicio:
-hay que llevarlo a Semana). Un solo «+» por departamento; en Agentes, con menú (jugador de PH,
-de fuera o club). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
+hay que llevarlo a Semana). El «+» único de Agentes está hecho (§7 de diciembre). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
 lo da ser Gestor.

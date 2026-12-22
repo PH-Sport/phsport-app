@@ -7,35 +7,49 @@ import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { PageHeaderSkeleton } from './page-header-skeleton';
 
+const CONTROL = 'var(--mochi-button-height-md)';
 const pill = { borderRadius: 'var(--mochi-radius-full)' };
 
 /** Anchos variados, para que las filas parezcan clubes y no barras iguales. */
 const NAMES = [128, 96, 144, 112, 160, 104, 136, 120];
 
 /**
- * Skeleton de /mercado: Clubes o Jugadores (y «Nuevo club», solo quien edita), el buscador
- * con «Filtros», las pestañas de país y la lista. En el móvil las dos acciones van a lo
- * ancho, una debajo de otra, como en la pantalla.
+ * Skeleton de /mercado: Clubes o Jugadores (en la cabecera del ordenador, con «Nuevo club»
+ * solo para quien edita), el país, el buscador y los filtros, y la lista.
  */
 export function MarketSkeleton() {
   const canEdit = useAuth().access.can('editar_mercado');
   return (
     <PageContainer>
-      <PageHeaderSkeleton width={136}>
-        <Skeleton shape="block" height={44} className="md:!w-[162px]" style={pill} />
-        {canEdit && <Skeleton shape="block" height={44} className="md:!w-[128px]" style={pill} />}
+      <PageHeaderSkeleton width={136} desktopActions>
+        <Skeleton shape="block" width={162} height={CONTROL} style={pill} />
+        {canEdit && <Skeleton shape="block" width={128} height={CONTROL} style={pill} />}
       </PageHeaderSkeleton>
 
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <Skeleton shape="block" height={56} style={pill} />
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 md:flex-wrap lg:flex-nowrap">
+          <div className="min-w-0 flex-1 md:w-full md:flex-none lg:w-auto lg:flex-1">
+            <Skeleton shape="block" height={CONTROL} style={pill} />
+          </div>
+          {/* En el móvil, la lupa y los filtros. */}
+          <div className="flex gap-2 md:hidden">
+            <Skeleton shape="circle" size={44} />
+            <Skeleton shape="circle" size={44} />
+          </div>
+          <div className="hidden flex-1 md:block lg:w-56 lg:flex-none">
+            <Skeleton shape="block" height={CONTROL} style={pill} />
+          </div>
+          <div className="hidden md:block">
+            <Skeleton shape="block" width={110} height={CONTROL} style={pill} />
+          </div>
         </div>
-        <Skeleton shape="block" width={126} height={56} style={pill} />
+        {/* El país, escrito. */}
+        <div className="flex h-9 items-center md:hidden">
+          <Skeleton shape="block" width={96} height={16} />
+        </div>
       </div>
 
-      <Skeleton shape="block" width={240} height={44} style={pill} />
-
-      <Surface padded={false}>
+      <Surface variant="plain" padded={false} className="-mx-4 sm:-mx-6 md:mx-0">
         <ul>
           {NAMES.map((width, i) => (
             <li key={width}>

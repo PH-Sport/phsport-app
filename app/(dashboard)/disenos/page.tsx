@@ -15,7 +15,7 @@ import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
 import { useDesignSheetWithUrl } from '@/lib/hooks/use-design-sheet';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
 import { DesignsList } from '@/components/features/designs/designs-list';
-import { designSearchTerm } from '@/lib/utils/design-list';
+import { designCountLabel, designSearchTerm } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 import { ApiError } from '@/lib/utils/api-fetcher';
 
@@ -87,19 +87,20 @@ function DesignsPageContent() {
 
   // Only show skeleton on initial load (no cached data yet)
   const showSkeleton = isLoading && items.length === 0;
+  const count = designCountLabel(items.length, searching);
 
   return (
     <DashboardPage
       title="Diseños"
       loading={showSkeleton}
       skeleton={<DesignsSkeleton />}
+      desktopActions
       actions={
         // En móvil crear vive en el «+» de la tab bar inferior.
         <CreateDesignButton
           onDesignCreated={() => mutate()}
           activeWeekStart={filters.weekStartFilter}
           activeWeekEnd={filters.weekEndFilter}
-          className="hidden md:block"
         />
       }
     >
@@ -107,6 +108,8 @@ function DesignsPageContent() {
         searchQuery={filters.searchQuery}
         onSearchQueryChange={filters.setSearchQuery}
         searching={searching}
+        // Sin ninguno ya lo dice la pantalla vacía.
+        count={items.length > 0 ? count : ''}
         statusFilter={filters.statusFilter}
         onStatusFilterChange={filters.setStatusFilter}
         designerFilter={filters.designerFilter}
@@ -147,6 +150,7 @@ function DesignsPageContent() {
           items={items}
           designers={[...designers, ...outside]}
           searching={searching}
+          count={count}
           statusFilter={filters.statusFilter}
           onOpenDetail={handleOpenDetail}
         />

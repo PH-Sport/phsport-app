@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveAccess, homeForProfile, type ProfileRole } from './access';
-import { activeNavHref, canEnterRoute, createActionFor, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout, sidebarShortcut } from './navigation';
+import { activeNavHref, agentCreateOptions, canEnterRoute, createActionFor, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout, sidebarShortcut } from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -192,25 +192,35 @@ describe('activeNavHref', () => {
 });
 
 describe('createActionFor', () => {
-  const responsable = accessWith({ ...role('agentes'), permissions: ['editar_campograma'] });
-  it('en el campograma da de alta un jugador, y solo a quien edita la cartera', () => {
-    expect(createActionFor('/campograma', responsable)).toBe('player');
-    expect(createActionFor('/campograma/lista', responsable)).toBe('player');
-    expect(createActionFor('/campograma', accessWith(role('agentes')))).toBeNull();
+  const responsable = accessWith({ ...role('agentes'), permissions: ['editar_campograma', 'editar_mercado'] });
+  it('en todas las pestañas de Agentes, y solo a quien edita algo', () => {
+    for (const p of ['/campograma', '/campograma/lista', '/mercado']) {
+      expect(createActionFor(p, responsable)).toBe('agentes');
+      expect(createActionFor(p, accessWith(role('agentes')))).toBeNull();
+    }
   });
-  it('a quien es solo de Agentes no le sale fuera del campograma', () => {
-    expect(createActionFor('/mercado', responsable)).toBeNull();
+  it('se añade lo que deje cada permiso', () => {
+    const ids = (permissions: string[]) =>
+      agentCreateOptions({ can: (p) => permissions.includes(p) }).map((o) => o.id);
+    expect(ids(['editar_campograma', 'editar_mercado'])).toEqual(['ph', 'outside', 'club']);
+    expect(ids(['editar_campograma'])).toEqual(['ph']);
+    expect(ids(['editar_mercado'])).toEqual(['outside', 'club']);
+    expect(ids([])).toEqual([]);
+  });
+  it('a quien es solo de Agentes no le sale fuera de ellas', () => {
     expect(createActionFor('/ajustes', responsable)).toBeNull();
+    expect(createActionFor('/mercadillo', responsable)).toBeNull();
   });
   it('a creativo le sale en todas sus pantallas', () => {
     for (const p of ['/inicio', '/semana', '/disenos', '/ajustes']) {
       expect(createActionFor(p, accessWith(role('creativo')))).toBe('design');
     }
   });
-  it('en la vista Agentes de la cuenta de desarrollador, solo en el campograma', () => {
+  it('en la vista Agentes de la cuenta de desarrollador, solo en sus pestañas', () => {
     const dev = deriveAccess({ kind: 'AGENCIA', is_dev: true, roles: [] });
-    expect(createActionFor('/mercado', dev, 'agentes')).toBeNull();
-    expect(createActionFor('/campograma', dev, 'agentes')).toBe('player');
+    expect(createActionFor('/mercado', dev, 'agentes')).toBe('agentes');
+    expect(createActionFor('/campograma', dev, 'agentes')).toBe('agentes');
+    expect(createActionFor('/ajustes', dev, 'agentes')).toBeNull();
     expect(createActionFor('/inicio', dev, 'creativo')).toBe('design');
   });
 });

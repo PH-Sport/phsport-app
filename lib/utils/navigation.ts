@@ -162,17 +162,47 @@ export function activeNavHref(hrefs: readonly string[], pathname: string): strin
 }
 
 /** Lo que crea el «+» de la barra del móvil. */
-export type CreateAction = 'player' | 'design';
+export type CreateAction = 'agentes' | 'design';
+
+/** La clave de la dirección con la que una pantalla abre su alta al llegar: `?nuevo=club`. */
+export const NEW_PARAM = 'nuevo';
+
+export interface AgentCreateOption {
+  id: 'ph' | 'outside' | 'club';
+  label: string;
+  /** Dónde se da de alta: los de PH, en la cartera; el resto, en el Mercado. */
+  href: string;
+}
 
 /**
- * Qué crea el «+» en cada pantalla, o null si ahí no hay. En el campograma da de alta un
- * jugador, y eso es de quien edita la cartera. Crear diseños es de creativo, desde cualquier
+ * Lo que se puede añadir en Agentes, lo mismo en todas sus pestañas (Mario, 2026-12-18: un
+ * solo botón). La cartera y el Mercado tienen permisos distintos: sale lo que deje cada uno.
+ */
+export function agentCreateOptions(access: Pick<NavAccess, 'can'>): AgentCreateOption[] {
+  return [
+    ...(access.can('editar_campograma')
+      ? [{ id: 'ph' as const, label: 'Jugador de PH', href: `/campograma?${NEW_PARAM}=jugador` }]
+      : []),
+    ...(access.can('editar_mercado')
+      ? [
+          { id: 'outside' as const, label: 'Jugador de fuera', href: `/mercado?vista=jugadores&${NEW_PARAM}=jugador` },
+          { id: 'club' as const, label: 'Club', href: `/mercado?${NEW_PARAM}=club` },
+        ]
+      : []),
+  ];
+}
+
+const within = (pathname: string, section: string) => pathname === section || pathname.startsWith(section + '/');
+
+/**
+ * Qué crea el «+» en cada pantalla, o null si ahí no hay. En las de Agentes, lo que deje el
+ * permiso de quien mira (`agentCreateOptions`). Crear diseños es de creativo, desde cualquier
  * otra pantalla: a un agente se le abriría un diálogo que la base no le deja usar. En la
  * vista Agentes de la cuenta de desarrollador no pinta nada: no tiene diseños delante.
  */
 export function createActionFor(pathname: string, access: NavAccess, view?: Department | null): CreateAction | null {
-  if (pathname === '/campograma' || pathname.startsWith('/campograma/')) {
-    return access.can('editar_campograma') ? 'player' : null;
+  if (within(pathname, '/campograma') || within(pathname, '/mercado')) {
+    return agentCreateOptions(access).length > 0 ? 'agentes' : null;
   }
   return showsCreative(access) && view !== 'agentes' ? 'design' : null;
 }

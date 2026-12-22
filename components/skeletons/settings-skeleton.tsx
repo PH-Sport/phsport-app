@@ -44,7 +44,7 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
   return (
     <div className="space-y-4">
       {/* General · Miembros */}
-      {tabs && <Skeleton shape="block" width={187} height={44} style={pill} />}
+      {tabs && <Skeleton shape="block" width={187} height="var(--mochi-button-height-md)" style={pill} />}
 
       <div className="max-w-2xl space-y-xl pb-xl">
         {/* Cuenta */}
@@ -56,11 +56,11 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Skeleton shape="block" height={56} style={pill} />
-                <Skeleton shape="block" height={56} style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
               </div>
               <div>
-                <Skeleton shape="block" height={56} style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
                 <div className="pl-[22px] pt-1">
                   <Line width={176} />
                 </div>
@@ -87,7 +87,7 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
           <div className="space-y-lg py-2">
             <div className="space-y-3">
               <Line width={40} label />
-              <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+              <Skeleton shape="block" height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
               <Line width={152} />
             </div>
             <div className="space-y-3">

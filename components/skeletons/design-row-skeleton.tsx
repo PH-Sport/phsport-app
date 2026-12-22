@@ -7,18 +7,21 @@ import { Skeleton } from 'mochi-ui';
  * quedaba corto y la diferencia se sumaba fila a fila.
  */
 export function DesignRowSkeleton({
+  as: Tag = 'li',
   width = 160,
   metaWidth = 112,
   dateWidth = 64,
   action,
 }: {
+  /** `div` si quien la usa ya pone el `<li>`. */
+  as?: 'li' | 'div';
   width?: number;
   metaWidth?: number;
   dateWidth?: number;
   action?: ReactNode;
 }) {
   return (
-    <li className="flex min-h-[58.5px] items-center gap-3 px-3 py-2">
+    <Tag className="flex min-h-[58.5px] items-center gap-3 px-3 py-2">
       <Skeleton shape="circle" size={8} />
       <div className="min-w-0 flex-1 space-y-2">
         <Skeleton shape="block" width={width} height={16} />
@@ -26,6 +29,6 @@ export function DesignRowSkeleton({
       </div>
       <Skeleton shape="block" width={dateWidth} height={12} />
       {action}
-    </li>
+    </Tag>
   );
 }

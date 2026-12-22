@@ -33,6 +33,12 @@ export const MIN_SEARCH_LENGTH = 1;
 /** Cuántos resultados devuelve, como mucho, una búsqueda en todas las fechas. */
 export const SEARCH_LIMIT = 60;
 
+/** Cuántos hay en la lista, en palabras. Una búsqueda que llega al tope no sabe cuántos más hay. */
+export function designCountLabel(count: number, searching: boolean): string {
+  if (!searching) return `${count} diseño${count !== 1 ? 's' : ''}`;
+  return count >= SEARCH_LIMIT ? `Los ${SEARCH_LIMIT} más recientes` : `${count} resultado${count !== 1 ? 's' : ''}`;
+}
+
 /**
  * El texto del buscador, listo para el filtro de la base, que lo recibe entre
  * comillas dobles. Quita solo lo que cerraría esas comillas (`"` y `\`) y los

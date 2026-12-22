@@ -20,7 +20,7 @@ export function DesignerDetailSkeleton() {
           <Skeleton shape="block" width={176} height={32} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Skeleton shape="block" width={118} height={44} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+          <Skeleton shape="block" width={118} height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
           <WeekNavSkeleton />
         </div>
       </div>

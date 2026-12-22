@@ -364,8 +364,18 @@ async function filtrar(page: Page, opcion: string) {
   await expect(page.getByRole('dialog', { name: 'Filtros' })).toBeHidden();
 }
 
-const abrirAlta = (page: Page) =>
-  page.locator('button[aria-label="Nuevo jugador"]:visible, button:visible:has-text("Nuevo jugador")').first().click();
+/**
+ * El alta: su botón en el ordenador y el «+» en el móvil. El «+» es un menú para quien también
+ * edita el Mercado, y un botón directo para quien solo edita la cartera.
+ */
+async function abrirAlta(page: Page) {
+  if ((page.viewportSize()?.width ?? 1280) >= 768) return page.getByRole('button', { name: 'Nuevo jugador' }).click();
+  await page.getByRole('button', { name: /^Añadir( jugador de ph)?$/ }).click();
+  const opcion = page.getByRole('menuitem', { name: 'Jugador de PH' });
+  const formulario = page.locator('[data-player-form]');
+  await expect(opcion.or(formulario).first()).toBeVisible();
+  if (await opcion.isVisible()) await opcion.click();
+}
 
 test.describe('Campograma, editar con una cartera inventada', () => {
   test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
@@ -581,8 +591,15 @@ test.describe('Campograma, editar con una cartera inventada', () => {
   test('en móvil, el «+» del campograma abre el alta de un jugador', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'En escritorio el alta es el botón junto al título.');
     await conCarteraEditable(page);
-    await page.getByRole('button', { name: 'Nuevo jugador' }).click();
+    await abrirAlta(page);
     await expect(page.locator('[data-player-form]')).toBeVisible();
+  });
+
+  test('un enlace con «?nuevo=jugador», el del «+» del Mercado, abre el alta y se quita de la dirección', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.goto('/campograma/lista?nuevo=jugador');
+    await expect(page.locator('[data-player-form]')).toBeVisible();
+    await expect(page).toHaveURL(/\/campograma\/lista$/);
   });
 });
 

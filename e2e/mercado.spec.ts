@@ -258,7 +258,7 @@ async function abrirComoResponsable(page: Page, opciones: Opciones = {}) {
   const escrituras = await conMercadoInventado(page, '/mercado', opciones);
   await expect(page.locator('[data-market-club]').first()).toBeVisible();
   await releerPerfil(page);
-  await expect(page.getByRole('button', { name: 'Nuevo club' })).toBeVisible();
+  await expect(page.getByRole('button', { name: estrecho(page) ? 'Añadir' : 'Nuevo club', exact: true })).toBeVisible();
   return escrituras;
 }
 
@@ -267,18 +267,59 @@ const abrirClub = async (page: Page, nombre: string) => {
   return page.getByRole('dialog', { name: nombre });
 };
 
+/** Por debajo de 768 px los mandos van de otra forma: el país es un menú, buscar una lupa y añadir, el «+». */
+const estrecho = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+/** El menú del móvil. Mientras se abre o se cierra, Mochi deja una copia inerte del botón. */
+const menuDeCuenta = (page: Page) => page.locator('[data-count-menu]:not([inert])');
+
+/** Cambia de país o de nivel: con las pestañas o, en el móvil, con el menú. */
+async function elegir(page: Page, cual: 'País' | 'Nivel', nombre: string) {
+  if (estrecho(page)) {
+    await menuDeCuenta(page).click();
+    await page.getByRole('menuitem', { name: new RegExp(`^${nombre} · \\d+$`) }).click();
+  } else {
+    await page.getByRole('tablist', { name: cual }).getByRole('tab', { name: new RegExp(`^${nombre} \\d+$`) }).click();
+  }
+}
+
+/** Comprueba cuál está elegido, y cuántos dice que hay. */
+async function vaElegido(page: Page, cual: 'País' | 'Nivel', nombre: string, cuantos: number) {
+  if (estrecho(page)) {
+    await expect(menuDeCuenta(page)).toHaveAttribute('aria-label', `${cual}: ${nombre}, ${cuantos}`);
+  } else {
+    const pestana = page.getByRole('tablist', { name: cual }).getByRole('tab', { name: `${nombre} ${cuantos}` });
+    await expect(pestana).toHaveAttribute('aria-selected', 'true');
+  }
+}
+
+/** El buscador, abriéndolo antes si es la lupa. */
+async function buscador(page: Page, nombre: 'Buscar club' | 'Buscar jugador') {
+  const campo = page.getByRole('searchbox', { name: nombre });
+  if (estrecho(page) && !(await campo.isVisible())) await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  return campo;
+}
+
+/** El alta: su botón en el ordenador, el «+» de la barra de abajo en el móvil. */
+async function anadir(page: Page, que: 'club' | 'jugador') {
+  if (estrecho(page)) {
+    await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await page.getByRole('menuitem', { name: que === 'club' ? 'Club' : 'Jugador de fuera', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: que === 'club' ? 'Nuevo club' : 'Añadir jugador', exact: true }).click();
+  }
+  return page.getByRole('dialog', { name: que === 'club' ? 'Nuevo club' : 'Añadir jugador' });
+}
+
 const irAJugadores = (page: Page) => page.getByRole('tab', { name: 'Jugadores', exact: true }).click();
 
 /** Las pestañas de Jugadores: un grupo a la vez. */
-const irAGrupo = (page: Page, nombre: string) =>
-  page.getByRole('tablist', { name: 'Nivel' }).getByRole('tab', { name: new RegExp(`^${nombre} \\d+$`) }).click();
+const irAGrupo = (page: Page, nombre: string) => elegir(page, 'Nivel', nombre);
 
 /** El alta de jugador, que es solo para los que no son de PH. */
-const botonAnadir = (page: Page) => page.getByRole('button', { name: 'Añadir jugador', exact: true });
-const abrirAnadir = async (page: Page) => {
-  await botonAnadir(page).click();
-  return page.getByRole('dialog', { name: 'Añadir jugador' });
-};
+const botonAnadir = (page: Page) =>
+  page.getByRole('button', { name: estrecho(page) ? 'Añadir' : 'Añadir jugador', exact: true });
+const abrirAnadir = (page: Page) => anadir(page, 'jugador');
 
 /** Abre el panel de un jugador de PH de 1ª y 2ª desde la vista Jugadores. */
 const abrirDePh = async (page: Page, nombre: string) => {
@@ -348,10 +389,12 @@ test.describe('Mercado, con datos inventados', () => {
 
   test('empieza en la primera pestaña de país y solo enseña sus clubes', async ({ page }) => {
     await conMercadoInventado(page);
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await expect(paises.getByRole('tab')).toHaveCount(2);
-    await expect(paises.getByRole('tab', { name: 'País Uno 2' })).toHaveAttribute('aria-selected', 'true');
-    await expect(paises.getByRole('tab', { name: 'País Dos 1' })).toHaveAttribute('aria-selected', 'false');
+    await vaElegido(page, 'País', 'País Uno', 2);
+    if (!estrecho(page)) {
+      const paises = page.getByRole('tablist', { name: 'País' });
+      await expect(paises.getByRole('tab')).toHaveCount(2);
+      await expect(paises.getByRole('tab', { name: 'País Dos 1' })).toHaveAttribute('aria-selected', 'false');
+    }
 
     await expect(page.locator('[data-market-club]')).toHaveCount(2);
     await expect(page.locator('[data-market-club]').filter({ hasText: 'Club Dos' })).toContainText('Sin datos aún');
@@ -385,25 +428,23 @@ test.describe('Mercado, con datos inventados', () => {
 
   test('tocar otra pestaña de país cambia la lista, y las flechas también', async ({ page }) => {
     await conMercadoInventado(page);
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await paises.getByRole('tab', { name: 'País Dos 1' }).click();
-
-    await expect(paises.getByRole('tab', { name: 'País Dos 1' })).toHaveAttribute('aria-selected', 'true');
+    await elegir(page, 'País', 'País Dos');
+    await vaElegido(page, 'País', 'País Dos', 1);
     await expect(page.locator('[data-market-club]')).toHaveCount(1);
     await expect(page.locator('[data-market-club]')).toContainText('Club Tres');
     await expect(page.locator('[data-market-club]')).toContainText('1 ofrecido');
 
-    await page.keyboard.press('ArrowLeft');
-    await expect(paises.getByRole('tab', { name: 'País Uno 2' })).toHaveAttribute('aria-selected', 'true');
+    if (estrecho(page)) await elegir(page, 'País', 'País Uno');
+    else await page.keyboard.press('ArrowLeft');
+    await vaElegido(page, 'País', 'País Uno', 2);
     await expect(page.locator('[data-market-club]')).toHaveCount(2);
   });
 
   test('una búsqueda encuentra un club de otro país, y al borrarla se vuelve a la pestaña elegida', async ({ page }) => {
     await conMercadoInventado(page);
     // Se parte de la pestaña que no es la de entrada: al borrar, tiene que volver a esta.
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await paises.getByRole('tab', { name: 'País Dos 1' }).click();
-    await page.getByRole('searchbox', { name: 'Buscar club' }).fill('uno');
+    await elegir(page, 'País', 'País Dos');
+    await (await buscador(page, 'Buscar club')).fill('uno');
 
     await expect(page.getByText('Buscando en todos los países')).toBeVisible();
     // Club Dos sale por su país, País Uno, aunque la fila no lo enseñe.
@@ -415,7 +456,7 @@ test.describe('Mercado, con datos inventados', () => {
     await page.getByRole('button', { name: 'Limpiar búsqueda' }).click();
     await expect(page.locator('[data-market-club] mark')).toHaveCount(0);
     await expect(page.getByText('Buscando en todos los países')).toHaveCount(0);
-    await expect(paises.getByRole('tab', { name: 'País Dos 1' })).toHaveAttribute('aria-selected', 'true');
+    await vaElegido(page, 'País', 'País Dos', 1);
     await expect(page.locator('[data-market-club]')).toHaveCount(1);
     await expect(page.locator('[data-market-club]')).toContainText('Club Tres');
   });
@@ -498,14 +539,14 @@ test.describe('Mercado, con datos inventados', () => {
     await expect(filas).toContainText('Club Dos');
 
     // Con una categoría marcada, buscar no se va a otros países: es de este.
-    const buscar = page.getByRole('searchbox', { name: 'Buscar club' });
+    const buscar = await buscador(page, 'Buscar club');
     await buscar.fill('club');
     await expect(page.getByText('Buscando en País Uno')).toBeVisible();
     await expect(filas).toHaveCount(1);
     await buscar.fill('');
 
     // País Dos solo tiene una: no hay nada que elegir.
-    await page.getByRole('tab', { name: /País Dos/ }).click();
+    await elegir(page, 'País', 'País Dos');
     await expect(filas).toContainText('Club Tres');
     await expect(page.getByRole('button', { name: 'Quitar el filtro Liga Dos' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Filtros', exact: true }).click();
@@ -548,9 +589,14 @@ test.describe('Mercado, con datos inventados', () => {
     await irAJugadores(page);
 
     // Cantera no tiene a nadie: no sale.
-    const niveles = page.getByRole('tablist', { name: 'Nivel' }).getByRole('tab');
-    await expect(niveles).toHaveText([/^1ª y 2ª 2$/, /^RFEF 1$/, /^De fuera 1$/]);
-    await expect(niveles.first()).toHaveAttribute('aria-selected', 'true');
+    if (estrecho(page)) {
+      await menuDeCuenta(page).click();
+      await expect(page.getByRole('menuitem')).toHaveText([/^1ª y 2ª · 2$/, /^RFEF · 1$/, /^De fuera · 1$/]);
+      await page.keyboard.press('Escape');
+    } else {
+      await expect(page.getByRole('tablist', { name: 'Nivel' }).getByRole('tab')).toHaveText([/^1ª y 2ª 2$/, /^RFEF 1$/, /^De fuera 1$/]);
+    }
+    await vaElegido(page, 'Nivel', '1ª y 2ª', 2);
     const filas = page.locator('[data-person]');
     await expect(filas).toHaveCount(2);
     // Por nombre, con su posición, su año y su club.
@@ -578,7 +624,7 @@ test.describe('Mercado, con datos inventados', () => {
       datos: { portfolio_players: [DE_PH[0], { ...DE_PH[1], owner_club: 'Club Siete' }, DE_PH[2]] },
     });
     await irAJugadores(page);
-    const buscar = page.getByRole('searchbox', { name: 'Buscar jugador' });
+    const buscar = await buscador(page, 'Buscar jugador');
     const filas = page.locator('[data-person]');
 
     // Uno de cada grupo, con el nombre del suyo encima.
@@ -606,7 +652,7 @@ test.describe('Mercado, con datos inventados', () => {
   test('en un jugador de fuera solo se colorea lo que la búsqueda mira', async ({ page }) => {
     const zurdo = { ...DE_FUERA[0], notes: 'Zurdo cerrado' };
     await conMercadoInventado(page, '/mercado?vista=jugadores', { datos: { market_players: [zurdo] } });
-    const buscar = page.getByRole('searchbox', { name: 'Buscar jugador' });
+    const buscar = await buscador(page, 'Buscar jugador');
 
     // Sale por la anotación, que la fila no enseña: «Zurdo», el pie, no se colorea.
     await buscar.fill('zurdo');
@@ -668,8 +714,7 @@ test.describe('Mercado, con datos inventados', () => {
     // Detrás de la hoja queda la pestaña del país del club, no la de entrada.
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Club Tres' })).toHaveCount(0);
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await expect(paises.getByRole('tab', { name: 'País Dos 1' })).toHaveAttribute('aria-selected', 'true');
+    await vaElegido(page, 'País', 'País Dos', 1);
     await expect(page.locator('[data-market-club]')).toContainText('Club Tres');
 
     await page.goto('/mercado?club=no_existe');
@@ -687,10 +732,10 @@ test.describe('Mercado, con datos inventados', () => {
     await expect(page).not.toHaveURL(/ph=/);
   });
 
-  test('en el móvil, ni las filas ni las pestañas de país se salen de ancho', async ({ page, isMobile }) => {
+  test('en el móvil, ni las filas ni el menú de país se salen de ancho', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Es el ancho del iPhone el que aprieta.');
     await page.setViewportSize({ width: 375, height: 812 });
-    // Países de sobra para que la fila de pestañas no quepa y tenga que desplazarse.
+    // Países de sobra, con nombres largos.
     const masPaises = ['País Tres Largo', 'País Cuatro Largo', 'País Cinco Largo', 'País Seis Largo'].map((pais, i) =>
       club({ id: `club_x${i}`, name: `Club Extra ${i}`, country: pais, category: 'Liga Extra' })
     );
@@ -701,25 +746,20 @@ test.describe('Mercado, con datos inventados', () => {
     });
     await expect(page.locator('[data-market-club]')).toHaveCount(2);
 
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await expect(paises.getByRole('tab')).toHaveCount(6);
-    // Una sola fila que se desplaza de lado, no varias.
-    const alturas = await paises.getByRole('tab').evaluateAll((tabs) => new Set(tabs.map((t) => t.getBoundingClientRect().top)).size);
-    expect(alturas).toBe(1);
+    await menuDeCuenta(page).click();
+    await expect(page.getByRole('menuitem')).toHaveCount(6);
     expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Escape');
 
     await irAJugadores(page);
     await expect(page.locator('[data-person]')).toHaveCount(2);
     expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
 
-    // Un enlace a un club de la última pestaña la deja a la vista, no fuera por la derecha.
+    // Un enlace a un club deja puesto su país.
     await page.goto('/mercado?club=club_x3');
     await expect(page.getByRole('dialog', { name: 'Club Extra 3' })).toBeVisible();
     await page.keyboard.press('Escape');
-    const elegida = paises.getByRole('tab', { selected: true });
-    await expect(elegida).toContainText('País Seis Largo');
-    const caja = await elegida.boundingBox();
-    expect(caja && caja.x >= 0 && caja.x + caja.width <= 375).toBe(true);
+    await vaElegido(page, 'País', 'País Seis Largo', 1);
   });
 
   test('en una tableta de pie, con la barra lateral abierta, las posiciones de un club caben', async ({ page, isMobile }) => {
@@ -780,7 +820,8 @@ test.describe('Mercado, con datos inventados', () => {
     const perfil = await releerPerfil(page);
     expect(deriveAccess(toProfile(perfil)).can('editar_mercado')).toBe(false);
 
-    await expect(page.getByRole('button', { name: 'Nuevo club' })).toHaveCount(0);
+    // «Añadir», con ese nombre solo, es el «+» que ofrece varias cosas.
+    await expect(page.getByRole('button', { name: /^(Nuevo club|Añadir)$/ })).toHaveCount(0);
     const panel = await abrirClub(page, 'Club Uno');
     await expect(panel).toContainText('Nota inventada');
     for (const nombre of [/^Editar/, /^Nueva necesidad/, /^Borrar/, /^Opciones/, /^Ofrecer/]) {
@@ -789,7 +830,7 @@ test.describe('Mercado, con datos inventados', () => {
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
 
-    await page.getByRole('tablist', { name: 'País' }).getByRole('tab', { name: 'País Dos 1' }).click();
+    await elegir(page, 'País', 'País Dos');
     const conOfrecido = await abrirClub(page, 'Club Tres');
     await expect(conOfrecido.locator('[data-offer]')).toHaveCount(1);
     await expect(conOfrecido.getByRole('button', { name: /^Quitar/ })).toHaveCount(0);
@@ -1007,7 +1048,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
 
   test('quitar un ofrecido lo quita de la ficha y se le puede volver a ofrecer', async ({ page }) => {
     const escrituras = await abrirComoResponsable(page);
-    await page.getByRole('tablist', { name: 'País' }).getByRole('tab', { name: 'País Dos 1' }).click();
+    await elegir(page, 'País', 'País Dos');
     const panel = await abrirClub(page, 'Club Tres');
     await panel.getByRole('button', { name: /^Quitar a Jugador Prueba Dos/ }).click();
 
@@ -1258,8 +1299,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
 
   test('dar de alta un club envía lo escrito, con lo vacío a nulo, y abre su panel', async ({ page }) => {
     const escrituras = await abrirComoResponsable(page);
-    await page.getByRole('button', { name: 'Nuevo club' }).click();
-    const formulario = page.getByRole('dialog', { name: 'Nuevo club' });
+    const formulario = await anadir(page, 'club');
     await formulario.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(formulario).toContainText('Pon el nombre del club.');
     expect(escrituras).toHaveLength(0);
@@ -1277,8 +1317,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
 
     // Detrás de la hoja queda su país, que no era el que se miraba: al cerrar, se le ve.
     await page.keyboard.press('Escape');
-    const paises = page.getByRole('tablist', { name: 'País' });
-    await expect(paises.getByRole('tab', { name: 'País Dos 2' })).toHaveAttribute('aria-selected', 'true');
+    await vaElegido(page, 'País', 'País Dos', 2);
     await expect(page.locator('[data-market-club]').filter({ hasText: 'Club Nuevo' })).toHaveCount(1);
   });
 
@@ -1291,8 +1330,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
       if (ruta.request().method() === 'POST') await contesta;
       return ruta.fallback();
     });
-    await page.getByRole('button', { name: 'Nuevo club' }).click();
-    const formulario = page.getByRole('dialog', { name: 'Nuevo club' });
+    const formulario = await anadir(page, 'club');
     await formulario.getByLabel('Nombre').fill('Club Lento');
     const enviada = page.waitForRequest((r) => r.url().includes('/rest/v1/market_clubs') && r.method() === 'POST');
     await formulario.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -1402,7 +1440,7 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
     expect(escrituras).toHaveLength(0);
   });
 
-  test('en el móvil, el botón de añadir ocupa su fila y no se sale de ancho', async ({ page, isMobile }) => {
+  test('en el móvil, el botón de añadir se alcanza con el dedo y no se sale de ancho', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Es el ancho del iPhone el que aprieta.');
     await page.setViewportSize({ width: 375, height: 812 });
     await abrirComoResponsable(page);
@@ -1415,9 +1453,9 @@ test.describe('Mercado, editar como Responsable sin escribir en la base', () => 
       expect(Math.round(caja?.height ?? 0)).toBeGreaterThanOrEqual(44);
       expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
     };
-    await cabe('Nuevo club');
+    await cabe('Añadir');
     await irAJugadores(page);
-    await cabe('Añadir jugador');
+    await cabe('Añadir');
     await abrirAnadir(page);
     expect(await sobraDeAncho(page)).toBeLessThanOrEqual(0);
   });

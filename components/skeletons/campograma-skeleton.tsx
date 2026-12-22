@@ -24,12 +24,8 @@ export function CampogramaSkeleton() {
   const canEdit = useAuth().access.can('editar_campograma');
   return (
     <PageContainer>
-      <PageHeaderSkeleton width={192}>
-        {canEdit && (
-          <div className="hidden md:block">
-            <Skeleton shape="block" width={161} height={44} style={pill} />
-          </div>
-        )}
+      <PageHeaderSkeleton width={192} desktopActions>
+        {canEdit && <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />}
       </PageHeaderSkeleton>
       <Toolbar filters={list} />
       {list ? <List /> : <Pitch />}
@@ -48,21 +44,21 @@ function Toolbar({ filters }: { filters: boolean }) {
   return (
     <div className="flex items-center gap-2">
       <div className="hidden lg:block">
-        <Skeleton shape="block" width={211} height={40} />
+        <Skeleton shape="block" width={211} height="var(--mochi-segment-height-md)" style={pill} />
       </div>
       <div className="min-w-0 flex-1">
-        <Skeleton shape="block" height={56} style={pill} />
+        <Skeleton shape="block" height="var(--mochi-button-height-md)" style={pill} />
       </div>
       <div className="lg:hidden">
-        <Skeleton shape="circle" size={56} />
+        <Skeleton shape="circle" size={44} />
       </div>
       {filters && (
         <>
           <div className="md:max-lg:hidden min-[1150px]:hidden">
-            <Skeleton shape="circle" size={56} />
+            <Skeleton shape="circle" size={44} />
           </div>
           <div className="hidden md:max-lg:block min-[1150px]:block">
-            <Skeleton shape="block" width={126} height={56} style={pill} />
+            <Skeleton shape="block" width={126} height="var(--mochi-button-height-md)" style={pill} />
           </div>
         </>
       )}

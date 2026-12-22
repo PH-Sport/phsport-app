@@ -5,6 +5,7 @@ import { UserMenu } from './user-menu';
 import { NotificationsDropdown } from './notifications-dropdown';
 import { ViewAsPill } from './view-as-pill';
 import { usePageTitleCollapsed } from './page-title-context';
+import { useViewAs } from '@/lib/auth/view-as-context';
 import { sectionLabelFor } from '@/lib/ui/section-label';
 import { cn } from '@/lib/utils';
 
@@ -15,11 +16,15 @@ export function Header() {
   // desplazar. Escritorio: nada de esto aplica — rótulo y línea, siempre, como
   // antes de la fase 1.5. De ahí las contrapartes md: de ambas transiciones.
   const collapsed = usePageTitleCollapsed();
+  // «Viendo como…» o un rol de prueba: solo la cuenta de desarrollador.
+  const { simulating, testRole } = useViewAs();
+  const notice = simulating || testRole !== null;
 
   return (
     <header
       className={cn(
-        'z-30 border-b pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]',
+        'z-30 border-b pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]',
+        !notice && 'pt-[env(safe-area-inset-top)]',
         // Móvil: flota sobre el contenido en vez de reservarle 56px de alto. Con
         // el título grande a la vista, la mitad izquierda de esta barra está
         // vacía, así que ocupar esa franja salía caro donde menos sobra.
@@ -68,6 +73,15 @@ export function Header() {
         collapsed ? 'border-border bg-background/[0.99]' : 'border-transparent bg-background/[0.02]'
       )}
     >
+      {/* Su aviso va en una franja propia y no junto a la campana: ahí pisaba el título
+          (F2.13), que solo deja sitio a los dos botones. Esta sí ocupa su alto —el margen
+          negativo de arriba descuenta solo la fila de 56 px— y lleva fondo, porque el
+          título le pasa por detrás al desplazar. */}
+      {notice && (
+        <div className="flex justify-center bg-background/[0.99] px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
+          <ViewAsPill />
+        </div>
+      )}
       {/* Móvil: 56px de alto — aire para los controles de 44px (como las apps nativas). */}
       <div className="flex h-14 items-center justify-between gap-2 px-3 md:h-12 md:gap-4 md:px-6">
         <div className="flex min-w-0 items-center gap-2 md:gap-3">
@@ -85,11 +99,7 @@ export function Header() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {/* El rol ya no se anuncia aquí: no cambia, y vive en el menú de perfil
-              junto al nombre y el correo. Solo queda el aviso de ver como otra
-              persona o de trabajar con un rol de prueba. */}
-          <ViewAsPill />
-          {/* El tema vive ahora en el menú de perfil, no en la primera vista. */}
+          {/* Ni el rol ni el tema van aquí: viven en el menú de perfil. */}
           <NotificationsDropdown />
           <UserMenu />
         </div>

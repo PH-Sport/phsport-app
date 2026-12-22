@@ -26,12 +26,15 @@ export function useNotifications() {
   const { mutate } = useSWRConfig();
   const subscriptionRef = useRef<RealtimeChannel | null>(null);
   const instanceId = useId();
+  // De quién es la lista que se ve. «Cargando» solo sale mientras no hay una suya: al
+  // releerla por un cambio, vaciarla era un parpadeo (V7).
+  const loadedFor = useRef<string | null>(null);
 
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
     
     try {
-      setLoading(true);
+      if (loadedFor.current !== user.id) setLoading(true);
       
       // Fetch latest 30 notifications
       const { data, error } = await supabase
@@ -44,6 +47,7 @@ export function useNotifications() {
       if (error) throw error;
       
       setNotifications(data || []);
+      loadedFor.current = user.id;
       
       // Count unread
       const { count, error: countError } = await supabase

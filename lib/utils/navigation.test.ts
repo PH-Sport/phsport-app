@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveAccess, homeForProfile, type ProfileRole } from './access';
-import { activeNavHref, canEnterRoute, createActionFor, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout } from './navigation';
+import { activeNavHref, canEnterRoute, createActionFor, devViewFor, isPlayerLink, navKeysFor, parseDevView, parseSidebarExpanded, playerLinkPath, routeDepartment, showsCreative, searchWithout, sidebarShortcut } from './navigation';
 
 const role = (department: 'creativo' | 'agentes'): ProfileRole => ({
   id: department,
@@ -290,5 +290,15 @@ describe('parseSidebarExpanded', () => {
   it('lo guardado manda: 1 abierta, 0 plegada', () => {
     expect(parseSidebarExpanded('1')).toBe(true);
     expect(parseSidebarExpanded('0')).toBe(false);
+  });
+});
+
+describe('sidebarShortcut', () => {
+  it('en un Mac, ⌘B', () => {
+    expect(sidebarShortcut('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15')).toBe('⌘B');
+  });
+  it('en Windows y en Linux, Ctrl+B', () => {
+    expect(sidebarShortcut('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')).toBe('Ctrl+B');
+    expect(sidebarShortcut('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')).toBe('Ctrl+B');
   });
 });

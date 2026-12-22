@@ -46,9 +46,9 @@ Nada abierto (F3.11, arreglado el 2026-12-16).
 
 | Código | Qué se ve | Fase |
 |---|---|---|
-| F2.13 | «Viendo como…» en el móvil pisa el título (solo la cuenta de desarrollador) | — |
 | F2.19 | En Chrome, en el ordenador, al abrir una ventana el fondo se oscurece menos los 11 px de la derecha, los de la barra de desplazamiento | — |
 | F2.20 | En el ordenador, si se pulsa Esc a las pocas milésimas de abrir «Filtros», el panel de Mochi se cierra a la vista pero no se quita del todo. No se nota: el botón sigue abriendo. Hace fallar de vez en cuando la prueba de Lista con el teclado. Es de Mochi | — |
+| F2.18 | En Ajustes → Avisos, si no se pueden leer los aparatos de la cuenta, el primer recuadro se queda en blanco y los interruptores, apagados, sin decir por qué | — |
 
 ### Ajustes y Miembros
 
@@ -74,13 +74,7 @@ sospechas. Conservan su código.
 
 | Código | Qué pasaría | Fase |
 |---|---|---|
-| V5 | En Android, la barra del navegador sale crema sobre la página blanca | — |
-| V7 | La lista de la campana parpadea «cargando» con cada cambio | — |
-| V8 | La barra lateral anuncia «⌘B» también en Windows | — |
-| V10 | Al invitar dice «copiado» aunque no se haya podido copiar | — |
 | V11 | Darse de alta por invitación son tres pasos hechos desde el navegador | — |
-| V13 | El apartado de avisos al móvil se queda callado si el servicio de avisos no arranca | — |
-| V14 | En Ayuda, alguien de Agentes ve el consejo de los avisos al móvil, que no puede usar | — |
 
 Sin saber todavía: el texto y el enlace del recordatorio de plazos (viven en una
 función de la base que no está en el repo) y, en un iPhone de verdad, el teclado
@@ -172,6 +166,15 @@ tapando «Guardar» y los desplegables dentro de la hoja.
   móvil salen abajo, sobre la barra, y el título, la campana y la foto quedan a mano. Con
   una ventana abierta salen arriba, para no tapar «Guardar»; con el teclado fuera, por
   encima de él. Se quitan tocándolos. El teclado se probó simulado: falta verlo en un iPhone.
+- **2026-12-22**, los remates de Mochi: F2.13 (en el móvil, «Viendo
+  como…» y el rol de prueba van en su propia franja, encima de la cabecera), V5 (la barra del
+  navegador, blanca como la página; falta verlo en un Android), V7 (la lista de la campana ya
+  no se vacía al releerse) y V8 (en Windows y Linux, «Ctrl+B»).
+- **Ya no pasaban (2026-12-16):** al ir a arreglarlos, probados con el fallo provocado.
+  V10: si el navegador no deja copiar, la ventana dice «Enlace creado» (`e99b486`). V13: a
+  los 5 s dice «No se ha podido comprobar», y el correo se puede tocar (`5a67611`); lo que
+  queda cerca es F2.18. V14: desde `5a67611` Agentes también puede activar los avisos, así
+  que el consejo le sirve.
 - **Desaparecidos con el calendario (2026-12-04):** F1.2 y F1.3.
 - **Descartado al capturarlo (2026-12-07):** V9. El esqueleto de Semana tiene la
   forma buena desde junio; lo que decía la auditoría valía para la página de un

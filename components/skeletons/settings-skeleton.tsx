@@ -43,8 +43,8 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
 
   return (
     <div className="space-y-4">
-      {/* General · Miembros. El alto lleva `!`: el CSS de Mochi gana a las clases sueltas. */}
-      {tabs && <Skeleton shape="block" width={168} height={42} className="!h-[54px] md:!h-[42px]" />}
+      {/* General · Miembros */}
+      {tabs && <Skeleton shape="block" width={187} height={44} style={pill} />}
 
       <div className="max-w-2xl space-y-xl pb-xl">
         {/* Cuenta */}

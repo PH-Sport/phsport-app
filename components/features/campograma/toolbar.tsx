@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { Search } from 'lucide-react';
 import { Button, SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
+import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import type { PortfolioCategory } from '@/lib/utils/campograma';
 import { ActiveFilter, FilterButton, type ListFilters } from './filters';
@@ -150,30 +151,22 @@ export function SearchElsewhere({
   if (!empty && others.length === 0) return null;
 
   return (
-    <div
+    <Surface
       data-no-results={empty ? '' : undefined}
-      className={cn(
-        'flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm',
-        !empty && 'lg:hidden'
-      )}
+      // Es una línea: 16 px también en el ordenador.
+      className={cn('flex flex-wrap items-center gap-2 text-sm sm:p-md', !empty && 'lg:hidden')}
     >
       <b className="font-semibold">{empty ? `Sin resultados en ${category?.shortName}` : 'También en'}</b>
       {others.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          data-jump={c.id}
-          onClick={() => onJump(c.id)}
-          className="rounded-full border border-border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-accent"
-        >
-          {c.shortName} <span className="font-semibold tabular-nums">{counts[c.id]}</span>
-        </button>
+        <Button key={c.id} variant="surface" size="sm" data-jump={c.id} onClick={() => onJump(c.id)}>
+          {c.shortName} <span className="tabular-nums">{counts[c.id]}</span>
+        </Button>
       ))}
       {others.length === 0 && (
         <span className="text-muted-foreground">
           {filtered ? 'Prueba con otro nombre o club, o quita el filtro.' : 'Prueba con otro nombre o club.'}
         </span>
       )}
-    </div>
+    </Surface>
   );
 }

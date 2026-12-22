@@ -3,11 +3,11 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { SegmentedControl } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Section } from '@/components/ui/section';
 import { SPRINGS, STAGGER } from '@/components/ui/animations';
-import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
@@ -22,6 +22,11 @@ import { PageTransition } from '@/components/ui/page-transition';
 import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
 
 type Tab = 'general' | 'miembros';
+
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'general', label: 'General' },
+  { value: 'miembros', label: 'Miembros' },
+];
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -54,13 +59,6 @@ function SettingsContent() {
     uploadAvatar,
   } = useUserPreferences();
 
-  const tabs: { id: Tab; label: string }[] = canMembers
-    ? [
-        { id: 'general', label: 'General' },
-        { id: 'miembros', label: 'Miembros' },
-      ]
-    : [{ id: 'general', label: 'General' }];
-
   const activeTab: Tab = canMembers ? tab : 'general';
 
   return (
@@ -75,25 +73,13 @@ function SettingsContent() {
         className="space-y-4"
       >
         {canMembers && (
-          <motion.div
-            variants={rise}
-            className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised"
-          >
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  'h-11 rounded-lg px-4 text-xs font-medium transition-colors md:h-8 md:px-3.5',
-                  activeTab === t.id
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
+          <motion.div variants={rise} className="w-fit">
+            <SegmentedControl
+              aria-label="Apartado"
+              options={TABS}
+              value={activeTab}
+              onValueChange={(value) => setTab(value as Tab)}
+            />
           </motion.div>
         )}
 

@@ -115,8 +115,12 @@ export function NotificationsDropdown({
         }
       }}
       className={cn(
-        "flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors group hover:bg-accent focus-visible:bg-accent",
-        !notification.read ? "bg-primary/5" : ""
+        "flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors group",
+        // Sin leer, en gris y no en el acento, que queda para la acción principal. Es tinta
+        // rebajada y no `muted`: en oscuro ese gris tira a azul sobre el panel de Mochi.
+        notification.read
+          ? "hover:bg-accent focus-visible:bg-accent"
+          : "bg-foreground/5 hover:bg-foreground/10 focus-visible:bg-foreground/10"
       )}
     >
       <div className="mt-1 shrink-0 bg-background p-1.5 rounded-full shadow-sm border border-border">
@@ -216,7 +220,7 @@ export function NotificationsDropdown({
       {unreadCount > 0 && (
         <button
           onClick={() => markAllAsRead()}
-          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text md:min-h-0 md:py-1"
+          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-muted/60 md:min-h-0 md:py-1"
         >
           <Check className="h-3.5 w-3.5" /> Marcar leídos
         </button>

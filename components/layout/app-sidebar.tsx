@@ -50,7 +50,7 @@ import { Tooltip } from 'mochi-ui';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, type NavAccess, type NavKey } from '@/lib/utils/navigation';
+import { activeNavHref, navKeysFor, SIDEBAR_COOKIE, sidebarShortcut, type NavAccess, type NavKey } from '@/lib/utils/navigation';
 import { PhSportMark } from '@/components/layout/ph-sport-mark';
 import { NotificationsDropdown } from '@/components/layout/notifications-dropdown';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -275,7 +275,7 @@ function SidebarBrand({ expanded, onLinkClick }: { expanded: boolean; onLinkClic
     // icono de expandir, como en ChatGPT o Claude (Mario, 2026-12-18). Así no hace falta
     // otro botón que empuje las secciones o se meta entre la campana y la burbuja.
     return (
-      <Tooltip content="Expandir (⌘B)" side="right" offset={20}>
+      <Tooltip content={`Expandir (${toggleShortcut()})`} side="right" offset={20}>
         <button
           type="button"
           onClick={toggle}
@@ -369,12 +369,18 @@ function NavRow({
   );
 }
 
+// El servidor no sabe en qué teclado se lee; tampoco importa: el globo solo se pinta al
+// pasar el ratón, ya en el navegador.
+function toggleShortcut() {
+  return sidebarShortcut(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+}
+
 // ─── Plegar (junto al perfil) ────────────────────────────────
 
 function CollapseButton() {
   const { toggle } = useSidebar();
   return (
-    <Tooltip content="Plegar (⌘B)" side="top">
+    <Tooltip content={`Plegar (${toggleShortcut()})`} side="top">
       <button
         type="button"
         onClick={toggle}

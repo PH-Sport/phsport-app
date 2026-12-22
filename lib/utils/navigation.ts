@@ -123,6 +123,11 @@ export function parseSidebarExpanded(raw: string | null | undefined): boolean {
   return raw == null ? true : raw === '1';
 }
 
+/** El atajo que la pliega, con la tecla del teclado que se tiene delante. */
+export function sidebarShortcut(userAgent: string): string {
+  return /Mac/.test(userAgent) ? '⌘B' : 'Ctrl+B';
+}
+
 /**
  * La vista que cuenta para este perfil, o null si no le toca. La tienen la cuenta de
  * desarrollador con acceso total y quien tiene rol en dos departamentos (Mario,

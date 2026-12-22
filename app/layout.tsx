@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f9f8f5' }, // --background light (cream)
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' }, // --background light (blanco)
     { media: '(prefers-color-scheme: dark)', color: '#121317' },  // --background dark (charcoal)
   ],
 };

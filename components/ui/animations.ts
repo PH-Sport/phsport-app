@@ -27,7 +27,7 @@ export const TWEENS = {
   /** Micro-fades: tooltips, hovers, swaps pequeños */
   fast: { duration: 0.12, ease: EASE_OUT_EXPO } as Transition,
 
-  /** Fades estándar: skeleton↔contenido, overlays */
+  /** Fades estándar: overlays */
   base: { duration: 0.2, ease: EASE_OUT_EXPO } as Transition,
 } as const;
 

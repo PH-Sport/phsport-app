@@ -1,4 +1,4 @@
-import type { Access, ViewMode } from './access';
+import { homeFor, type Access, type ViewMode } from './access';
 import { canEnterRoute } from './navigation';
 
 /** Las pantallas del panel que tienen esqueleto propio. */
@@ -20,13 +20,19 @@ export type RouteSkeletonKey =
  * Sigue las mismas reglas que la puerta de departamento y que cada pantalla: a quien
  * van a mandar a otro sitio no se le enseña ni la forma de una que no es suya. Ante
  * la duda, null, que es el hueco vacío de siempre.
+ *
+ * Inicio es la excepción, porque ahí abre la app instalada para todo el mundo: a quien no
+ * es suyo (Agentes) se le enseña la forma de su casa, que es adonde va.
  */
 export function routeSkeletonFor(
   pathname: string,
   access: Pick<Access, 'can' | 'inDepartment' | 'departments' | 'review'>,
   viewMode: ViewMode
 ): RouteSkeletonKey | null {
-  if (!canEnterRoute(pathname, access)) return null;
+  if (!canEnterRoute(pathname, access)) {
+    const home = homeFor(viewMode);
+    return pathname === '/inicio' && home !== pathname ? routeSkeletonFor(home, access, viewMode) : null;
+  }
   // Un segmento detrás de /semana es la persona, y detrás de /campograma/j, el jugador.
   if (/^\/semana\/[^/]+$/.test(pathname)) return viewMode === 'manager' ? 'semana-persona' : null;
   if (/^\/campograma\/j\/[^/]+$/.test(pathname)) return 'campograma';

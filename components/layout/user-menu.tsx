@@ -137,7 +137,7 @@ export function UserMenu({
   ) : (
     <button
       {...triggerProps}
-      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 focus-visible:[&>span]:ring-2 aria-expanded:[&>span]:ring-2 aria-expanded:[&>span]:ring-primary/60"
+      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 [[data-keyboard]_&:focus-visible>span]:ring-2 aria-expanded:[&>span]:ring-2 aria-expanded:[&>span]:ring-primary/60"
     >
       <UserAvatar
         name={avatarName}

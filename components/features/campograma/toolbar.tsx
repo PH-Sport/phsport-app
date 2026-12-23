@@ -1,8 +1,7 @@
 'use client';
 
 import { Button, SegmentedControl, Select } from 'mochi-ui';
-import { SearchField } from '@/components/ui/search-field';
-import { SearchToggleButton, useSearchToggle } from '@/components/ui/search-toggle';
+import { SearchToggleRow, useSearchToggle } from '@/components/ui/search-toggle';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import type { PortfolioCategory } from '@/lib/utils/campograma';
@@ -62,7 +61,13 @@ export function Toolbar({
         </div>
 
         {/* En táctil, el de Mochi abre la rueda del sistema. */}
-        <div className={cn('min-w-0 flex-1 lg:hidden', search.open && 'hidden')}>
+        <SearchToggleRow
+          search={search}
+          collapsesBelow="lg"
+          label="Buscar jugador o club"
+          asideClassName="lg:hidden"
+          fieldClassName="lg:flex-1"
+        >
           <Select
             size="sm"
             label="Categoría"
@@ -70,18 +75,7 @@ export function Toolbar({
             onValueChange={onCategoryChange}
             options={categories.map((c) => ({ value: c.id, label: `${c.shortName} · ${counts[c.id] ?? 0}` }))}
           />
-        </div>
-
-        <div className={cn('shrink-0 lg:hidden', search.open && 'hidden')}>
-          <SearchToggleButton onClick={search.show} />
-        </div>
-
-        <SearchField
-          {...search.fieldProps}
-          collapsesBelow="lg"
-          className={cn('flex-1 lg:block', search.open ? 'block' : 'hidden')}
-          label="Buscar jugador o club"
-        />
+        </SearchToggleRow>
 
         {filters && <FilterButton {...filters} />}
       </div>

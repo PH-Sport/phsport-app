@@ -3,8 +3,7 @@
 import { Check, SlidersHorizontal, X } from 'lucide-react';
 import { Button, Popover, SegmentedControl, Select, Tooltip } from 'mochi-ui';
 import { Eyebrow } from '@/components/ui/eyebrow';
-import { SearchField } from '@/components/ui/search-field';
-import { SearchToggleButton, useSearchToggle } from '@/components/ui/search-toggle';
+import { SearchToggleRow, useSearchToggle } from '@/components/ui/search-toggle';
 import { WeekNav } from '@/components/ui/week-nav';
 import { cn } from '@/lib/utils';
 import type { DesignStatus } from '@/lib/types/filters';
@@ -76,7 +75,14 @@ export function DesignsFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-      <div className={cn('min-w-0 flex-1 md:flex-none', search.open && 'hidden md:block')}>
+      <SearchToggleRow
+        search={search}
+        collapsesBelow="md"
+        label="Buscar en todas las fechas"
+        placeholder="Buscar"
+        asideClassName="md:flex-none"
+        fieldClassName="md:order-1 md:min-w-40 md:flex-1"
+      >
         {searching ? (
           // Mientras se busca, la semana no cuenta: se dice en vez de dejar el navegador a
           // la vista como si filtrara.
@@ -94,19 +100,7 @@ export function DesignsFilters({
             onCurrent={onCurrentWeek}
           />
         )}
-      </div>
-
-      <div className={cn('md:hidden', search.open && 'hidden')}>
-        <SearchToggleButton onClick={search.show} />
-      </div>
-
-      <SearchField
-        {...search.fieldProps}
-        collapsesBelow="md"
-        className={cn('flex-1 md:order-1 md:block md:min-w-40', search.open ? 'block' : 'hidden')}
-        label="Buscar en todas las fechas"
-        placeholder="Buscar"
-      />
+      </SearchToggleRow>
 
       <div className="md:hidden">
         <DesignerFilterButton

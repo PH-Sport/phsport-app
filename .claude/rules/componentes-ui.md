@@ -82,9 +82,18 @@ dibuja a mano al lado (la semana, un hueco de carga) usa la misma variable:
 Otra ventana pesada, igual, con `lazyWindow`.
 
 **Los mandos de una lista, en una fila y sin recuadro.** En el móvil el buscador es una lupa:
-`useSearchToggle` y `SearchToggleButton` (`components/ui/search-toggle.tsx`), con `collapsesBelow` en
-el `SearchField`. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
+`useSearchToggle` y `SearchToggleRow` (`components/ui/search-toggle.tsx`), que envuelve lo que va a su
+izquierda y crece encima hasta llenar la fila. El campo está siempre montado: si se monta al tocar, el
+iPhone no saca el teclado. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
 en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
+
+**El borde de foco solo sale con el teclado** (Mario, 2026-12-23). Lo apaga `app/globals.css` salvo que
+`<html>` lleve `data-keyboard`, que pone `components/providers/input-modality.tsx` con el tabulador y
+las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con
+`[[data-keyboard]_&:focus-visible>span]:ring-2`: `focus-visible:` a secas se ve también con el dedo.
+
+**Una pantalla con los datos a mano sale entera en el primer fotograma**, sin fundido de entrada
+(`PageTransition`): al cambiar de pestaña, ese fundido era una pausa en blanco.
 
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).

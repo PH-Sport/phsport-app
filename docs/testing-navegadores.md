@@ -71,8 +71,11 @@ Por orden de coste:
    fiable, pero solo cubre la versión de iOS que tenga ese aparato.
 2. **Simulador de iOS (Xcode).** Corre Safari de iOS real y admite varios
    runtimes instalados a la vez, así que sí permite comparar iOS 18 con 26.
-   Requiere Xcode, que hoy **no está instalado en este Mac** (`xcrun simctl` no
-   existe). Son varios GB. Se automatiza con `xcrun simctl`, no con Playwright.
+   Desde diciembre de 2026 está en el Mac de Mario, con iOS 27. Se automatiza con
+   `xcrun simctl`, no con Playwright: `simctl io <id> recordVideo` graba, y con `ffmpeg`
+   se miran los fotogramas. Es lo que hay que usar para el arranque de la app
+   instalada, el teclado y cualquier animación. La primera vez que sale el teclado
+   se atasca medio segundo: mide siempre la segunda.
 3. **Granja de dispositivos en la nube** (BrowserStack, LambdaTest, Sauce Labs).
    Dispositivos y versiones reales bajo demanda, integrable en CI. Es de pago y
    es la única vía que da de verdad «iOS 18 y iOS 26» sin tener los dos aparatos.

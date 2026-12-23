@@ -10,7 +10,9 @@ const nextConfig = {
     // frescura de los datos la sigue garantizando SWR al montar/enfocar.
     staleTimes: {
       dynamic: 30,
-      static: 180,
+      // Lo que se trae por adelantado (las pestañas). Una hora y no tres minutos: esas
+      // páginas no llevan datos, y la app instalada se queda abierta todo el día.
+      static: 3600,
     },
     // Mochi exporta todo desde un único punto de entrada; con webpack (el que usa
     // `next build` aquí), esto hace que cada página cargue solo los componentes que

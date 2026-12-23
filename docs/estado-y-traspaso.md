@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-22. **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
+> **Actualizado:** 2026-12-23. **Lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
+> al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
 > solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
 > **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
@@ -2319,7 +2320,28 @@ centro vacío. Bajar de ahí pide traer los datos desde el servidor, que es otra
 - **El contenido ya no sube 12 px al entrar**, solo funde: con el esqueleto en su sitio, ese
   recorrido era lo único que se movía.
 
-Sin comprobar: un iPhone de verdad y la base real con esta carga.
+Sin comprobar: un iPhone de verdad y la base real con esta carga. (Mario lo probó el 2026-12-23: §9.)
+
+### 9. Lo que Mario vio en su iPhone (2026-12-23)
+
+En staging; no en producción. Salió de una grabación suya, y se comprobó en el simulador de iOS 27.
+
+- **La silueta al abrir no se veía.** Estaba, pero una décima: antes iOS pone su propio blanco,
+  de 0,6 a 1,6 s. Ahora hay una imagen de arranque con la silueta. **Quien ya tenga la app tiene que
+  quitar el icono y volver a añadirlo una vez**: iOS solo la guarda al añadirlo. Conviene decirlo al
+  equipo cuando llegue a producción. Trampas, en `.claude/rules/cabecera-y-pwa.md`.
+- **La pausa al cambiar de pestaña eran dos cosas.** Un fundido desde vacío en cada visita (130 ms en
+  blanco) y, la primera vez, esperar al servidor (hasta 0,6 s). Sin fundido y con las pestañas
+  traídas por adelantado: de 15 a 36 ms, con 180 ms de red. Lo medido el día 22 miraba la primera
+  respuesta, no el contenido, y por eso dijo «casi al instante».
+- **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla.
+- **El borde de color al enfocar solo sale con el teclado.** Quitarlo del todo dejaría sin saber
+  dónde está a quien no usa ratón.
+- **En Agentes, al abrir, se ve la silueta del campo.** La app instalada abre en Inicio, que no es
+  suyo, y salía el centro vacío.
+
+Sin comprobar: todo esto en un iPhone de verdad, y si al quitar el icono hay que entrar otra vez y
+activar de nuevo los avisos (lo esperable: iOS borra lo guardado de esa app).
 
 ## Qué queda pendiente
 

@@ -288,6 +288,22 @@ test.describe('Campograma, con una cartera inventada', () => {
     });
     expect(enfocado).toBe('search');
   });
+
+  test('la lupa crece hasta ocupar la fila y vuelve a su sitio al cerrar', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const lupa = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
+    const campo = page.locator('[data-open]').filter({ has: page.locator('input[type="search"]') });
+    const ancho = async () => Math.round((await campo.boundingBox())?.width ?? 0);
+
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect.poll(ancho).toBeGreaterThan(250);
+
+    await campo.getByRole('button').click();
+    await expect(page.getByRole('searchbox')).toBeHidden();
+    expect(await ancho()).toBe(Math.round(lupa!.width));
+    await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toBeVisible();
+  });
 });
 
 /**

@@ -329,6 +329,8 @@ function NavRow({
   return (
     <Tooltip content={item.label} disabled={expanded} side="right" offset={20}>
     <Link
+      // La página entera, no solo su esqueleto: ver `TabLink` en `mobile-tab-bar.tsx`.
+      prefetch
       href={item.href}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}

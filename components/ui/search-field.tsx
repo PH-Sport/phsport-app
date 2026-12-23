@@ -15,6 +15,8 @@ interface SearchFieldProps extends Omit<TextFieldProps, 'icon' | 'type' | 'size'
    * también sin nada escrito, para cerrarlo.
    */
   collapsesBelow?: 'md' | 'lg';
+  /** Con `collapsesBelow`, si está abierto: lo lee `.search-grow` (`globals.css`). */
+  open?: boolean;
 }
 
 const ONLY_BELOW = { md: 'md:hidden', lg: 'lg:hidden' };
@@ -24,12 +26,12 @@ const ONLY_BELOW = { md: 'md:hidden', lg: 'lg:hidden' };
  * campo de Mochi no tiene sitio para un botón propio a la derecha, así que va encima.
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { value, onValueChange, onClear, collapsesBelow, className, inputClassName, ...props },
+  { value, onValueChange, onClear, collapsesBelow, open, className, inputClassName, ...props },
   ref
 ) {
   const clearable = Boolean(onClear) && (value !== '' || collapsesBelow !== undefined);
   return (
-    <div className={cn('relative min-w-0', className)}>
+    <div className={cn('relative min-w-0', className)} data-open={open}>
       <TextField
         {...props}
         ref={ref}

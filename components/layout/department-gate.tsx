@@ -7,6 +7,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { canEnterRoute, isPlayerLink } from '@/lib/utils/navigation';
+import { RouteSkeleton } from './route-skeleton';
 
 /**
  * Saca de una pantalla a quien no es de su departamento y lo manda a su casa.
@@ -44,6 +45,7 @@ export function DepartmentGate({ children }: { children: React.ReactNode }) {
       </PageContainer>
     );
   }
-  if (denied) return null;
+  // Vacío, menos en Inicio, donde sigue el esqueleto de su casa hasta que llega.
+  if (denied) return <RouteSkeleton />;
   return <>{children}</>;
 }

@@ -25,7 +25,7 @@ const AGENTS = ['/campograma', '/campograma/lista', '/campograma/j/abc', '/merca
 
 describe('routeSkeletonFor', () => {
   it('no enseña a Agentes nada de creativo, ni al revés', () => {
-    expect(CREATIVE.map((p) => see(p, [AGENTE]))).toEqual(CREATIVE.map(() => null));
+    expect(CREATIVE.slice(1).map((p) => see(p, [AGENTE]))).toEqual(CREATIVE.slice(1).map(() => null));
     for (const r of [GESTOR, DISENADOR]) {
       expect(AGENTS.map((p) => see(p, [r]))).toEqual(AGENTS.map(() => null));
     }
@@ -54,7 +54,11 @@ describe('routeSkeletonFor', () => {
     expect(see('/revision', [GESTOR])).toBeNull();
     expect(see('/revision', [], { is_dev: true })).toBe('revision');
     expect(see('/revision', [], { is_dev: true, dev_role: GESTOR })).toBeNull();
-    expect(see('/inicio', [], { is_dev: true, dev_role: AGENTE })).toBeNull();
+    expect(see('/inicio', [], { is_dev: true, dev_role: AGENTE })).toBe('campograma');
+  });
+
+  it('en Inicio, donde abre la app instalada, a Agentes le enseña su campo', () => {
+    expect(see('/inicio', [AGENTE])).toBe('campograma');
   });
 
   it('una dirección que no conoce se queda sin esqueleto', () => {

@@ -55,12 +55,16 @@ const TabContext = createContext<{ routeHref?: string; onPick: (href: string) =>
  *
  * `aria-current` sigue a la ruta y no al dedo: Mochi se lo pondría a la pestaña tocada,
  * y un lector de pantalla diría «página actual» antes de que la página llegue.
+ *
+ * `prefetch` entero: sin él Next solo se trae el esqueleto, y la primera visita a cada
+ * pestaña esperaba al servidor aunque sus pantallas no traigan ningún dato de él.
  */
 function TabLink({ href, ...props }: ComponentProps<typeof Link>) {
   const { routeHref, onPick } = useContext(TabContext);
   return (
     <Link
       {...props}
+      prefetch
       href={href}
       aria-current={href === routeHref ? 'page' : undefined}
       onClick={() => onPick(String(href))}

@@ -11,11 +11,13 @@ import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
 import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
+import { InputModality } from '@/components/providers/input-modality';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { getServerAuth } from '@/lib/auth/get-server-auth';
 import { Toaster } from '@/components/ui/toast';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { InstallCapture } from '@/components/pwa/install-prompt';
+import { STARTUP_IMAGES } from '@/lib/pwa/splash';
 import {
   accentThemeCss,
   accentInitScript,
@@ -44,6 +46,7 @@ export const metadata: Metadata = {
     capable: true,
     title: 'PHSPORT',
     statusBarStyle: 'default',
+    startupImage: STARTUP_IMAGES,
   },
   // Next 15 emite el estándar moderno `mobile-web-app-capable`; añadimos la meta
   // clásica de Apple como seguro para iOS antiguos (el manifest ya cubre 16.4+).
@@ -98,6 +101,7 @@ export default async function RootLayout({
             Dos marcas en <html>: la clase `dark`, que lee Tailwind, y
             `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
             Quitar cualquiera de las dos deja media app en el tema equivocado. */}
+        <InputModality />
         <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
           <MotionProvider>
             <AuthProvider initialUser={user} initialProfile={profile}>

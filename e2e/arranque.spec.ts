@@ -20,6 +20,26 @@ test('el login carga y es usable', async ({ page }) => {
   expect(errores, `errores de JS al cargar: ${errores.join(' | ')}`).toHaveLength(0);
 });
 
+// El borde de color de lo enfocado solo ayuda a quien se mueve con el teclado (Mario, 2026-12-23).
+test('el borde de acento no sale al tocar, y sí al moverse con el teclado', async ({ page }) => {
+  await page.goto('/login');
+  const conTeclado = () => page.evaluate(() => document.documentElement.hasAttribute('data-keyboard'));
+  const borde = () =>
+    page.evaluate(() => getComputedStyle(document.activeElement!).getPropertyValue('--mochi-focus-ring').trim());
+
+  await page.locator('#email').click();
+  await expect(page.locator('#email')).toBeFocused();
+  expect(await conTeclado()).toBe(false);
+  expect(await borde()).toBe('transparent');
+
+  await page.keyboard.press('Tab');
+  expect(await conTeclado()).toBe(true);
+  expect(await borde()).not.toBe('transparent');
+
+  await page.locator('#password').click();
+  expect(await conTeclado()).toBe(false);
+});
+
 test('la página no se desborda a lo ancho', async ({ page }) => {
   await page.goto('/login');
   // Un desborde horizontal en móvil se cuela con facilidad y se nota mucho.

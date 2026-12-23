@@ -2334,7 +2334,9 @@ En staging; no en producción. Salió de una grabación suya, y se comprobó en 
   blanco) y, la primera vez, esperar al servidor (hasta 0,6 s). Sin fundido y con las pestañas
   traídas por adelantado: de 15 a 36 ms, con 180 ms de red. Lo medido el día 22 miraba la primera
   respuesta, no el contenido, y por eso dijo «casi al instante».
-- **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla.
+- **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla. Se
+  mueve con las curvas de Mochi; la primera versión llevaba una propia y Mario lo notó. Esa versión
+  también ensanchaba Campo 23 px en el móvil (el campo escondido sobresalía): hay prueba.
 - **El borde de color al enfocar solo sale con el teclado.** Quitarlo del todo dejaría sin saber
   dónde está a quien no usa ratón.
 - **En Agentes, al abrir, se ve la silueta del campo.** La app instalada abre en Inicio, que no es

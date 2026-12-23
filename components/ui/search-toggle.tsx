@@ -65,14 +65,15 @@ interface SearchToggleRowProps {
 
 // Tailwind necesita las clases escritas enteras.
 const WIDE = {
-  md: { row: 'md:contents', aside: 'md:visible md:opacity-100', button: 'md:hidden', field: 'max-md:search-grow' },
-  lg: { row: 'lg:contents', aside: 'lg:visible lg:opacity-100', button: 'lg:hidden', field: 'max-lg:search-grow' },
+  md: { row: 'md:contents', aside: 'max-md:search-aside', button: 'md:hidden', field: 'max-md:search-grow' },
+  lg: { row: 'lg:contents', aside: 'max-lg:search-aside', button: 'lg:hidden', field: 'max-lg:search-grow' },
 };
 
 /**
  * El trozo de fila que se reparten la lupa y lo que tiene a la izquierda. El campo nace en el
  * sitio de la lupa y crece hasta ocuparlo entero; al cerrarse, vuelve a ella (Mario,
- * 2026-12-23). Lo de al lado conserva su hueco mientras se funde, así que nada más se mueve.
+ * 2026-12-23). Lo de al lado conserva su hueco mientras se va, así que nada más se mueve. El
+ * movimiento, con los muelles de Mochi, está en `globals.css` (`search-grow`, `search-aside`).
  *
  * En la pantalla ancha el envoltorio desaparece (`contents`) y los dos son de la fila.
  */
@@ -89,12 +90,8 @@ export function SearchToggleRow({
   return (
     <div className={cn('relative flex min-w-0 flex-1 items-center gap-2', wide.row)}>
       <div
-        className={cn(
-          'min-w-0 flex-1 transition-[opacity,visibility] duration-150',
-          search.open && 'invisible opacity-0',
-          wide.aside,
-          asideClassName
-        )}
+        className={cn('min-w-0 flex-1', wide.aside, asideClassName)}
+        data-open={search.open}
       >
         {children}
       </div>

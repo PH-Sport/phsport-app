@@ -87,6 +87,11 @@ izquierda y crece encima hasta llenar la fila. El campo está siempre montado: s
 iPhone no saca el teclado. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
 en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
 
+**Lo que se mueva, con las curvas de Mochi** (`--mochi-ease-*` y `--mochi-duration-*`; las reglas, en
+«Movimiento» de su README): la forma con `morph`, lo que sale con `fade-out` y desenfoque, y lo que
+entra 60 ms después con `fade-in`. Ejemplo: `search-grow` en `app/globals.css`. Quedan por pasar los
+muelles propios de `components/ui/animations.ts`, anteriores a Mochi.
+
 **El borde de foco solo sale con el teclado** (Mario, 2026-12-23). Lo apaga `app/globals.css` salvo que
 `<html>` lleve `data-keyboard`, que pone `components/providers/input-modality.tsx` con el tabulador y
 las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con

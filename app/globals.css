@@ -562,10 +562,14 @@ html:not([data-keyboard]) .mochi-select[data-native]:focus-within .mochi-field__
   from { opacity: 0.4; }
 }
 
-/* El buscador que sale de su lupa (`search-toggle.tsx`): nace del ancho del botón, pegado a
-   la derecha, y crece hasta llenar su trozo de fila. En `utilities` para usarlo con el ancho
-   de cada pantalla (`max-md:search-grow`). Visible desde el primer instante al abrir: si no,
-   el iPhone no saca el teclado. */
+/* El buscador que sale de su lupa (`search-toggle.tsx`), con el movimiento de Mochi (sus
+   curvas, y las reglas de «Movimiento» de su README): la forma se transforma con `morph`; lo
+   que se va, deprisa y desenfocado (`fade-out`), y lo que llega, 60 ms después (`fade-in`),
+   para que nunca se vean dos textos a la vez. No le pongas una curva a mano: Mario notó que
+   no se movía como lo demás (2026-12-23).
+
+   En `utilities` para usarlo con el ancho de cada pantalla (`max-md:search-grow`). Visible
+   desde el primer instante al abrir: si no, el iPhone no saca el teclado. */
 @layer utilities {
   .search-grow {
     position: absolute;
@@ -573,26 +577,63 @@ html:not([data-keyboard]) .mochi-select[data-native]:focus-within .mochi-field__
     right: 0;
     width: var(--mochi-button-height-md);
     visibility: hidden;
-    transition: width 320ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 320ms;
+    transition: width var(--mochi-duration-morph) var(--mochi-ease-morph),
+      visibility 0s var(--mochi-duration-morph);
   }
   .search-grow[data-open='true'] {
     width: 100%;
     visibility: visible;
     transition-delay: 0s;
   }
-  /* El aspa: cerrado, caería encima de la lupa. */
-  .search-grow > button {
-    opacity: 0;
-    transition: opacity 120ms ease-out;
+  /* Lo escrito no cabe en el ancho de la lupa y, aunque no se vea, ensanchaba la página: en
+     Campo se corría hacia un lado. `clip` y no `hidden`, que se desplazaría al enfocarlo. */
+  .search-grow .mochi-field {
+    overflow: clip;
   }
-  .search-grow[data-open='true'] > button {
+  /* El icono es el de la lupa, que viaja con el borde: cerrado, en su mismo sitio y color. */
+  .search-grow .mochi-field[data-size='sm'] .mochi-field__icon {
+    left: calc((var(--mochi-button-height-md) - 18px) / 2);
+    color: var(--mochi-on-surface);
+    transition: left var(--mochi-duration-morph) var(--mochi-ease-morph),
+      color var(--mochi-duration-color) var(--mochi-ease-color);
+  }
+  .search-grow[data-open='true'] .mochi-field[data-size='sm'] .mochi-field__icon {
+    left: 14px;
+    color: var(--mochi-on-surface-muted);
+  }
+  /* Lo que se releva: el texto y el aspa del campo, y lo que había a la izquierda. */
+  .search-grow .mochi-field__input,
+  .search-grow > button,
+  .search-aside[data-open='true'] {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(0.94);
+    transition: opacity var(--mochi-duration-fade-out) var(--mochi-ease-fade-out),
+      filter var(--mochi-duration-fade-out) var(--mochi-ease-fade-out),
+      transform var(--mochi-duration-fade-out) var(--mochi-ease-fade-out),
+      visibility 0s var(--mochi-duration-fade-out);
+  }
+  .search-grow[data-open='true'] .mochi-field__input,
+  .search-grow[data-open='true'] > button,
+  .search-aside {
     opacity: 1;
-    transition-delay: 120ms;
+    filter: none;
+    transform: none;
+    transition: opacity var(--mochi-duration-fade-in) var(--mochi-ease-fade-in) 60ms,
+      filter var(--mochi-duration-fade-in) var(--mochi-ease-fade-in) 60ms,
+      transform var(--mochi-duration-fade-in) var(--mochi-ease-fade-in) 60ms,
+      visibility 0s;
+  }
+  .search-aside[data-open='true'] {
+    visibility: hidden;
   }
   @media (prefers-reduced-motion: reduce) {
     .search-grow,
-    .search-grow > button {
-      transition: none;
+    .search-grow > button,
+    .search-grow .mochi-field[data-size='sm'] .mochi-field__icon,
+    .search-grow .mochi-field__input,
+    .search-aside {
+      transition: none !important;
     }
   }
 }

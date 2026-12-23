@@ -289,6 +289,17 @@ test.describe('Campograma, con una cartera inventada', () => {
     expect(enfocado).toBe('search');
   });
 
+  // El campo escondido tras la lupa sobresalía y la página se corría de lado (2026-12-23).
+  test('la página no es más ancha que la pantalla, ni con la lupa cerrada ni abierta', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const ancho = () => page.evaluate(() => document.documentElement.scrollWidth);
+    expect(await ancho()).toBe(page.viewportSize()!.width);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    expect(await ancho()).toBe(page.viewportSize()!.width);
+  });
+
   test('la lupa crece hasta ocupar la fila y vuelve a su sitio al cerrar', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
     await conCarteraInventada(page);

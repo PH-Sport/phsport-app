@@ -82,20 +82,21 @@ dibuja a mano al lado (la semana, un hueco de carga) usa la misma variable:
 Otra ventana pesada, igual, con `lazyWindow`.
 
 **Los mandos de una lista, en una fila y sin recuadro.** En el móvil el buscador es una lupa:
-`useSearchToggle` y `SearchToggleRow` (`components/ui/search-toggle.tsx`), que envuelve lo que va a su
-izquierda y crece encima hasta llenar la fila. El campo está siempre montado: si se monta al tocar, el
-iPhone no saca el teclado. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
+`SearchField` con `collapse="md"` (o `"lg"`), que lleva dentro lo que va a su izquierda y crece encima
+hasta llenar la fila. Es una pieza de Mochi; `components/ui/search-field.tsx` solo le pone los nombres en
+castellano. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
 en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
 
 **Lo que se mueva, con las curvas de Mochi** (`--mochi-ease-*` y `--mochi-duration-*`; las reglas, en
 «Movimiento» de su README): la forma con `morph`, lo que sale con `fade-out` y desenfoque, y lo que
-entra 60 ms después con `fade-in`. Ejemplo: `search-grow` en `app/globals.css`. Quedan por pasar los
+entra 60 ms después con `fade-in`. Quedan por pasar los
 muelles propios de `components/ui/animations.ts`, anteriores a Mochi.
 
 **Una animación no puede saltarse su arranque** (Mario, 2026-12-24: «trompicón»). Lo primero que se ve
 sale de donde estaba, y lo que se va se ve irse. Se rompe cuando la pantalla se congela justo al empezar:
-el teclado del iPhone, o una pantalla pesada que se monta. Las transiciones de CSS y los muelles de Mochi
-hasta la 0.7.0 siguen contando ese tiempo, y el primer fotograma ya va por el final. Empezar un fotograma
+el teclado del iPhone, o una pantalla pesada que se monta. Las transiciones de CSS
+siguen contando ese tiempo, y el primer fotograma ya va por el final; los muelles de Mochi, desde la
+0.8.0, no. Empezar un fotograma
 más tarde no basta: el teclado puede llegar después. Lo que se abra enfocando un campo no lleva
 transiciones de CSS, y su prueba congela la pantalla a propósito (`while` de 400 ms tras el primer
 fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simulador, grabando.

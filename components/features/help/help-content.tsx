@@ -74,7 +74,7 @@ export function HelpContent() {
       className="max-w-2xl space-y-xl pb-xl"
     >
       <motion.div variants={rise} className="space-y-3">
-        <SearchField label="Buscar en la ayuda" value={query} onValueChange={setQuery} onClear={() => setQuery('')} />
+        <SearchField label="Buscar en la ayuda" value={query} onValueChange={setQuery} />
 
         {searching && (
           <p className="text-sm text-muted-foreground" role="status">

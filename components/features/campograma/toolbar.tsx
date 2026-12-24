@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, SegmentedControl, Select } from 'mochi-ui';
-import { SearchToggleRow, useSearchToggle } from '@/components/ui/search-toggle';
+import { SearchField } from '@/components/ui/search-field';
 import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import type { PortfolioCategory } from '@/lib/utils/campograma';
@@ -29,8 +29,6 @@ export function Toolbar({
   filters,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
-  // Por debajo de lg el buscador es una lupa; al abrirse ocupa el sitio del desplegable.
-  const search = useSearchToggle(query, onQueryChange);
 
   return (
     <div className="space-y-3">
@@ -60,13 +58,15 @@ export function Toolbar({
           />
         </div>
 
-        {/* En táctil, el de Mochi abre la rueda del sistema. */}
-        <SearchToggleRow
-          search={search}
-          collapsesBelow="lg"
+        {/* Por debajo de lg el buscador es una lupa; al abrirse ocupa el sitio del desplegable,
+            que en táctil abre la rueda del sistema. */}
+        <SearchField
+          collapse="lg"
+          value={query}
+          onValueChange={onQueryChange}
           label="Buscar jugador o club"
           asideClassName="lg:hidden"
-          fieldClassName="lg:flex-1"
+          className="lg:flex-1"
         >
           <Select
             size="sm"
@@ -75,7 +75,7 @@ export function Toolbar({
             onValueChange={onCategoryChange}
             options={categories.map((c) => ({ value: c.id, label: `${c.shortName} · ${counts[c.id] ?? 0}` }))}
           />
-        </SearchToggleRow>
+        </SearchField>
 
         {filters && <FilterButton {...filters} />}
       </div>

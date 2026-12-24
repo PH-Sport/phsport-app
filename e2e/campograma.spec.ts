@@ -304,7 +304,7 @@ test.describe('Campograma, con una cartera inventada', () => {
     test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
     await conCarteraInventada(page);
     const lupa = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
-    const campo = page.locator('[data-open]').filter({ has: page.locator('input[type="search"]') });
+    const campo = page.locator('.mochi-search__field');
     const ancho = async () => Math.round((await campo.boundingBox())?.width ?? 0);
 
     await page.getByRole('button', { name: 'Buscar', exact: true }).click();
@@ -312,8 +312,42 @@ test.describe('Campograma, con una cartera inventada', () => {
 
     await campo.getByRole('button').click();
     await expect(page.getByRole('searchbox')).toBeHidden();
-    expect(await ancho()).toBe(Math.round(lupa!.width));
+    await expect.poll(ancho).toBe(Math.round(lupa!.width));
     await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toBeVisible();
+  });
+
+  // El teclado del iPhone congela la pantalla al salir. La animación seguía contando ese tiempo:
+  // el primer fotograma ya salía casi abierto y lo de la izquierda desaparecía de golpe (2026-12-24).
+  test('si la pantalla se congela al abrir la lupa, la animación sigue por donde iba', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const tras = await page.getByRole('button', { name: 'Buscar', exact: true }).evaluate(
+      (boton) =>
+        new Promise<{ hueco: number; crecido: number; izquierda: number }>((listo) => {
+          const campo = document.querySelector('.mochi-search__field')!;
+          const fila = campo.parentElement!;
+          const izquierda = fila.querySelector('.mochi-search__aside')!;
+          (boton as HTMLElement).click();
+          // Un fotograma normal, y entonces el parón: así llega el teclado.
+          requestAnimationFrame(() => {
+            const antes = performance.now();
+            while (performance.now() - antes < 400);
+            // Dos: el primero puede ir aún con lo de antes del parón, según el navegador.
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                listo({
+                  hueco: performance.now() - antes,
+                  crecido: campo.getBoundingClientRect().width / fila.getBoundingClientRect().width,
+                  izquierda: Number(getComputedStyle(izquierda).opacity),
+                })
+              )
+            );
+          });
+        })
+    );
+    expect(tras.hueco).toBeGreaterThan(400);
+    expect(tras.crecido).toBeLessThan(0.6);
+    expect(tras.izquierda).toBeGreaterThan(0.02);
   });
 });
 

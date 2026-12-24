@@ -56,3 +56,7 @@ Playwright.
 
 **Para elegir en un desplegable, `elegir()` de `./desplegable`.** En táctil, el de Mochi es
 un `<select>` del sistema: sus opciones están en la página pero no se ven ni se pulsan.
+
+**En tandas largas, WebKit se atasca.** Con Campograma y Mercado enteros, una prueba por proceso acaba
+en `page.goto: Test timeout`, cada vez una distinta, y solas pasan. No es la app: ocurre igual sin
+cambios (medido el 2026-12-24). Pártela: `--fully-parallel --shard=1/4`, hasta `4/4`.

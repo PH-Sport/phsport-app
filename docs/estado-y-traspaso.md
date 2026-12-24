@@ -1,7 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-24. **La lupa se salta su arranque en el iPhone** (§9 de diciembre): causa
-> encontrada, en el motor de Mochi; arreglo preparado y sin publicar, a falta del sí de Mario. Antes,
+> **Actualizado:** 2026-12-24. **Ninguna animación de Mochi se salta ya su arranque en el iPhone, y la
+> lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
 > 2026-12-23: **lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
 > al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
 > solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
@@ -2339,13 +2339,17 @@ En staging; no en producción. Salió de una grabación suya, y se comprobó en 
 - **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla. Se
   mueve con las curvas de Mochi; la primera versión llevaba una propia y Mario lo notó. Esa versión
   también ensanchaba Campo 23 px en el móvil (el campo escondido sobresalía): hay prueba.
-- **La apertura de la lupa da un trompicón** (Mario, 2026-12-24): el primer fotograma ya sale casi
-  abierto y lo de la izquierda desaparece sin fundirse. Medido en el simulador: el teclado congela la
-  pantalla y la animación sigue contando ese tiempo. Pasa igual con los muelles de Mochi, así que afecta
-  a todas sus piezas; se arregla en su reloj, no pieza a pieza. **Preparado y probado en una copia, sin
-  publicar**: Mochi con un reloj que no cuenta los parones, y la lupa montada sobre él. Hace falta el sí
-  de Mario para publicar Mochi. Después van los muelles propios de `components/ui/animations.ts`, que
-  Mario ya aprobó pasar a los de Mochi.
+- **La apertura de la lupa daba un trompicón** (Mario, 2026-12-24): el primer fotograma ya salía casi
+  abierto y lo de la izquierda desaparecía sin fundirse. Medido en el simulador: el teclado congela la
+  pantalla y la animación seguía contando ese tiempo. Pasaba igual con los muelles de Mochi, así que afectaba
+  a todas sus piezas; se arregló en su reloj, no pieza a pieza: **Mochi 0.8.0** ya no cuenta los parones.
+  De paso, la lupa pasó a ser una pieza suya (`SearchField`) y la app dejó la que tenía a mano. La misma
+  versión quita tres cambios en seco: el tono de un botón que se arrepiente a medias, las pestañas que
+  cambian de tamaño con el indicador en camino y el texto de un botón que cambia. Comprobado en el simulador
+  grabando tres aperturas (con el Mac cargado la grabación pierde fotogramas y engaña). **Falta** verlo en el
+  iPhone de Mario, y pasar a Mochi los muelles propios de `components/ui/animations.ts` (ya aprobado).
+- **Tres cambios en seco se dejaron en Mochi**, porque hoy la app no los provoca: cambiar la foto de un
+  avatar, el texto de un aviso con el mismo `id` y el de un globo que ya se ve.
 - **El borde de color al enfocar solo sale con el teclado.** Quitarlo del todo dejaría sin saber
   dónde está a quien no usa ratón.
 - **En Agentes, al abrir, se ve la silueta del campo.** La app instalada abre en Inicio, que no es

@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { Menu, SegmentedControl } from 'mochi-ui';
-import { SearchToggleRow, useSearchToggle } from '@/components/ui/search-toggle';
+import { SearchField } from '@/components/ui/search-field';
 import { cn } from '@/lib/utils';
 import { ActiveFilters, FilterButton, type MarketFilters } from './filters';
 
@@ -36,7 +36,6 @@ export function MarketToolbar({
   searchScope,
 }: MarketToolbarProps) {
   const filterRef = useRef<HTMLButtonElement>(null);
-  const search = useSearchToggle(query, onQueryChange);
   return (
     <div className="space-y-2 md:space-y-3">
       <div className="flex items-center gap-2 md:flex-wrap lg:flex-nowrap">
@@ -45,15 +44,16 @@ export function MarketToolbar({
             <CountTabs {...tabs} />
           </div>
         )}
-        <SearchToggleRow
-          search={search}
-          collapsesBelow="md"
+        <SearchField
+          collapse="md"
+          value={query}
+          onValueChange={onQueryChange}
           label={searchLabel}
           asideClassName="md:hidden"
-          fieldClassName={cn('md:flex-1', tabs && 'lg:w-56 lg:flex-none')}
+          className={cn('md:flex-1', tabs && 'lg:w-56 lg:flex-none')}
         >
           {views}
-        </SearchToggleRow>
+        </SearchField>
         <FilterButton filters={filters} buttonRef={filterRef} />
       </div>
       {/* La misma línea dice el país o, al buscar, dónde se busca: la lista no se mueve. */}

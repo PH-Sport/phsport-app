@@ -92,6 +92,14 @@ en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
 entra 60 ms después con `fade-in`. Ejemplo: `search-grow` en `app/globals.css`. Quedan por pasar los
 muelles propios de `components/ui/animations.ts`, anteriores a Mochi.
 
+**Una animación no puede saltarse su arranque** (Mario, 2026-12-24: «trompicón»). Lo primero que se ve
+sale de donde estaba, y lo que se va se ve irse. Se rompe cuando la pantalla se congela justo al empezar:
+el teclado del iPhone, o una pantalla pesada que se monta. Las transiciones de CSS y los muelles de Mochi
+hasta la 0.7.0 siguen contando ese tiempo, y el primer fotograma ya va por el final. Empezar un fotograma
+más tarde no basta: el teclado puede llegar después. Lo que se abra enfocando un campo no lleva
+transiciones de CSS, y su prueba congela la pantalla a propósito (`while` de 400 ms tras el primer
+fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simulador, grabando.
+
 **El borde de foco solo sale con el teclado** (Mario, 2026-12-23). Lo apaga `app/globals.css` salvo que
 `<html>` lleve `data-keyboard`, que pone `components/providers/input-modality.tsx` con el tabulador y
 las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con

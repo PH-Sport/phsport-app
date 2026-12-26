@@ -7,13 +7,11 @@
  */
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ChevronRight, Link2, Users } from 'lucide-react';
 import { Button } from 'mochi-ui';
 import { toast } from '@/components/ui/toast';
-import { SPRINGS } from '@/components/ui/animations';
 import { AppWindow } from '@/components/ui/app-window';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Surface } from '@/components/ui/surface';
@@ -29,11 +27,6 @@ import {
   type InvitationUse,
   type UseStatus,
 } from '@/lib/utils/invitations';
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 const STATUS: Record<UseStatus, string> = {
   pending: 'Esperando',
@@ -103,7 +96,7 @@ export function InvitationLinks({ single, groups, roles, people, onChanged }: In
   };
 
   return (
-    <motion.section variants={rise} aria-labelledby="invitation-links-title" className="space-y-2">
+    <section aria-labelledby="invitation-links-title" className="space-y-2">
       <h2 id="invitation-links-title" className="px-1 text-eyebrow text-muted-foreground">
         Invitaciones
       </h2>
@@ -210,6 +203,6 @@ export function InvitationLinks({ single, groups, roles, people, onChanged }: In
         variant="danger"
         loading={busy}
       />
-    </motion.section>
+    </section>
   );
 }

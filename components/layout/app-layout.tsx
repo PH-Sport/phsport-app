@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { SPRINGS } from '@/components/ui/animations';
+import { springs, useSprings } from 'mochi-ui/motion';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { AppSidebar, SidebarProvider, useSidebar } from './app-sidebar';
@@ -55,7 +54,7 @@ export function AppLayout({ children, sidebarExpanded, homeAlertsHeight }: AppLa
         <AppSidebar />
         {/* Sin franja en el ordenador, el aviso de «ver como» o de rol de prueba (solo
             la cuenta de desarrollador) flota arriba a la derecha. Va fuera de MainArea a
-            propósito: es un motion.div, y un ancestro animado puede hacer que `fixed`
+            propósito: se mueve con la barra, y un ancestro animado puede hacer que `fixed`
             deje de referirse a la pantalla (ver la regla de cabecera y PWA). */}
         <div className="pointer-events-none fixed right-4 top-4 z-30 hidden md:block">
           <div className="pointer-events-auto">
@@ -74,13 +73,23 @@ export function AppLayout({ children, sidebarExpanded, homeAlertsHeight }: AppLa
 }
 
 function MainArea({ children }: { children: React.ReactNode }) {
-  const { contentPadLeft } = useSidebar();
+  const { contentPadLeft, isMobile } = useSidebar();
+  const area = useRef<HTMLDivElement>(null);
+  const [initial] = useState({ paddingLeft: contentPadLeft });
+  // El mismo muelle que la placa (`AppSidebar`): los dos bordes van juntos.
+  useSprings(
+    { pad: contentPadLeft },
+    springs.morph,
+    ({ pad }) => {
+      if (area.current) area.current.style.paddingLeft = `${pad.toFixed(2)}px`;
+    },
+    { immediate: isMobile }
+  );
   return (
-    <motion.div
-      initial={false}
-      animate={{ paddingLeft: contentPadLeft }}
-      transition={SPRINGS.smooth}
-      // El `!` no sobra: el hueco de la barra lo pone framer-motion en línea, y
+    <div
+      ref={area}
+      style={initial}
+      // El `!` no sobra: el hueco de la barra lo pone el muelle en línea, y
       // en el móvil hay que ganarle desde el primer fotograma. La app solo sabe
       // que es un móvil tras arrancar, y hasta entonces el contenido salía 248 px
       // a la derecha y entraba deslizándose (F2.16).
@@ -90,6 +99,6 @@ function MainArea({ children }: { children: React.ReactNode }) {
       <main id="main-content">
         {children}
       </main>
-    </motion.div>
+    </div>
   );
 }

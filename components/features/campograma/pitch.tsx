@@ -119,7 +119,7 @@ export function Pitch({ players, query, onOpenPosition }: PitchProps) {
             className={cn(
               'absolute left-[var(--x)] top-[var(--y)] z-[1] -translate-x-1/2 -translate-y-1/2 rounded-full',
               'lg:left-[var(--xh)] lg:top-[var(--yh)]',
-              'transition-[opacity,transform] duration-150 hover:scale-[1.045] active:scale-[0.99]',
+              'transition-[opacity,transform] duration-snappy ease-snappy hover:scale-[1.045] active:scale-[0.99]',
               LINE_TEXT[POSITION_LINE[position]],
               off && 'pointer-events-none opacity-20'
             )}

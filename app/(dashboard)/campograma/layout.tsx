@@ -2,11 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
-import { Button } from 'mochi-ui';
+import { Button, Swap } from 'mochi-ui';
 import { Coaches } from '@/components/features/campograma/coaches';
 import { DetailPanel, type DetailView } from '@/components/features/campograma/detail-panel';
 import type { PlayerSort } from '@/components/features/campograma/player-list';
@@ -186,14 +185,9 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
               onJump={changeCategory}
             />
           )}
-          {/* El fundido solo al cambiar de categoría o de vista: la búsqueda repinta
-              con cada tecla y sería un parpadeo. */}
-          <motion.div
-            key={`${category?.id}|${pathname}`}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
+          {/* El relevo, solo al cambiar de categoría: la búsqueda repinta con cada tecla y
+              sería un parpadeo, y Campo y Lista son pestañas, que cambian al momento. */}
+          <Swap id={category?.id ?? ''} align="start" enterScale={1} blur={8} className="grid-cols-1">
             <CampogramaProvider
               value={{
                 inCategory,
@@ -210,7 +204,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
             >
               {children}
             </CampogramaProvider>
-          </motion.div>
+          </Swap>
           <Coaches
             categories={categories}
             onOpenCoach={(id) => setDetail({ kind: 'coach', categoryId: id })}

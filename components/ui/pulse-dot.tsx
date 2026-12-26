@@ -16,9 +16,8 @@ interface PulseDotProps {
  * Es señal, no mensaje: avisa de que hay algo detrás, no de cuánto. Se usa donde
  * la frase entera no cabe (móvil) y partirla ensuciaba el rótulo.
  *
- * El haz es `animate-ping`, CSS de Tailwind y no framer-motion, así que el
- * `MotionConfig reducedMotion="user"` de la app no lo alcanza: lleva su propio
- * `motion-reduce` para que quien pide menos movimiento vea el punto quieto en
+ * El haz es `animate-ping`, CSS de Tailwind, que no mira si se ha pedido menos movimiento
+ * (los muelles de Mochi, sí): lleva su propio `motion-reduce` para que quien pide menos movimiento vea el punto quieto en
  * lugar de latiendo.
  */
 export function PulseDot({ label, className }: PulseDotProps) {

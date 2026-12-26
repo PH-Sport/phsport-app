@@ -2,12 +2,10 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { SegmentedControl } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Section } from '@/components/ui/section';
-import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
@@ -27,11 +25,6 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'general', label: 'General' },
   { value: 'miembros', label: 'Miembros' },
 ];
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 function SettingsContent() {
   const { user, profile, access } = useAuth();
@@ -66,25 +59,20 @@ function SettingsContent() {
       loading={loading}
       skeleton={<SettingsSkeleton isAdmin={canMembers} />}
     >
-      <motion.div
-        initial="hidden"
-        animate="show"
-        variants={{ show: { transition: { staggerChildren: STAGGER } } }}
-        className="space-y-4"
-      >
+      <div className="space-y-4">
         {canMembers && (
-          <motion.div variants={rise} className="w-fit">
+          <div className="w-fit">
             <SegmentedControl
               aria-label="Apartado"
               options={TABS}
               value={activeTab}
               onValueChange={(value) => setTab(value as Tab)}
             />
-          </motion.div>
+          </div>
         )}
 
         {activeTab === 'general' ? (
-          <motion.div variants={rise} className="max-w-2xl space-y-xl pb-xl">
+          <div className="max-w-2xl space-y-xl pb-xl">
             {/* Viendo la app como otra persona no hay ajustes, solo la salida: el `user.id`
                 es el de esa persona y la base lo deja pasar, así que guardar escribiría de
                 verdad en su perfil. */}
@@ -134,11 +122,11 @@ function SettingsContent() {
             )}
 
             <VersionLine />
-          </motion.div>
+          </div>
         ) : (
           <MembersPanel />
         )}
-      </motion.div>
+      </div>
     </PageTransition>
   );
 }

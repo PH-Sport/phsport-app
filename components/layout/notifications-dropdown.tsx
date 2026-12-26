@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useNotifications, Notification } from '@/lib/hooks/use-notifications';
 import { groupNotificationsByDay } from '@/lib/utils/group-notifications';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
+import { Fade } from '@/components/ui/fade';
 import { cn } from '@/lib/utils';
 import { Loader } from '@/components/ui/loader';
 
@@ -160,14 +161,9 @@ export function NotificationsDropdown({
         className="relative flex h-10 w-full items-center rounded-full px-[10px] text-muted-foreground outline-none transition-colors hover:bg-sidebar-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <Bell className="h-5 w-5 shrink-0" aria-hidden />
-        <span
-          className={cn(
-            'ml-3 truncate whitespace-nowrap text-sm font-medium transition-opacity duration-150',
-            expanded ? 'opacity-100' : 'opacity-0'
-          )}
-        >
+        <Fade show={expanded} className="ml-3 truncate whitespace-nowrap text-sm font-medium">
           Avisos
-        </span>
+        </Fade>
         {unreadCount > 0 &&
           (expanded ? (
             <span

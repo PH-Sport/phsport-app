@@ -1,23 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { Button } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
 import { Surface } from '@/components/ui/surface';
 import { RowSeparator } from '@/components/ui/row';
-import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useDismissedTips } from '@/lib/help/use-dismissed-tips';
 import { groupTipsBySection, searchTips, tipsForView } from '@/lib/help/select';
 import { viewModeFor } from '@/lib/utils/access';
 import { cn } from '@/lib/utils';
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 /** Cuánto se queda marcado el consejo al que apunta el enlace. */
 const HIGHLIGHT_MS = 2600;
@@ -67,13 +60,8 @@ export function HelpContent() {
   const searching = query.trim().length > 0;
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="show"
-      variants={{ show: { transition: { staggerChildren: STAGGER } } }}
-      className="max-w-2xl space-y-xl pb-xl"
-    >
-      <motion.div variants={rise} className="space-y-3">
+    <div className="max-w-2xl space-y-xl pb-xl">
+      <div className="space-y-3">
         <SearchField label="Buscar en la ayuda" value={query} onValueChange={setQuery} />
 
         {searching && (
@@ -97,10 +85,10 @@ export function HelpContent() {
             </Button>
           </div>
         )}
-      </motion.div>
+      </div>
 
       {groups.map((group) => (
-        <motion.section key={group.id} variants={rise}>
+        <section key={group.id}>
           <p className="text-eyebrow text-primary-text">{group.label}</p>
           <Surface variant="grouped" className="mt-3">
             <ul className="-mx-2">
@@ -111,7 +99,7 @@ export function HelpContent() {
                     // La cabecera flota sobre el contenido: sin este margen de
                     // scroll, el ancla aterriza medio tapada por ella.
                     className={cn(
-                      'scroll-mt-24 rounded-nested px-2 py-3 transition-shadow duration-300 ease-out-expo md:py-2.5',
+                      'scroll-mt-24 rounded-nested px-2 py-3 transition-shadow duration-color ease-color md:py-2.5',
                       highlighted === tip.id && 'ring-2 ring-primary/50'
                     )}
                   >
@@ -125,8 +113,8 @@ export function HelpContent() {
               ))}
             </ul>
           </Surface>
-        </motion.section>
+        </section>
       ))}
-    </motion.div>
+    </div>
   );
 }

@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronRight, Link2, Pencil, Trash2 } from 'lucide-react';
 
 import { Collapse } from '@/components/ui/collapse';
-import { SPRINGS } from '@/components/ui/animations';
+import { Turn } from '@/components/ui/turn';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Button, Select, TextArea, TextField } from 'mochi-ui';
 import {
@@ -89,13 +88,9 @@ export function DesignCardItem({
           designerName={designerName}
           outsideWeek={outsideWeek}
         />
-        <motion.span
-          animate={{ rotate: open ? 90 : 0 }}
-          transition={SPRINGS.snappy}
-          className="shrink-0 text-muted-foreground"
-        >
+        <Turn open={open} to={90} className="shrink-0 text-muted-foreground">
           <ChevronRight className="h-4 w-4" />
-        </motion.span>
+        </Turn>
       </div>
 
       <Collapse open={open}>
@@ -199,18 +194,22 @@ export function DesignCardItem({
             </div>
           </div>
 
-          <Collapse open={driveOpen}>
-            <TextField
-              type="url"
-              label="Carpeta de Drive"
-              value={card.folder_url}
-              onValueChange={(folder_url) => onChange({ folder_url })}
-              placeholder="https://drive.google.com/..."
-            />
+          {/* La separación, dentro del plegable (`pt-4`) y no como margen: si no, al abrirlo o
+              cerrarlo del todo quedaba un salto de 16 px. */}
+          <Collapse open={driveOpen} className="!mt-0">
+            <div className="pt-4">
+              <TextField
+                type="url"
+                label="Carpeta de Drive"
+                value={card.folder_url}
+                onValueChange={(folder_url) => onChange({ folder_url })}
+                placeholder="https://drive.google.com/..."
+              />
+            </div>
           </Collapse>
 
-          <Collapse open={titleOpen}>
-            <div className="flex items-center gap-2">
+          <Collapse open={titleOpen} className="!mt-0">
+            <div className="flex items-center gap-2 pt-4">
               <TextField
                 className="flex-1"
                 label="Título"

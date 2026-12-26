@@ -9,7 +9,6 @@ import 'mochi-ui/styles.css';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
-import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
 import { InputModality } from '@/components/providers/input-modality';
 import { AuthProvider } from '@/lib/auth/auth-context';
@@ -103,17 +102,15 @@ export default async function RootLayout({
             Quitar cualquiera de las dos deja media app en el tema equivocado. */}
         <InputModality />
         <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
-          <MotionProvider>
-            <AuthProvider initialUser={user} initialProfile={profile}>
-              <AccentSync />
-              <ServiceWorkerRegister />
-              <SWRProvider>
-                {children}
-              </SWRProvider>
-              {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
-              <InstallCapture />
-            </AuthProvider>
-          </MotionProvider>
+          <AuthProvider initialUser={user} initialProfile={profile}>
+            <AccentSync />
+            <ServiceWorkerRegister />
+            <SWRProvider>
+              {children}
+            </SWRProvider>
+            {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
+            <InstallCapture />
+          </AuthProvider>
           <Toaster />
         </ThemeProvider>
       </body>

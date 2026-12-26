@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { Dialog, Drawer } from 'mochi-ui';
+import { Dialog, Drawer, Swap } from 'mochi-ui';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { KEEP_OPEN_CLASS, KeepOpenOutside } from './keep-open-outside';
@@ -43,10 +42,11 @@ function PanelTitle({ eyebrow, title, onBack, backLabel, action }: PanelHeader) 
   const ref = useRef<HTMLSpanElement>(null);
   // Mochi mete todo esto en el título, y el título es el nombre de la ventana: sin esto,
   // el lector de pantalla diría «Volver a Delanteros, Sénior, Copiar enlace…» en vez del
-  // nombre del jugador.
+  // nombre del jugador. En cada pintado y no solo al cambiar el título: durante el paso de
+  // una vista a otra hay dos, y si se vuelve a medias tiene que mandar la que se queda.
   useLayoutEffect(() => {
     ref.current?.closest('h2')?.setAttribute('aria-label', title);
-  }, [title]);
+  });
   return (
     <span ref={ref} className="flex items-start gap-1">
       {onBack && (
@@ -70,7 +70,7 @@ interface SidePanelProps {
   header: PanelHeader;
   /** Con un formulario: más alto en el móvil, y tocar fuera no lo cierra. */
   form: boolean;
-  /** Qué se está viendo: al cambiar, el contenido entra de nuevo y desde arriba. */
+  /** Qué se está viendo: al cambiar, lo que había se va y lo nuevo entra desde arriba. */
   viewKey: string;
   /** 1 si se entra en algo, -1 si se vuelve, 0 si no hay recorrido. */
   direction: 1 | -1 | 0;
@@ -87,24 +87,51 @@ export function SidePanel({ open, onClose, header, form, viewKey, direction, act
   const isMobile = useIsMobile();
   const contentRef = useRef<HTMLDivElement>(null);
 
+  // Lo nuevo empieza arriba, o donde lo lleve su pantalla. Lo que se va se mueve lo mismo que
+  // la lista, para quedarse quieto donde se veía: si no, daría un salto mientras se desvanece.
+  const placedKey = useRef(viewKey);
+  useLayoutEffect(() => {
+    if (placedKey.current === viewKey) return;
+    placedKey.current = viewKey;
+    const content = contentRef.current;
+    const scroller = content?.parentElement;
+    if (!content || !scroller) return;
+    let seen = scroller.scrollTop;
+    const hold = () => {
+      const moved = scroller.scrollTop - seen;
+      seen = scroller.scrollTop;
+      if (moved === 0) return;
+      content
+        .querySelectorAll<HTMLElement>(':scope > .mochi-swap > .mochi-swap__layer[data-leaving]')
+        .forEach((layer) => {
+          layer.style.top = `${(parseFloat(layer.style.top) || 0) + moved}px`;
+        });
+    };
+    scroller.scrollTo(0, 0);
+    hold();
+    scroller.addEventListener('scroll', hold);
+    return () => scroller.removeEventListener('scroll', hold);
+  }, [viewKey]);
+
   const seenKey = useRef(viewKey);
   useEffect(() => {
     if (!open || seenKey.current === viewKey) return;
     seenKey.current = viewKey;
     const content = contentRef.current;
-    content?.parentElement?.scrollTo(0, 0);
-    // Lo que se pulsó para llegar aquí ya no está y el foco se ha quedado en la página:
-    // sin devolverlo, el siguiente Tab recorrería lo de detrás.
-    if (document.activeElement === document.body) content?.focus({ preventScroll: true });
+    // Lo que se pulsó para llegar aquí se está yendo (o ya no está, y el foco se ha quedado en
+    // la página): sin traerlo, el siguiente Tab recorrería lo de detrás.
+    const focused = document.activeElement;
+    if (focused === document.body || focused?.closest('[data-leaving]')) content?.focus({ preventScroll: true });
   }, [open, viewKey]);
 
   // Al entrar en un jugador el contenido llega por la derecha y al volver por la
   // izquierda, como el paso de página de una app.
-  const slide = {
-    initial: { opacity: 0, x: direction * 16 },
-    animate: { opacity: 1, x: 0 },
-    transition: { duration: 0.2 },
-  };
+  //
+  // Cada visita es otra, aunque sea a la misma vista: si no, volver a «Editar» mientras el
+  // formulario anterior se está yendo lo recuperaría con lo que tuviera, también a medio guardar.
+  const [visit, setVisit] = useState({ viewKey, count: 0 });
+  if (visit.viewKey !== viewKey) setVisit({ viewKey, count: visit.count + 1 });
+  const swap = { id: visit.count, align: 'start', slide: direction * 16, enterScale: 1, blur: 8 } as const;
 
   const shared = {
     open,
@@ -117,9 +144,9 @@ export function SidePanel({ open, onClose, header, form, viewKey, direction, act
     initialFocus: contentRef,
     actions,
     title: (
-      <motion.span key={viewKey} {...slide} className="block">
+      <Swap {...swap} className="grid-cols-1">
         <PanelTitle {...header} />
-      </motion.span>
+      </Swap>
     ),
     children: (
       <div
@@ -133,9 +160,11 @@ export function SidePanel({ open, onClose, header, form, viewKey, direction, act
         }}
       >
         {/* El aire bajo la cabecera ya lo pone Mochi: lo primero no suma el suyo. */}
-        <motion.div key={viewKey} {...slide} className="[&>:first-child]:!mt-0">
-          {children}
-        </motion.div>
+        {/* `grid-cols-1`: con la columna implícita, un texto largo ensancharía la ficha en vez
+            de acabar en puntos suspensivos. */}
+        <Swap {...swap} className="grid-cols-1">
+          <div className="[&>:first-child]:!mt-0">{children}</div>
+        </Swap>
       </div>
     ),
   };

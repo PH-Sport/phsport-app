@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { toast } from '@/components/ui/toast';
 import { useSWRConfig } from 'swr';
 import { ScanEye } from 'lucide-react';
@@ -47,7 +47,11 @@ function resultMessage(status: ReviewStatus, item: ReviewFeedItem): string {
 export default function RevisionPage() {
   return (
     <Suspense fallback={<ReviewSkeleton />}>
-      <RevisionContent />
+      {/* Con «reducir movimiento» en el sistema, la tarjeta solo se desvanece. Las piezas de
+          Mochi ya lo miran por su cuenta. */}
+      <MotionConfig reducedMotion="user">
+        <RevisionContent />
+      </MotionConfig>
     </Suspense>
   );
 }

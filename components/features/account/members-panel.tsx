@@ -24,11 +24,9 @@
  */
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Plus, Trash2, ChevronRight, MoreHorizontal, UserMinus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import { format } from 'date-fns';
-import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { AppWindow } from '@/components/ui/app-window';
 import { cn } from '@/lib/utils';
 import { Surface } from '@/components/ui/surface';
@@ -56,11 +54,6 @@ import { removeAccess, useInvitations } from '@/lib/hooks/use-invitations';
 import { sortInvitations } from '@/lib/utils/invitations';
 import { AccessRequests, RemovedAccess } from './access-requests';
 import { InvitationLinks } from './invitation-links';
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 export function MembersPanel() {
   const { profile, access } = useAuth();
@@ -251,12 +244,7 @@ export function MembersPanel() {
   };
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="show"
-      variants={{ show: { transition: { staggerChildren: STAGGER } } }}
-      className="space-y-4"
-    >
+    <div className="space-y-4">
       <AccessRequests requests={requests} team={allUsers.filter((m) => m.roles.length > 0)} onChanged={refresh} />
       {invitationsError && invitations.length === 0 && (
         <p className="px-1 text-sm text-muted-foreground">
@@ -274,7 +262,7 @@ export function MembersPanel() {
       {/* Filas compactas en una tarjeta, y no una tarjeta grande por persona (fase E
           del plan de Mochi, 2026-12-01): con el equipo entero se ve de un vistazo.
           Cada fila abre la ventana de la persona; invitar va al pie. */}
-      <motion.div variants={rise}>
+      <div>
         <Surface padded="rows">
           {/* Mientras carga, o si falla, la tarjeta no puede quedarse solo con
               «Invitar miembro»: parecía que no había nadie en el equipo (F3.6 de la
@@ -338,7 +326,7 @@ export function MembersPanel() {
             </button>
           )}
         </Surface>
-      </motion.div>
+      </div>
 
       <InvitationLinks
         single={single}
@@ -547,6 +535,6 @@ export function MembersPanel() {
         variant="danger"
         loading={busy === 'delete'}
       />
-    </motion.div>
+    </div>
   );
 }

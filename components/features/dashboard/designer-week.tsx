@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { addWeeks, endOfWeek, format, isSameWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronRight, Loader2, RefreshCw, Undo2, Upload, type LucideIcon } from 'lucide-react';
-import { Button, Tooltip } from 'mochi-ui';
-import { SPRINGS, TWEENS } from '@/components/ui/animations';
+import { Button, PresenceGroup, Tooltip } from 'mochi-ui';
+import { prefersReducedMotion } from 'mochi-ui/motion';
 import { Surface } from '@/components/ui/surface';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DesignRowSkeleton } from '@/components/skeletons/design-row-skeleton';
@@ -85,32 +84,26 @@ export function DesignerWeek({
   };
 
   const pendingRow = (design: Design, when?: string) => (
-    <motion.li
+    <DesignRow
       key={design.id}
-      layout
-      exit={{ opacity: 0, x: 24, transition: TWEENS.base }}
-      transition={SPRINGS.smooth}
-    >
-      <DesignRow
-        design={design}
-        when={when}
-        onOpen={onOpen}
-        action={
-          review ? (
-            <RowButton label="Subir" icon={Upload} design={design} isMobile={isMobile} onClick={() => onOpen(design.id)} />
-          ) : (
-            <RowButton
-              label="Entregar"
-              icon={Check}
-              design={design}
-              isMobile={isMobile}
-              loading={busy.has(design.id)}
-              onClick={() => onDeliver(design)}
-            />
-          )
-        }
-      />
-    </motion.li>
+      design={design}
+      when={when}
+      onOpen={onOpen}
+      action={
+        review ? (
+          <RowButton label="Subir" icon={Upload} design={design} isMobile={isMobile} onClick={() => onOpen(design.id)} />
+        ) : (
+          <RowButton
+            label="Entregar"
+            icon={Check}
+            design={design}
+            isMobile={isMobile}
+            loading={busy.has(design.id)}
+            onClick={() => onDeliver(design)}
+          />
+        )
+      }
+    />
   );
 
   return (
@@ -136,44 +129,38 @@ export function DesignerWeek({
       <div className={cn('grid grid-cols-1 items-start gap-4', review && 'xl:grid-cols-2')}>
         <Surface as="section" className={markClass(marked === 'upcoming')}>
           <PartTitle titleRef={titleRef('upcoming')}>Próximos vencimientos</PartTitle>
-          {groups.length === 0 ? (
-            <Empty>{'Nada en las próximas 48\u00a0h.'}</Empty>
-          ) : (
-            <div className="-mx-2">
-              <AnimatePresence initial={false}>
-                {groups.map((group) => (
-                  <motion.div
-                    key={group.key}
-                    layout
-                    exit={{ opacity: 0, x: 24, transition: TWEENS.base }}
-                    transition={SPRINGS.smooth}
-                  >
-                    <h3
-                      className={cn(
-                        'px-3 pt-2 text-xs font-semibold',
-                        group.overdue ? 'text-destructive' : 'text-muted-foreground'
-                      )}
-                    >
-                      {group.label}
-                    </h3>
-                    <ul>
-                      <AnimatePresence initial={false}>
-                        {group.designs.map((design) => {
-                          const deadline = new Date(design.deadline_at);
-                          // El rótulo ya dice el día: en lo de hoy y mañana basta la hora, y en
-                          // lo atrasado hace falta saber desde cuándo.
-                          return pendingRow(
-                            design,
-                            group.overdue ? formatDeadline(deadline, now) : format(deadline, 'HH:mm')
-                          );
-                        })}
-                      </AnimatePresence>
-                    </ul>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
+          {/* El «Nada…» es uno más de la lista: al entregar lo último, entra mientras la fila
+              se va, y no de golpe en su lugar. */}
+          <PresenceGroup className="-mx-2">
+            {groups.map((group) => (
+              <div key={group.key}>
+                <h3
+                  className={cn(
+                    'px-3 pt-2 text-xs font-semibold',
+                    group.overdue ? 'text-destructive' : 'text-muted-foreground'
+                  )}
+                >
+                  {group.label}
+                </h3>
+                <PresenceGroup as="ul" itemAs="li">
+                  {group.designs.map((design) => {
+                    const deadline = new Date(design.deadline_at);
+                    // El rótulo ya dice el día: en lo de hoy y mañana basta la hora, y en
+                    // lo atrasado hace falta saber desde cuándo.
+                    return pendingRow(
+                      design,
+                      group.overdue ? formatDeadline(deadline, now) : format(deadline, 'HH:mm')
+                    );
+                  })}
+                </PresenceGroup>
+              </div>
+            ))}
+            {groups.length === 0 && (
+              <div key="empty" className="px-2">
+                <Empty>{'Nada en las próximas 48\u00a0h.'}</Empty>
+              </div>
+            )}
+          </PresenceGroup>
         </Surface>
 
         {review && (
@@ -207,6 +194,7 @@ export function DesignerWeek({
           />
         </div>
         <WeekList
+          weekKey={startOfWeek(week, { weekStartsOn: 1 }).getTime()}
           view={view.week}
           loading={weekLoading}
           failed={weekFailed}
@@ -252,7 +240,6 @@ function soonNote({ today, overdue }: DesignerWeekData<Design>['figures']): stri
  * nada.
  */
 function useParts(isMobile: boolean) {
-  const reducedMotion = useReducedMotion();
   const titles = useRef<Partial<Record<Part, HTMLHeadingElement | null>>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [marked, setMarked] = useState<Part | null>(null);
@@ -270,7 +257,7 @@ function useParts(isMobile: boolean) {
     const inView = isMobile
       ? top >= TOP_BAR_PX && bottom <= window.innerHeight - TAB_BAR_PX
       : top >= 0 && bottom <= window.innerHeight;
-    if (!inView) title.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    if (!inView) title.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     setMarked(part);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setMarked(null), MARK_MS);
@@ -283,7 +270,7 @@ function useParts(isMobile: boolean) {
 }
 
 const markClass = (on: boolean) =>
-  cn('ring-2 ring-transparent transition-shadow duration-300', on && 'ring-foreground/25');
+  cn('ring-2 ring-transparent transition-shadow duration-color ease-color', on && 'ring-foreground/25');
 
 // ─── Piezas ──────────────────────────────────────────────────
 
@@ -422,6 +409,7 @@ function BackToPendingButton({ design, busy, onClick }: { design: Design; busy: 
 
 /** Lo que queda de la semana que se mira y, plegado, lo ya entregado. */
 function WeekList({
+  weekKey,
   view: { pending, delivered, above },
   loading,
   failed,
@@ -429,6 +417,7 @@ function WeekList({
   pendingRow,
   deliveredRow,
 }: {
+  weekKey: number;
   view: DesignerWeekData<Design>['week'];
   loading: boolean;
   failed: boolean;
@@ -442,21 +431,22 @@ function WeekList({
 
   return (
     <>
-      {pending.length > 0 ? (
-        <ul className="-mx-2">
-          <AnimatePresence initial={false}>{pending.map((design) => pendingRow(design))}</AnimatePresence>
-        </ul>
-      ) : (
-        !(nothing && failed) && (
-          <Empty>
-            {above > 0
-              ? 'Lo pendiente de esta semana está arriba.'
-              : delivered.length > 0
-                ? 'Todo entregado.'
-                : 'Sin diseños asignados esta semana.'}
-          </Empty>
-        )
-      )}
+      {/* Con la semana de clave: cambiar de semana cambia la lista entera al momento, no fila a
+          fila como si se hubieran entregado. */}
+      <PresenceGroup key={weekKey} as="ul" itemAs="li" className="-mx-2">
+        {pending.map((design) => pendingRow(design))}
+        {pending.length === 0 && !(nothing && failed) && (
+          <div key="empty" className="px-2">
+            <Empty>
+              {above > 0
+                ? 'Lo pendiente de esta semana está arriba.'
+                : delivered.length > 0
+                  ? 'Todo entregado.'
+                  : 'Sin diseños asignados esta semana.'}
+            </Empty>
+          </div>
+        )}
+      </PresenceGroup>
       {failed && delivered.length === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <Empty>No se ha podido cargar la semana. Revisa la conexión.</Empty>

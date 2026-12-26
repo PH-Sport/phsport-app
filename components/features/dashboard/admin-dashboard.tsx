@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { Users, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { SPRINGS } from '@/components/ui/animations';
+import { LoadBar } from './load-bar';
 import { Collapse } from '@/components/ui/collapse';
 import { Surface } from '@/components/ui/surface';
 import { RowSeparator } from '@/components/ui/row';
@@ -340,19 +339,9 @@ export function AdminDashboard({ items, onAssign, assigning, onDesignClick }: Ad
                         {overloaded && <span className="ml-1.5 text-status-warning">▲</span>}
                       </span>
                     </div>
-                    <div className="h-1 w-full rounded-full bg-muted">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        // La barra es la carga sobre su capacidad, como en Semana: llena =
-                        // al límite. Antes medía activos sobre 8 y contaba otra historia.
-                        animate={{ width: `${Math.min(100, designer.loadPct)}%` }}
-                        transition={SPRINGS.smooth}
-                        className={cn(
-                          'h-1 rounded-full',
-                          overloaded ? 'bg-status-warning' : 'bg-primary/50'
-                        )}
-                      />
-                    </div>
+                    {/* La barra es la carga sobre su capacidad, como en Semana: llena =
+                        al límite. Antes medía activos sobre 8 y contaba otra historia. */}
+                    <LoadBar pct={designer.loadPct} overloaded={overloaded} />
                     {/* Sin separador a proposito: la barra de progreso ocupa todo el
                         ancho, y un hairline justo debajo se lee como un subrayado
                         doble, no como una division entre personas. */}

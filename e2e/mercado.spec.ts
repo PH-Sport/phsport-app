@@ -341,6 +341,8 @@ const abrirDeFuera = async (page: Page, nombre: string) => {
 const abrirOfrecer = async (page: Page, ficha: Locator, necesidad: string) => {
   await ficha.getByRole('button', { name: new RegExp(`^Ofrecer .*la necesidad de ${necesidad}$`) }).click();
   const hoja = page.getByRole('dialog', { name: necesidad });
+  // Lo que había sigue pintado un momento mientras se desvanece.
+  await expect(hoja.locator('[data-leaving]')).toHaveCount(0);
   await expect(hoja.locator('[data-offer-picker]')).toBeVisible();
   return hoja;
 };

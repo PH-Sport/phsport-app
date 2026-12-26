@@ -13,8 +13,8 @@ siempre ya lo hace por cookie), o pasas `open` **y** `onOpenChange` y llevas tú
 el estado. Mezclar rompe el contrato. Pasó de verdad con la sidebar, que exigía
 recargar para verse el despliegue.
 
-**`<Collapse>` recorta lo que sobresale.** Anima la altura con `overflow-hidden`,
-así que la sombra de una tarjeta que vaya dentro sale cortada por abajo. Dale sitio
+**`<Collapse>` recorta lo que sobresale mientras se mueve.** La sombra de una tarjeta que vaya
+dentro sale cortada por abajo hasta que acaba. Dale sitio
 con margen negativo y el mismo relleno (`-mx-3 -mb-6 px-3 pb-6`, como los avisos de
 Inicio): no mueve nada y la sombra cabe.
 
@@ -89,8 +89,20 @@ en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
 
 **Lo que se mueva, con las curvas de Mochi** (`--mochi-ease-*` y `--mochi-duration-*`; las reglas, en
 «Movimiento» de su README): la forma con `morph`, lo que sale con `fade-out` y desenfoque, y lo que
-entra 60 ms después con `fade-in`. Quedan por pasar los
-muelles propios de `components/ui/animations.ts`, anteriores a Mochi.
+entra 60 ms después con `fade-in`. Desde el 2026-12-26 no hay muelles
+propios: framer-motion queda solo en la tarjeta de Revisión, que se arrastra, y con los muelles de Mochi.
+
+| Para | Pieza |
+|---|---|
+| Algo que aparece o se va, con su hueco | `Collapse` (es `Presence` con `collapse`); en una lista, `PresenceGroup` |
+| Pasar de un contenido a otro en el mismo sitio | `Swap`, con `align="start"` y `className="grid-cols-1"` |
+| Una flechita que gira | `components/ui/turn.tsx` |
+| Un rótulo que se desvanece sin quitarse | `components/ui/fade.tsx` |
+| Un tamaño o una posición | `useSprings` de `mochi-ui/motion` |
+
+**Con `Swap`, lo que se va sigue en la página unos 200 ms.** Por eso el foco hay que sacarlo de ahí
+a mano (lo hace `side-panel.tsx`), y una prueba que busque algo que está en las dos vistas espera antes a que no
+quede ningún `[data-leaving]`.
 
 **Una animación no puede saltarse su arranque** (Mario, 2026-12-24: «trompicón»). Lo primero que se ve
 sale de donde estaba, y lo que se va se ve irse. Se rompe cuando la pantalla se congela justo al empezar:

@@ -3,11 +3,10 @@
 /**
  * AppSidebar — sidebar flotante PHSPORT (lenguaje del concepto D).
  *
- * Movimiento estilo Apple: el ancho de la placa se anima con MUELLE
- * (SPRINGS.smooth), el contenido principal se desplaza con el mismo muelle
- * (ver MainArea en app-layout), y las etiquetas hacen FADE de opacidad —
- * nunca aparecen/desaparecen de golpe. La pestaña activa se desliza entre items
- * (layoutId compartido).
+ * Se mueve con los muelles de Mochi: el ancho de la placa con `morph`, el contenido
+ * principal con el mismo (ver MainArea en app-layout), y las etiquetas se desvanecen,
+ * nunca aparecen ni desaparecen de golpe. La burbuja de la sección activa viaja como la
+ * de la píldora del móvil: un borde tira y el otro llega después (`ActiveBubble`).
  *
  * Desde el 2026-12-01 (fase B del plan de Mochi) habla el mismo idioma que la
  * píldora del móvil: placa blanca con el filo y la sombra de las tarjetas, y la
@@ -27,14 +26,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { SPRINGS, TWEENS } from '@/components/ui/animations';
 import {
   ArrowLeftRight,
   CalendarRange,
@@ -47,6 +45,8 @@ import {
   ScanEye,
 } from 'lucide-react';
 import { Tooltip } from 'mochi-ui';
+import { springs, useSprings } from 'mochi-ui/motion';
+import { Fade } from '@/components/ui/fade';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor, type Department, type ViewMode } from '@/lib/utils/access';
 import { useViewAs } from '@/lib/auth/view-as-context';
@@ -187,12 +187,19 @@ export function AppSidebar() {
   const items = buildNavItems(viewModeFor(profile), access, devView);
   const reviewCount = useReviewCount();
 
+  const plate = useRef<HTMLElement>(null);
+  const width = expanded ? W_EXPANDED : W_COLLAPSED;
+  // El ancho de salida lo pone el servidor; a partir de ahí lo escribe el muelle.
+  const [initial] = useState({ width });
+  useSprings({ width }, springs.morph, (v) => {
+    if (plate.current) plate.current.style.width = `${v.width.toFixed(2)}px`;
+  });
+
   // Solo escritorio (hidden md:flex): en móvil la navegación es la MobileTabBar.
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: expanded ? W_EXPANDED : W_COLLAPSED }}
-      transition={SPRINGS.smooth}
+    <aside
+      ref={plate}
+      style={initial}
       data-state={expanded ? 'expanded' : 'collapsed'}
       aria-label="Navegación principal"
       className={cn(
@@ -204,7 +211,7 @@ export function AppSidebar() {
       )}
     >
       <SidebarBody items={items} pathname={pathname} expanded={expanded} reviewCount={reviewCount} showToggle />
-    </motion.aside>
+    </aside>
   );
 }
 
@@ -235,7 +242,8 @@ function SidebarBody({
           (Mario, 2026-12-18). Plegada, el logo es el botón de expandir. */}
       <SidebarBrand expanded={expanded} onLinkClick={onItemClick} />
 
-      <nav className="mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
+      <nav className="relative mt-5 flex flex-1 flex-col gap-1.5" aria-label="Secciones">
+        <ActiveBubble index={items.findIndex((item) => item.href === activeHref)} />
         {items.map((item) => (
           <NavRow
             key={item.href}
@@ -298,15 +306,61 @@ function SidebarBrand({ expanded, onLinkClick }: { expanded: boolean; onLinkClic
       <span className="flex h-10 w-10 shrink-0 items-center justify-center">
         <PhSportMark decorative className="h-6 text-sidebar-foreground" />
       </span>
-      <motion.span
-        initial={false}
-        animate={{ opacity: expanded ? 1 : 0 }}
-        transition={TWEENS.fast}
-        className="whitespace-nowrap font-heading text-sm font-semibold tracking-tight text-sidebar-foreground"
-      >
+      <span className="whitespace-nowrap font-heading text-sm font-semibold tracking-tight text-sidebar-foreground">
         PHSPORT
-      </motion.span>
+      </span>
     </Link>
+  );
+}
+
+// ─── Burbuja de la sección activa ────────────────────────────
+
+/** De una fila a la siguiente y alto de una, en rem: `h-10` y `gap-1.5` de `NavRow`. */
+const ROW_STEP = 2.875;
+const ROW_HEIGHT = 2.5;
+
+const bubbleStyle = (top: number, bottom: number) => ({
+  transform: `translateY(${(top * ROW_STEP).toFixed(4)}rem)`,
+  height: `${((bottom - top) * ROW_STEP + ROW_HEIGHT).toFixed(4)}rem`,
+});
+
+/**
+ * Va detrás de las filas y no dentro de la activa, para poder estirarse entre dos. Su sitio
+ * sale del número de fila y no de medir: así ya está puesta en el HTML del servidor.
+ */
+function ActiveBubble({ index }: { index: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = index >= 0;
+  // En una pantalla que no es de la barra (Ajustes, Ayuda) se desvanece donde estaba, y al
+  // volver sale ya en su sitio: no viaja desde uno que no se veía.
+  const last = useRef(Math.max(0, index));
+  const wasShown = useRef(shown);
+  const row = shown ? index : last.current;
+
+  const [initial] = useState({ ...bubbleStyle(row, row), opacity: shown ? 1 : 0 });
+  useSprings(
+    { top: row, bottom: row },
+    (key, from, to) => ((key === 'bottom') === to > from ? springs.lead : springs.trail),
+    ({ top, bottom }) => {
+      if (ref.current) Object.assign(ref.current.style, bubbleStyle(top, bottom));
+    },
+    { immediate: shown && !wasShown.current }
+  );
+  useSprings({ o: shown ? 1 : 0 }, springs.snappy, ({ o }) => {
+    if (ref.current) ref.current.style.opacity = Math.min(1, Math.max(0, o)).toFixed(3);
+  });
+  useEffect(() => {
+    if (shown) last.current = index;
+    wasShown.current = shown;
+  }, [index, shown]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden
+      style={initial}
+      className="pointer-events-none absolute inset-x-0 top-0 rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none"
+    />
   );
 }
 
@@ -335,35 +389,24 @@ function NavRow({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        // h-11 en táctil (objetivo ≥44px); h-10 con puntero de escritorio
-        'relative flex h-11 items-center rounded-full px-[10px] outline-none transition-colors md:h-10',
+        // 40 px, y 6 entre filas (`gap-1.5`): de ahí sale el paso de `ActiveBubble`.
+        'relative flex h-10 items-center rounded-full px-[10px] outline-none transition-colors',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         active
           ? 'text-foreground'
           : 'text-muted-foreground hover:bg-sidebar-hover hover:text-foreground'
       )}
     >
-      {active && (
-        // Sin overflow-hidden en la fila: recortaría la sombra de la burbuja.
-        <motion.span
-          layoutId="nav-active-pill"
-          transition={SPRINGS.smooth}
-          className="absolute inset-0 rounded-full border border-black/[0.06] bg-card shadow-bubble dark:border-white/[0.06] dark:bg-sidebar-hover dark:shadow-none"
-          aria-hidden
-        />
-      )}
       <Icon className={cn('relative z-10 h-5 w-5 shrink-0', active && 'text-primary-deep')} aria-hidden />
-      <motion.span
-        initial={false}
-        animate={{ opacity: expanded ? 1 : 0 }}
-        transition={TWEENS.fast}
+      <Fade
+        show={expanded}
         className={cn(
           'relative z-10 ml-3 truncate whitespace-nowrap text-sm',
           active ? 'font-semibold' : 'font-medium'
         )}
       >
         {item.label}
-      </motion.span>
+      </Fade>
       {/* Plegada la barra, el número se sube a la esquina del icono. */}
       <NavCount count={count} className={expanded ? 'relative ml-auto' : 'absolute -right-0.5 -top-0.5'} />
     </Link>

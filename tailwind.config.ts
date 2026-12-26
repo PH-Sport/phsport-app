@@ -58,7 +58,16 @@ const config: Config = {
           '0 1px 1px rgb(0 0 0 / 0.06), 0 4px 10px rgb(0 0 0 / 0.12), 0 12px 24px -8px rgb(0 0 0 / 0.22)',
       },
       transitionTimingFunction: {
-        'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        // Las curvas de Mochi, para los cambios sueltos de color u opacidad. Cada una va con
+        // su duración (`ease-fade duration-fade`): la curva es la de ese muelle y no otra.
+        fade: 'var(--mochi-ease-fade-in)',
+        color: 'var(--mochi-ease-color)',
+        snappy: 'var(--mochi-ease-snappy)',
+      },
+      transitionDuration: {
+        fade: 'var(--mochi-duration-fade-in)',
+        color: 'var(--mochi-duration-color)',
+        snappy: 'var(--mochi-duration-snappy)',
       },
       colors: {
         border: 'hsl(var(--border))',

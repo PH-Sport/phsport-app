@@ -7,22 +7,15 @@
  */
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Button } from 'mochi-ui';
 import { toast } from '@/components/ui/toast';
-import { SPRINGS } from '@/components/ui/animations';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Surface } from '@/components/ui/surface';
 import { resolveRequest } from '@/lib/hooks/use-invitations';
 import { useLastValue } from '@/lib/hooks/use-last-value';
 import { acceptedMessage, requestWarning, type InvitationUse } from '@/lib/utils/invitations';
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 async function copyAcceptedMessage(fullName: string) {
   try {
@@ -71,7 +64,7 @@ export function AccessRequests({ requests, team, onChanged }: AccessRequestsProp
   return (
     <>
       {requests.length > 0 && (
-        <motion.section variants={rise} aria-labelledby="access-requests-title" className="space-y-2">
+        <section aria-labelledby="access-requests-title" className="space-y-2">
           <h2 id="access-requests-title" className="px-1 text-eyebrow text-muted-foreground">
             Quieren entrar
           </h2>
@@ -117,7 +110,7 @@ export function AccessRequests({ requests, team, onChanged }: AccessRequestsProp
               })}
             </ul>
           </Surface>
-        </motion.section>
+        </section>
       )}
 
       <ConfirmDialog
@@ -139,7 +132,7 @@ export function RemovedAccess({ removed, onChanged }: { removed: InvitationUse[]
   if (removed.length === 0) return null;
 
   return (
-    <motion.section variants={rise} aria-labelledby="removed-access-title" className="space-y-2">
+    <section aria-labelledby="removed-access-title" className="space-y-2">
       <h2 id="removed-access-title" className="px-1 text-eyebrow text-muted-foreground">
         Sin acceso
       </h2>
@@ -166,6 +159,6 @@ export function RemovedAccess({ removed, onChanged }: { removed: InvitationUse[]
           ))}
         </ul>
       </Surface>
-    </motion.section>
+    </section>
   );
 }

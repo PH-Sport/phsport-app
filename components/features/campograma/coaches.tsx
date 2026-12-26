@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { SPRINGS } from '@/components/ui/animations';
 import { Collapse } from '@/components/ui/collapse';
 import { Surface } from '@/components/ui/surface';
+import { Turn } from '@/components/ui/turn';
 import { splitCoach, type PortfolioCategory } from '@/lib/utils/campograma';
 
 /**
@@ -35,13 +34,9 @@ export function Coaches({
       >
         <span className="text-sm font-semibold">Entrenadores</span>
         <span className="text-xs tabular-nums text-muted-foreground">{withCoach.length}</span>
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={SPRINGS.snappy}
-          className="ml-auto text-muted-foreground"
-        >
+        <Turn open={open} className="ml-auto text-muted-foreground">
           <ChevronDown className="h-4 w-4" />
-        </motion.span>
+        </Turn>
       </button>
       <Collapse open={open}>
         <ul className="border-t border-border py-1">

@@ -1,7 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-24. **Ninguna animación de Mochi se salta ya su arranque en el iPhone, y la
-> lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
+> **Actualizado:** 2026-12-26. **Todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
+> tarjeta de Revisión (§10 de diciembre), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
+> salta ya su arranque en el iPhone, y la lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
 > 2026-12-23: **lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
 > al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
 > solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
@@ -2347,7 +2348,7 @@ En staging; no en producción. Salió de una grabación suya, y se comprobó en 
   versión quita tres cambios en seco: el tono de un botón que se arrepiente a medias, las pestañas que
   cambian de tamaño con el indicador en camino y el texto de un botón que cambia. Comprobado en el simulador
   grabando tres aperturas (con el Mac cargado la grabación pierde fotogramas y engaña). **Falta** verlo en el
-  iPhone de Mario, y pasar a Mochi los muelles propios de `components/ui/animations.ts` (ya aprobado).
+  iPhone de Mario. Los muelles propios de la app pasaron a Mochi el 2026-12-26 (§10).
 - **Tres cambios en seco se dejaron en Mochi**, porque hoy la app no los provoca: cambiar la foto de un
   avatar, el texto de un aviso con el mismo `id` y el de un globo que ya se ve.
 - **El borde de color al enfocar solo sale con el teclado.** Quitarlo del todo dejaría sin saber
@@ -2357,6 +2358,24 @@ En staging; no en producción. Salió de una grabación suya, y se comprobó en 
 
 Sin comprobar: todo esto en un iPhone de verdad, y si al quitar el icono hay que entrar otra vez y
 activar de nuevo los avisos (lo esperable: iOS borra lo guardado de esa app).
+
+### 10. Las animaciones de la app, con Mochi (2026-12-26)
+
+En staging; no en producción. Fuera `components/ui/animations.ts` y el proveedor de framer-motion, que
+queda solo en Revisión: la tarjeta se arrastra, y Mochi no tiene pieza para eso. Las demás pantallas
+descargan unos 38 kB menos la primera vez.
+
+- **Qué se mueve ahora con Mochi:** plegables, flechitas, abrir y plegar la barra lateral, la marca de la
+  sección, las tarjetas de crear, las tareas al entregarlas, la ficha lateral, las categorías del campograma,
+  las barras de carga y el aviso de instalar. En reposo todo se ve igual que antes.
+- **Quitado a propósito:** las entradas en cascada de Semana, Ajustes, Miembros y Ayuda, y el
+  fundido entre Campo y Lista, por la regla de que una pantalla con los datos a mano sale entera.
+- **Tres fallos que salieron al revisarlo, arreglados antes de subir:** en la ficha lateral, el foco del
+  teclado se quedaba en lo que se iba; un texto largo la habría ensanchado; y volver a «Editar» justo después
+  de guardar podía recuperar el formulario anterior con el botón en «Guardando». Los tres tienen prueba.
+- **A cuántos fotogramas va en el iPhone:** Safari limita a unos 60 por segundo lo que se anima con
+  JavaScript, como los muelles de Mochi, y a 30 en ahorro de energía. Llegar a 120 pediría que Mochi
+  use animaciones del sistema para posición, escala y opacidad; los tamaños no podrían. Sin medir y sin decidir.
 
 ## Qué queda pendiente
 

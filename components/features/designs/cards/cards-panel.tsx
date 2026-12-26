@@ -1,9 +1,8 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
+import { PresenceGroup } from 'mochi-ui';
 
-import { SPRINGS } from '@/components/ui/animations';
 import { isOutsideWeek } from '@/lib/utils/design-form';
 import type { DesignCard } from '@/lib/utils/design-cards';
 import type { Designer } from '@/lib/hooks/use-designers';
@@ -36,16 +35,12 @@ export function CardsPanel({
   onAdd,
 }: CardsPanelProps) {
   return (
-    <div className="space-y-3">
-      <AnimatePresence initial={false}>
+    <div>
+      {/* La separación va dentro de cada una y no entre ellas: así su hueco se cierra entero
+          al quitarla, sin un salto al final. */}
+      <PresenceGroup>
         {cards.map((card, index) => (
-          <motion.div
-            key={card.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={SPRINGS.smooth}
-          >
+          <div key={card.id} className="pb-3">
             <DesignCardItem
               card={card}
               index={index + 1}
@@ -58,9 +53,9 @@ export function CardsPanel({
               loadingDesigners={loadingDesigners}
               outsideWeek={isOutsideWeek(card.deadline_at, activeWeekStart, activeWeekEnd)}
             />
-          </motion.div>
+          </div>
         ))}
-      </AnimatePresence>
+      </PresenceGroup>
 
       <button
         type="button"

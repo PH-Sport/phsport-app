@@ -273,6 +273,8 @@ test.describe('Campograma, con una cartera inventada', () => {
 
     await expect(page.locator('[data-no-results]')).toHaveCount(0);
     await page.locator('[data-jump="cat_b"]').click();
+    // La categoría que se va sigue pintada un momento mientras se desvanece.
+    await expect(page.locator('main [data-leaving]')).toHaveCount(0);
     await expect(page.locator('[data-position="MC"]')).toBeEnabled();
     await expect(page.locator('[data-position="DEL"]')).toBeDisabled();
   });
@@ -510,6 +512,40 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     }
     await page.waitForTimeout(3000);
     expect(envios).toHaveLength(1);
+  });
+
+  // Al pasar de una vista a otra, la que se va sigue pintada un momento (2026-12-26).
+  test('con el teclado, el foco pasa a lo nuevo de la ficha y no se queda en lo que se va', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    const enLoNuevo = () =>
+      page.evaluate(() => {
+        const foco = document.activeElement;
+        return Boolean(foco?.closest('.side-panel')) && !foco?.closest('[data-leaving]');
+      });
+    await page.locator('[data-player]').first().press('Enter');
+    await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
+    expect(await enLoNuevo()).toBe(true);
+    await expect(page.locator('.side-panel [data-leaving]')).toHaveCount(0);
+    expect(await enLoNuevo()).toBe(true);
+  });
+
+  test('un texto largo se corta con puntos suspensivos y no ensancha la ficha', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await expect(page.locator('.side-panel [data-player]').first()).toBeVisible();
+    // Una fila como las de la ficha: un texto que se corta dentro de una caja flexible.
+    const crece = await page.locator('.side-panel .mochi-swap__layer > div').last().evaluate((el) => {
+      const antes = el.getBoundingClientRect().width;
+      const fila = document.createElement('div');
+      fila.className = 'flex';
+      fila.innerHTML = `<div class="min-w-0 flex-1"><p class="truncate">${'Nombre inventado larguísimo '.repeat(12)}</p></div>`;
+      el.append(fila);
+      const crece = el.getBoundingClientRect().width - antes;
+      fila.remove();
+      return crece;
+    });
+    expect(crece).toBe(0);
   });
 
   test('editar envía solo esa fila, y guardar sin cambios no envía nada', async ({ page }) => {

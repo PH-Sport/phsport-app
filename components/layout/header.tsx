@@ -32,7 +32,7 @@ export function Header() {
         // Se consigue con sticky + margen negativo, NO con `fixed`. `fixed` fue
         // el primer intento y se portó mal en iPhone: el contenido se le colaba
         // por debajo mientras en Chrome se veía perfecto. La barra cuelga de
-        // MainArea, que es un motion.div; un ancestro animado por framer-motion
+        // MainArea, que se mueve con la barra lateral; un ancestro animado
         // puede establecer containing block (le basta will-change: transform), y
         // entonces `fixed` deja de referirse al viewport — con WebKit y Blink
         // resolviéndolo distinto. `sticky` no depende de eso.
@@ -61,7 +61,7 @@ export function Header() {
         // pinta entera. Ya no dependemos de ello —esto es sticky, no fixed— pero
         // ese 1% de transparencia es invisible y sale gratis, así que se queda
         // como red de seguridad. https://1ar.io/updates/safari-26-liquid-glass-web/
-        'transition-colors duration-200 ease-out-expo md:border-border md:bg-background/90 md:backdrop-blur-sm',
+        'transition-colors duration-fade ease-fade md:border-border md:bg-background/90 md:backdrop-blur-sm',
         //
         // Y el 2 % de abajo tampoco. iOS 26 (app instalada) mira el elemento
         // pegado al borde superior y lee su fondo: si es transparente, aplica
@@ -90,7 +90,7 @@ export function Header() {
             aria-hidden={!collapsed}
             className={cn(
               'truncate text-eyebrow text-muted-foreground',
-              'transition-all duration-200 ease-out-expo md:translate-y-0 md:opacity-100',
+              'transition-[opacity,transform] duration-fade ease-fade md:translate-y-0 md:opacity-100',
               collapsed ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
             )}
           >

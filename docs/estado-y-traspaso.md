@@ -2375,7 +2375,9 @@ descargan unos 38 kB menos la primera vez.
   de guardar podía recuperar el formulario anterior con el botón en «Guardando». Los tres tienen prueba.
 - **A cuántos fotogramas va en el iPhone:** Safari limita a unos 60 por segundo lo que se anima con
   JavaScript, como los muelles de Mochi, y a 30 en ahorro de energía. Llegar a 120 pediría que Mochi
-  use animaciones del sistema para posición, escala y opacidad; los tamaños no podrían. Sin medir y sin decidir.
+  use animaciones del sistema para posición, escala y opacidad; los tamaños no podrían. Sin decidir. Para medirlo en el iPhone Air de Mario
+  hay una página suelta en staging, `public/medir.html`: **se borra de `preview` antes de la siguiente salida a
+  producción**.
 
 ## Qué queda pendiente
 

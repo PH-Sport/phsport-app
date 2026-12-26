@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<!--
+  Prueba de un día (2026-12-26): a cuántos fotogramas va el iPhone con las animaciones hechas
+  en JavaScript, como los muelles de Mochi, y con las que mueve el propio sistema.
+  No es parte de la app: se borra de `preview` antes de la siguiente salida a producción.
+
+  Lo primero se cuenta solo. Lo segundo no se puede contar desde la página, así que se ve: un
+  círculo con 3 rayas gira un tercio de vuelta cada 1/30 s, y por eso parece quieto con
+  3 rayas a 30 fotogramas, con 6 a 60 y con 12 a 120.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Medir los 120</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --card: #fff; --text: #111; --soft: #666; --line: #ddd; --accent: #dc9d18; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121317; --card: #1c1e24; --text: #f4f4f5; --soft: #a1a1aa; --line: #33363f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 430px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px); }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 21px; line-height: 1.25; margin: 0 0 6px; }
+  p { margin: 0 0 16px; color: var(--soft); }
+  button { font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; min-height: 52px; padding: 10px 18px; border-radius: 26px; border: 1px solid var(--line); background: var(--card); color: var(--text); touch-action: manipulation; }
+  button.main { width: 100%; background: var(--accent); border-color: var(--accent); color: #111; }
+  .stack { display: grid; gap: 10px; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+  .row button { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; }
+  .dial { display: block; width: 200px; height: 200px; margin: 8px auto 24px; }
+  .dial svg, .row svg { display: block; }
+  .track { position: relative; height: 56px; margin-bottom: 14px; border-radius: 28px; border: 1px solid var(--line); overflow: hidden; }
+  .ball { position: absolute; left: 6px; top: 5px; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); will-change: transform; }
+  .result { border: 1px solid var(--line); border-radius: 22px; padding: 16px 18px; margin-bottom: 14px; }
+  .result h2 { font-size: 18px; }
+  .result dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .result dt { color: var(--soft); } .result dd { margin: 0; font-weight: 600; text-align: right; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById('app');
+const KEY = 'phsp-medir';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = (runs) => { try { localStorage.setItem(KEY, JSON.stringify(runs)); } catch {} };
+const MODES = { normal: 'Modo normal', saver: 'Ahorro de energía' };
+let stop = () => {};
+
+function screen(html) { stop(); stop = () => {}; app.innerHTML = html; window.scrollTo(0, 0); }
+const on = (id, fn) => { document.getElementById(id).onclick = fn; };
+
+const dial = (size, lines) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100" aria-hidden="true">${
+  Array.from({ length: lines }, (_, i) => `<line y1="-26" y2="-46" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate(${(i * 360) / lines})"/>`).join('')
+}</svg>`;
+
+// ── Cómo se mueve cada cosa ──
+const TURN = 100; // ms por vuelta: un tercio de vuelta cada 1/30 s
+function spinJs(el) {
+  let id;
+  const step = (t) => { el.style.transform = `rotate(${((t % TURN) / TURN) * 360}deg)`; id = requestAnimationFrame(step); };
+  id = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(id);
+}
+function spinSystem(el) {
+  const a = el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: TURN, iterations: Infinity });
+  return () => a.cancel();
+}
+const TRIP = 800;
+const ease = (x) => { // cubic-bezier(.42, 0, .58, 1)
+  const at = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (at(0.42, 0.58, m) < x) lo = m; else hi = m; }
+  return at(0, 1, lo);
+};
+function slideJs(el, distance) {
+  let id, start;
+  const step = (t) => {
+    start ??= t;
+    const n = (t - start) / TRIP, x = n % 1;
+    el.style.transform = `translateX(${ease(Math.floor(n) % 2 ? 1 - x : x) * distance}px)`;
+    id = requestAnimationFrame(step);
+  };
+  id = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(id);
+}
+function slideSystem(el, distance) {
+  const a = el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${distance}px)` }],
+    { duration: TRIP, iterations: Infinity, direction: 'alternate', easing: 'cubic-bezier(.42, 0, .58, 1)' });
+  return () => a.cancel();
+}
+
+// ── Pantallas ──
+function home() {
+  const runs = load();
+  const pending = Object.keys(MODES).filter((m) => !runs[m]);
+  screen(`<h1>Medir los 120</h1>
+    <p>Es un minuto. Se hace dos veces: con el iPhone normal y con el ahorro de energía puesto. Hay un círculo que parpadea: si eso te sienta mal, no la hagas.</p>
+    ${pending.length < 2 ? results(runs) : ''}
+    <div class="stack">
+      ${Object.keys(MODES).map((m) => `<button id="${m}" class="${m === pending[0] ? 'main' : ''}">${runs[m] ? 'Repetir: ' : 'Empezar: '}${MODES[m].toLowerCase()}</button>`).join('')}
+      ${pending.length < 2 ? `<button id="copy" class="${pending.length ? '' : 'main'}">Copiar resultado</button>` : ''}
+    </div>`);
+  for (const m of Object.keys(MODES)) on(m, () => check(m));
+  if (pending.length < 2) on('copy', async () => {
+    const button = document.getElementById('copy');
+    try { await navigator.clipboard.writeText(asText(runs)); button.textContent = 'Copiado'; }
+    catch { button.textContent = 'No se ha podido: haz una captura'; }
+  });
+}
+function check(mode) {
+  screen(`<h1>${MODES[mode]}</h1>
+    <p>${mode === 'saver' ? 'Actívalo en Ajustes → Batería y vuelve aquí.' : 'Comprueba que el ahorro de energía está quitado: la pila no debe verse amarilla.'}</p>
+    <button id="go" class="main">Listo</button>`);
+  on('go', () => measure({ mode }));
+}
+function measure(run) {
+  screen(`<h1>Midiendo…</h1><p>No toques la pantalla, son 4 segundos.</p><div class="track"><div class="ball" id="ball"></div></div>`);
+  const ball = document.getElementById('ball');
+  const halt = slideJs(ball, ball.parentElement.clientWidth - 56);
+  let id, first, count = 0;
+  const step = (t) => {
+    first ??= t;
+    // El primer segundo no cuenta: la pantalla tarda en coger ritmo.
+    if (t - first >= 1000) { if (!run.from) run.from = t; else count++; }
+    if (run.from && t - run.from >= 3000) {
+      run.js = Math.round((count * 1000) / (t - run.from));
+      delete run.from;
+      return askDial(run, 'dialJs', spinJs, 1);
+    }
+    id = requestAnimationFrame(step);
+  };
+  id = requestAnimationFrame(step);
+  stop = () => { halt(); cancelAnimationFrame(id); };
+}
+function askDial(run, key, spin, n) {
+  screen(`<h2>Círculo ${n} de 2</h2><p>Míralo unos segundos. ¿A cuál se parece más? Puede salir girado.</p>
+    <div class="dial" id="dial">${dial(200, 3)}</div>
+    <div class="row">${[3, 6, 12].map((k) => `<button id="d${k}">${dial(56, k)}${k} rayas</button>`).join('')}</div>
+    <div class="stack" style="margin-top:10px"><button id="d0">A ninguno</button></div>`);
+  stop = spin(document.getElementById('dial').firstElementChild);
+  for (const k of [0, 3, 6, 12]) on('d' + k, () => {
+    run[key] = k;
+    if (n === 1) askDial(run, 'dialSystem', spinSystem, 2); else { run.balls = []; askBall(run); }
+  });
+}
+function askBall(run) {
+  const systemOnTop = Math.random() < 0.5;
+  screen(`<h2>¿Qué bola va más suave?</h2><p>${run.balls.length + 1} de 4. Cambian de sitio al azar.</p>
+    <div class="track"><div class="ball" id="top"></div></div><div class="track"><div class="ball" id="bottom"></div></div>
+    <div class="row"><button id="up">La de arriba</button><button id="down">La de abajo</button></div>
+    <div class="stack" style="margin-top:10px"><button id="same">Iguales</button></div>`);
+  const top = document.getElementById('top'), bottom = document.getElementById('bottom');
+  const distance = top.parentElement.clientWidth - 56;
+  const halts = [(systemOnTop ? slideSystem : slideJs)(top, distance), (systemOnTop ? slideJs : slideSystem)(bottom, distance)];
+  stop = () => halts.forEach((h) => h());
+  const answer = (v) => {
+    run.balls.push(v);
+    if (run.balls.length < 4) return askBall(run);
+    const runs = load();
+    runs[run.mode] = { js: run.js, dialJs: run.dialJs, dialSystem: run.dialSystem, balls: run.balls };
+    save(runs);
+    home();
+  };
+  on('up', () => answer(systemOnTop ? 'system' : 'js'));
+  on('down', () => answer(systemOnTop ? 'js' : 'system'));
+  on('same', () => answer('same'));
+}
+
+// ── Resultado ──
+const speed = (lines) => ({ 3: '30', 6: '60', 12: '120' })[lines] ?? 'sin claro';
+const times = (run, who) => run.balls.filter((b) => b === who).length;
+const rows = (run) => [
+  ['Como ahora, contado', run.js],
+  ['Como ahora, por el círculo', speed(run.dialJs)],
+  ['Con el sistema, por el círculo', speed(run.dialSystem)],
+  ['Más suave el sistema', `${times(run, 'system')} de 4`],
+  ['Más suave lo de ahora', `${times(run, 'js')} de 4`],
+];
+const each = (runs, fn) => Object.keys(MODES).filter((m) => runs[m]).map((m) => fn(m, rows(runs[m])));
+const results = (runs) => each(runs, (m, r) => `<div class="result"><h2>${MODES[m]}</h2><dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`).join('');
+const asText = (runs) => each(runs, (m, r) => `${MODES[m]}\n${r.map(([k, v]) => `- ${k}: ${v}`).join('\n')}`).join('\n\n');
+
+home();
+</script>
+</body>
+</html>

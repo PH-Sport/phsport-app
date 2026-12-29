@@ -113,6 +113,11 @@ más tarde no basta: el teclado puede llegar después. Lo que se abra enfocando 
 transiciones de CSS, y su prueba congela la pantalla a propósito (`while` de 400 ms tras el primer
 fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simulador, grabando.
 
+**Lo que solo se mueve, gira, se escala o se funde, con `system`** (2026-12-29): es una opción de
+`useSprings`, como en `turn.tsx` y `fade.tsx`, y va a 120 en el iPhone; sin ella, a 60. Lo que cambia de
+tamaño o se recorta, entero sin ella: mezclar los dos ritmos en una pieza la descuadra. En CSS, las curvas
+`--mochi-ease-*` y nunca `linear()`. Las reglas, en «Lo que mueve el sistema» del README de Mochi.
+
 **El borde de foco solo sale con el teclado** (Mario, 2026-12-23). Lo apaga `app/globals.css` salvo que
 `<html>` lleve `data-keyboard`, que pone `components/providers/input-modality.tsx` con el tabulador y
 las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con

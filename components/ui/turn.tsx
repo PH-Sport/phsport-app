@@ -17,10 +17,16 @@ export function Turn({ open, from = 0, to = 180, className, children }: TurnProp
   const ref = useRef<HTMLSpanElement>(null);
   const angle = open ? to : from;
   // La posición de salida va en el HTML del servidor; a partir de ahí escribe el muelle.
-  const [initial] = useState({ transform: `rotate(${angle}deg)` });
-  useSprings({ angle }, springs.snappy, (v) => {
-    if (ref.current) ref.current.style.transform = `rotate(${v.angle.toFixed(2)}deg)`;
-  });
+  const look = (degrees: number) => ({ transform: `rotate(${degrees.toFixed(2)}deg)` });
+  const [initial] = useState(() => look(angle));
+  useSprings(
+    { angle },
+    springs.snappy,
+    (v) => {
+      if (ref.current) Object.assign(ref.current.style, look(v.angle));
+    },
+    { system: { paint: (v) => [[ref.current, look(v.angle)]] } }
+  );
   return (
     <span ref={ref} aria-hidden className={className} style={initial}>
       {children}

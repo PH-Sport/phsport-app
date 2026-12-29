@@ -1,7 +1,9 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-26. **Todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
-> tarjeta de Revisión (§10 de diciembre), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
+> **Actualizado:** 2026-12-29. **Lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging y con Mochi **sin publicar versión**.
+> Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
+> tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
 > salta ya su arranque en el iPhone, y la lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
 > 2026-12-23: **lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
 > al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
@@ -2373,11 +2375,28 @@ descargan unos 38 kB menos la primera vez.
 - **Tres fallos que salieron al revisarlo, arreglados antes de subir:** en la ficha lateral, el foco del
   teclado se quedaba en lo que se iba; un texto largo la habría ensanchado; y volver a «Editar» justo después
   de guardar podía recuperar el formulario anterior con el botón en «Guardando». Los tres tienen prueba.
-- **A cuántos fotogramas va en el iPhone:** Safari limita a unos 60 por segundo lo que se anima con
-  JavaScript, como los muelles de Mochi, y a 30 en ahorro de energía. Llegar a 120 pediría que Mochi
-  use animaciones del sistema para posición, escala y opacidad; los tamaños no podrían. Sin decidir. Para medirlo en el iPhone Air de Mario
-  hay una página suelta en staging, `public/medir.html`: **se borra de `preview` antes de la siguiente salida a
-  producción**.
+
+### 11. Las animaciones, a 120 donde se puede (2026-12-29)
+
+En staging; no en producción. Safari limita a unos 60 fotogramas por segundo lo que se anima con JavaScript,
+como hacían los muelles de Mochi, y a 30 en ahorro de energía. Medido en el iPhone Air de Mario: lo que mueve
+el sistema va a 120, y a 60 en ahorro.
+
+- **Qué cambia:** Mochi calcula el muelle entero y se lo da al sistema (`element.animate`). Misma forma y
+  misma duración. Van así la hoja del móvil, el panel lateral, los avisos, pasar de un contenido a otro, hundirse
+  un botón, las etiquetas de los campos, las flechitas y los rótulos que se desvanecen.
+- **Qué sigue a 60, a propósito:** lo que cambia de tamaño o se recorta (plegables, menús, la ventana que crece desde su botón,
+  la lupa, la marca de la pestaña, la barra lateral) y lo que se arrastra. El sistema no
+  sabe mover tamaños, y una pieza a medias se descuadraba hasta 319 px si la página se atascaba.
+- **Las curvas de Mochi en CSS** pasan de `linear()` a la `cubic-bezier()` más parecida (se aparta menos del 2,5 %
+  del recorrido): Safari no sabe llevar `linear()` sin la página.
+- **De paso,** si la página se atasca con una hoja en marcha, la hoja sigue en vez de pararse y saltar.
+- **Un fallo serio que cazó la revisión, arreglado antes de subir:** cerrar una hoja a medio abrir, quitando a la
+  vez el botón que la abrió y con la página atascada, la dejaba en pantalla sin poder cerrarla. Tiene prueba.
+- **Mochi no tiene versión nueva:** `package.json` apunta a un commit de su rama `fluidez-120`. Cuando Mario lo
+  dé por bueno en su iPhone, se publica y se vuelve a apuntar a una versión.
+- **`public/medir.html`** es la página suelta con la que se midió: **se borra de `preview` antes de la siguiente salida
+  a producción**.
 
 ## Qué queda pendiente
 

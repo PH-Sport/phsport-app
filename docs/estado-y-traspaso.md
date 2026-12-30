@@ -3534,6 +3534,12 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
      revisión» desmarcada, P1.2) lo deja «Entregado» directamente, y **puede hacerlo cualquier diseñador**: son
      ellos quienes saben qué debe revisarse. No cambia la base: los avisos salen al pasar a «En revisión». Cómo se ve en cada pantalla se está afinando
      con él; pide que sea acotado y no abrume.
+   - **El botón de la Semana es «Entregar», no «Subir»:** no todos los diseños se suben. Abre una ventana con el
+     recuadro discontinuo «Subir diseño», la casilla (solo con algo subido) y «Entregar»; sin subir nada, dice
+     «Entregar sin subir». Sustituye al «un solo Subir» de la P1.2.
+   - **Propuesto, en la demo, a la espera de su visto bueno:** cuatro estados (Pendiente, En revisión, Cambios
+     pedidos, Entregado; «Aprobado» desaparece) y, al pie de la Semana, «1 en revisión · 2 entregados».
+     La demo, privada de Mario y con datos inventados: https://claude.ai/artifact/KTqRdsQVG4nexouzvAQsMz
    - **La imagen se borra de la app a los 14 días; de Drive, nunca** (de momento). Ojo: la copia en Drive aún no
      existe (paso 7). Borrar antes de tenerla perdería los originales.
 5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de

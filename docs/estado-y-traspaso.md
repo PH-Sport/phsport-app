@@ -1,15 +1,16 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-30. **La barra de desplazamiento ya no mueve nada en el
-> Mercado** (§13 de diciembre), en staging. Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
-> carga también** (§12), en staging con **Mochi 0.9.0**, ya publicada. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> **Actualizado:** 2026-12-30. **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
+> diciembre. Lo que más abajo dice «en staging» de esas fechas ya ha salido. Lo último: **la barra de desplazamiento ya no mueve nada en el
+> Mercado** (§13 de diciembre). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
+> carga también** (§12), con **Mochi 0.9.0**. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
 > pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging.
 > Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
 > tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
 > salta ya su arranque en el iPhone, y la lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
 > 2026-12-23: **lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
 > al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
-> solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
+> solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
 > **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
@@ -156,8 +157,8 @@
 | `main` | Lo que corre en producción. |
 | `preview` | Donde se implementa. |
 
-**`main` y `preview` se igualaron por última vez el 2026-12-18**, con la salida del selector de
-departamento (§3 de diciembre). La tercera salida, la grande, fue el 2026-12-17 (`be5cdbf`). Se sube por partes: cada tarea terminada va a staging, Mario la mira y pasa a
+**`main` y `preview` se igualaron por última vez el 2026-12-30** (`2ea078f`), con los puntos 7 a 13 de
+diciembre. La anterior, el 2026-12-19, fue la barra lateral (`08b2480`). La tercera salida, la grande, fue el 2026-12-17 (`be5cdbf`). Se sube por partes: cada tarea terminada va a staging, Mario la mira y pasa a
 `main` con su «sí». La primera salida fue el 2026-12-16 (`9bdc8f6`). La vez anterior fue el 2026-08-22, cuando
 se subieron a producción los 95 commits que llevaban meses acumulados: el rediseño iOS 26
 entero, la fase 1.5 de contenido y voz, el chat de creación de diseños y los
@@ -2277,7 +2278,7 @@ cada solicitud inventada suena a los Responsables y cada aceptación manda un co
 ### 7. Más pantalla para la lista, y botones más finos (2026-12-22)
 
 Mario vio que los botones eran altos y que en el móvil los mandos se comían la pantalla. Aprobó
-una maqueta de antes y después, y esto es lo que quedó. En staging; no en producción.
+una maqueta de antes y después, y esto es lo que quedó. En producción desde el 2026-12-30.
 
 - **Los altos salen de un solo sitio**: las variables de `app/globals.css`. 44 px donde se toca con
   el dedo y 36 con ratón. Una tableta es ancha pero se toca: por eso la regla mira también el tipo
@@ -2301,7 +2302,7 @@ Las pruebas de entonces no lo veían; las de ahora miran los primeros fotogramas
 
 ### 8. La app se ve desde el primer momento (2026-12-22)
 
-En staging; no en producción. Medido sobre el compilado, con un móvil lento y red lenta contra una
+En producción desde el 2026-12-30. Medido sobre el compilado, con un móvil lento y red lenta contra una
 base falsa (Pixel 7, CPU ×4, 1,6 Mb/s, mediana de tres):
 
 | | Antes | Ahora |
@@ -2331,7 +2332,7 @@ Sin comprobar: un iPhone de verdad y la base real con esta carga. (Mario lo prob
 
 ### 9. Lo que Mario vio en su iPhone (2026-12-23)
 
-En staging; no en producción. Salió de una grabación suya, y se comprobó en el simulador de iOS 27.
+En producción desde el 2026-12-30. Salió de una grabación suya, y se comprobó en el simulador de iOS 27.
 
 - **La silueta al abrir no se veía.** Estaba, pero una décima: antes iOS pone su propio blanco,
   de 0,6 a 1,6 s. Ahora hay una imagen de arranque con la silueta. **Quien ya tenga la app tiene que
@@ -2365,7 +2366,7 @@ activar de nuevo los avisos (lo esperable: iOS borra lo guardado de esa app).
 
 ### 10. Las animaciones de la app, con Mochi (2026-12-26)
 
-En staging; no en producción. Fuera `components/ui/animations.ts` y el proveedor de framer-motion, que
+En producción desde el 2026-12-30. Fuera `components/ui/animations.ts` y el proveedor de framer-motion, que
 queda solo en Revisión: la tarjeta se arrastra, y Mochi no tiene pieza para eso. Las demás pantallas
 descargan unos 38 kB menos la primera vez.
 
@@ -2380,7 +2381,7 @@ descargan unos 38 kB menos la primera vez.
 
 ### 11. Las animaciones, a 120 donde se puede (2026-12-29)
 
-En staging; no en producción. Safari limita a unos 60 fotogramas por segundo lo que se anima con JavaScript,
+En producción desde el 2026-12-30. Safari limita a unos 60 fotogramas por segundo lo que se anima con JavaScript,
 como hacían los muelles de Mochi, y a 30 en ahorro de energía. Medido en el iPhone Air de Mario: lo que mueve
 el sistema va a 120, y a 60 en ahorro.
 
@@ -2400,7 +2401,7 @@ el sistema va a 120, y a 60 en ahorro.
 
 ### 12. Cambiar de sección, con un fundido corto (2026-12-30)
 
-En staging; no en producción. Sin fundido (§9), la sección nueva salía de golpe, y a Mario le pareció brusco.
+En producción desde el 2026-12-30. Sin fundido (§9), la sección nueva salía de golpe, y a Mario le pareció brusco.
 
 - **Qué cambia:** el contenido sale igual de pronto (de 15 a 30 ms tras el toque, medido antes y después), pero
   ya a medias, al 40 %, y se aclara con la curva de Mochi: al 80 % en una décima y entero en menos de un cuarto de segundo.
@@ -2417,7 +2418,7 @@ En staging; no en producción. Sin fundido (§9), la sección nueva salía de go
 
 ### 13. La barra de desplazamiento, siempre en su hueco (2026-12-30)
 
-En staging; no en producción. Con ratón, la barra ocupa 11 px, y solo aparecía si algo no cabía. Mario vio dos saltos por
+En producción desde el 2026-12-30. Con ratón, la barra ocupa 11 px, y solo aparecía si algo no cabía. Mario vio dos saltos por
 eso y eligió que tenga su hueco siempre, dentro del margen que ya había. En el móvil no cambia nada.
 
 - **Países y categorías del Mercado:** al pasar de Clubes a Jugadores, la lista ya no sube 11 px.

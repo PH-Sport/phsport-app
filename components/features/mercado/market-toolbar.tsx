@@ -119,6 +119,11 @@ function CountMenu({ label, tabs, value, onChange }: CountTabsProps) {
  * `seg-fit` para que cada una mida lo suyo). Los márgenes negativos con su relleno dejan
  * sitio a la sombra, que si no saldría cortada; abajo no más, o la barra de desplazamiento
  * se monta sobre la lista. A la derecha se desvanece: cortada en seco no parecía que siguiera.
+ *
+ * Con ratón, la barra está siempre y va dentro de ese relleno (5 + sus 11 px = los 16 de
+ * `pb-4`); si cabe todo no se ve. Con `auto` aparecía en Clubes y no en Jugadores, y al
+ * cambiar de una a otra la lista saltaba 11 px (Mario, 2026-12-30). En una ventana estrecha
+ * el buscador va justo debajo y la tapaba: ahí la fila le deja 8 px más.
  */
 function CountTabs({ label, tabs, value, onChange }: CountTabsProps) {
   // La elegida, siempre a la vista: un enlace `?club=` puede llevar a la novena pestaña,
@@ -136,7 +141,7 @@ function CountTabs({ label, tabs, value, onChange }: CountTabsProps) {
   }, [value]);
 
   return (
-    <div ref={rowRef} className="-mb-4 -ml-3 -mt-2 min-w-0 overflow-x-auto pb-4 pl-3 pr-6 pt-2 [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]">
+    <div ref={rowRef} className="-mb-4 -ml-3 -mt-2 min-w-0 overflow-x-auto pb-4 pl-3 pr-6 pt-2 [@media(hover:hover)_and_(pointer:fine)]:overflow-x-scroll [@media(hover:hover)_and_(pointer:fine)]:pb-[5px] [@media(hover:hover)_and_(pointer:fine)_and_(max-width:1023px)]:-mb-2 [mask-image:linear-gradient(to_right,#000_calc(100%_-_1.5rem),transparent)]">
       <div className="w-max">
         <SegmentedControl
           aria-label={label}

@@ -1,7 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-30. **Al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
-> carga también** (§12 de diciembre), en staging con **Mochi 0.9.0**, ya publicada. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> **Actualizado:** 2026-12-30. **La barra de desplazamiento ya no mueve nada en el
+> Mercado** (§13 de diciembre), en staging. Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
+> carga también** (§12), en staging con **Mochi 0.9.0**, ya publicada. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
 > pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging.
 > Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
 > tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
@@ -2413,6 +2414,18 @@ En staging; no en producción. Sin fundido (§9), la sección nueva salía de go
   del servidor no entra con ninguno, porque ya se veía. Una silueta solo se funde con su propia pantalla: tocando
   deprisa o volviendo atrás, tapaba un instante la otra. Cómo se hace, en `components/ui/skeleton-fade.tsx`; la norma, en
   `.claude/rules/componentes-ui.md`.
+
+### 13. La barra de desplazamiento, siempre en su hueco (2026-12-30)
+
+En staging; no en producción. Con ratón, la barra ocupa 11 px, y solo aparecía si algo no cabía. Mario vio dos saltos por
+eso y eligió que tenga su hueco siempre, dentro del margen que ya había. En el móvil no cambia nada.
+
+- **Países y categorías del Mercado:** al pasar de Clubes a Jugadores, la lista ya no sube 11 px.
+- **El panel lateral** (fichas, ofrecer, formularios): al abrir un grupo largo, el contenido ya no se estrecha.
+- **El botón de añadir sigue cambiando de ancho** entre «Nuevo club» y «Añadir jugador»: a Mario le gusta, mientras no
+  estorbe. Por debajo de 830 px de ancho (un iPad en vertical) sí estorbaba, porque el título se quedaba en «Mer…»: ahí va solo el «+».
+- **En una ventana de ordenador estrecha,** el buscador tapaba media barra de los países: ahora tiene sitio.
+- **Descartado:** `scrollbar-gutter: stable`. Safari dice que lo entiende, pero dentro del panel no reserva nada.
 
 ## Qué queda pendiente
 

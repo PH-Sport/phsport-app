@@ -301,6 +301,17 @@
   }
 }
 
+/* El panel lateral (fichas, ofrecer, formularios), igual que la página: con ratón, la barra
+   siempre puesta, y dentro del margen que ya había (13 + sus 11 px = los 24 de Mochi). Con
+   `auto`, al abrir un grupo largo la barra aparecía y todo se estrechaba 11 px (Mario,
+   2026-12-30). `scrollbar-gutter: stable` no vale: en Safari no reserva nada. */
+@media (hover: hover) and (pointer: fine) {
+  .mochi-drawer .mochi-drawer__body {
+    overflow-y: scroll;
+    padding-right: calc(13px + var(--mochi-drawer-r, 0px));
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
    Los altos de botones y campos (Mario, 2026-12-22), de una vez para toda la app. Mochi los
    lee de aquí; lo que se dibuja a mano a su lado (la semana, un hueco de carga) usa la misma

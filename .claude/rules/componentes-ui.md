@@ -133,6 +133,11 @@ un `loading ? … : …` a pelo: así entra con fundido y se apaga encima de lo 
 la ficha), con `entrance={false}`: sin eso, ese trozo se llevaría la silueta de la pantalla entera y se
 fundiría dos veces. Con `route`, si ese trozo tiene su propio `loading.tsx` (Campo y Lista). La silueta cuelga directamente de `PageTransition`; con otra caja en medio no se la encuentra.
 
+**Donde el contenido pueda crecer o cambiar, la barra de desplazamiento va siempre en su hueco**, no con `auto`: con
+ratón ocupa 11 px y, al aparecer, lo mueve todo (Mario, 2026-12-30). `overflow: scroll` solo con ratón, restando los
+11 px del margen que ya hubiera; sin nada que desplazar no se ve. Ya lo hacen la página y el panel lateral
+(`app/globals.css`) y `CountTabs` en el Mercado. `scrollbar-gutter: stable` no vale en Safari.
+
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).
 

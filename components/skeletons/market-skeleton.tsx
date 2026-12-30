@@ -25,12 +25,22 @@ export function MarketSkeleton() {
       <PageContainer>
         <PageHeaderSkeleton width={136} desktopActions>
           <Skeleton shape="block" width={162} height={CONTROL} style={pill} />
-          {canEdit && <Skeleton shape="block" width={128} height={CONTROL} style={pill} />}
+          {canEdit && (
+            <>
+              <div className="min-[830px]:hidden">
+                <Skeleton shape="block" width={CONTROL} height={CONTROL} style={pill} />
+              </div>
+              <div className="hidden min-[830px]:block">
+                <Skeleton shape="block" width={128} height={CONTROL} style={pill} />
+              </div>
+            </>
+          )}
         </PageHeaderSkeleton>
 
         <div className="space-y-2">
           <div className="flex items-center gap-2 md:flex-wrap lg:flex-nowrap">
-            <div className="min-w-0 flex-1 md:w-full md:flex-none lg:w-auto lg:flex-1">
+            {/* Los 8 px de más, como en `CountTabs`: ahí va su barra de desplazamiento. */}
+            <div className="min-w-0 flex-1 md:w-full md:flex-none lg:w-auto lg:flex-1 [@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)_and_(max-width:1023px)]:mb-2">
               <Skeleton shape="block" height={CONTROL} style={pill} />
             </div>
             {/* En el móvil, la lupa y los filtros. */}

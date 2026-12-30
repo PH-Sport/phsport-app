@@ -805,6 +805,32 @@ test.describe('Mercado, con datos inventados', () => {
     });
   }
 
+  // Mario, 2026-12-30: el título se quedaba en «Mer…» y la lista saltaba 11 px con la barra.
+  // 800 y no 768: Safari descuenta la barra del ancho, y a 768 ya sale la versión de móvil.
+  for (const width of [800, 845, 1440]) {
+    test(`con ${width} px, el título cabe y la lista no se mueve al pasar de Clubes a Jugadores`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'En el móvil no hay barra lateral que quite ancho.');
+      await page.setViewportSize({ width, height: 1024 });
+      await conPermisoDeEditar(page, true);
+      await conMercadoInventado(page);
+      const titulo = page.getByRole('heading', { level: 1, name: 'Mercado' }).locator('span');
+      const cabe = () => titulo.evaluate((el) => el.scrollWidth <= el.clientWidth);
+      const buscador = page.getByRole('searchbox').or(page.getByRole('textbox')).locator('visible=true').first();
+      const alto = async () => (await buscador.boundingBox())?.y;
+
+      await expect(page.getByRole('button', { name: 'Nuevo club', exact: true })).toBeVisible();
+      expect(await cabe()).toBe(true);
+      const antes = await alto();
+      await irAJugadores(page);
+      await expect(page.getByRole('button', { name: 'Añadir jugador', exact: true })).toBeVisible();
+      await expect.poll(cabe).toBe(true);
+      expect(await alto()).toBe(antes);
+    });
+  }
+
   test('si no carga, se puede reintentar', async ({ page }) => {
     await servirMercado(page);
     await page.unroute('**/rest/v1/market_clubs*');

@@ -538,6 +538,9 @@ function MercadoContent() {
       ? 'Volver sin guardar'
       : `Volver a ${titleOf(back) ?? 'lo anterior'}`;
 
+  const addLabel = tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador';
+  const addNew = () => openNext({ kind: tab === 'clubes' ? 'clubForm' : 'playerForm', id: null, back: null });
+
   const views = (
     <SegmentedControl
       aria-label="Qué se ve"
@@ -563,15 +566,22 @@ function MercadoContent() {
         (hasData || canEdit) && (
           <>
             {hasData && views}
-            {/* Cambia con la vista: un club en Clubes y un jugador de fuera en Jugadores. */}
+            {/* Cambia con la vista: un club en Clubes y un jugador de fuera en Jugadores.
+                En un iPad en vertical no caben el título, el selector y el texto («Mer…»):
+                ahí va solo el «+». A partir de 830 px cabe todo, con cualquiera de los dos. */}
             {canEdit && (
-              <Button
-                variant="accent"
-                icon={<Plus className="h-4 w-4" />}
-                onClick={() => openNext({ kind: tab === 'clubes' ? 'clubForm' : 'playerForm', id: null, back: null })}
-              >
-                {tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador'}
-              </Button>
+              <>
+                <div className="min-[830px]:hidden">
+                  <Button variant="accent" iconOnly aria-label={addLabel} onClick={addNew}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="hidden min-[830px]:block">
+                  <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={addNew}>
+                    {addLabel}
+                  </Button>
+                </div>
+              </>
             )}
           </>
         )

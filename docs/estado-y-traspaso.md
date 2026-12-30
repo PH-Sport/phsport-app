@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-29. **Lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> **Actualizado:** 2026-12-30. **Al cambiar de sección, la pantalla entra con un fundido corto** (§12 de
+> diciembre), en staging. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
 > pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging y con Mochi **sin publicar versión**.
 > Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
 > tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
@@ -2338,7 +2339,7 @@ En staging; no en producción. Salió de una grabación suya, y se comprobó en 
 - **La pausa al cambiar de pestaña eran dos cosas.** Un fundido desde vacío en cada visita (130 ms en
   blanco) y, la primera vez, esperar al servidor (hasta 0,6 s). Sin fundido y con las pestañas
   traídas por adelantado: de 15 a 36 ms, con 180 ms de red. Lo medido el día 22 miraba la primera
-  respuesta, no el contenido, y por eso dijo «casi al instante».
+  respuesta, no el contenido, y por eso dijo «casi al instante». El fundido ha vuelto, sin la pausa: §12.
 - **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla. Se
   mueve con las curvas de Mochi; la primera versión llevaba una propia y Mario lo notó. Esa versión
   también ensanchaba Campo 23 px en el móvil (el campo escondido sobresalía): hay prueba.
@@ -2397,6 +2398,17 @@ el sistema va a 120, y a 60 en ahorro.
   dé por bueno en su iPhone, se publica y se vuelve a apuntar a una versión.
 - **`public/medir.html`** es la página suelta con la que se midió: **se borra de `preview` antes de la siguiente salida
   a producción**.
+
+### 12. Cambiar de sección, con un fundido corto (2026-12-30)
+
+En staging; no en producción. Sin fundido (§9), la sección nueva salía de golpe, y a Mario le pareció brusco.
+
+- **Qué cambia:** el contenido sale igual de pronto (de 15 a 30 ms tras el toque, medido antes y después), pero
+  ya a medias, al 40 %, y se aclara con la curva de Mochi: al 80 % en una décima y entero en menos de un cuarto de segundo.
+  Parte de 0.4 y no de 0 porque desde vacío era la pausa que él mismo notó el día 23.
+- **Volver atrás deslizando el dedo no lleva fundido:** el iPhone ya pone el suyo, y el nuestro apagaría una pantalla
+  que ya se está viendo (`lib/utils/system-back.ts`). Con el botón «atrás» sí lo hay.
+- **La primera visita a una sección sin datos** enseña su silueta sin fundido, y el contenido sí se funde sobre ella.
 
 ## Qué queda pendiente
 
@@ -2722,9 +2734,8 @@ hay que borrarlo después.
 1. Que Mario note la mejora de velocidad en la PWA. Si aún no, lo siguiente es
    el código que se descarga (Diseños carga el calendario, 333 kB) y el segundo
    `getUser` del layout raíz.
-2. Transiciones entre páginas (entrar en un detalle desliza, volver retira,
-   las pestañas se funden): hoy Next cambia de pantalla de golpe y el
-   movimiento que hay es solo dentro de cada página.
+2. Transiciones entre páginas: las secciones ya se funden al entrar (§12 de
+   diciembre). Que un detalle entre deslizando y al volver se retire, sin hacer.
 
 ### 13. Campograma en la app: fases 3 a 6, y el rol de Agentes de Mario
 

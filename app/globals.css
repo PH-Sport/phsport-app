@@ -564,9 +564,10 @@ html:not([data-keyboard]) .mochi-select[data-native]:focus-within .mochi-field__
   50% { opacity: 1; }
 }
 
-/* El contenido que releva a un esqueleto que ya se veía (`page-transition.tsx`). */
+/* La entrada de una pantalla (`page-transition.tsx`). Parte de 0.4 y nunca de 0: desde vacío se
+   nota como una pausa. Solo opacidad: la lleva el sistema, a 120 en el iPhone. */
 .content-in {
-  animation: content-in 140ms ease-out;
+  animation: content-in var(--mochi-duration-fade-in) var(--mochi-ease-fade-in);
 }
 @keyframes content-in {
   from { opacity: 0.4; }

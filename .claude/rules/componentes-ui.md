@@ -123,8 +123,10 @@ tamaño o se recorta, entero sin ella: mezclar los dos ritmos en una pieza la de
 las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con
 `[[data-keyboard]_&:focus-visible>span]:ring-2`: `focus-visible:` a secas se ve también con el dedo.
 
-**Una pantalla con los datos a mano sale entera en el primer fotograma**, sin fundido de entrada
-(`PageTransition`): al cambiar de pestaña, ese fundido era una pausa en blanco.
+**Al cambiar de sección, la pantalla sale en el primer fotograma y ya a medias** (`PageTransition` y
+`.content-in`): el fundido parte de 0.4, nunca de 0. Desde vacío era una pausa en blanco (Mario,
+2026-12-23), y sin fundido salía de golpe (2026-12-30). Volviendo atrás con el gesto del iPhone no lo
+hay, porque el sistema ya pone el suyo.
 
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).

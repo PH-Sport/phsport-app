@@ -6,6 +6,8 @@ import { es } from 'date-fns/locale';
 import { Check, ChevronRight, Loader2, RefreshCw, Undo2, Upload, type LucideIcon } from 'lucide-react';
 import { Button, PresenceGroup, Tooltip } from 'mochi-ui';
 import { prefersReducedMotion } from 'mochi-ui/motion';
+import { PageTransition } from '@/components/ui/page-transition';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { Surface } from '@/components/ui/surface';
 import { WeekNav } from '@/components/ui/week-nav';
 import { DesignRowSkeleton } from '@/components/skeletons/design-row-skeleton';
@@ -426,11 +428,9 @@ function WeekList({
   deliveredRow: (design: Design) => ReactNode;
 }) {
   const nothing = pending.length === 0 && delivered.length === 0;
-  // Sin esto, una semana que no ha cargado diría «Sin diseños».
-  if (nothing && loading) return <WeekListSkeleton />;
-
   return (
-    <>
+    // Mientras carga, su silueta: si no, una semana que no ha llegado diría «Sin diseños».
+    <PageTransition entrance={false} loading={nothing && loading} skeleton={<WeekListSkeleton />}>
       {/* Con la semana de clave: cambiar de semana cambia la lista entera al momento, no fila a
           fila como si se hubieran entregado. */}
       <PresenceGroup key={weekKey} as="ul" itemAs="li" className="-mx-2">
@@ -465,16 +465,18 @@ function WeekList({
           </DeliveredFold>
         </div>
       )}
-    </>
+    </PageTransition>
   );
 }
 
 function WeekListSkeleton() {
   return (
-    <ul className="-mx-2" aria-hidden>
-      {[160, 128].map((width) => (
-        <DesignRowSkeleton key={width} width={width} metaWidth={96} dateWidth={80} />
-      ))}
-    </ul>
+    <SkeletonFade>
+      <ul className="-mx-2" aria-hidden>
+        {[160, 128].map((width) => (
+          <DesignRowSkeleton key={width} width={width} metaWidth={96} dateWidth={80} />
+        ))}
+      </ul>
+    </SkeletonFade>
   );
 }

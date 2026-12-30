@@ -1,3 +1,4 @@
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { CampogramaViewSkeleton } from '@/components/skeletons/campograma-skeleton';
 
 /**
@@ -5,5 +6,9 @@ import { CampogramaViewSkeleton } from '@/components/skeletons/campograma-skelet
  * las categorías y el buscador los pone el layout, que ya está a la vista.
  */
 export default function Loading() {
-  return <CampogramaViewSkeleton />;
+  return (
+    <SkeletonFade>
+      <CampogramaViewSkeleton />
+    </SkeletonFade>
+  );
 }

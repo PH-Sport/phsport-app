@@ -40,6 +40,7 @@ import {
   type SelectOption,
 } from 'mochi-ui';
 import { toast } from '@/components/ui/toast';
+import { PageTransition } from '@/components/ui/page-transition';
 import {
   DesignDetailActionSkeleton,
   DesignDetailSkeleton,
@@ -464,22 +465,28 @@ export function DesignDetailSheet({
     ? [design.player ? design.title : null, getDesignContext(design)].filter(Boolean).join(' · ')
     : '';
 
+  const showButton = Boolean(design && primaryButton);
   const footer =
-    design && primaryButton ? (
-      <div className="flex w-full items-center gap-2.5">
-        {deliverAside && (
-          <Button
-            variant="surface"
-            disabled={updating}
-            onClick={() => void deliver()}
-          >
-            Entregar sin subir
-          </Button>
-        )}
-        <div className="min-w-0 flex-1">{primaryButton}</div>
-      </div>
-    ) : loading || reviewActions.expects?.action ? (
-      <DesignDetailActionSkeleton />
+    showButton || loading || reviewActions.expects?.action ? (
+      <PageTransition
+        entrance={false}
+        className="w-full"
+        loading={!showButton}
+        skeleton={<DesignDetailActionSkeleton />}
+      >
+        <div className="flex w-full items-center gap-2.5">
+          {deliverAside && (
+            <Button
+              variant="surface"
+              disabled={updating}
+              onClick={() => void deliver()}
+            >
+              Entregar sin subir
+            </Button>
+          )}
+          <div className="min-w-0 flex-1">{primaryButton}</div>
+        </div>
+      </PageTransition>
     ) : undefined;
 
   return (
@@ -496,10 +503,10 @@ export function DesignDetailSheet({
           </span>
         }
         description={
-          subtitle ? (
-            <span className={CORNER_GAP}>{subtitle}</span>
-          ) : loading ? (
-            <DesignDetailSubtitleSkeleton />
+          subtitle || loading ? (
+            <PageTransition as="span" entrance={false} loading={!subtitle} skeleton={<DesignDetailSubtitleSkeleton />}>
+              <span className={CORNER_GAP}>{subtitle}</span>
+            </PageTransition>
           ) : undefined
         }
         actions={footer}
@@ -530,85 +537,89 @@ export function DesignDetailSheet({
 
           {reviewActions.fileInput}
 
-          {loading ? (
-            <DesignDetailSkeleton withImage={access.review} />
-          ) : error ? (
-            <div className="flex flex-col items-center justify-center gap-5 px-6 py-12 text-center">
-              <div
-                className={cn(
-                  'flex h-14 w-14 items-center justify-center rounded-full',
-                  notFound ? 'bg-status-warning/10' : 'bg-destructive/10'
-                )}
-              >
-                {notFound ? (
-                  <SearchX className="h-7 w-7 text-status-warning" />
-                ) : (
-                  <AlertCircle className="h-7 w-7 text-destructive" />
-                )}
-              </div>
-              <p className="mx-auto max-w-xs text-sm text-muted-foreground">
-                {notFound
-                  ? 'Puede que alguien lo haya borrado.'
-                  : 'Revisa la conexión.'}
-              </p>
-              {!notFound && (
-                <Button
-                  variant="surface"
-                  icon={<RefreshCw className="h-4 w-4" />}
-                  onClick={() => void mutate()}
+          <PageTransition
+            entrance={false}
+            loading={loading}
+            skeleton={<DesignDetailSkeleton withImage={access.review} />}
+          >
+            {error ? (
+              <div className="flex flex-col items-center justify-center gap-5 px-6 py-12 text-center">
+                <div
+                  className={cn(
+                    'flex h-14 w-14 items-center justify-center rounded-full',
+                    notFound ? 'bg-status-warning/10' : 'bg-destructive/10'
+                  )}
                 >
-                  Reintentar
-                </Button>
-              )}
-            </div>
-          ) : design && state ? (
-            <div className="space-y-4">
-              {/* Estado y entrega en una sola línea: una etiqueta que junta la entrega
-                y la revisión, y cuándo vence. */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <Badge variant={state.variant}>{state.label}</Badge>
-                <span className="flex items-center gap-1.5 text-sm">
-                  <UrgencyDot level={urgency} />
-                  <span
-                    className={cn(
-                      late ? 'font-semibold text-destructive' : 'text-muted-foreground'
-                    )}
-                  >
-                    {late ? 'Atrasado · ' : 'Entrega '}
-                    {formatDeadlineInPhrase(new Date(design.deadline_at))}
-                  </span>
-                </span>
-              </div>
-
-              <DesignReviewHero designTitle={heading ?? design.title} actions={reviewActions} />
-
-              {/* Lo que se cambia aquí mismo: el diseñador. Los detalles del encargo
-                van debajo, en la misma tarjeta, porque son de quien lo hace. */}
-              <Surface variant="inset" padded={false} className="px-4">
-                <div className="flex min-h-14 items-center justify-between gap-3 py-2">
-                  <span className="text-sm text-muted-foreground">Diseñador</span>
-                  {/* Un solo control. En el móvil abre el selector del propio teléfono. */}
-                  <Select
-                    size="sm"
-                    label="Diseñador"
-                    placeholder={noDesignerLabel}
-                    value={design.designer_id ?? undefined}
-                    disabled={updating}
-                    options={designerOptions}
-                    onValueChange={(id) => void handleAssign(id)}
-                  />
+                  {notFound ? (
+                    <SearchX className="h-7 w-7 text-status-warning" />
+                  ) : (
+                    <AlertCircle className="h-7 w-7 text-destructive" />
+                  )}
                 </div>
-                {design.details && (
-                  <div className="border-t border-border py-3">
-                    <span className="text-sm text-muted-foreground">Detalles</span>
-                    <p className="mt-1 whitespace-pre-wrap text-sm">{design.details}</p>
-                  </div>
+                <p className="mx-auto max-w-xs text-sm text-muted-foreground">
+                  {notFound
+                    ? 'Puede que alguien lo haya borrado.'
+                    : 'Revisa la conexión.'}
+                </p>
+                {!notFound && (
+                  <Button
+                    variant="surface"
+                    icon={<RefreshCw className="h-4 w-4" />}
+                    onClick={() => void mutate()}
+                  >
+                    Reintentar
+                  </Button>
                 )}
-              </Surface>
+              </div>
+            ) : design && state ? (
+              <div className="space-y-4">
+                {/* Estado y entrega en una sola línea: una etiqueta que junta la entrega
+                  y la revisión, y cuándo vence. */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Badge variant={state.variant}>{state.label}</Badge>
+                  <span className="flex items-center gap-1.5 text-sm">
+                    <UrgencyDot level={urgency} />
+                    <span
+                      className={cn(
+                        late ? 'font-semibold text-destructive' : 'text-muted-foreground'
+                      )}
+                    >
+                      {late ? 'Atrasado · ' : 'Entrega '}
+                      {formatDeadlineInPhrase(new Date(design.deadline_at))}
+                    </span>
+                  </span>
+                </div>
 
-              <DesignReviewSection designId={design.id} actions={reviewActions} />
-            </div>
-          ) : null}
+                <DesignReviewHero designTitle={heading ?? design.title} actions={reviewActions} />
+
+                {/* Lo que se cambia aquí mismo: el diseñador. Los detalles del encargo
+                  van debajo, en la misma tarjeta, porque son de quien lo hace. */}
+                <Surface variant="inset" padded={false} className="px-4">
+                  <div className="flex min-h-14 items-center justify-between gap-3 py-2">
+                    <span className="text-sm text-muted-foreground">Diseñador</span>
+                    {/* Un solo control. En el móvil abre el selector del propio teléfono. */}
+                    <Select
+                      size="sm"
+                      label="Diseñador"
+                      placeholder={noDesignerLabel}
+                      value={design.designer_id ?? undefined}
+                      disabled={updating}
+                      options={designerOptions}
+                      onValueChange={(id) => void handleAssign(id)}
+                    />
+                  </div>
+                  {design.details && (
+                    <div className="border-t border-border py-3">
+                      <span className="text-sm text-muted-foreground">Detalles</span>
+                      <p className="mt-1 whitespace-pre-wrap text-sm">{design.details}</p>
+                    </div>
+                  )}
+                </Surface>
+
+                <DesignReviewSection designId={design.id} actions={reviewActions} />
+              </div>
+            ) : null}
+          </PageTransition>
         </div>
       </Dialog>
 

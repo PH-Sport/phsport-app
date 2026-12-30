@@ -1,3 +1,4 @@
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 
@@ -11,7 +12,7 @@ import { Surface } from '@/components/ui/surface';
  */
 export function DesignDetailSkeleton({ withImage }: { withImage: boolean }) {
   return (
-    <div className="space-y-4">
+    <SkeletonFade className="space-y-4">
       {/* Estado y entrega */}
       <div className="flex h-6 items-center gap-3">
         <Skeleton shape="block" width={96} height={24} style={{ borderRadius: 'var(--mochi-radius-full)' }} />
@@ -33,25 +34,29 @@ export function DesignDetailSkeleton({ withImage }: { withImage: boolean }) {
           <Skeleton shape="block" width={128} height="var(--mochi-select-height-sm)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
         </div>
       </Surface>
-    </div>
+    </SkeletonFade>
   );
 }
 
 /** El partido, debajo del título: una línea; en el móvil casi siempre son dos. */
 export function DesignDetailSubtitleSkeleton() {
   return (
-    <span className="block">
+    <SkeletonFade as="span" className="block">
       <span className="flex h-5 items-center">
         <Skeleton shape="block" width={208} height={14} />
       </span>
       <span className="flex h-5 items-center sm:hidden">
         <Skeleton shape="block" width={112} height={14} />
       </span>
-    </span>
+    </SkeletonFade>
   );
 }
 
 /** El botón del pie. */
 export function DesignDetailActionSkeleton() {
-  return <Skeleton shape="block" height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />;
+  return (
+    <SkeletonFade>
+      <Skeleton shape="block" height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+    </SkeletonFade>
+  );
 }

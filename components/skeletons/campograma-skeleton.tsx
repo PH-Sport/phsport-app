@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { Skeleton } from 'mochi-ui';
 import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { RowSeparator } from '@/components/ui/row';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -23,15 +24,17 @@ export function CampogramaSkeleton() {
   // Quien solo consulta no tiene «Nuevo jugador», y sin él la cabecera es más baja.
   const canEdit = useAuth().access.can('editar_campograma');
   return (
-    <PageContainer>
-      <PageHeaderSkeleton width={192} desktopActions>
-        {canEdit && <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />}
-      </PageHeaderSkeleton>
-      <Toolbar filters={list} />
-      <CampogramaViewSkeleton />
-      {/* Entrenadores, plegado. */}
-      <Skeleton shape="block" height={46} style={{ borderRadius: 'var(--mochi-radius-xl)' }} />
-    </PageContainer>
+    <SkeletonFade>
+      <PageContainer>
+        <PageHeaderSkeleton width={192} desktopActions>
+          {canEdit && <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />}
+        </PageHeaderSkeleton>
+        <Toolbar filters={list} />
+        <CampogramaViewSkeleton />
+        {/* Entrenadores, plegado. */}
+        <Skeleton shape="block" height={46} style={{ borderRadius: 'var(--mochi-radius-xl)' }} />
+      </PageContainer>
+    </SkeletonFade>
   );
 }
 

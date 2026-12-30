@@ -128,6 +128,11 @@ las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con
 2026-12-23), y sin fundido salía de golpe (2026-12-30). Volviendo atrás con el gesto del iPhone no lo
 hay, porque el sistema ya pone el suyo.
 
+**Una silueta de carga va dentro de `SkeletonFade` y se cambia por el contenido con `PageTransition`**, nunca con
+un `loading ? … : …` a pelo: así entra con fundido y se apaga encima de lo que llega. En un trozo de pantalla (una lista,
+la ficha), con `entrance={false}`: sin eso, ese trozo se llevaría la silueta de la pantalla entera y se
+fundiría dos veces. Con `route`, si ese trozo tiene su propio `loading.tsx` (Campo y Lista). La silueta cuelga directamente de `PageTransition`; con otra caja en medio no se la encuentra.
+
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).
 

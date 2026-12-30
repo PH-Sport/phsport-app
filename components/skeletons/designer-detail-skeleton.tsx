@@ -1,4 +1,5 @@
 import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { Skeleton } from 'mochi-ui';
 import { Surface } from '@/components/ui/surface';
 import { DesignRowSkeleton } from './design-row-skeleton';
@@ -12,27 +13,29 @@ import { WeekNavSkeleton } from './week-nav-skeleton';
  */
 export function DesignerDetailSkeleton() {
   return (
-    <PageContainer maxWidth="4xl">
-      {/* Cabecera: foto + nombre · volver + navegador de semanas */}
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex min-w-0 items-center gap-3">
-          <Skeleton shape="circle" size={40} />
-          <Skeleton shape="block" width={176} height={32} />
+    <SkeletonFade>
+      <PageContainer maxWidth="4xl">
+        {/* Cabecera: foto + nombre · volver + navegador de semanas */}
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <Skeleton shape="circle" size={40} />
+            <Skeleton shape="block" width={176} height={32} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Skeleton shape="block" width={118} height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
+            <WeekNavSkeleton />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Skeleton shape="block" width={118} height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
-          <WeekNavSkeleton />
-        </div>
-      </div>
 
-      {/* La lista: las mismas filas que en Semana (punto, jugador y pieza, fecha). */}
-      <Surface padded={false} className="px-2 py-2 md:p-md">
-        <ul>
-          {[...Array(5)].map((_, i) => (
-            <DesignRowSkeleton key={i} />
-          ))}
-        </ul>
-      </Surface>
-    </PageContainer>
+        {/* La lista: las mismas filas que en Semana (punto, jugador y pieza, fecha). */}
+        <Surface padded={false} className="px-2 py-2 md:p-md">
+          <ul>
+            {[...Array(5)].map((_, i) => (
+              <DesignRowSkeleton key={i} />
+            ))}
+          </ul>
+        </Surface>
+      </PageContainer>
+    </SkeletonFade>
   );
 }

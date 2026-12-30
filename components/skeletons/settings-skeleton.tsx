@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Skeleton } from 'mochi-ui';
 import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { PageHeader } from '@/components/ui/page-header';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -32,11 +33,10 @@ function Line({ width, label = false }: { width: number; label?: boolean }) {
 }
 
 /**
- * Skeleton del cuerpo de /ajustes (la cabecera la pinta DashboardPage, así que no va
- * aquí). Espeja la pestaña General, en su orden: Cuenta, Apariencia, Instalar y Avisos.
+ * El cuerpo de /ajustes. Espeja la pestaña General, en su orden: Cuenta, Apariencia, Instalar y Avisos.
  * Todo se guarda al tocarlo: no hay botón de guardar.
  */
-export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
+function SettingsBody({ isAdmin }: { isAdmin?: boolean }) {
   const { access } = useAuth();
   const { notices } = usePush();
   // Al navegar lo pinta `loading.tsx`, que no sabe quién entra: sin mirarlo aquí, a quien
@@ -165,12 +165,14 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
   );
 }
 
-/** La pantalla entera, para cuando todavía no está la página que pone la cabecera. */
-export function SettingsPageSkeleton() {
+/** La pantalla entera, con su cabecera: la enseñan la ruta y la página mientras llegan los datos. */
+export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
   return (
-    <PageContainer maxWidth="4xl">
-      <PageHeader title="Ajustes" />
-      <SettingsSkeleton />
-    </PageContainer>
+    <SkeletonFade>
+      <PageContainer maxWidth="4xl">
+        <PageHeader title="Ajustes" />
+        <SettingsBody isAdmin={isAdmin} />
+      </PageContainer>
+    </SkeletonFade>
   );
 }

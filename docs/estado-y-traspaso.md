@@ -1,8 +1,8 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-30. **Al cambiar de sección, la pantalla entra con un fundido corto** (§12 de
-> diciembre), en staging. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
-> pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging y con Mochi **sin publicar versión**.
+> **Actualizado:** 2026-12-30. **Al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
+> carga también** (§12 de diciembre), en staging con **Mochi 0.9.0**, ya publicada. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging.
 > Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
 > tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
 > salta ya su arranque en el iPhone, y la lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
@@ -2394,10 +2394,8 @@ el sistema va a 120, y a 60 en ahorro.
 - **De paso,** si la página se atasca con una hoja en marcha, la hoja sigue en vez de pararse y saltar.
 - **Un fallo serio que cazó la revisión, arreglado antes de subir:** cerrar una hoja a medio abrir, quitando a la
   vez el botón que la abrió y con la página atascada, la dejaba en pantalla sin poder cerrarla. Tiene prueba.
-- **Mochi no tiene versión nueva:** `package.json` apunta a un commit de su rama `fluidez-120`. Cuando Mario lo
-  dé por bueno en su iPhone, se publica y se vuelve a apuntar a una versión.
-- **`public/medir.html`** es la página suelta con la que se midió: **se borra de `preview` antes de la siguiente salida
-  a producción**.
+- **Mochi 0.9.0**, publicada el 2026-12-30 después de que Mario lo probara en su iPhone. La página suelta con la que
+  se midió (`public/medir.html`) se borró ese día.
 
 ### 12. Cambiar de sección, con un fundido corto (2026-12-30)
 
@@ -2408,7 +2406,13 @@ En staging; no en producción. Sin fundido (§9), la sección nueva salía de go
   Parte de 0.4 y no de 0 porque desde vacío era la pausa que él mismo notó el día 23.
 - **Volver atrás deslizando el dedo no lleva fundido:** el iPhone ya pone el suyo, y el nuestro apagaría una pantalla
   que ya se está viendo (`lib/utils/system-back.ts`). Con el botón «atrás» sí lo hay.
-- **La primera visita a una sección sin datos** enseña su silueta sin fundido, y el contenido sí se funde sobre ella.
+- **Las siluetas de carga, igual** (Mario, ese mismo día): entran con el mismo fundido y, al llegar el contenido, se
+  apagan encima mientras él se aclara debajo. Antes salían y se iban de golpe. Vale para las pantallas, la ficha de un diseño,
+  la revisión, Miembros y «Tu semana». No tarda más en salir nada.
+- **Tres siluetas seguidas son una:** la del servidor, la de la ruta y la de la página se relevan sin otro fundido, y la
+  del servidor no entra con ninguno, porque ya se veía. Una silueta solo se funde con su propia pantalla: tocando
+  deprisa o volviendo atrás, tapaba un instante la otra. Cómo se hace, en `components/ui/skeleton-fade.tsx`; la norma, en
+  `.claude/rules/componentes-ui.md`.
 
 ## Qué queda pendiente
 

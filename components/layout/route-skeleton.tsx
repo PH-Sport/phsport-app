@@ -10,7 +10,7 @@ import { HelpPageSkeleton } from '@/components/skeletons/help-skeleton';
 import { MarketSkeleton } from '@/components/skeletons/market-skeleton';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { ReviewSkeleton } from '@/components/skeletons/review-skeleton';
-import { SettingsPageSkeleton } from '@/components/skeletons/settings-skeleton';
+import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
 import { TeamSkeleton } from '@/components/skeletons/team-skeleton';
 import { useAuth } from '@/lib/auth/auth-context';
 import { viewModeFor } from '@/lib/utils/access';
@@ -24,7 +24,7 @@ const SKELETONS: Record<Exclude<RouteSkeletonKey, 'inicio'>, ComponentType> = {
   revision: ReviewSkeleton,
   campograma: CampogramaSkeleton,
   mercado: MarketSkeleton,
-  ajustes: SettingsPageSkeleton,
+  ajustes: SettingsSkeleton,
   ayuda: HelpPageSkeleton,
 };
 

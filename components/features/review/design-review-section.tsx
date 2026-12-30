@@ -6,6 +6,8 @@ import { es } from 'date-fns/locale';
 import { toast } from '@/components/ui/toast';
 import { Download, Maximize2 } from 'lucide-react';
 import { LinkButton, Skeleton } from 'mochi-ui';
+import { PageTransition } from '@/components/ui/page-transition';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
@@ -155,53 +157,59 @@ export function DesignReviewHero({ designTitle, actions }: { designTitle: string
 export function DesignReviewSection({ designId, actions }: { designId: string; actions: DesignReviewActions }) {
   const { review, isLoading, status, latest, expects } = actions;
 
-  if (isLoading) {
-    // Sin nada subido no va a salir ninguna tarjeta. Con algo, se le guarda el sitio. No se
-    // sabe cuántos han opinado, pero sí que alguien lo ha hecho si está aprobado o con
-    // cambios (y entonces suele traer motivo o nota: una línea más).
-    if (!expects?.version) return null;
-    return (
+  // Sin nada subido no va a salir ninguna tarjeta. Con algo, se le guarda el sitio. No se
+  // sabe cuántos han opinado, pero sí que alguien lo ha hecho si está aprobado o con
+  // cambios (y entonces suele traer motivo o nota: una línea más).
+  if (isLoading ? !expects?.version : !latest) return null;
+
+  return (
+    <PageTransition entrance={false} loading={isLoading} skeleton={<ReviewSectionSkeleton expects={expects} />}>
+      {latest && (
+        <Surface as="section" variant="inset" aria-label="Revisión" className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 text-sm text-muted-foreground">
+              Versión {latest.version} · subida{' '}
+              {formatDistanceToNow(new Date(latest.created_at), { addSuffix: true, locale: es })}
+            </p>
+            <LinkButton
+              variant="surface"
+              size="sm"
+              href={`/api/designs/${designId}/versions/${latest.id}/download`}
+              icon={<Download className="h-4 w-4" />}
+            >
+              Original
+            </LinkButton>
+          </div>
+          {status === 'approved' && review?.approved_by_name && (
+            <p className="text-sm text-muted-foreground">Aprobado por {review.approved_by_name}</p>
+          )}
+          <VoteList votes={review?.votes ?? []} />
+        </Surface>
+      )}
+    </PageTransition>
+  );
+}
+
+function ReviewSectionSkeleton({ expects }: { expects: DesignReviewActions['expects'] }) {
+  return (
+    <SkeletonFade>
       <Surface variant="inset" className="space-y-3" role="status" aria-label="Cargando la revisión">
         <div className="flex items-center justify-between gap-3">
           <Skeleton shape="block" width={176} height={14} />
           <Skeleton shape="block" width={104} height="var(--mochi-button-height-sm, 36px)" style={{ borderRadius: 'var(--mochi-radius-full)' }} />
         </div>
-        {expects.approved && (
+        {expects?.approved && (
           <div className="flex h-5 items-center">
             <Skeleton shape="block" width={136} height={14} />
           </div>
         )}
-        {(expects.approved || expects.changes) && (
-          <div className={cn('flex items-start gap-2.5', expects.changes ? 'h-12' : 'h-8')}>
+        {(expects?.approved || expects?.changes) && (
+          <div className={cn('flex items-start gap-2.5', expects?.changes ? 'h-12' : 'h-8')}>
             <Skeleton shape="circle" size={32} />
             <Skeleton shape="block" width={160} height={16} className="mt-2" />
           </div>
         )}
       </Surface>
-    );
-  }
-  if (!latest) return null;
-
-  return (
-    <Surface as="section" variant="inset" aria-label="Revisión" className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 text-sm text-muted-foreground">
-          Versión {latest.version} · subida{' '}
-          {formatDistanceToNow(new Date(latest.created_at), { addSuffix: true, locale: es })}
-        </p>
-        <LinkButton
-          variant="surface"
-          size="sm"
-          href={`/api/designs/${designId}/versions/${latest.id}/download`}
-          icon={<Download className="h-4 w-4" />}
-        >
-          Original
-        </LinkButton>
-      </div>
-      {status === 'approved' && review?.approved_by_name && (
-        <p className="text-sm text-muted-foreground">Aprobado por {review.approved_by_name}</p>
-      )}
-      <VoteList votes={review?.votes ?? []} />
-    </Surface>
+    </SkeletonFade>
   );
 }

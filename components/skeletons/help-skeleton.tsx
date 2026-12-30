@@ -1,5 +1,6 @@
 import { Skeleton } from 'mochi-ui';
 import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { PageHeader } from '@/components/ui/page-header';
 import { Surface } from '@/components/ui/surface';
 
@@ -37,9 +38,11 @@ export function HelpSkeleton() {
 /** La pantalla entera, para cuando todavía no está la página que pone la cabecera. */
 export function HelpPageSkeleton() {
   return (
-    <PageContainer maxWidth="4xl">
-      <PageHeader title="Ayuda" />
-      <HelpSkeleton />
-    </PageContainer>
+    <SkeletonFade>
+      <PageContainer maxWidth="4xl">
+        <PageHeader title="Ayuda" />
+        <HelpSkeleton />
+      </PageContainer>
+    </SkeletonFade>
   );
 }

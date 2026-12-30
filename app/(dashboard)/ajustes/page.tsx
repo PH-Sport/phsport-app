@@ -16,7 +16,6 @@ import { NotificationsTab } from '@/components/features/account/notifications-ta
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
 import { InstallSettingsRow } from '@/components/pwa/install-prompt';
 import { MembersPanel } from '@/components/features/account/members-panel';
-import { PageTransition } from '@/components/ui/page-transition';
 import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
 
 type Tab = 'general' | 'miembros';
@@ -55,7 +54,9 @@ function SettingsContent() {
   const activeTab: Tab = canMembers ? tab : 'general';
 
   return (
-    <PageTransition
+    <DashboardPage
+      title="Ajustes"
+      maxWidth="4xl"
       loading={loading}
       skeleton={<SettingsSkeleton isAdmin={canMembers} />}
     >
@@ -127,16 +128,14 @@ function SettingsContent() {
           <MembersPanel />
         )}
       </div>
-    </PageTransition>
+    </DashboardPage>
   );
 }
 
 export default function SettingsPage() {
   return (
-    <DashboardPage title="Ajustes" maxWidth="4xl" loading={false} skeleton={null}>
-      <Suspense fallback={<SettingsSkeleton />}>
-        <SettingsContent />
-      </Suspense>
-    </DashboardPage>
+    <Suspense fallback={<SettingsSkeleton />}>
+      <SettingsContent />
+    </Suspense>
   );
 }

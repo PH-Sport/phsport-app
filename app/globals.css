@@ -572,3 +572,21 @@ html:not([data-keyboard]) .mochi-select[data-native]:focus-within .mochi-field__
 @keyframes content-in {
   from { opacity: 0.4; }
 }
+
+/* La silueta que se va, encima del contenido que entra (`skeleton-fade.tsx`). No pasa del alto de
+   lo que llega: si era más larga, la página no se estira y se encoge. */
+.skeleton-ghost {
+  position: absolute;
+  inset: 0;
+  overflow-y: clip;
+  pointer-events: none;
+  animation: skeleton-out var(--mochi-duration-fade-out) var(--mochi-ease-fade-out) forwards;
+}
+@keyframes skeleton-out {
+  from { opacity: var(--skeleton-from, 1); }
+  to { opacity: 0; }
+}
+/* El brillo sigue por donde iba al pasar de una silueta a otra, o al irse. */
+.skeleton-fade .mochi-skeleton {
+  animation-delay: var(--skeleton-age, 0s);
+}

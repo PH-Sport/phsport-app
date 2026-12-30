@@ -2,6 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { Skeleton } from 'mochi-ui';
+import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
+import { PageHeader } from '@/components/ui/page-header';
 import { Surface } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth/auth-context';
 import { usePush } from '@/lib/push/push-context';
@@ -30,11 +33,10 @@ function Line({ width, label = false }: { width: number; label?: boolean }) {
 }
 
 /**
- * Skeleton del cuerpo de /ajustes (la cabecera la pinta DashboardPage, así que no va
- * aquí). Espeja la pestaña General, en su orden: Cuenta, Apariencia, Instalar y Avisos.
+ * El cuerpo de /ajustes. Espeja la pestaña General, en su orden: Cuenta, Apariencia, Instalar y Avisos.
  * Todo se guarda al tocarlo: no hay botón de guardar.
  */
-export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
+function SettingsBody({ isAdmin }: { isAdmin?: boolean }) {
   const { access } = useAuth();
   const { notices } = usePush();
   // Al navegar lo pinta `loading.tsx`, que no sabe quién entra: sin mirarlo aquí, a quien
@@ -43,8 +45,8 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
 
   return (
     <div className="space-y-4">
-      {/* General · Miembros. El alto lleva `!`: el CSS de Mochi gana a las clases sueltas. */}
-      {tabs && <Skeleton shape="block" width={168} height={42} className="!h-[54px] md:!h-[42px]" />}
+      {/* General · Miembros */}
+      {tabs && <Skeleton shape="block" width={187} height="var(--mochi-button-height-md)" style={pill} />}
 
       <div className="max-w-2xl space-y-xl pb-xl">
         {/* Cuenta */}
@@ -56,11 +58,11 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
             </div>
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Skeleton shape="block" height={56} style={pill} />
-                <Skeleton shape="block" height={56} style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
               </div>
               <div>
-                <Skeleton shape="block" height={56} style={pill} />
+                <Skeleton shape="block" height="var(--mochi-field-height)" style={pill} />
                 <div className="pl-[22px] pt-1">
                   <Line width={176} />
                 </div>
@@ -87,7 +89,7 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
           <div className="space-y-lg py-2">
             <div className="space-y-3">
               <Line width={40} label />
-              <Skeleton shape="block" height={44} style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
+              <Skeleton shape="block" height="var(--mochi-button-height-md)" style={{ borderRadius: 'var(--mochi-nested-radius)' }} />
               <Line width={152} />
             </div>
             <div className="space-y-3">
@@ -118,6 +120,10 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
           <div className="space-y-6 py-2">
             <Surface variant="inset">
               <Line width={240} />
+              {/* En el móvil la frase parte en dos líneas. */}
+              <div className="md:hidden">
+                <Line width={120} />
+              </div>
             </Surface>
             <Surface variant="inset">
               <div className="flex items-center gap-3">
@@ -156,5 +162,17 @@ export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
         </SectionSkeleton>
       </div>
     </div>
+  );
+}
+
+/** La pantalla entera, con su cabecera: la enseñan la ruta y la página mientras llegan los datos. */
+export function SettingsSkeleton({ isAdmin }: { isAdmin?: boolean }) {
+  return (
+    <SkeletonFade>
+      <PageContainer maxWidth="4xl">
+        <PageHeader title="Ajustes" />
+        <SettingsBody isAdmin={isAdmin} />
+      </PageContainer>
+    </SkeletonFade>
   );
 }

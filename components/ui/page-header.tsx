@@ -13,6 +13,8 @@ interface PageHeaderProps {
   subtitle?: ReactNode;
   /** Right-side slot for primary actions (buttons, dropdowns, etc.). */
   actions?: ReactNode;
+  /** Las acciones, solo en el ordenador: en el móvil su fila tampoco ocupa sitio. */
+  desktopActions?: boolean;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export function PageHeader({
   icon: Icon,
   subtitle,
   actions,
+  desktopActions,
   className,
 }: PageHeaderProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -75,7 +78,7 @@ export function PageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+        <div className={cn('flex flex-wrap items-center gap-2 shrink-0', desktopActions && 'hidden md:flex')}>{actions}</div>
       ) : null}
     </div>
   );

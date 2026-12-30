@@ -5,19 +5,17 @@ import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Surface } from '@/components/ui/surface';
 import { LinkButton } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { WeekNav } from '@/components/ui/week-nav';
-import { SPRINGS, STAGGER } from '@/components/ui/animations';
 import { ChevronRight } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { TeamSkeleton } from '@/components/skeletons/team-skeleton';
 import { useTeamData, type DesignerWithDesigns } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
 import { splitByDelivery } from '@/lib/utils/design-list';
@@ -26,11 +24,6 @@ import { sumWeight } from '@/lib/services/designs/weekly-load';
 import { isOverloaded } from '@/lib/utils/workload';
 import type { Design } from '@/lib/types/design';
 import { parseWeekParam, weekParam } from '@/lib/utils/week';
-
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
 
 function DesignerPlate({
   designer,
@@ -47,7 +40,7 @@ function DesignerPlate({
   const overloaded = isOverloaded(loadWeight, capacity);
 
   return (
-    <motion.div variants={rise}>
+    <div>
       <Surface as="section">
         <div className="mb-3 flex items-center gap-3">
           <button
@@ -113,7 +106,7 @@ function DesignerPlate({
           </div>
         )}
       </Surface>
-    </motion.div>
+    </div>
   );
 }
 
@@ -134,7 +127,7 @@ function UnassignedPlate({
   if (pending.length === 0) return null;
 
   return (
-    <motion.div variants={rise}>
+    <div>
       <Surface as="section">
         <div className="mb-3 flex items-center gap-3">
           {/* El hueco de la foto, vacío: se lee como «aquí falta alguien» y alinea el
@@ -155,7 +148,7 @@ function UnassignedPlate({
           ))}
         </ul>
       </Surface>
-    </motion.div>
+    </div>
   );
 }
 
@@ -204,6 +197,8 @@ function TeamPage() {
     return null;
   }
 
+  const weekDesigns = [...designers.flatMap((d) => d.designs), ...unassigned];
+
   const weekLabel = `${format(weekStart, "d 'de' MMM", { locale: es })} - ${format(weekEnd, "d 'de' MMM", { locale: es })}`;
   const isCurrentWeek =
     format(weekStart, 'yyyy-MM-dd') ===
@@ -239,10 +234,7 @@ function TeamPage() {
           </div>
         </Surface>
       ) : (
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: STAGGER } } }}
+        <div
           // Arriba y no estiradas: una tarjeta corta no se alarga para igualar a su
           // vecina. `grid-cols-1` y no la columna implícita: esa crece con el nombre
           // más largo de cualquier tarjeta y las sacaba de la pantalla en el móvil.
@@ -257,12 +249,13 @@ function TeamPage() {
               onDesignClick={handleDesignClick}
             />
           ))}
-        </motion.div>
+        </div>
       )}
 
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={weekDesigns.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

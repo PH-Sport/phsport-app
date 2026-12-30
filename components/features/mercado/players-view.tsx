@@ -83,7 +83,8 @@ export function PlayersView({ groups, showGroup, query, emptyText, onOpen }: Pla
       {shown.map((g) => (
         <section key={g.id} data-players-group={g.id}>
           {showGroup && <h2 className="mb-2 px-1 text-eyebrow text-muted-foreground">{g.label}</h2>}
-          <Surface variant="grouped" padded={false} className="overflow-hidden">
+          {/* En el móvil, sobre el fondo y de borde a borde, como en Diseños. */}
+          <Surface variant="plain" padded={false} className="-mx-4 sm:-mx-6 md:mx-0 md:overflow-hidden">
             <ul>
               {g.people.map((p, i) => (
                 <li key={`${p.target.kind}:${p.target.playerId}`}>

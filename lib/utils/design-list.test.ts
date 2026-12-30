@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designSearchTerm, getDesignName, splitByDelivery } from './design-list';
+import { designSearchTerm, getDesignName, splitByDelivery, designCountLabel, SEARCH_LIMIT } from './design-list';
 
 const d = (id: string, status: 'BACKLOG' | 'DELIVERED', deadline_at: string) => ({ id, status, deadline_at });
 
@@ -53,5 +53,18 @@ describe('getDesignName', () => {
     expect(getDesignName({ player: '   ', title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
     expect(getDesignName({ player: null, title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
     expect(getDesignName({ title: 'Cartel de pretemporada' })).toBe('Cartel de pretemporada');
+  });
+});
+
+describe('designCountLabel', () => {
+  it('cuenta diseños, o resultados si se busca', () => {
+    expect(designCountLabel(1, false)).toBe('1 diseño');
+    expect(designCountLabel(12, false)).toBe('12 diseños');
+    expect(designCountLabel(1, true)).toBe('1 resultado');
+    expect(designCountLabel(0, true)).toBe('0 resultados');
+  });
+  it('una búsqueda que llega al tope lo dice', () => {
+    expect(designCountLabel(SEARCH_LIMIT, true)).toBe(`Los ${SEARCH_LIMIT} más recientes`);
+    expect(designCountLabel(SEARCH_LIMIT, false)).toBe(`${SEARCH_LIMIT} diseños`);
   });
 });

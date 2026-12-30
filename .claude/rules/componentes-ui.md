@@ -13,8 +13,8 @@ siempre ya lo hace por cookie), o pasas `open` **y** `onOpenChange` y llevas tú
 el estado. Mezclar rompe el contrato. Pasó de verdad con la sidebar, que exigía
 recargar para verse el despliegue.
 
-**`<Collapse>` recorta lo que sobresale.** Anima la altura con `overflow-hidden`,
-así que la sombra de una tarjeta que vaya dentro sale cortada por abajo. Dale sitio
+**`<Collapse>` recorta lo que sobresale mientras se mueve.** La sombra de una tarjeta que vaya
+dentro sale cortada por abajo hasta que acaba. Dale sitio
 con margen negativo y el mismo relleno (`-mx-3 -mb-6 px-3 pb-6`, como los avisos de
 Inicio): no mueve nada y la sombra cabe.
 
@@ -72,6 +72,72 @@ Mochi. No se dibuja ninguno a mano:
 Una clase nueva de este tipo hay que declararla en `lib/utils/index.ts`: si no, `cn` no sabe
 que `rounded-nested` y `rounded-lg` se pisan y deja las dos.
 
+**El alto de un botón o un campo no se escribe en la pantalla.** Sale de las variables de
+`app/globals.css` (`--mochi-button-height-md` y compañía): 44 px en táctil, 36 con ratón. Lo que se
+dibuja a mano al lado (la semana, un hueco de carga) usa la misma variable:
+`h-[var(--mochi-button-height-md)]`, o `height="var(--mochi-button-height-md)"` en un `Skeleton`.
+
+**La ficha de un diseño y la ventana de crear se importan de
+`components/features/designs/design-windows.tsx`**, no de su archivo: así no viajan con cada página.
+Otra ventana pesada, igual, con `lazyWindow`.
+
+**Los mandos de una lista, en una fila y sin recuadro.** En el móvil el buscador es una lupa:
+`SearchField` con `collapse="md"` (o `"lg"`), que lleva dentro lo que va a su izquierda y crece encima
+hasta llenar la fila. Es una pieza de Mochi; `components/ui/search-field.tsx` solo le pone los nombres en
+castellano. Las acciones que en el móvil van en el «+» llevan `desktopActions` en la página y
+en su hueco de carga: si solo se esconden, su fila vacía sigue ocupando.
+
+**Lo que se mueva, con las curvas de Mochi** (`--mochi-ease-*` y `--mochi-duration-*`; las reglas, en
+«Movimiento» de su README): la forma con `morph`, lo que sale con `fade-out` y desenfoque, y lo que
+entra 60 ms después con `fade-in`. Desde el 2026-12-26 no hay muelles
+propios: framer-motion queda solo en la tarjeta de Revisión, que se arrastra, y con los muelles de Mochi.
+
+| Para | Pieza |
+|---|---|
+| Algo que aparece o se va, con su hueco | `Collapse` (es `Presence` con `collapse`); en una lista, `PresenceGroup` |
+| Pasar de un contenido a otro en el mismo sitio | `Swap`, con `align="start"` y `className="grid-cols-1"` |
+| Una flechita que gira | `components/ui/turn.tsx` |
+| Un rótulo que se desvanece sin quitarse | `components/ui/fade.tsx` |
+| Un tamaño o una posición | `useSprings` de `mochi-ui/motion` |
+
+**Con `Swap`, lo que se va sigue en la página unos 200 ms.** Por eso el foco hay que sacarlo de ahí
+a mano (lo hace `side-panel.tsx`), y una prueba que busque algo que está en las dos vistas espera antes a que no
+quede ningún `[data-leaving]`.
+
+**Una animación no puede saltarse su arranque** (Mario, 2026-12-24: «trompicón»). Lo primero que se ve
+sale de donde estaba, y lo que se va se ve irse. Se rompe cuando la pantalla se congela justo al empezar:
+el teclado del iPhone, o una pantalla pesada que se monta. Las transiciones de CSS
+siguen contando ese tiempo, y el primer fotograma ya va por el final; los muelles de Mochi, desde la
+0.8.0, no. Empezar un fotograma
+más tarde no basta: el teclado puede llegar después. Lo que se abra enfocando un campo no lleva
+transiciones de CSS, y su prueba congela la pantalla a propósito (`while` de 400 ms tras el primer
+fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simulador, grabando.
+
+**Lo que solo se mueve, gira, se escala o se funde, con `system`** (2026-12-29): es una opción de
+`useSprings`, como en `turn.tsx` y `fade.tsx`, y va a 120 en el iPhone; sin ella, a 60. Lo que cambia de
+tamaño o se recorta, entero sin ella: mezclar los dos ritmos en una pieza la descuadra. En CSS, las curvas
+`--mochi-ease-*` y nunca `linear()`. Las reglas, en «Lo que mueve el sistema» del README de Mochi.
+
+**El borde de foco solo sale con el teclado** (Mario, 2026-12-23). Lo apaga `app/globals.css` salvo que
+`<html>` lleve `data-keyboard`, que pone `components/providers/input-modality.tsx` con el tabulador y
+las flechas y quita al tocar. Uno dibujado a mano sobre un hijo va con
+`[[data-keyboard]_&:focus-visible>span]:ring-2`: `focus-visible:` a secas se ve también con el dedo.
+
+**Al cambiar de sección, la pantalla sale en el primer fotograma y ya a medias** (`PageTransition` y
+`.content-in`): el fundido parte de 0.4, nunca de 0. Desde vacío era una pausa en blanco (Mario,
+2026-12-23), y sin fundido salía de golpe (2026-12-30). Volviendo atrás con el gesto del iPhone no lo
+hay, porque el sistema ya pone el suyo.
+
+**Una silueta de carga va dentro de `SkeletonFade` y se cambia por el contenido con `PageTransition`**, nunca con
+un `loading ? … : …` a pelo: así entra con fundido y se apaga encima de lo que llega. En un trozo de pantalla (una lista,
+la ficha), con `entrance={false}`: sin eso, ese trozo se llevaría la silueta de la pantalla entera y se
+fundiría dos veces. Con `route`, si ese trozo tiene su propio `loading.tsx` (Campo y Lista). La silueta cuelga directamente de `PageTransition`; con otra caja en medio no se la encuentra.
+
+**Donde el contenido pueda crecer o cambiar, la barra de desplazamiento va siempre en su hueco**, no con `auto`: con
+ratón ocupa 11 px y, al aparecer, lo mueve todo (Mario, 2026-12-30). `overflow: scroll` solo con ratón, restando los
+11 px del margen que ya hubiera; sin nada que desplazar no se ve. Ya lo hacen la página y el panel lateral
+(`app/globals.css`) y `CountTabs` en el Mercado. `scrollbar-gutter: stable` no vale en Safari.
+
 **Los campos son los de Mochi** (`TextField`, `TextArea`, `Select`), con el nombre dentro:
 sin `Label` encima. Un buscador es `SearchField` (`components/ui/search-field.tsx`).
 
@@ -127,6 +193,8 @@ Lo que no se ve en el código:
   «Marcar leídos»), pon `data-autofocus` y `tabIndex={-1}` en el contenido.
 - **Si desaparece lo que tenía el foco** (borrar un aviso), el foco cae en la página y el
   siguiente Tab la recorre. Hay que devolverlo al panel, como hace la campana.
+- **En oscuro, los grises de Mochi son los de la app** (`html.dark` en `globals.css`): el suyo es
+  cálido y no casa. Si una versión nueva de Mochi trae otro color de fondo, se añade ahí.
 - **`SegmentedControl` reparte el ancho a partes iguales**: con nombres largos o muchos, las
   pestañas se montan. `className="seg-fit"` deja cada una a su medida (`globals.css`).
 - **`SegmentedControl` pinta cada etiqueta dos veces**, la segunda en claro sobre lo elegido:

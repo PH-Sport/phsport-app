@@ -1,5 +1,6 @@
 /**
- * Los muelles de Mochi, para lo que la app anima con framer-motion.
+ * Los muelles de Mochi, para lo que la app anima con framer-motion: solo la tarjeta de
+ * Revisión, que se arrastra. Lo demás usa las piezas de Mochi o su `useSprings`.
  *
  * Mochi describe cada muelle como lo hace iOS: cuánto tarda en responder
  * (`response`, en segundos) y cuánto frena (`damping`, 1 = sin rebote).

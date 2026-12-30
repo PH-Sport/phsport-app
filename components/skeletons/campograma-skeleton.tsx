@@ -3,8 +3,11 @@
 import { usePathname } from 'next/navigation';
 import { Skeleton } from 'mochi-ui';
 import { PageContainer } from '@/components/ui/page-container';
+import { SkeletonFade } from '@/components/ui/skeleton-fade';
 import { RowSeparator } from '@/components/ui/row';
 import { Surface } from '@/components/ui/surface';
+import { useAuth } from '@/lib/auth/auth-context';
+import { PageHeaderSkeleton } from './page-header-skeleton';
 
 const pill = { borderRadius: 'var(--mochi-radius-full)' };
 
@@ -18,15 +21,26 @@ const NAMES = [128, 160, 112, 144, 176, 120, 152, 136];
  */
 export function CampogramaSkeleton() {
   const list = usePathname() === '/campograma/lista';
+  // Quien solo consulta no tiene «Nuevo jugador», y sin él la cabecera es más baja.
+  const canEdit = useAuth().access.can('editar_campograma');
   return (
-    <PageContainer>
-      <div className="pb-3 md:flex md:h-11 md:items-center md:pb-0">
-        <Skeleton shape="block" width={192} height={36} />
-      </div>
-      <Toolbar filters={list} />
-      {list ? <List /> : <Pitch />}
-    </PageContainer>
+    <SkeletonFade>
+      <PageContainer>
+        <PageHeaderSkeleton width={192} desktopActions>
+          {canEdit && <Skeleton shape="block" width={161} height="var(--mochi-button-height-md)" style={pill} />}
+        </PageHeaderSkeleton>
+        <Toolbar filters={list} />
+        <CampogramaViewSkeleton />
+        {/* Entrenadores, plegado. */}
+        <Skeleton shape="block" height={46} style={{ borderRadius: 'var(--mochi-radius-xl)' }} />
+      </PageContainer>
+    </SkeletonFade>
   );
+}
+
+/** El campo o la lista, sin lo que las dos vistas comparten. */
+export function CampogramaViewSkeleton() {
+  return usePathname() === '/campograma/lista' ? <List /> : <Pitch />;
 }
 
 /**
@@ -38,21 +52,21 @@ function Toolbar({ filters }: { filters: boolean }) {
   return (
     <div className="flex items-center gap-2">
       <div className="hidden lg:block">
-        <Skeleton shape="block" width={211} height={40} />
+        <Skeleton shape="block" width={211} height="var(--mochi-segment-height-md)" style={pill} />
       </div>
       <div className="min-w-0 flex-1">
-        <Skeleton shape="block" height={56} style={pill} />
+        <Skeleton shape="block" height="var(--mochi-button-height-md)" style={pill} />
       </div>
       <div className="lg:hidden">
-        <Skeleton shape="circle" size={56} />
+        <Skeleton shape="circle" size={44} />
       </div>
       {filters && (
         <>
           <div className="md:max-lg:hidden min-[1150px]:hidden">
-            <Skeleton shape="circle" size={56} />
+            <Skeleton shape="circle" size={44} />
           </div>
           <div className="hidden md:max-lg:block min-[1150px]:block">
-            <Skeleton shape="block" width={126} height={56} style={pill} />
+            <Skeleton shape="block" width={126} height="var(--mochi-button-height-md)" style={pill} />
           </div>
         </>
       )}

@@ -4,13 +4,13 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
-import { Button, SegmentedControl, Skeleton } from 'mochi-ui';
+import { Button, SegmentedControl } from 'mochi-ui';
 import { ClubFormView } from '@/components/features/mercado/club-form';
 import { ClubPanel, positionsText } from '@/components/features/mercado/club-panel';
 import { ClubsView } from '@/components/features/mercado/clubs-view';
 import { useMarketWrite, useRefreshMarket } from '@/components/features/mercado/editing';
 import { MarketPlayerFormView } from '@/components/features/mercado/market-player-form';
-import { CountTabs, MarketToolbar } from '@/components/features/mercado/market-toolbar';
+import { MarketToolbar } from '@/components/features/mercado/market-toolbar';
 import { NeedFormView } from '@/components/features/mercado/need-form';
 import { OfferPicker } from '@/components/features/mercado/offer-picker';
 import { PhPlayerPanel } from '@/components/features/mercado/ph-player-panel';
@@ -20,13 +20,13 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { PageContainer } from '@/components/ui/page-container';
 import { SidePanel } from '@/components/ui/side-panel';
+import { MarketSkeleton } from '@/components/skeletons/market-skeleton';
 import { useAuth } from '@/lib/auth/auth-context';
-import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useMarket } from '@/lib/hooks/use-market';
 import { usePortfolio } from '@/lib/hooks/use-portfolio';
 import { addOffers } from '@/lib/services/market';
+import { NEW_PARAM } from '@/lib/utils/navigation';
 import type { Position } from '@/lib/utils/campograma';
 import {
   categoryOptions,
@@ -74,16 +74,6 @@ type PanelView =
 const isForm = (view: PanelView | null) =>
   view?.kind === 'clubForm' || view?.kind === 'playerForm' || view?.kind === 'needForm';
 
-function MercadoSkeleton() {
-  return (
-    <PageContainer>
-      <Skeleton shape="block" width={160} height={36} />
-      <Skeleton shape="block" height={56} />
-      <Skeleton shape="block" height={288} style={{ borderRadius: 32 }} />
-    </PageContainer>
-  );
-}
-
 const withSearch = (pathname: string, params: URLSearchParams) => {
   const rest = params.toString();
   return rest ? `${pathname}?${rest}` : pathname;
@@ -92,7 +82,7 @@ const withSearch = (pathname: string, params: URLSearchParams) => {
 // useSearchParams pide un Suspense por encima (Next), como en /revision.
 export default function MercadoPage() {
   return (
-    <Suspense fallback={<MercadoSkeleton />}>
+    <Suspense fallback={<MarketSkeleton />}>
       <MercadoContent />
     </Suspense>
   );
@@ -113,7 +103,6 @@ function MercadoContent() {
   const market = useMarket();
   const portfolio = usePortfolio();
   const refreshMarket = useRefreshMarket();
-  const isMobile = useIsMobile();
 
   const tab: Tab = searchParams.get('vista') === 'jugadores' ? 'jugadores' : 'clubes';
   const [query, setQuery] = useState('');
@@ -269,6 +258,17 @@ function MercadoContent() {
     router,
     searchParams,
   ]);
+
+  // El «+» del móvil abre el alta con `?nuevo=club` o `?nuevo=jugador`, desde aquí o desde el
+  // campograma. Como los enlaces de arriba: se atiende y se quita de la dirección.
+  const createLink = searchParams.get(NEW_PARAM);
+  useEffect(() => {
+    if (!createLink || !canEdit || !marketReady) return;
+    openFresh({ kind: createLink === 'jugador' ? 'playerForm' : 'clubForm', id: null, back: null });
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete(NEW_PARAM);
+    router.replace(withSearch(pathname, params), { scroll: false });
+  }, [createLink, canEdit, marketReady, openFresh, pathname, router, searchParams]);
 
   const changeTab = (next: Tab) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -538,22 +538,19 @@ function MercadoContent() {
       ? 'Volver sin guardar'
       : `Volver a ${titleOf(back) ?? 'lo anterior'}`;
 
-  // El alta va en la cabecera y cambia con la vista: un club en Clubes y un jugador de fuera
-  // en Jugadores. En el móvil también: el «+» de la barra de abajo no es del Mercado. Ahí
-  // ocupa su propia fila, debajo de las pestañas.
-  const newButton = canEdit && (
-    <div className="w-full md:w-auto">
-      <Button
-        variant="accent"
-        fullWidth={isMobile}
-        icon={<Plus className="h-4 w-4" />}
-        onClick={() =>
-          openNext({ kind: tab === 'clubes' ? 'clubForm' : 'playerForm', id: null, back: null })
-        }
-      >
-        {tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador'}
-      </Button>
-    </div>
+  const addLabel = tab === 'clubes' ? 'Nuevo club' : 'Añadir jugador';
+  const addNew = () => openNext({ kind: tab === 'clubes' ? 'clubForm' : 'playerForm', id: null, back: null });
+
+  const views = (
+    <SegmentedControl
+      aria-label="Qué se ve"
+      options={VIEWS}
+      value={tab}
+      // También avisa al tocar la ya elegida, y cambiar de vista borra la búsqueda.
+      onValueChange={(v) => {
+        if (v !== tab) changeTab(v as Tab);
+      }}
+    />
   );
 
   return (
@@ -562,24 +559,30 @@ function MercadoContent() {
       // Si la cartera falla se reintenta sola. Con el esqueleto en cada intento, la hoja
       // abierta se iba con lo que se estuviera escribiendo.
       loading={status === 'INITIALIZING' || market.isLoading || (portfolio.isLoading && !portfolio.error)}
-      skeleton={<MercadoSkeleton />}
+      skeleton={<MarketSkeleton />}
+      // En el móvil, Clubes o Jugadores va con la lupa, y añadir es el «+» de la barra de abajo.
+      desktopActions
       actions={
-        (hasData || newButton) && (
+        (hasData || canEdit) && (
           <>
-            {hasData && (
-              <div className="w-full md:w-auto">
-                <SegmentedControl
-                  aria-label="Qué se ve"
-                  options={VIEWS}
-                  value={tab}
-                  // También avisa al tocar la ya elegida, y cambiar de vista borra la búsqueda.
-                  onValueChange={(v) => {
-                    if (v !== tab) changeTab(v as Tab);
-                  }}
-                />
-              </div>
+            {hasData && views}
+            {/* Cambia con la vista: un club en Clubes y un jugador de fuera en Jugadores.
+                En un iPad en vertical no caben el título, el selector y el texto («Mer…»):
+                ahí va solo el «+». A partir de 830 px cabe todo, con cualquiera de los dos. */}
+            {canEdit && (
+              <>
+                <div className="min-[830px]:hidden">
+                  <Button variant="accent" iconOnly aria-label={addLabel} onClick={addNew}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="hidden min-[830px]:block">
+                  <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={addNew}>
+                    {addLabel}
+                  </Button>
+                </div>
+              </>
             )}
-            {newButton}
           </>
         )
       }
@@ -603,20 +606,21 @@ function MercadoContent() {
                   : undefined,
               result: counted(shownClubs, 'club', 'clubes'),
             }}
+            views={views}
+            tabs={
+              country !== null
+                ? {
+                    label: 'País',
+                    tabs: tabs.map((t) => ({ value: t.country, label: t.country, count: t.count })),
+                    value: country,
+                    onChange: pickCountry,
+                  }
+                : undefined
+            }
+            searchScope={
+              searching ? (everywhere ? 'Buscando en todos los países' : `Buscando en ${country}`) : null
+            }
           />
-          {country !== null && (
-            <CountTabs
-              label="País"
-              tabs={tabs.map((t) => ({ value: t.country, label: t.country, count: t.count }))}
-              value={country}
-              onChange={pickCountry}
-            />
-          )}
-          {searching && (
-            <p className="text-sm text-muted-foreground">
-              {everywhere ? 'Buscando en todos los países' : `Buscando en ${country}`}
-            </p>
-          )}
           <ClubsView
             groups={groups}
             query={query}
@@ -641,15 +645,16 @@ function MercadoContent() {
               onPositionsChange: setPositions,
               result: counted(shownPeople, 'jugador', 'jugadores'),
             }}
+            views={views}
+            tabs={{
+              label: 'Nivel',
+              tabs: groupTabs.map((g) => ({ value: g.id, label: g.label, count: g.count })),
+              value: group.id,
+              onChange: pickGroup,
+            }}
+            searchScope={searching ? 'Buscando en todos los jugadores' : null}
           />
           {phUnavailable && <p className="text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>}
-          <CountTabs
-            label="Nivel"
-            tabs={groupTabs.map((g) => ({ value: g.id, label: g.label, count: g.count }))}
-            value={group.id}
-            onChange={pickGroup}
-          />
-          {searching && <p className="text-sm text-muted-foreground">Buscando en todos los jugadores</p>}
           <PlayersView
             groups={shownGroups}
             showGroup={searching}

@@ -169,7 +169,6 @@ export function OfferPicker({
         label="Buscar a cualquier jugador"
         value={query}
         onValueChange={setQuery}
-        onClear={() => setQuery('')}
       />
       {phUnavailable && <p className="text-sm text-muted-foreground">No se ha podido cargar la cartera.</p>}
       {searching ? (

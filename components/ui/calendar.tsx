@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 
 /** Un día o una flecha de mes: Mochi no tiene calendario ni botón transparente. */
 const CELL_BUTTON =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors duration-200 ease-out-expo hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:translate-y-[1px] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-colors duration-color ease-color hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:translate-y-[1px] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
 
 function Calendar({
   className,

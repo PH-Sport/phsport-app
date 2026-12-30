@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Collapse } from '@/components/ui/collapse';
-import { SPRINGS } from '@/components/ui/animations';
+import { Turn } from '@/components/ui/turn';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
@@ -133,9 +132,9 @@ export function DeliveredFold({
         aria-expanded={open}
         className="flex min-h-11 w-full items-center gap-2 rounded-nested px-3 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <motion.span initial={false} animate={{ rotate: open ? 0 : -90 }} transition={SPRINGS.snappy}>
-          <ChevronDown className="h-4 w-4" aria-hidden />
-        </motion.span>
+        <Turn open={open} from={-90} to={0}>
+          <ChevronDown className="h-4 w-4" />
+        </Turn>
         {count} entregado{count !== 1 ? 's' : ''}
       </button>
       <Collapse open={open}>{children}</Collapse>

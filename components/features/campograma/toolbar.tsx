@@ -1,10 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Search } from 'lucide-react';
 import { Button, SegmentedControl, Select } from 'mochi-ui';
 import { SearchField } from '@/components/ui/search-field';
+import { Surface } from '@/components/ui/surface';
 import { cn } from '@/lib/utils';
 import type { PortfolioCategory } from '@/lib/utils/campograma';
 import { ActiveFilter, FilterButton, type ListFilters } from './filters';
@@ -31,14 +29,6 @@ export function Toolbar({
   filters,
 }: ToolbarProps) {
   const filtering = query.trim() !== '';
-  const inputRef = useRef<HTMLInputElement>(null);
-  // Por debajo de lg el buscador es una lupa; al abrirse ocupa el sitio del
-  // desplegable en la misma fila.
-  const [searchOpen, setSearchOpen] = useState(false);
-
-  const closeSearchIfEmpty = () => {
-    if (!query) setSearchOpen(false);
-  };
 
   return (
     <div className="space-y-3">
@@ -68,53 +58,24 @@ export function Toolbar({
           />
         </div>
 
-        {/* En táctil, el de Mochi abre la rueda del sistema. */}
-        <div className={cn('min-w-0 flex-1 lg:hidden', searchOpen && 'hidden')}>
+        {/* Por debajo de lg el buscador es una lupa; al abrirse ocupa el sitio del desplegable,
+            que en táctil abre la rueda del sistema. */}
+        <SearchField
+          collapse="lg"
+          value={query}
+          onValueChange={onQueryChange}
+          label="Buscar jugador o club"
+          asideClassName="lg:hidden"
+          className="lg:flex-1"
+        >
           <Select
+            size="sm"
             label="Categoría"
             value={categoryId ?? ''}
             onValueChange={onCategoryChange}
             options={categories.map((c) => ({ value: c.id, label: `${c.shortName} · ${counts[c.id] ?? 0}` }))}
           />
-        </div>
-
-        {/* En un envoltorio: las clases de ocultar no mandan sobre el botón de Mochi. */}
-        <div className={cn('shrink-0 lg:hidden', searchOpen && 'hidden')}>
-          <Button
-            variant="surface"
-            size="lg"
-            iconOnly
-            aria-label="Buscar"
-            aria-expanded={searchOpen}
-            onClick={() => {
-              // Safari de iOS solo saca el teclado si el foco llega dentro del propio
-              // toque: flushSync deja el campo ya visible en esta misma línea.
-              flushSync(() => setSearchOpen(true));
-              inputRef.current?.focus();
-            }}
-          >
-            <Search className="h-[18px] w-[18px]" />
-          </Button>
-        </div>
-
-        <SearchField
-          ref={inputRef}
-          className={cn('flex-1 lg:block', searchOpen ? 'block' : 'hidden')}
-          label="Buscar jugador o club"
-          value={query}
-          onValueChange={onQueryChange}
-          onClear={() => {
-            onQueryChange('');
-            setSearchOpen(false);
-          }}
-          onBlur={closeSearchIfEmpty}
-          onKeyDown={(e) => {
-            if (e.key !== 'Escape') return;
-            onQueryChange('');
-            setSearchOpen(false);
-            e.currentTarget.blur();
-          }}
-        />
+        </SearchField>
 
         {filters && <FilterButton {...filters} />}
       </div>
@@ -150,30 +111,22 @@ export function SearchElsewhere({
   if (!empty && others.length === 0) return null;
 
   return (
-    <div
+    <Surface
       data-no-results={empty ? '' : undefined}
-      className={cn(
-        'flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm',
-        !empty && 'lg:hidden'
-      )}
+      // Es una línea: 16 px también en el ordenador.
+      className={cn('flex flex-wrap items-center gap-2 text-sm sm:p-md', !empty && 'lg:hidden')}
     >
       <b className="font-semibold">{empty ? `Sin resultados en ${category?.shortName}` : 'También en'}</b>
       {others.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          data-jump={c.id}
-          onClick={() => onJump(c.id)}
-          className="rounded-full border border-border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-accent"
-        >
-          {c.shortName} <span className="font-semibold tabular-nums">{counts[c.id]}</span>
-        </button>
+        <Button key={c.id} variant="surface" size="sm" data-jump={c.id} onClick={() => onJump(c.id)}>
+          {c.shortName} <span className="tabular-nums">{counts[c.id]}</span>
+        </Button>
       ))}
       {others.length === 0 && (
         <span className="text-muted-foreground">
           {filtered ? 'Prueba con otro nombre o club, o quita el filtro.' : 'Prueba con otro nombre o club.'}
         </span>
       )}
-    </div>
+    </Surface>
   );
 }

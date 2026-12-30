@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useNotifications, Notification } from '@/lib/hooks/use-notifications';
 import { groupNotificationsByDay } from '@/lib/utils/group-notifications';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
+import { Fade } from '@/components/ui/fade';
 import { cn } from '@/lib/utils';
 import { Loader } from '@/components/ui/loader';
 
@@ -115,8 +116,11 @@ export function NotificationsDropdown({
         }
       }}
       className={cn(
-        "flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors group hover:bg-accent focus-visible:bg-accent",
-        !notification.read ? "bg-primary/5" : ""
+        "flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors group",
+        // Sin leer, en gris y no en el acento, que queda para la acción principal.
+        notification.read
+          ? "hover:bg-accent focus-visible:bg-accent"
+          : "bg-foreground/5 hover:bg-foreground/10 focus-visible:bg-foreground/10"
       )}
     >
       <div className="mt-1 shrink-0 bg-background p-1.5 rounded-full shadow-sm border border-border">
@@ -157,14 +161,9 @@ export function NotificationsDropdown({
         className="relative flex h-10 w-full items-center rounded-full px-[10px] text-muted-foreground outline-none transition-colors hover:bg-sidebar-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <Bell className="h-5 w-5 shrink-0" aria-hidden />
-        <span
-          className={cn(
-            'ml-3 truncate whitespace-nowrap text-sm font-medium transition-opacity duration-150',
-            expanded ? 'opacity-100' : 'opacity-0'
-          )}
-        >
+        <Fade show={expanded} className="ml-3 truncate whitespace-nowrap text-sm font-medium">
           Avisos
-        </span>
+        </Fade>
         {unreadCount > 0 &&
           (expanded ? (
             <span
@@ -216,7 +215,7 @@ export function NotificationsDropdown({
       {unreadCount > 0 && (
         <button
           onClick={() => markAllAsRead()}
-          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text md:min-h-0 md:py-1"
+          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-medium text-primary-text hover:bg-muted/60 md:min-h-0 md:py-1"
         >
           <Check className="h-3.5 w-3.5" /> Marcar leídos
         </button>

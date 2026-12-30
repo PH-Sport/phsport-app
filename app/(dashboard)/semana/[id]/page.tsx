@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { useTeamData, useTeamMember } from '@/lib/hooks/use-team-data';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { Surface } from '@/components/ui/surface';
 import { DeliveredFold, DesignRow } from '@/components/features/designs/design-row';
@@ -158,6 +158,7 @@ function DesignerDetailPage() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={designs.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

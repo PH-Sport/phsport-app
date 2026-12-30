@@ -1,7 +1,16 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-19. **La barra lateral del ordenador, rehecha** (pendiente 21), en
-> staging. **Quien está en dos departamentos elige cuál ve**, en producción. **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
+> **Actualizado:** 2026-12-30. **La barra de desplazamiento ya no mueve nada en el
+> Mercado** (§13 de diciembre), en staging. Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
+> carga también** (§12), en staging con **Mochi 0.9.0**, ya publicada. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
+> pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging.
+> Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
+> tarjeta de Revisión (§10), en staging. Antes, 2026-12-24: **ninguna animación de Mochi se
+> salta ya su arranque en el iPhone, y la lupa es una pieza suya** (Mochi 0.8.0, §9 de diciembre), en staging. Antes,
+> 2026-12-23: **lo que Mario vio al probarlo en su iPhone** (§9 de diciembre): silueta
+> al abrir, pestañas sin pausa, la lupa que crece y sin borde de color al tocar, en staging. Antes, 2026-12-22: **Diseños y Mercado aprovechan la pantalla, con botones más finos y un
+> solo «+» en Agentes** (§7 de diciembre), **y la app se ve desde el primer momento** (§8), en staging; producción sigue en `08b2480`. Antes, 2026-12-19: **la barra lateral del ordenador, rehecha** (pendiente 21), y
+> **quien está en dos departamentos elige cuál ve**: las dos, en producción (`08b2480`). **Antes, el 2026-12-17: todo lo que había en staging está en producción** (`be5cdbf`),
 > con Revisión escondida para el equipo: es lo siguiente (pendiente 18). **Se puede invitar a un
 > grupo con un solo enlace**: cada uno pide entrar y un Responsable le acepta. Las altas
 > anteriores, cerradas (066), y sus avisos, encendidos (067). Falta crear el enlace de las 14
@@ -2265,6 +2274,159 @@ Microsoft.
 **Para ensayar altas otra vez, apaga antes los avisos** (`access_notices_live()`): encendidos,
 cada solicitud inventada suena a los Responsables y cada aceptación manda un correo.
 
+### 7. Más pantalla para la lista, y botones más finos (2026-12-22)
+
+Mario vio que los botones eran altos y que en el móvil los mandos se comían la pantalla. Aprobó
+una maqueta de antes y después, y esto es lo que quedó. En staging; no en producción.
+
+- **Los altos salen de un solo sitio**: las variables de `app/globals.css`. 44 px donde se toca con
+  el dedo y 36 con ratón. Una tableta es ancha pero se toca: por eso la regla mira también el tipo
+  de puntero. Para esto salió **Mochi 0.7.0**, que lee esas variables; sus valores de fábrica no
+  cambian, así que los otros proyectos de Mario siguen igual.
+- **Diseños**: sin recuadro para los mandos. En el móvil, la semana, una lupa y un botón para el
+  diseñador en una fila; el estado y cuántos hay, en la otra. La lista va de borde a borde. En el
+  ordenador, todo en una fila.
+- **Mercado**: lo mismo. En el móvil el país (o el nivel) es un texto que se toca y abre un menú:
+  con doce países, la fila de pestañas se salía por la derecha.
+- **Un solo «+» en las tres pestañas de Agentes**: jugador de PH, jugador de fuera o club, según los
+  permisos de cada uno (`agentCreateOptions`). Si está en otra pantalla, va con `?nuevo=…` en la
+  dirección, y la pantalla lo quita al abrir el alta.
+- **Los huecos de carga miden lo mismo que lo que sustituyen**: medido con la red frenada en
+  Diseños, Semana, Campograma, Lista y Mercado, sin ningún salto.
+- **Next.js 15.5.31**, por los arreglos de seguridad (`4b25fe3`). El 16 queda sin decidir.
+
+Lo que costó en Mochi: la revisión independiente encontró que los botones a todo el ancho crecían
+desde cero al cargar, porque el alto que pone el CSS se conoce un instante después que el ancho.
+Las pruebas de entonces no lo veían; las de ahora miran los primeros fotogramas.
+
+### 8. La app se ve desde el primer momento (2026-12-22)
+
+En staging; no en producción. Medido sobre el compilado, con un móvil lento y red lenta contra una
+base falsa (Pixel 7, CPU ×4, 1,6 Mb/s, mediana de tres):
+
+| | Antes | Ahora |
+|---|---|---|
+| Primer esqueleto a la vista, en frío | 3,0 s | 0,6 s |
+| Primera respuesta al ir a Revisión, Lista o Mercado | 0,4 s | 0,02-0,03 s |
+| Código inicial de Inicio y Diseños | 334 y 331 kB | 271 y 267 kB |
+
+**Los datos llegan casi a la vez que antes** (unos 3,5 s en esa red): lo que se gana es no ver el
+centro vacío. Bajar de ahí pide traer los datos desde el servidor, que es otra obra.
+
+- **El servidor pinta el esqueleto de la pantalla** (`route-skeleton.tsx`, con las reglas en
+  `lib/utils/route-skeleton.ts`). A quien van a mandar a otro sitio no se le pinta ninguno. Una
+  pantalla nueva necesita su caso ahí y su `loading.tsx`.
+- **Crear y la ficha de un diseño viajan aparte** y se traen cuando el navegador queda libre. Se
+  importan de `design-windows.tsx`: desde su archivo volverían a pesar en cada página. No es
+  `next/dynamic` porque, sin red o con la app recién actualizada, ese tira la pantalla entera.
+- **La ficha se pinta con el diseño de la lista**, pero ninguna acción escribe hasta que contesta la
+  base: guardar con un dato viejo pisaría lo que otra persona acaba de cambiar. Esa
+  comprobación va en una petición propia, con un tope de 8 s: esperar a la de la pantalla dejaba el
+  botón muerto si se quedaba colgada por mala cobertura (lo encontró la revisión independiente).
+- **Inicio guarda el sitio de «Avisos»** con lo que midió la última vez (cookie `phsp-avisos`).
+- **El contenido ya no sube 12 px al entrar**, solo funde: con el esqueleto en su sitio, ese
+  recorrido era lo único que se movía.
+
+Sin comprobar: un iPhone de verdad y la base real con esta carga. (Mario lo probó el 2026-12-23: §9.)
+
+### 9. Lo que Mario vio en su iPhone (2026-12-23)
+
+En staging; no en producción. Salió de una grabación suya, y se comprobó en el simulador de iOS 27.
+
+- **La silueta al abrir no se veía.** Estaba, pero una décima: antes iOS pone su propio blanco,
+  de 0,6 a 1,6 s. Ahora hay una imagen de arranque con la silueta. **Quien ya tenga la app tiene que
+  quitar el icono y volver a añadirlo una vez**: iOS solo la guarda al añadirlo. Conviene decirlo al
+  equipo cuando llegue a producción. Trampas, en `.claude/rules/cabecera-y-pwa.md`.
+- **La pausa al cambiar de pestaña eran dos cosas.** Un fundido desde vacío en cada visita (130 ms en
+  blanco) y, la primera vez, esperar al servidor (hasta 0,6 s). Sin fundido y con las pestañas
+  traídas por adelantado: de 15 a 36 ms, con 180 ms de red. Lo medido el día 22 miraba la primera
+  respuesta, no el contenido, y por eso dijo «casi al instante». El fundido ha vuelto, sin la pausa: §12.
+- **La lupa crece hasta llenar la fila** en Diseños, Mercado y Campograma, y vuelve al cerrarla. Se
+  mueve con las curvas de Mochi; la primera versión llevaba una propia y Mario lo notó. Esa versión
+  también ensanchaba Campo 23 px en el móvil (el campo escondido sobresalía): hay prueba.
+- **La apertura de la lupa daba un trompicón** (Mario, 2026-12-24): el primer fotograma ya salía casi
+  abierto y lo de la izquierda desaparecía sin fundirse. Medido en el simulador: el teclado congela la
+  pantalla y la animación seguía contando ese tiempo. Pasaba igual con los muelles de Mochi, así que afectaba
+  a todas sus piezas; se arregló en su reloj, no pieza a pieza: **Mochi 0.8.0** ya no cuenta los parones.
+  De paso, la lupa pasó a ser una pieza suya (`SearchField`) y la app dejó la que tenía a mano. La misma
+  versión quita tres cambios en seco: el tono de un botón que se arrepiente a medias, las pestañas que
+  cambian de tamaño con el indicador en camino y el texto de un botón que cambia. Comprobado en el simulador
+  grabando tres aperturas (con el Mac cargado la grabación pierde fotogramas y engaña). **Falta** verlo en el
+  iPhone de Mario. Los muelles propios de la app pasaron a Mochi el 2026-12-26 (§10).
+- **Tres cambios en seco se dejaron en Mochi**, porque hoy la app no los provoca: cambiar la foto de un
+  avatar, el texto de un aviso con el mismo `id` y el de un globo que ya se ve.
+- **El borde de color al enfocar solo sale con el teclado.** Quitarlo del todo dejaría sin saber
+  dónde está a quien no usa ratón.
+- **En Agentes, al abrir, se ve la silueta del campo.** La app instalada abre en Inicio, que no es
+  suyo, y salía el centro vacío.
+
+Sin comprobar: todo esto en un iPhone de verdad, y si al quitar el icono hay que entrar otra vez y
+activar de nuevo los avisos (lo esperable: iOS borra lo guardado de esa app).
+
+### 10. Las animaciones de la app, con Mochi (2026-12-26)
+
+En staging; no en producción. Fuera `components/ui/animations.ts` y el proveedor de framer-motion, que
+queda solo en Revisión: la tarjeta se arrastra, y Mochi no tiene pieza para eso. Las demás pantallas
+descargan unos 38 kB menos la primera vez.
+
+- **Qué se mueve ahora con Mochi:** plegables, flechitas, abrir y plegar la barra lateral, la marca de la
+  sección, las tarjetas de crear, las tareas al entregarlas, la ficha lateral, las categorías del campograma,
+  las barras de carga y el aviso de instalar. En reposo todo se ve igual que antes.
+- **Quitado a propósito:** las entradas en cascada de Semana, Ajustes, Miembros y Ayuda, y el
+  fundido entre Campo y Lista, por la regla de que una pantalla con los datos a mano sale entera.
+- **Tres fallos que salieron al revisarlo, arreglados antes de subir:** en la ficha lateral, el foco del
+  teclado se quedaba en lo que se iba; un texto largo la habría ensanchado; y volver a «Editar» justo después
+  de guardar podía recuperar el formulario anterior con el botón en «Guardando». Los tres tienen prueba.
+
+### 11. Las animaciones, a 120 donde se puede (2026-12-29)
+
+En staging; no en producción. Safari limita a unos 60 fotogramas por segundo lo que se anima con JavaScript,
+como hacían los muelles de Mochi, y a 30 en ahorro de energía. Medido en el iPhone Air de Mario: lo que mueve
+el sistema va a 120, y a 60 en ahorro.
+
+- **Qué cambia:** Mochi calcula el muelle entero y se lo da al sistema (`element.animate`). Misma forma y
+  misma duración. Van así la hoja del móvil, el panel lateral, los avisos, pasar de un contenido a otro, hundirse
+  un botón, las etiquetas de los campos, las flechitas y los rótulos que se desvanecen.
+- **Qué sigue a 60, a propósito:** lo que cambia de tamaño o se recorta (plegables, menús, la ventana que crece desde su botón,
+  la lupa, la marca de la pestaña, la barra lateral) y lo que se arrastra. El sistema no
+  sabe mover tamaños, y una pieza a medias se descuadraba hasta 319 px si la página se atascaba.
+- **Las curvas de Mochi en CSS** pasan de `linear()` a la `cubic-bezier()` más parecida (se aparta menos del 2,5 %
+  del recorrido): Safari no sabe llevar `linear()` sin la página.
+- **De paso,** si la página se atasca con una hoja en marcha, la hoja sigue en vez de pararse y saltar.
+- **Un fallo serio que cazó la revisión, arreglado antes de subir:** cerrar una hoja a medio abrir, quitando a la
+  vez el botón que la abrió y con la página atascada, la dejaba en pantalla sin poder cerrarla. Tiene prueba.
+- **Mochi 0.9.0**, publicada el 2026-12-30 después de que Mario lo probara en su iPhone. La página suelta con la que
+  se midió (`public/medir.html`) se borró ese día.
+
+### 12. Cambiar de sección, con un fundido corto (2026-12-30)
+
+En staging; no en producción. Sin fundido (§9), la sección nueva salía de golpe, y a Mario le pareció brusco.
+
+- **Qué cambia:** el contenido sale igual de pronto (de 15 a 30 ms tras el toque, medido antes y después), pero
+  ya a medias, al 40 %, y se aclara con la curva de Mochi: al 80 % en una décima y entero en menos de un cuarto de segundo.
+  Parte de 0.4 y no de 0 porque desde vacío era la pausa que él mismo notó el día 23.
+- **Volver atrás deslizando el dedo no lleva fundido:** el iPhone ya pone el suyo, y el nuestro apagaría una pantalla
+  que ya se está viendo (`lib/utils/system-back.ts`). Con el botón «atrás» sí lo hay.
+- **Las siluetas de carga, igual** (Mario, ese mismo día): entran con el mismo fundido y, al llegar el contenido, se
+  apagan encima mientras él se aclara debajo. Antes salían y se iban de golpe. Vale para las pantallas, la ficha de un diseño,
+  la revisión, Miembros y «Tu semana». No tarda más en salir nada.
+- **Tres siluetas seguidas son una:** la del servidor, la de la ruta y la de la página se relevan sin otro fundido, y la
+  del servidor no entra con ninguno, porque ya se veía. Una silueta solo se funde con su propia pantalla: tocando
+  deprisa o volviendo atrás, tapaba un instante la otra. Cómo se hace, en `components/ui/skeleton-fade.tsx`; la norma, en
+  `.claude/rules/componentes-ui.md`.
+
+### 13. La barra de desplazamiento, siempre en su hueco (2026-12-30)
+
+En staging; no en producción. Con ratón, la barra ocupa 11 px, y solo aparecía si algo no cabía. Mario vio dos saltos por
+eso y eligió que tenga su hueco siempre, dentro del margen que ya había. En el móvil no cambia nada.
+
+- **Países y categorías del Mercado:** al pasar de Clubes a Jugadores, la lista ya no sube 11 px.
+- **El panel lateral** (fichas, ofrecer, formularios): al abrir un grupo largo, el contenido ya no se estrecha.
+- **El botón de añadir sigue cambiando de ancho** entre «Nuevo club» y «Añadir jugador»: a Mario le gusta, mientras no
+  estorbe. Por debajo de 830 px de ancho (un iPad en vertical) sí estorbaba, porque el título se quedaba en «Mer…»: ahí va solo el «+».
+- **En una ventana de ordenador estrecha,** el buscador tapaba media barra de los países: ahora tiene sitio.
+- **Descartado:** `scrollbar-gutter: stable`. Safari dice que lo entiende, pero dentro del panel no reserva nada.
+
 ## Qué queda pendiente
 
 ### 1. Borrar `ANTHROPIC_API_KEY` de Vercel
@@ -2589,9 +2751,8 @@ hay que borrarlo después.
 1. Que Mario note la mejora de velocidad en la PWA. Si aún no, lo siguiente es
    el código que se descarga (Diseños carga el calendario, 333 kB) y el segundo
    `getUser` del layout raíz.
-2. Transiciones entre páginas (entrar en un detalle desliza, volver retira,
-   las pestañas se funden): hoy Next cambia de pantalla de golpe y el
-   movimiento que hay es solo dentro de cada página.
+2. Transiciones entre páginas: las secciones ya se funden al entrar (§12 de
+   diciembre). Que un detalle entre deslizando y al volver se retire, sin hacer.
 
 ### 13. Campograma en la app: fases 3 a 6, y el rol de Agentes de Mario
 
@@ -3518,6 +3679,5 @@ el móvil. **Descartado:** un botón redondo en el borde de la barra («queda ho
 Chrome y en el motor de Safari; no en un ordenador de verdad.
 
 **Decidido para después (Mario, 2026-12-18), sin hacer:** Inicio sale de Marketing cuando se abra Revisión («Repartir sin asignar» solo está en Inicio:
-hay que llevarlo a Semana). Un solo «+» por departamento; en Agentes, con menú (jugador de PH,
-de fuera o club). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
+hay que llevarlo a Semana). El «+» único de Agentes está hecho (§7 de diciembre). Quién cierra revisiones sigue unido al pendiente 18: aprobar diseños hoy solo
 lo da ser Gestor.

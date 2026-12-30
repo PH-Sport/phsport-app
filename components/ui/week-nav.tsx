@@ -14,7 +14,13 @@ interface WeekNavProps {
   /** Si la semana visible ya es la actual, la etiqueta queda inerte. */
   isCurrent?: boolean;
   className?: string;
+  /** Llena el hueco de su fila en vez de medir siempre lo mismo. */
+  fluid?: boolean;
 }
+
+/** Estrecha en los móviles pequeños: ahí «22 de sept - 28 de sept» no cabía entre las dos. */
+const ARROW =
+  'flex h-full w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-[389px]:w-9 md:w-9';
 
 /**
  * Navegador de semanas: píldora blanca con chevrons, como las piezas de Mochi en
@@ -22,12 +28,12 @@ interface WeekNavProps {
  * semana actual, es un botón que regresa a hoy. Sin dorado: el acento es para la
  * acción principal de la pantalla, y la semana en curso no lo es.
  */
-export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className }: WeekNavProps) {
+export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className, fluid }: WeekNavProps) {
   const labelInteractive = !!onCurrent && !isCurrent;
   return (
     <div
       className={cn(
-        'flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-raised',
+        'flex h-[var(--mochi-button-height-md)] items-center rounded-full border border-border bg-card shadow-raised',
         className
       )}
     >
@@ -35,7 +41,7 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
         type="button"
         onClick={onPrev}
         aria-label="Semana anterior"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8 md:w-8"
+        className={ARROW}
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -45,7 +51,7 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
           onClick={labelInteractive ? onCurrent : undefined}
           disabled={!labelInteractive}
           className={cn(
-            'min-h-11 rounded-full px-3 py-1 text-sm tabular-nums outline-none transition-colors md:min-h-8',
+            'h-full min-w-0 flex-1 rounded-full px-1 text-sm tabular-nums outline-none transition-colors max-[389px]:text-[13px]',
             'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             isCurrent
               ? 'cursor-default font-medium text-foreground'
@@ -55,15 +61,16 @@ export function WeekNav({ label, onPrev, onNext, onCurrent, isCurrent, className
           )}
         >
           {/* Ancho fijo para la etiqueta más larga («22 de sept - 28 de sept»),
-              centrada, para que la píldora no salte al cambiar de semana. */}
-          <span className="inline-block min-w-[10.5rem] text-center">{label}</span>
+              centrada, para que la píldora no salte al cambiar de semana. Si la fila la
+              estira o la aprieta (`className="flex-1"`), manda la fila. */}
+          <span className={cn('block truncate text-center', !fluid && 'min-w-[10.5rem]')}>{label}</span>
         </button>
       </Tooltip>
       <button
         type="button"
         onClick={onNext}
         aria-label="Semana siguiente"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8 md:w-8"
+        className={ARROW}
       >
         <ChevronRight className="h-4 w-4" />
       </button>

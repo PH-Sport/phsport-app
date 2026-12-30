@@ -17,6 +17,8 @@ interface DashboardPageProps {
   subtitle?: ReactNode;
   /** Right-side header slot for actions. */
   actions?: ReactNode;
+  /** Ver `PageHeader`. */
+  desktopActions?: boolean;
   /** Page body content. */
   children: ReactNode;
   /** Skeleton shown while `loading` is true. Required because each page has its own. */
@@ -32,6 +34,7 @@ export function DashboardPage({
   icon,
   subtitle,
   actions,
+  desktopActions,
   children,
   skeleton,
   loading,
@@ -45,6 +48,7 @@ export function DashboardPage({
           icon={icon}
           subtitle={subtitle}
           actions={actions}
+          desktopActions={desktopActions}
         />
         {children}
       </PageContainer>

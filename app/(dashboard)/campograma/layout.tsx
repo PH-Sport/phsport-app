@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { usePathname, useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import { CampogramaProvider, NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
-import { Button } from 'mochi-ui';
+import { Button, Swap } from 'mochi-ui';
 import { Coaches } from '@/components/features/campograma/coaches';
 import { DetailPanel, type DetailView } from '@/components/features/campograma/detail-panel';
 import type { PlayerSort } from '@/components/features/campograma/player-list';
@@ -16,6 +15,7 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { useAuth } from '@/lib/auth/auth-context';
+import { NEW_PARAM } from '@/lib/utils/navigation';
 import { useInactivePlayers, usePortfolio } from '@/lib/hooks/use-portfolio';
 import {
   availableFilters,
@@ -33,6 +33,7 @@ import {
  */
 export default function CampogramaLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { status, access } = useAuth();
   // Dar de alta y editar es de Responsable; un agente solo consulta (064).
   const canEdit = access.can('editar_campograma');
@@ -59,6 +60,14 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
   // El jugador de un enlace (P4.7), hasta que se sepa si está: uno de baja llega
   // aparte y algo después que la cartera.
   const [linkedId, setLinkedId] = useState<string | null>(null);
+
+  // El «+» del móvil desde el Mercado llega aquí con `?nuevo=jugador`. Se lee de la dirección a
+  // mano: con `useSearchParams` haría falta un Suspense por encima de todo el layout.
+  useEffect(() => {
+    if (!canEdit || new URLSearchParams(window.location.search).get(NEW_PARAM) !== 'jugador') return;
+    setDetail({ kind: 'form', playerId: null, back: null });
+    router.replace(window.location.pathname, { scroll: false });
+  }, [canEdit, router]);
 
   useEffect(() => {
     const openNewPlayer = () => setDetail({ kind: 'form', playerId: null, back: null });
@@ -124,18 +133,17 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
       // Sin nadie activo se espera a los de baja: son los que dicen si está vacía.
       loading={status === 'INITIALIZING' || isLoading || (players.length === 0 && inactiveLoading)}
       skeleton={<CampogramaSkeleton />}
+      // En móvil el alta es el «+» de la barra de abajo, como crear diseños en creativo.
+      desktopActions
       actions={
-        // En móvil el alta es el «+» de la barra de abajo, como crear diseños en creativo.
         canEdit && (
-          <div className="hidden md:block">
-            <Button
-              variant="accent"
-              icon={<Plus className="h-4 w-4" />}
-              onClick={() => setDetail({ kind: 'form', playerId: null, back: null })}
-            >
-              Nuevo jugador
-            </Button>
-          </div>
+          <Button
+            variant="accent"
+            icon={<Plus className="h-4 w-4" />}
+            onClick={() => setDetail({ kind: 'form', playerId: null, back: null })}
+          >
+            Nuevo jugador
+          </Button>
         )
       }
     >
@@ -177,14 +185,9 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
               onJump={changeCategory}
             />
           )}
-          {/* El fundido solo al cambiar de categoría o de vista: la búsqueda repinta
-              con cada tecla y sería un parpadeo. */}
-          <motion.div
-            key={`${category?.id}|${pathname}`}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
+          {/* El relevo, solo al cambiar de categoría: la búsqueda repinta con cada tecla y
+              sería un parpadeo, y Campo y Lista son pestañas, que cambian al momento. */}
+          <Swap id={category?.id ?? ''} align="start" enterScale={1} blur={8} className="grid-cols-1">
             <CampogramaProvider
               value={{
                 inCategory,
@@ -201,7 +204,7 @@ export default function CampogramaLayout({ children }: { children: React.ReactNo
             >
               {children}
             </CampogramaProvider>
-          </motion.div>
+          </Swap>
           <Coaches
             categories={categories}
             onOpenCoach={(id) => setDetail({ kind: 'coach', categoryId: id })}

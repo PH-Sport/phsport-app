@@ -2,14 +2,13 @@
 
 import { useRef, useState, type ComponentType } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Popover } from 'mochi-ui';
 import { AppWindow } from '@/components/ui/app-window';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { RowSeparator } from '@/components/ui/row';
 import { HelpCircle, LogOut, Settings, Users } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { SPRINGS } from '@/components/ui/animations';
+import { Fade } from '@/components/ui/fade';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
@@ -123,21 +122,19 @@ export function UserMenu({
         className="h-8 w-8 shrink-0"
         fallbackClassName="bg-muted text-xs font-semibold text-foreground"
       />
-      <motion.span
-        initial={false}
-        animate={{ opacity: expanded ? 1 : 0 }}
-        transition={SPRINGS.smooth}
+      <Fade
+        show={expanded}
         className="ml-2.5 flex min-w-0 flex-col whitespace-nowrap leading-tight"
       >
         <span className="truncate text-sm font-medium text-foreground">{label}</span>
         {/* Quien elige departamento ve debajo en cuál está. */}
         {devView && <span className="truncate text-xs text-muted-foreground">{DEPARTMENT_LABEL[devView]}</span>}
-      </motion.span>
+      </Fade>
     </button>
   ) : (
     <button
       {...triggerProps}
-      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 focus-visible:[&>span]:ring-2 aria-expanded:[&>span]:ring-2 aria-expanded:[&>span]:ring-primary/60"
+      className="flex h-11 w-11 items-center justify-center rounded-full outline-none md:h-8 md:w-8 [&>span]:ring-primary/40 [&>span]:transition-shadow hover:[&>span]:ring-2 [[data-keyboard]_&:focus-visible>span]:ring-2 aria-expanded:[&>span]:ring-2 aria-expanded:[&>span]:ring-primary/60"
     >
       <UserAvatar
         name={avatarName}

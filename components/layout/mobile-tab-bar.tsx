@@ -19,7 +19,8 @@
  * desde una página desplazada: no vuelvas a él.
  *
  * Crear aquí es GLOBAL: abre el diálogo desde cualquier sección y revalida
- * las listas de diseños vivas vía SWR. En escritorio nada de esto existe:
+ * las listas de diseños vivas vía SWR. En las pestañas de Agentes, un menú con lo que se
+ * puede añadir, el mismo en las tres. En escritorio nada de esto existe:
  * allí mandan la sidebar y los botones de página.
  *
  * Nota PWA: hoy se muestra en cualquier viewport móvil (probable en Vercel
@@ -29,19 +30,20 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
-import { Plus } from 'lucide-react';
-import { BottomNav, MorphBox, Presence } from 'mochi-ui';
+import { Building2, Plus, UserPlus, Users } from 'lucide-react';
+import { BottomNav, Menu, MorphBox, Presence } from 'mochi-ui';
 import { springs, useSprings } from 'mochi-ui/motion';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useViewAs } from '@/lib/auth/view-as-context';
-import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
+import { CreateDesignDialog } from '@/components/features/designs/design-windows';
 import { viewModeFor } from '@/lib/utils/access';
-import { activeNavHref, createActionFor } from '@/lib/utils/navigation';
+import { activeNavHref, agentCreateOptions, createActionFor, type AgentCreateOption } from '@/lib/utils/navigation';
 import { NEW_PLAYER_EVENT } from '@/components/features/campograma/campograma-context';
 import { buildNavItems } from './app-sidebar';
 import { reviewBadge } from '@/lib/utils/review';
+import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useReviewCount } from '@/lib/hooks/use-review-count';
 
 /** Lo que cada enlace necesita de la barra: Mochi solo deja elegir con qué se pinta. */
@@ -53,12 +55,16 @@ const TabContext = createContext<{ routeHref?: string; onPick: (href: string) =>
  *
  * `aria-current` sigue a la ruta y no al dedo: Mochi se lo pondría a la pestaña tocada,
  * y un lector de pantalla diría «página actual» antes de que la página llegue.
+ *
+ * `prefetch` entero: sin él Next solo se trae el esqueleto, y la primera visita a cada
+ * pestaña esperaba al servidor aunque sus pantallas no traigan ningún dato de él.
  */
 function TabLink({ href, ...props }: ComponentProps<typeof Link>) {
   const { routeHref, onPick } = useContext(TabContext);
   return (
     <Link
       {...props}
+      prefetch
       href={href}
       aria-current={href === routeHref ? 'page' : undefined}
       onClick={() => onPick(String(href))}
@@ -70,6 +76,8 @@ function TabLink({ href, ...props }: ComponentProps<typeof Link>) {
 const ACTION_SIZE = 64;
 /** Lo que lo separa de la píldora. Va aquí y no en la barra para que se cierre con su hueco. */
 const ACTION_GAP = 10;
+
+const AGENT_ICONS = { ph: Users, outside: UserPlus, club: Building2 };
 
 /**
  * El sitio del «+». Al irse, cierra su hueco con el muelle de Mochi y la píldora, que llena
@@ -99,6 +107,7 @@ function ActionSlot({ show, children }: { show: boolean; children: ReactNode }) 
 export function MobileTabBar() {
   const { profile, access } = useAuth();
   const pathname = usePathname() ?? '';
+  const router = useRouter();
   const { mutate } = useSWRConfig();
   const reviewCount = useReviewCount();
 
@@ -135,10 +144,42 @@ export function MobileTabBar() {
     setPendingHref(null);
   }, [pathname]);
 
+  // El código de la ventana, ya traído cuando se toque el «+»: solo donde el botón se ve.
+  const isMobile = useIsMobile();
+  useEffect(() => {
+    if (isMobile && create === 'design') return CreateDesignDialog.preload();
+  }, [isMobile, create]);
+
   const openCreate = () => {
     setCreateMounted(true);
     setCreateOpen(true);
   };
+
+  const agentOptions = create === 'agentes' ? agentCreateOptions(access) : [];
+  const startAgent = ({ id, href }: AgentCreateOption) => {
+    // En la cartera, sin moverse de Campo o Lista.
+    if (id === 'ph' && pathname.startsWith('/campograma')) window.dispatchEvent(new Event(NEW_PLAYER_EVENT));
+    // Ya en el Mercado, sin otro paso en el historial: «atrás» volvería a la misma pantalla.
+    else if (id !== 'ph' && pathname.startsWith('/mercado')) router.replace(href, { scroll: false });
+    else router.push(href);
+  };
+
+  // `MorphBox` y no `Button`: es la misma forma, pero a la altura de la píldora (64 px).
+  const plus = (label: string, onClick?: () => void) => (
+    <MorphBox
+      as="button"
+      type="button"
+      tone="accent"
+      contentKey="create"
+      width={ACTION_SIZE}
+      height={ACTION_SIZE}
+      pressScale={0.965}
+      onClick={onClick}
+      aria-label={label}
+    >
+      <Plus className="h-6 w-6" aria-hidden />
+    </MorphBox>
+  );
 
   // Crear es global: revalida cualquier lista de diseños viva (la de la página
   // actual incluida) sin depender del mutate local de cada página.
@@ -187,22 +228,28 @@ export function MobileTabBar() {
               ...(href === '/revision' && { count: reviewCount, countLabel: reviewBadge(reviewCount)?.label }),
             }))}
             action={
-              // Acción separada: el CTA primario de la app. `MorphBox` y no `Button`: es la
-              // misma forma, pero a la altura de la píldora (64 px; `Button` llega a 56).
+              // Acción separada: el CTA primario de la app.
               <ActionSlot show={showCreate}>
-                <MorphBox
-                  as="button"
-                  type="button"
-                  tone="accent"
-                  contentKey="create"
-                  width={ACTION_SIZE}
-                  height={ACTION_SIZE}
-                  pressScale={0.965}
-                  onClick={create === 'player' ? () => window.dispatchEvent(new Event(NEW_PLAYER_EVENT)) : openCreate}
-                  aria-label={create === 'player' ? 'Nuevo jugador' : 'Crear diseños'}
-                >
-                  <Plus className="h-6 w-6" aria-hidden />
-                </MorphBox>
+                {agentOptions.length > 1 ? (
+                  <Menu
+                    placement="top-end"
+                    items={agentOptions.map((option) => {
+                      const Icon = AGENT_ICONS[option.id];
+                      return {
+                        id: option.id,
+                        label: option.label,
+                        icon: <Icon className="h-[18px] w-[18px]" />,
+                        onSelect: () => startAgent(option),
+                      };
+                    })}
+                  >
+                    {plus('Añadir')}
+                  </Menu>
+                ) : agentOptions.length === 1 ? (
+                  plus(`Añadir ${agentOptions[0].label.toLowerCase()}`, () => startAgent(agentOptions[0]))
+                ) : (
+                  plus('Crear diseños', openCreate)
+                )}
               </ActionSlot>
             }
           />

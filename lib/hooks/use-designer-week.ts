@@ -13,6 +13,8 @@ const SINCE_ALWAYS = new Date(2020, 0, 1);
 
 interface UseDesignerWeekReturn {
   view: DesignerWeek<Design>;
+  /** Todos los que han llegado, sin repartir por secciones. */
+  designs: Design[];
   /** «3 más a partir del lun 21 dic», o null si no hay nada después de esta semana. */
   upcoming: string | null;
   isLoading: boolean;
@@ -51,16 +53,11 @@ export function useDesignerWeek(week: Date, now: Date): UseDesignerWeekReturn {
   );
   const recent = useDesigns({ ...range(subWeeks(weekEnd, HORIZON_WEEKS), weekEnd, review), statusFilter: 'DELIVERED' });
 
-  const view = useMemo(
-    () =>
-      buildDesignerWeek({
-        designs: mergeDesigns(open.items, selected.items, recent.items),
-        week,
-        now,
-        review,
-      }),
-    [open.items, selected.items, recent.items, week, now, review]
+  const designs = useMemo(
+    () => mergeDesigns(open.items, selected.items, recent.items),
+    [open.items, selected.items, recent.items]
   );
+  const view = useMemo(() => buildDesignerWeek({ designs, week, now, review }), [designs, week, now, review]);
 
   const { mutate: mutateOpen } = open;
   const { mutate: mutateSelected } = selected;
@@ -82,6 +79,7 @@ export function useDesignerWeek(week: Date, now: Date): UseDesignerWeekReturn {
   const firstWeek = isSameWeek(week, now, { weekStartsOn: 1 });
   return {
     view,
+    designs,
     upcoming: upcomingLabel(summarizeUpcoming(view.later, now)),
     isLoading: [open, recent, ...(firstWeek ? [selected] : [])].some((list) => list.isLoading && empty(list)),
     failed: !!open.error && !open.isLoading && empty(open),

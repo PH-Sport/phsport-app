@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { CreateDesignDialog } from '@/components/features/designs/dialogs/create-design-dialog';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DashboardPage } from '@/components/ui/dashboard-page';
@@ -9,13 +8,13 @@ import { DesignsSkeleton } from '@/components/skeletons/designs-skeleton';
 import { useDesigners, useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { useFormerDesigners } from '@/lib/hooks/use-former-designers';
 import { toast } from '@/components/ui/toast';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { CreateDesignDialog, DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesigns } from '@/lib/hooks/use-designs';
 import { useDesignsFilters } from '@/lib/hooks/use-designs-filters';
 import { useDesignSheetWithUrl } from '@/lib/hooks/use-design-sheet';
 import { DesignsFilters } from '@/components/features/designs/designs-filters';
 import { DesignsList } from '@/components/features/designs/designs-list';
-import { designSearchTerm } from '@/lib/utils/design-list';
+import { designCountLabel, designSearchTerm } from '@/lib/utils/design-list';
 import { Tip } from '@/components/ui/tip';
 import { ApiError } from '@/lib/utils/api-fetcher';
 
@@ -87,19 +86,20 @@ function DesignsPageContent() {
 
   // Only show skeleton on initial load (no cached data yet)
   const showSkeleton = isLoading && items.length === 0;
+  const count = designCountLabel(items.length, searching);
 
   return (
     <DashboardPage
       title="Diseños"
       loading={showSkeleton}
       skeleton={<DesignsSkeleton />}
+      desktopActions
       actions={
         // En móvil crear vive en el «+» de la tab bar inferior.
         <CreateDesignButton
           onDesignCreated={() => mutate()}
           activeWeekStart={filters.weekStartFilter}
           activeWeekEnd={filters.weekEndFilter}
-          className="hidden md:block"
         />
       }
     >
@@ -107,6 +107,8 @@ function DesignsPageContent() {
         searchQuery={filters.searchQuery}
         onSearchQueryChange={filters.setSearchQuery}
         searching={searching}
+        // Sin ninguno ya lo dice la pantalla vacía.
+        count={items.length > 0 ? count : ''}
         statusFilter={filters.statusFilter}
         onStatusFilterChange={filters.setStatusFilter}
         designerFilter={filters.designerFilter}
@@ -147,6 +149,7 @@ function DesignsPageContent() {
           items={items}
           designers={[...designers, ...outside]}
           searching={searching}
+          count={count}
           statusFilter={filters.statusFilter}
           onOpenDetail={handleOpenDetail}
         />
@@ -163,6 +166,7 @@ function DesignsPageContent() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={items.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

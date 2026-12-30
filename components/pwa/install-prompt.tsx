@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Share, X } from 'lucide-react';
-import { SPRINGS } from '@/components/ui/animations';
-import { Button } from 'mochi-ui';
+import { Button, Presence } from 'mochi-ui';
 import { HelpHint } from '@/components/ui/help-hint';
 import { startInstallCapture, useInstall } from '@/lib/hooks/use-install';
 import { shouldShowInstallNotice } from '@/lib/utils/install-mode';
@@ -82,65 +80,59 @@ export function InstallNotice() {
   };
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          role="dialog"
-          aria-label="Instalar PHSPORT"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={SPRINGS.smooth}
-          className={cn(
-            // Flota como los menús de Mochi: su esquina y, para los botones, la de dentro.
-            'fixed z-50 rounded-overlay border border-border bg-card text-card-foreground shadow-overlay',
-            '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
-            'inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)]',
-            'md:inset-x-auto md:right-6 md:bottom-6 md:w-[22rem]'
-          )}
-        >
-          <div className="flex items-start gap-3 p-4">
-            <span
-              aria-hidden
-              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground"
-            >
-              <Download className="h-5 w-5" />
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">Instala PHSPORT</p>
-              {mode === 'prompt' ? (
-                <>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    La tendrás en tu pantalla de inicio.
-                  </p>
-                  <div className="mt-3 flex items-center gap-2">
-                    <Button variant="accent" size="sm" onClick={handleInstall}>
-                      Instalar
-                    </Button>
-                    <Button size="sm" variant="surface" onClick={() => setOpen(false)}>
-                      Ahora no
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <IosSteps className="mt-1" />
-              )}
-              <p className="mt-2 text-[11px] text-muted-foreground">Lo tienes siempre en Ajustes.</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar"
-              className="-m-1 shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </motion.div>
+    <Presence
+      show={visible}
+      effect="rise"
+      role="dialog"
+      aria-label="Instalar PHSPORT"
+      className={cn(
+        // Flota como los menús de Mochi: su esquina y, para los botones, la de dentro.
+        'fixed z-50 rounded-overlay border border-border bg-card text-card-foreground shadow-overlay',
+        '[--mochi-nested-radius:var(--mochi-radius-lg-control)]',
+        'inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)]',
+        'md:inset-x-auto md:right-6 md:bottom-6 md:w-[22rem]'
       )}
-    </AnimatePresence>
+    >
+      <div className="flex items-start gap-3 p-4">
+        <span
+          aria-hidden
+          className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-nested bg-muted text-muted-foreground"
+        >
+          <Download className="h-5 w-5" />
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">Instala PHSPORT</p>
+          {mode === 'prompt' ? (
+            <>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                La tendrás en tu pantalla de inicio.
+              </p>
+              <div className="mt-3 flex items-center gap-2">
+                <Button variant="accent" size="sm" onClick={handleInstall}>
+                  Instalar
+                </Button>
+                <Button size="sm" variant="surface" onClick={() => setOpen(false)}>
+                  Ahora no
+                </Button>
+              </div>
+            </>
+          ) : (
+            <IosSteps className="mt-1" />
+          )}
+          <p className="mt-2 text-[11px] text-muted-foreground">Lo tienes siempre en Ajustes.</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Cerrar"
+          className="-m-1 shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </Presence>
   );
 }
 

@@ -196,13 +196,22 @@ export function AuthProvider({
       initializeAuth(true);
     }
 
+    // Al arrancar, Supabase anuncia con SIGNED_IN la sesión que encuentra guardada, y
+    // después INITIAL_SESSION. Si es la misma que acaba de comprobar el servidor, volver a
+    // pedir usuario y perfil no aporta nada. Los SIGNED_IN de después (volver a la pestaña,
+    // entrar en otra) sí se comprueban: así llega un cambio de rol sin recargar.
+    let starting = true;
+
     // Supabase Auth Listener (Handles other tabs, token refreshes, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       logger.log(`[Auth] Event: ${event}`);
 
-      if (event === 'SIGNED_OUT') {
+      if (event === 'INITIAL_SESSION') {
+        starting = false;
+      } else if (event === 'SIGNED_OUT') {
         setState(signedOut);
       } else if (event === 'SIGNED_IN') {
+        if (starting && hasServerSession && session?.user.id === initialUser?.id) return;
         // Re-run full check to ensure profile is consistent
         initializeAuth();
       } else if (event === 'USER_UPDATED') {

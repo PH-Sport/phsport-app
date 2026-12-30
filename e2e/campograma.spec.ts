@@ -273,6 +273,8 @@ test.describe('Campograma, con una cartera inventada', () => {
 
     await expect(page.locator('[data-no-results]')).toHaveCount(0);
     await page.locator('[data-jump="cat_b"]').click();
+    // La categoría que se va sigue pintada un momento mientras se desvanece.
+    await expect(page.locator('main [data-leaving]')).toHaveCount(0);
     await expect(page.locator('[data-position="MC"]')).toBeEnabled();
     await expect(page.locator('[data-position="DEL"]')).toBeDisabled();
   });
@@ -287,6 +289,67 @@ test.describe('Campograma, con una cartera inventada', () => {
       return document.activeElement?.getAttribute('type');
     });
     expect(enfocado).toBe('search');
+  });
+
+  // El campo escondido tras la lupa sobresalía y la página se corría de lado (2026-12-23).
+  test('la página no es más ancha que la pantalla, ni con la lupa cerrada ni abierta', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const ancho = () => page.evaluate(() => document.documentElement.scrollWidth);
+    expect(await ancho()).toBe(page.viewportSize()!.width);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    expect(await ancho()).toBe(page.viewportSize()!.width);
+  });
+
+  test('la lupa crece hasta ocupar la fila y vuelve a su sitio al cerrar', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const lupa = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
+    const campo = page.locator('.mochi-search__field');
+    const ancho = async () => Math.round((await campo.boundingBox())?.width ?? 0);
+
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect.poll(ancho).toBeGreaterThan(250);
+
+    await campo.getByRole('button').click();
+    await expect(page.getByRole('searchbox')).toBeHidden();
+    await expect.poll(ancho).toBe(Math.round(lupa!.width));
+    await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toBeVisible();
+  });
+
+  // El teclado del iPhone congela la pantalla al salir. La animación seguía contando ese tiempo:
+  // el primer fotograma ya salía casi abierto y lo de la izquierda desaparecía de golpe (2026-12-24).
+  test('si la pantalla se congela al abrir la lupa, la animación sigue por donde iba', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'En escritorio el buscador ya está abierto.');
+    await conCarteraInventada(page);
+    const tras = await page.getByRole('button', { name: 'Buscar', exact: true }).evaluate(
+      (boton) =>
+        new Promise<{ hueco: number; crecido: number; izquierda: number }>((listo) => {
+          const campo = document.querySelector('.mochi-search__field')!;
+          const fila = campo.parentElement!;
+          const izquierda = fila.querySelector('.mochi-search__aside')!;
+          (boton as HTMLElement).click();
+          // Un fotograma normal, y entonces el parón: así llega el teclado.
+          requestAnimationFrame(() => {
+            const antes = performance.now();
+            while (performance.now() - antes < 400);
+            // Dos: el primero puede ir aún con lo de antes del parón, según el navegador.
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                listo({
+                  hueco: performance.now() - antes,
+                  crecido: campo.getBoundingClientRect().width / fila.getBoundingClientRect().width,
+                  izquierda: Number(getComputedStyle(izquierda).opacity),
+                })
+              )
+            );
+          });
+        })
+    );
+    expect(tras.hueco).toBeGreaterThan(400);
+    expect(tras.crecido).toBeLessThan(0.6);
+    expect(tras.izquierda).toBeGreaterThan(0.02);
   });
 });
 
@@ -364,8 +427,18 @@ async function filtrar(page: Page, opcion: string) {
   await expect(page.getByRole('dialog', { name: 'Filtros' })).toBeHidden();
 }
 
-const abrirAlta = (page: Page) =>
-  page.locator('button[aria-label="Nuevo jugador"]:visible, button:visible:has-text("Nuevo jugador")').first().click();
+/**
+ * El alta: su botón en el ordenador y el «+» en el móvil. El «+» es un menú para quien también
+ * edita el Mercado, y un botón directo para quien solo edita la cartera.
+ */
+async function abrirAlta(page: Page) {
+  if ((page.viewportSize()?.width ?? 1280) >= 768) return page.getByRole('button', { name: 'Nuevo jugador' }).click();
+  await page.getByRole('button', { name: /^Añadir( jugador de ph)?$/ }).click();
+  const opcion = page.getByRole('menuitem', { name: 'Jugador de PH' });
+  const formulario = page.locator('[data-player-form]');
+  await expect(opcion.or(formulario).first()).toBeVisible();
+  if (await opcion.isVisible()) await opcion.click();
+}
 
 test.describe('Campograma, editar con una cartera inventada', () => {
   test.skip(!haySesion, 'Requiere sesión: define PLAYWRIGHT_USER y PLAYWRIGHT_PASS.');
@@ -439,6 +512,40 @@ test.describe('Campograma, editar con una cartera inventada', () => {
     }
     await page.waitForTimeout(3000);
     expect(envios).toHaveLength(1);
+  });
+
+  // Al pasar de una vista a otra, la que se va sigue pintada un momento (2026-12-26).
+  test('con el teclado, el foco pasa a lo nuevo de la ficha y no se queda en lo que se va', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    const enLoNuevo = () =>
+      page.evaluate(() => {
+        const foco = document.activeElement;
+        return Boolean(foco?.closest('.side-panel')) && !foco?.closest('[data-leaving]');
+      });
+    await page.locator('[data-player]').first().press('Enter');
+    await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
+    expect(await enLoNuevo()).toBe(true);
+    await expect(page.locator('.side-panel [data-leaving]')).toHaveCount(0);
+    expect(await enLoNuevo()).toBe(true);
+  });
+
+  test('un texto largo se corta con puntos suspensivos y no ensancha la ficha', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.locator('[data-position="MC"]').click();
+    await expect(page.locator('.side-panel [data-player]').first()).toBeVisible();
+    // Una fila como las de la ficha: un texto que se corta dentro de una caja flexible.
+    const crece = await page.locator('.side-panel .mochi-swap__layer > div').last().evaluate((el) => {
+      const antes = el.getBoundingClientRect().width;
+      const fila = document.createElement('div');
+      fila.className = 'flex';
+      fila.innerHTML = `<div class="min-w-0 flex-1"><p class="truncate">${'Nombre inventado larguísimo '.repeat(12)}</p></div>`;
+      el.append(fila);
+      const crece = el.getBoundingClientRect().width - antes;
+      fila.remove();
+      return crece;
+    });
+    expect(crece).toBe(0);
   });
 
   test('editar envía solo esa fila, y guardar sin cambios no envía nada', async ({ page }) => {
@@ -581,8 +688,15 @@ test.describe('Campograma, editar con una cartera inventada', () => {
   test('en móvil, el «+» del campograma abre el alta de un jugador', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'En escritorio el alta es el botón junto al título.');
     await conCarteraEditable(page);
-    await page.getByRole('button', { name: 'Nuevo jugador' }).click();
+    await abrirAlta(page);
     await expect(page.locator('[data-player-form]')).toBeVisible();
+  });
+
+  test('un enlace con «?nuevo=jugador», el del «+» del Mercado, abre el alta y se quita de la dirección', async ({ page }) => {
+    await conCarteraEditable(page);
+    await page.goto('/campograma/lista?nuevo=jugador');
+    await expect(page.locator('[data-player-form]')).toBeVisible();
+    await expect(page).toHaveURL(/\/campograma\/lista$/);
   });
 });
 

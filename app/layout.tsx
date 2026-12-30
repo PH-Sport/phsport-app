@@ -9,13 +9,14 @@ import 'mochi-ui/styles.css';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SWRProvider } from '@/components/providers/swr-provider';
-import { MotionProvider } from '@/components/providers/motion-provider';
 import { AccentSync } from '@/components/providers/accent-sync';
+import { InputModality } from '@/components/providers/input-modality';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { getServerAuth } from '@/lib/auth/get-server-auth';
 import { Toaster } from '@/components/ui/toast';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { InstallCapture } from '@/components/pwa/install-prompt';
+import { STARTUP_IMAGES } from '@/lib/pwa/splash';
 import {
   accentThemeCss,
   accentInitScript,
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f9f8f5' }, // --background light (cream)
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' }, // --background light (blanco)
     { media: '(prefers-color-scheme: dark)', color: '#121317' },  // --background dark (charcoal)
   ],
 };
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
     capable: true,
     title: 'PHSPORT',
     statusBarStyle: 'default',
+    startupImage: STARTUP_IMAGES,
   },
   // Next 15 emite el estándar moderno `mobile-web-app-capable`; añadimos la meta
   // clásica de Apple como seguro para iOS antiguos (el manifest ya cubre 16.4+).
@@ -98,18 +100,17 @@ export default async function RootLayout({
             Dos marcas en <html>: la clase `dark`, que lee Tailwind, y
             `data-theme`, que es lo único que lee Mochi (su README, «Temas»).
             Quitar cualquiera de las dos deja media app en el tema equivocado. */}
+        <InputModality />
         <ThemeProvider attribute={['class', 'data-theme']} defaultTheme="system" enableSystem>
-          <MotionProvider>
-            <AuthProvider initialUser={user} initialProfile={profile}>
-              <AccentSync />
-              <ServiceWorkerRegister />
-              <SWRProvider>
-                {children}
-              </SWRProvider>
-              {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
-              <InstallCapture />
-            </AuthProvider>
-          </MotionProvider>
+          <AuthProvider initialUser={user} initialProfile={profile}>
+            <AccentSync />
+            <ServiceWorkerRegister />
+            <SWRProvider>
+              {children}
+            </SWRProvider>
+            {/* Solo escucha el evento de instalar; lo que se ve está en la pantalla de entrada y en Ajustes. */}
+            <InstallCapture />
+          </AuthProvider>
           <Toaster />
         </ThemeProvider>
       </body>

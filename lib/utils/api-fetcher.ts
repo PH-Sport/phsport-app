@@ -29,8 +29,8 @@ async function parseError(response: Response): Promise<string> {
   }
 }
 
-export async function apiFetcher<T = unknown>(url: string): Promise<T> {
-  const response = await fetch(url);
+export async function apiFetcher<T = unknown>(url: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new ApiError(await parseError(response), response.status);
   }

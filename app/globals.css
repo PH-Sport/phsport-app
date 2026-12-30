@@ -229,8 +229,8 @@
    · El ancho de la PISTA (::-webkit-scrollbar) es FIJO. Lo único que cambia al
      hover/agarre es el grosor del borde transparente del thumb, no la pista, así
      que el contenido jamás se reflowea cuando la barra "engorda".
-   · scrollbar-gutter: stable reserva ese hueco SIEMPRE (Chromium, Firefox y
-     Safari 18.2+): aparecer/desaparecer tampoco desplaza nada.
+   · Ese hueco está SIEMPRE, quepa o no la página en la pantalla, así que pasar de
+     una corta a una larga tampoco desplaza nada (abajo, en `html`).
    · El borde transparente sigue siendo parte del thumb, así que su área de clic
      ocupa la pista completa — se agarra con facilidad aunque se vea finísimo.
 
@@ -242,6 +242,21 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+  }
+  /* Con ratón, la barra de la página siempre puesta; sin nada que desplazar no se ve,
+     porque la pista es transparente. No basta `scrollbar-gutter: stable`: Safari dice que
+     lo entiende, pero en la página no reserva nada y el contenido saltaba 11 px al pasar
+     de una pantalla corta a una larga (medido el 2026-12-22). Y va en su lugar, no
+     encima: con él, Chrome guarda el hueco también con una ventana abierta y el velo no
+     lo cubría (F2.19). Al abrir una ventana, Mochi quita la barra y compensa su ancho.
+     `overflow-x` va escrito porque, al llevar `html` un `overflow`, el de `body` deja de
+     valer para la página. En táctil no se toca: allí la barra no ocupa. */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scrollbar-gutter: auto;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
   }
   /* Firefox — scrollbar-width/-color son propiedades estándar y HEREDABLES. En
      Chromium 121+ su mera presencia DESACTIVA ::-webkit-scrollbar en ese
@@ -286,6 +301,43 @@
   }
 }
 
+/* El panel lateral (fichas, ofrecer, formularios), igual que la página: con ratón, la barra
+   siempre puesta, y dentro del margen que ya había (13 + sus 11 px = los 24 de Mochi). Con
+   `auto`, al abrir un grupo largo la barra aparecía y todo se estrechaba 11 px (Mario,
+   2026-12-30). `scrollbar-gutter: stable` no vale: en Safari no reserva nada. */
+@media (hover: hover) and (pointer: fine) {
+  .mochi-drawer .mochi-drawer__body {
+    overflow-y: scroll;
+    padding-right: calc(13px + var(--mochi-drawer-r, 0px));
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Los altos de botones y campos (Mario, 2026-12-22), de una vez para toda la app. Mochi los
+   lee de aquí; lo que se dibuja a mano a su lado (la semana, un hueco de carga) usa la misma
+   variable, y así no se descuadra. En táctil, 44 px: es lo que pide un dedo. Más finos solo
+   con ratón; una tableta es ancha, pero se toca. */
+:root {
+  --mochi-button-height-md: 44px;
+  --mochi-button-height-lg: 48px;
+  --mochi-field-height: 48px;
+  --mochi-field-height-sm: 44px;
+  --mochi-select-height-sm: 44px;
+  --mochi-segment-height-md: 44px;
+  --mochi-segment-height-sm: 38px;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  :root {
+    --mochi-button-height-md: 36px;
+    --mochi-button-height-lg: 44px;
+    --mochi-field-height: 44px;
+    --mochi-field-height-sm: 36px;
+    --mochi-select-height-sm: 36px;
+    --mochi-segment-height-md: 36px;
+    --mochi-segment-height-sm: 36px;
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
    Mochi en PHSPORT, modo claro (2026-12-01, fase A del plan de Mochi).
    Fuera de capas y con `html:not(.dark)` para pesar más que las reglas de Mochi
@@ -299,6 +351,16 @@ html:not(.dark) {
   --mochi-canvas: #ffffff;
   --mochi-solid: #2e2f35;
   --mochi-scrim: rgba(13, 13, 14, 0.18);
+}
+
+/* Y en oscuro. Los grises de Mochi tiran a marrón y los de la app a azul: una ventana
+   sobre la página se veía de otro color. Mandan los de la app (Mario, 2026-12-22): el
+   lienzo es `--background`; la superficie, `--card`; lo sólido, `--sidebar-hover`. */
+html.dark {
+  --mochi-canvas: hsl(var(--background));
+  --mochi-surface: hsl(var(--card));
+  --mochi-solid: hsl(var(--sidebar-hover));
+  --mochi-scrim: hsl(var(--background) / 0.6);
 }
 
 /* Dentro de una ventana, un panel o un cajón, Mochi pinta los botones claros y los
@@ -482,4 +544,60 @@ html:has(:is(.mochi-dialog, .mochi-drawer):not([inert])) .mochi-toaster {
 .mochi-toast {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* El borde de foco, solo con el teclado (Mario, 2026-12-23). Tocando o con el ratón ya se
+   sabe qué se ha pulsado, y el borde del acento salía en cada campo y al cerrar cada menú.
+   Lo enciende `input-modality.tsx`; no lo quites del todo, o quien va con el tabulador no
+   sabría dónde está. Con `!important` porque el color lo pone cada acento, que pesa más. */
+html:not([data-keyboard]) {
+  --mochi-focus-ring: transparent !important;
+}
+html:not([data-keyboard]) :focus-visible {
+  outline-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+/* Un campo no se queda sin filo: el suyo de siempre, un punto más marcado. El rojo de error
+   no se toca. */
+html:not([data-keyboard]) .mochi-field[data-focused]:not([data-invalid]) .mochi-field__ring,
+html:not([data-keyboard]) .mochi-select[data-native]:focus-within .mochi-field__ring {
+  box-shadow: inset 0 0 0 1px var(--mochi-surface-border-strong);
+}
+
+/* El punto de lo que vence pronto (`components/ui/urgency-dot.tsx`). Solo cambia la opacidad,
+   así que se queda también para quien pide menos movimiento. */
+.urgency-pulse {
+  animation: urgency-pulse 2.4s ease-in-out infinite;
+}
+@keyframes urgency-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* La entrada de una pantalla (`page-transition.tsx`). Parte de 0.4 y nunca de 0: desde vacío se
+   nota como una pausa. Solo opacidad: la lleva el sistema, a 120 en el iPhone. */
+.content-in {
+  animation: content-in var(--mochi-duration-fade-in) var(--mochi-ease-fade-in);
+}
+@keyframes content-in {
+  from { opacity: 0.4; }
+}
+
+/* La silueta que se va, encima del contenido que entra (`skeleton-fade.tsx`). No pasa del alto de
+   lo que llega: si era más larga, la página no se estira y se encoge. */
+.skeleton-ghost {
+  position: absolute;
+  inset: 0;
+  overflow-y: clip;
+  pointer-events: none;
+  animation: skeleton-out var(--mochi-duration-fade-out) var(--mochi-ease-fade-out) forwards;
+}
+@keyframes skeleton-out {
+  from { opacity: var(--skeleton-from, 1); }
+  to { opacity: 0; }
+}
+/* El brillo sigue por donde iba al pasar de una silueta a otra, o al irse. */
+.skeleton-fade .mochi-skeleton {
+  animation-delay: var(--skeleton-age, 0s);
 }

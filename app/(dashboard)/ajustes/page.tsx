@@ -2,12 +2,10 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { SegmentedControl } from 'mochi-ui';
 import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Section } from '@/components/ui/section';
-import { SPRINGS, STAGGER } from '@/components/ui/animations';
-import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useUserPreferences } from '@/lib/hooks/use-user-preferences';
 import { canSeeMembers, roleBadgeLabel } from '@/lib/utils/access';
@@ -18,15 +16,14 @@ import { NotificationsTab } from '@/components/features/account/notifications-ta
 import { AppearanceTab } from '@/components/features/account/appearance-tab';
 import { InstallSettingsRow } from '@/components/pwa/install-prompt';
 import { MembersPanel } from '@/components/features/account/members-panel';
-import { PageTransition } from '@/components/ui/page-transition';
 import { SettingsSkeleton } from '@/components/skeletons/settings-skeleton';
 
 type Tab = 'general' | 'miembros';
 
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: SPRINGS.gentle },
-};
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'general', label: 'General' },
+  { value: 'miembros', label: 'Miembros' },
+];
 
 function SettingsContent() {
   const { user, profile, access } = useAuth();
@@ -54,51 +51,29 @@ function SettingsContent() {
     uploadAvatar,
   } = useUserPreferences();
 
-  const tabs: { id: Tab; label: string }[] = canMembers
-    ? [
-        { id: 'general', label: 'General' },
-        { id: 'miembros', label: 'Miembros' },
-      ]
-    : [{ id: 'general', label: 'General' }];
-
   const activeTab: Tab = canMembers ? tab : 'general';
 
   return (
-    <PageTransition
+    <DashboardPage
+      title="Ajustes"
+      maxWidth="4xl"
       loading={loading}
       skeleton={<SettingsSkeleton isAdmin={canMembers} />}
     >
-      <motion.div
-        initial="hidden"
-        animate="show"
-        variants={{ show: { transition: { staggerChildren: STAGGER } } }}
-        className="space-y-4"
-      >
+      <div className="space-y-4">
         {canMembers && (
-          <motion.div
-            variants={rise}
-            className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-raised"
-          >
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  'h-11 rounded-lg px-4 text-xs font-medium transition-colors md:h-8 md:px-3.5',
-                  activeTab === t.id
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
-          </motion.div>
+          <div className="w-fit">
+            <SegmentedControl
+              aria-label="Apartado"
+              options={TABS}
+              value={activeTab}
+              onValueChange={(value) => setTab(value as Tab)}
+            />
+          </div>
         )}
 
         {activeTab === 'general' ? (
-          <motion.div variants={rise} className="max-w-2xl space-y-xl pb-xl">
+          <div className="max-w-2xl space-y-xl pb-xl">
             {/* Viendo la app como otra persona no hay ajustes, solo la salida: el `user.id`
                 es el de esa persona y la base lo deja pasar, así que guardar escribiría de
                 verdad en su perfil. */}
@@ -148,21 +123,19 @@ function SettingsContent() {
             )}
 
             <VersionLine />
-          </motion.div>
+          </div>
         ) : (
           <MembersPanel />
         )}
-      </motion.div>
-    </PageTransition>
+      </div>
+    </DashboardPage>
   );
 }
 
 export default function SettingsPage() {
   return (
-    <DashboardPage title="Ajustes" maxWidth="4xl" loading={false} skeleton={null}>
-      <Suspense fallback={<SettingsSkeleton />}>
-        <SettingsContent />
-      </Suspense>
-    </DashboardPage>
+    <Suspense fallback={<SettingsSkeleton />}>
+      <SettingsContent />
+    </Suspense>
   );
 }

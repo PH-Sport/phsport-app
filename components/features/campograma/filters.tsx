@@ -91,7 +91,6 @@ export function FilterButton({ options, counts, active, onSelect, onClear, butto
         key={iconOnly ? 'icon' : 'label'}
         ref={buttonRef}
         variant="surface"
-        size="lg"
         iconOnly={iconOnly}
         icon={iconOnly ? undefined : icon}
         aria-label={active ? `Filtros, puesto: ${filterTitle(active)}` : 'Filtros'}

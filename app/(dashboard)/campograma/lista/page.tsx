@@ -4,10 +4,19 @@ import { useCampograma } from '@/components/features/campograma/campograma-conte
 import { PlayerList } from '@/components/features/campograma/player-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { PageTransition } from '@/components/ui/page-transition';
 import { emptyFilterText } from '@/lib/utils/campograma';
 
 /** Lista: los de la categoría elegida que encajan con la búsqueda y el filtro. Lo común está en el layout. */
 export default function ListaPage() {
+  return (
+    <PageTransition entrance={false} route loading={false} skeleton={null}>
+      <PlayersOfCategory />
+    </PageTransition>
+  );
+}
+
+function PlayersOfCategory() {
   const { matching, query, filter, clearFilter, retryInactive, sort, setSort, openDetail } = useCampograma();
   if (retryInactive) {
     return (

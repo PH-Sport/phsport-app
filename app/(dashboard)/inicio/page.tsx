@@ -15,11 +15,11 @@ import { CreateDesignButton } from '@/components/features/designs/dialogs/create
 import { useAuth } from '@/lib/auth/auth-context';
 import { homeFor, viewModeFor } from '@/lib/utils/access';
 import { AdminDashboard } from '@/components/features/dashboard/admin-dashboard';
-import { DesignDetailSheet } from '@/components/features/designs/design-detail-sheet';
+import { DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { InstallNotice } from '@/components/pwa/install-prompt';
 import { useDashboard } from '@/lib/hooks/use-dashboard';
-import { useDesigners } from '@/lib/hooks/use-designers';
+import { useOutsideDesigners } from '@/lib/hooks/use-designers';
 import { useUpcomingWork } from '@/lib/hooks/use-upcoming-work';
 import { upcomingLabel } from '@/lib/utils/upcoming-work';
 import { PulseDot } from '@/components/ui/pulse-dot';
@@ -29,6 +29,8 @@ import {
   pickRotatingTemplate,
   GREETING_MAX_CHARS_MOBILE,
 } from '@/lib/utils/greeting';
+import { useSettledOnce } from '@/lib/hooks/use-settled-once';
+import { readHomeAlertsHeight } from '@/lib/utils/home-alerts';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 
 // Aplica la rotación del saludo ANTES del primer pintado en cliente (sin flash,
@@ -63,11 +65,11 @@ export default function InicioPage() {
 function Dashboard() {
   const { user, profile } = useAuth();
   const { items, isLoading, mutate, error } = useDashboard();
-  // La lista de diseñadores la usa el dashboard, pero solo se monta cuando el
-  // esqueleto se ha ido: pedida desde aquí sale a la vez que los diseños en vez
-  // de después (medido: arrancaba medio segundo tarde). SWR la comparte por
-  // clave, así que el dashboard la encuentra ya cargada.
-  useDesigners();
+  // Los nombres los usa el dashboard, pero solo se monta cuando el esqueleto se ha
+  // ido: pedidos desde aquí salen a la vez que los diseños en vez de después (medido:
+  // arrancaban medio segundo tarde). SWR los comparte por clave, así que el dashboard
+  // los encuentra ya cargados.
+  const { loading: namesLoading } = useOutsideDesigners(items);
   const [assigning, setAssigning] = useState(false);
 
   // Detalle de diseño al tocar una fila del dashboard (mismo patrón que Equipo).
@@ -81,7 +83,8 @@ function Dashboard() {
   // Esta pantalla solo mira la semana en curso, así que lo asignado para más
   // adelante no asomaría por ningún lado. La coletilla lo dice de pasada, sin
   // añadir nada nuevo a la pantalla: si no hay cola, el rótulo es el de siempre.
-  const upcoming = upcomingLabel(useUpcomingWork());
+  const upcomingWork = useUpcomingWork();
+  const upcoming = upcomingLabel(upcomingWork);
 
 
   // Nombre corto (alias || nombre) ya resuelto por la BD; cae al email si no hay perfil aún.
@@ -150,7 +153,13 @@ function Dashboard() {
     }
   };
 
-  const showSkeleton = isLoading && items.length === 0;
+  // De la carga del equipo sale un aviso (la sobrecarga), y la coletilla del rótulo puede
+  // partirlo en dos líneas: si llegan después de los diseños, empujan lo ya pintado. Se
+  // las espera, pero no para siempre: son peticiones aparte y pueden fallar o tardar.
+  const noDesigns = isLoading && items.length === 0;
+  const settled = useSettledOnce(!noDesigns, namesLoading || upcomingWork.loading);
+  const showSkeleton = noDesigns || !settled;
+  const [alertsHeight] = useState(readHomeAlertsHeight);
   // Sin esto, un fetch caído pintaría un dashboard vacío "sano" (fallo silencioso)
   const showError = Boolean(error) && items.length === 0 && !isLoading;
 
@@ -182,7 +191,7 @@ function Dashboard() {
         />
       }
       loading={showSkeleton}
-      skeleton={<DashboardSkeleton />}
+      skeleton={<DashboardSkeleton alertsHeight={alertsHeight} />}
     >
       {showError ? (
         <Surface className="flex min-h-64 items-center justify-center">
@@ -213,6 +222,7 @@ function Dashboard() {
       <DesignDetailSheet
         designId={sheet.designId}
         open={sheet.open}
+        knownDesign={items.find((d) => d.id === sheet.designId)}
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={() => mutate()}
       />

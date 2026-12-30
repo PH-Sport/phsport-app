@@ -3531,7 +3531,8 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    - **Izan y Lluís también aprueban.** Hoy solo aprueba el rol Gestor.
    - **Subir deja el diseño «En revisión», no «Entregado».** Al diseñador le cuenta como trabajo hecho: sale de
      sus pendientes, con un aviso discreto de que está en revisión. «Subir sin revisar» (la casilla «Necesita
-     revisión» desmarcada, P1.2) lo deja «Entregado» directamente. Cómo se ve en cada pantalla se está afinando
+     revisión» desmarcada, P1.2) lo deja «Entregado» directamente, y **puede hacerlo cualquier diseñador**: son
+     ellos quienes saben qué debe revisarse. No cambia la base: los avisos salen al pasar a «En revisión». Cómo se ve en cada pantalla se está afinando
      con él; pide que sea acotado y no abrume.
    - **La imagen se borra de la app a los 14 días; de Drive, nunca** (de momento). Ojo: la copia en Drive aún no
      existe (paso 7). Borrar antes de tenerla perdería los originales.

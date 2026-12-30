@@ -2,7 +2,7 @@
 
 > **Actualizado:** 2026-12-30. **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
 > diciembre. Lo que más abajo dice «en staging» de esas fechas ya ha salido. Lo último: **la barra de desplazamiento ya no mueve nada en el
-> Mercado** (§13 de diciembre). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
+> Mercado** (§13 de diciembre). Solo en staging: el selector Clubes | Jugadores ya no salta al crecer el botón de añadir (§13). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
 > carga también** (§12), con **Mochi 0.9.0**. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
 > pantalla, 120 en un iPhone que los tenga** (§11 de diciembre), en staging.
 > Antes, 2026-12-26: **todas las animaciones de la app son ya de Mochi**, salvo arrastrar la
@@ -2425,6 +2425,8 @@ eso y eligió que tenga su hueco siempre, dentro del margen que ya había. En el
 - **El panel lateral** (fichas, ofrecer, formularios): al abrir un grupo largo, el contenido ya no se estrecha.
 - **El botón de añadir sigue cambiando de ancho** entre «Nuevo club» y «Añadir jugador»: a Mario le gusta, mientras no
   estorbe. Por debajo de 830 px de ancho (un iPad en vertical) sí estorbaba, porque el título se quedaba en «Mer…»: ahí va solo el «+».
+- **El selector acompaña al botón** (en staging, sin subir a producción): al pasar de Clubes a Jugadores, saltaba 24 px
+  y el botón crecía después. Al crecer, el botón de Mochi reserva de golpe su ancho final con márgenes; en este se quitan.
 - **En una ventana de ordenador estrecha,** el buscador tapaba media barra de los países: ahora tiene sitio.
 - **Descartado:** `scrollbar-gutter: stable`. Safari dice que lo entiende, pero dentro del panel no reserva nada.
 

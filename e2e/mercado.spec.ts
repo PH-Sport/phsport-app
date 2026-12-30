@@ -831,6 +831,41 @@ test.describe('Mercado, con datos inventados', () => {
     });
   }
 
+  // Mario, 2026-12-30: el selector saltaba 24 px de golpe y el botón crecía después.
+  test('el selector y el botón de añadir se mueven a la vez, en los dos sentidos', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'En el móvil el botón de añadir es el «+» de abajo.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await conPermisoDeEditar(page, true);
+    await conMercadoInventado(page);
+    const boton = page.getByRole('button', { name: /^(Nuevo club|Añadir jugador)$/ }).locator('visible=true');
+    await expect(boton).toHaveText(/Nuevo club/);
+
+    for (const [vista, rotulo] of [['Jugadores', /Añadir jugador/], ['Clubes', /Nuevo club/]] as const) {
+      // Fotograma a fotograma: el hueco entre los dos no puede cambiar mientras el botón crece.
+      const medida = boton.evaluate(async (el) => {
+        const selector = [...document.querySelectorAll('[role=tablist]')].find((e) => e.checkVisibility())!;
+        const huecos: number[] = [];
+        const anchos: number[] = [];
+        const inicio = performance.now();
+        while (performance.now() - inicio < 1500) {
+          await new Promise(requestAnimationFrame);
+          const caja = el.getBoundingClientRect();
+          huecos.push(caja.left - selector.getBoundingClientRect().right);
+          anchos.push(caja.width);
+        }
+        return {
+          hueco: Math.max(...huecos) - Math.min(...huecos),
+          cambio: Math.max(...anchos) - Math.min(...anchos),
+        };
+      });
+      await page.getByRole('tab', { name: vista, exact: true }).locator('visible=true').click();
+      const { hueco, cambio } = await medida;
+      await expect(boton).toHaveText(rotulo);
+      expect(cambio).toBeGreaterThan(5);
+      expect(hueco).toBeLessThan(1);
+    }
+  });
+
   test('si no carga, se puede reintentar', async ({ page }) => {
     await servirMercado(page);
     await page.unroute('**/rest/v1/market_clubs*');

@@ -113,6 +113,10 @@ más tarde no basta: el teclado puede llegar después. Lo que se abra enfocando 
 transiciones de CSS, y su prueba congela la pantalla a propósito (`while` de 400 ms tras el primer
 fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simulador, grabando.
 
+**Un botón que cambia de rótulo empuja a sus vecinos de golpe** (2026-12-30): al crecer, el `Button` de Mochi
+reserva ya su ancho final con márgenes. Si tiene algo al lado y no pasa nunca a cargando, `className="!mx-0"`, como en
+el Mercado. Si pasa a cargando, no: ese hueco evita que lo de al lado se mueva mientras se encoge.
+
 **Lo que solo se mueve, gira, se escala o se funde, con `system`** (2026-12-29): es una opción de
 `useSprings`, como en `turn.tsx` y `fade.tsx`, y va a 120 en el iPhone; sin ella, a 60. Lo que cambia de
 tamaño o se recorta, entero sin ella: mezclar los dos ritmos en una pieza la descuadra. En CSS, las curvas

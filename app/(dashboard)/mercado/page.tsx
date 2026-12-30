@@ -576,8 +576,11 @@ function MercadoContent() {
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
+                {/* Al crecer, el botón de Mochi reserva de golpe su ancho final con márgenes, y
+                    el selector saltaba 24 px antes de que el botón creciera. Ese hueco es para los
+                    que se encogen mientras cargan; este no lo hace: sin él se mueven a la vez. */}
                 <div className="hidden min-[830px]:block">
-                  <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={addNew}>
+                  <Button variant="accent" className="!mx-0" icon={<Plus className="h-4 w-4" />} onClick={addNew}>
                     {addLabel}
                   </Button>
                 </div>

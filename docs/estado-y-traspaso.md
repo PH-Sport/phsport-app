@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-30. **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
+> **Actualizado:** 2026-12-31. **Mario ha decidido cómo cierra Revisión** (pendiente 18, paso 4), sin hacer. Antes, 2026-12-30: **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
 > diciembre. Lo que más abajo dice «en staging» de esas fechas ya ha salido. Lo último: **la barra de desplazamiento ya no mueve nada en el
 > Mercado** (§13 de diciembre). Solo en staging: el selector Clubes | Jugadores ya no salta al crecer el botón de añadir (§13). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
 > carga también** (§12), con **Mochi 0.9.0**. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
@@ -3525,15 +3525,22 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    nada ni avisa a nadie, y cada uno vuelve al final de la fila, así que la ronda no
    se acaba. La pidió Mario porque los diseños de prueba, una vez votados,
    desaparecían. Comprobado en el navegador: siete votos seguidos y ni una
-   escritura hacia la base. Preguntas abiertas: si Izan y
-   Lluís cierran revisiones, si hace falta carrusel o vídeo, y si subir debe contar
-   como entregado.
+   escritura hacia la base. Pregunta abierta: si hace falta carrusel o vídeo.
+
+   **Decidido por Mario el 2026-12-31, sin hacer:**
+   - **Izan y Lluís también aprueban.** Hoy solo aprueba el rol Gestor.
+   - **Subir deja el diseño «En revisión», no «Entregado».** Al diseñador le cuenta como trabajo hecho: sale de
+     sus pendientes, con un aviso discreto de que está en revisión. «Subir sin revisar» (la casilla «Necesita
+     revisión» desmarcada, P1.2) lo deja «Entregado» directamente. Cómo se ve en cada pantalla se está afinando
+     con él; pide que sea acotado y no abrume.
+   - **La imagen se borra de la app a los 14 días; de Drive, nunca** (de momento). Ojo: la copia en Drive aún no
+     existe (paso 7). Borrar antes de tenerla perdería los originales.
 5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de
    permisos nuevo, que `main` no tiene.
 6. **Antes de estrenarlo:** encender los avisos para el equipo (una migración de
    una línea, explicada en la cabecera de la 057); ~~el fallo de los avisos al móvil, que pueden dejar de
    llegar sin que nadie se entere~~ (arreglado el 2026-12-16, falta verlo en un iPhone:
-   fase 2 del plan de salida); y decidir cuándo se borran las imágenes,
+   fase 2 del plan de salida); y borrar las imágenes a los 14 días (paso 4),
    porque el plan gratuito de Supabase da en torno a 1 GB.
 
    **Rehacer los avisos antes de encenderlos** (decidido con Mario el 2026-12-01;

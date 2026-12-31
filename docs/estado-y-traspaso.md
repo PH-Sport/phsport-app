@@ -3535,8 +3535,9 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
      ellos quienes saben qué debe revisarse. No cambia la base: los avisos salen al pasar a «En revisión». Cómo se ve en cada pantalla se está afinando
      con él; pide que sea acotado y no abrume.
    - **El botón de la Semana es «Entregar», no «Subir»:** no todos los diseños se suben. Abre una ventana con la casilla
-     «Necesita revisión» **sin marcar** y «Entregar», y nada más. Al marcarla sale el recuadro discontinuo «Subir
-     diseño», y no se puede entregar hasta subirlo. Lo devuelto con cambios vuelve con la casilla ya marcada (propuesto).
+     «Necesita revisión» **sin marcar** y «Entregar», y nada más. Al marcarla sale **encima** el recuadro discontinuo
+     «Subir diseño»: la ventana crece hacia arriba y ni la casilla ni el botón se mueven, tampoco en el ordenador,
+     donde va centrada. No se puede entregar hasta subirlo. Lo devuelto con cambios vuelve con la casilla ya marcada (propuesto).
      Sustituye al «un solo Subir», con la casilla marcada de serie, de la P1.2. **Sin decidir:** lo que se entrega sin
      revisar no pasa por la app, así que tampoco llegaría solo a Drive.
    - **Propuesto, en la demo, a la espera de su visto bueno:** cuatro estados (Pendiente, En revisión, Cambios

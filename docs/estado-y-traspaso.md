@@ -1,7 +1,8 @@
 # Estado del proyecto y traspaso
 
 > **Actualizado:** 2026-12-31. **«Entregar» abre su ventana, con «Necesita revisión»** (pendiente 18, paso 4), en staging y solo para la cuenta
-> de desarrollador; falta que Mario vea cómo se mueve en el ordenador. Antes, 2026-12-30: **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
+> de desarrollador; al marcar la casilla ya no se mueve nada de su sitio (**Mochi 0.10.0**). Falta que Mario decida cómo cambian de
+> forma las ventanas. Antes, 2026-12-30: **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
 > diciembre. Lo que más abajo dice «en staging» de esas fechas ya ha salido. Lo último: **la barra de desplazamiento ya no mueve nada en el
 > Mercado** (§13 de diciembre). Solo en staging: el selector Clubes | Jugadores ya no salta al crecer el botón de añadir (§13). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
 > carga también** (§12), con **Mochi 0.9.0**. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
@@ -3540,11 +3541,18 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    - **Entregar sin revisión quita la que hubiera** (`afterDelivery`), menos si está aprobada: si no, lo devuelto
      seguiría diciendo «Cambios pedidos». No avisa a nadie. La app manda la revisión que se veía (`review_seen`), y
      si entretanto ha cambiado, el servidor no la borra y lo dice. «Deshacer» sale solo si deja todo como estaba.
-   - **Sin arreglar a propósito, para que Mario lo vea y decida: al marcar la casilla, se mueve.** En el
-     ordenador la ventana de Mochi se vuelve a centrar y la casilla acaba 123 px más abajo. En el móvil acaba
-     donde estaba, pero por el camino baja unos 116 px y vuelve. Parece la misma causa: el hueco lo abre un
-     muelle (`Collapse`) y la ventana lo sigue con otro (`Dialog`), que va por detrás. El arreglo sería de Mochi.
-     Dónde verlo: Diseños → un diseño pendiente → «Entregar» → la casilla.
+   - **Al marcar la casilla, ella y «Entregar» no se mueven** (Mario lo vio y pidió arreglarlo el mismo día). En el
+     ordenador la casilla bajaba 123 px, y en el móvil unos 116 y volvía: el hueco lo abría un muelle (`Collapse`) y
+     la ventana lo perseguía con otro. Es de Mochi 0.10.0: `Dialog` crece a la vez que el hueco, en todas las
+     ventanas, y con `pin="bottom"` lo hace hacia arriba, sin volver a centrarse. En pantallas de menos de unos
+     830 px de alto no cabe entero hacia arriba y la casilla baja lo justo. Rodeo descartado: volver a dibujar la
+     ventana en mitad del fotograma (`flushSync`) daba un fogonazo y podía cerrarla de golpe.
+   - **Sin decidir: cómo cambian de forma las ventanas.** A Mario le parece que, de la fila a la ficha, primero se
+     estrecha y luego crece. En su vídeo y medido, el ancho y el alto van a la par, pero el ancho recorre el doble de
+     píxeles (616 y 298), y lo de dentro aparece cuando ya casi ha acabado de estrecharse y se descubre de arriba
+     abajo. Hay además tres cosas ciertas: la copia de la fila se encoge al empezar (298 px en vez de 1.094, y la fecha salta a la
+     izquierda); al pulsar «Entregar», la ficha vuelve a su fila a la vez que nace la otra ventana; y al cerrar esa,
+     la ficha nace del botón de la X y ya no vuelve a su fila, solo se funde.
    - **Para probar la Semana del diseñador con Revisión** hay que compilar una copia con
      `REVIEW_OPEN_TO_TEAM = true`: la cuenta de desarrollador tiene cara de gestor y, con el rol de prueba
      Diseñador, no ve Revisión.

@@ -117,6 +117,13 @@ fotograma) y mira el siguiente. Al ordenador no se le nota: míralo en el simula
 reserva ya su ancho final con márgenes. Si tiene algo al lado y no pasa nunca a cargando, `className="!mx-0"`, como en
 el Mercado. Si pasa a cargando, no: ese hueco evita que lo de al lado se mueva mientras se encoge.
 
+**Un hueco que se abre dentro de una ventana no mueve lo que se acaba de pulsar** (2026-12-31): la ventana crece a la
+vez que el hueco, pero en el ordenador se vuelve a centrar. Si el hueco sale encima de lo pulsado, `pin="bottom"` en
+`AppWindow`, como en «Entregar».
+
+**Para probar una versión de Mochi sin publicarla**, además de copiar su `dist` en `node_modules` hay que borrar
+`.next/cache`: Next guarda las librerías por número de versión y seguiría usando la anterior.
+
 **Lo que solo se mueve, gira, se escala o se funde, con `system`** (2026-12-29): es una opción de
 `useSprings`, como en `turn.tsx` y `fade.tsx`, y va a 120 en el iPhone; sin ella, a 60. Lo que cambia de
 tamaño o se recorta, entero sin ella: mezclar los dos ritmos en una pieza la descuadra. En CSS, las curvas

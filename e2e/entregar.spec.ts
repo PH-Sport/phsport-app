@@ -179,6 +179,38 @@ test.describe('Entregar un diseño, con datos inventados', () => {
     expect(enviado).toEqual(['imagen', 'imagen', 'dis_1 a revisión']);
   });
 
+  // En el ordenador la ventana se volvía a centrar, y en el móvil la hoja iba por detrás del
+  // hueco: la casilla bajaba más de 100 px con el dedo o el ratón todavía encima.
+  test('al marcar la casilla, ella y «Entregar» no se mueven', async ({ page }) => {
+    await abrirDisenos(page);
+    const ventana = await abrirEntregar(page, 'Jugador Pendiente');
+    await page.waitForTimeout(900);
+    const recorrido = page.evaluate(
+      () =>
+        new Promise<number[]>((listo) => {
+          const vistos: number[] = [];
+          const t0 = performance.now();
+          const casilla = [...document.querySelectorAll('[role=checkbox]')].at(-1)!;
+          const mirar = () => {
+            // Recién creado, avisa con el fotograma ya colocado: es lo que se llega a pintar.
+            const ro = new ResizeObserver(() => {
+              ro.disconnect();
+              vistos.push(casilla.getBoundingClientRect().top);
+            });
+            ro.observe(document.body);
+            if (performance.now() - t0 < 1200) requestAnimationFrame(mirar);
+            else setTimeout(() => listo(vistos), 50);
+          };
+          mirar();
+        }),
+    );
+    await ventana.getByRole('checkbox').click();
+    const vistos = await recorrido;
+    await expect(ventana.getByText('Subir diseño')).toBeVisible();
+    expect(vistos.length).toBeGreaterThan(10);
+    expect(Math.max(...vistos) - Math.min(...vistos)).toBeLessThan(2);
+  });
+
   test('lo devuelto con cambios se abre con la casilla ya marcada', async ({ page }) => {
     const enviado = await abrirDisenos(page);
     await page.getByRole('button', { name: PIE }).click();

@@ -22,10 +22,9 @@ const DROP_BOX = 'h-[210px] w-full rounded-nested';
  * marcarla sale encima el recuadro para subirlo, y sin imagen no se puede entregar. Lo
  * devuelto con cambios llega con ella marcada: lo normal es subir la versión corregida.
  *
- * Todo lo que se mueve es de Mochi: el hueco lo abre `Collapse` y la imagen entra con
- * `Swap`. Al marcar la casilla, se mueve: en el ordenador la ventana se vuelve a centrar, y en
- * el móvil la hoja crece un poco por detrás del hueco. Es de Mochi y se deja así a propósito,
- * hasta que Mario lo vea y decida (estado, pendiente 18, paso 4).
+ * Todo lo que se mueve es de Mochi: el hueco lo abre `Collapse`, la imagen entra con `Swap` y
+ * la ventana crece a la vez que el hueco. Con `pin="bottom"` crece hacia arriba, sin volver a
+ * centrarse: la casilla y «Entregar» se quedan donde estaban (Mario, 2026-12-31).
  */
 export function DeliverDialog({
   open,
@@ -99,6 +98,7 @@ export function DeliverDialog({
       }}
       form={!!file || busy}
       width={440}
+      pin="bottom"
       title={design ? getDesignName(design) : 'Entregar'}
       description={(design && reviewContext(design)) || undefined}
       actions={

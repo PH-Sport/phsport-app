@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { addWeeks, endOfWeek, format, isSameWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Check, ChevronRight, Loader2, RefreshCw, Undo2, Upload, type LucideIcon } from 'lucide-react';
+import { Check, ChevronRight, Loader2, RefreshCw, Undo2 } from 'lucide-react';
 import { Button, PresenceGroup, Tooltip } from 'mochi-ui';
 import { prefersReducedMotion } from 'mochi-ui/motion';
 import { PageTransition } from '@/components/ui/page-transition';
@@ -31,7 +31,7 @@ type Part = 'upcoming' | 'returned' | 'week';
 
 interface DesignerWeekProps {
   view: DesignerWeekData<Design>;
-  /** Si ve Revisión: sale lo devuelto con cambios, y las filas dicen «Subir» y no «Entregar». */
+  /** Si ve Revisión: sale lo devuelto con cambios. */
   review: boolean;
   now: Date;
   week: Date;
@@ -92,18 +92,12 @@ export function DesignerWeek({
       when={when}
       onOpen={onOpen}
       action={
-        review ? (
-          <RowButton label="Subir" icon={Upload} design={design} isMobile={isMobile} onClick={() => onOpen(design.id)} />
-        ) : (
-          <RowButton
-            label="Entregar"
-            icon={Check}
-            design={design}
-            isMobile={isMobile}
-            loading={busy.has(design.id)}
-            onClick={() => onDeliver(design)}
-          />
-        )
+        <DeliverButton
+          design={design}
+          isMobile={isMobile}
+          loading={busy.has(design.id)}
+          onClick={() => onDeliver(design)}
+        />
       }
     />
   );
@@ -174,7 +168,13 @@ export function DesignerWeek({
               <ul className="-mx-2 mt-1">
                 {returned.map((design) => (
                   <li key={design.id}>
-                    <ReturnedRow design={design} isMobile={isMobile} onOpen={onOpen} />
+                    <ReturnedRow
+                      design={design}
+                      isMobile={isMobile}
+                      loading={busy.has(design.id)}
+                      onOpen={onOpen}
+                      onDeliver={onDeliver}
+                    />
                   </li>
                 ))}
               </ul>
@@ -337,38 +337,34 @@ function Empty({ children }: { children: ReactNode }) {
 }
 
 /**
- * La acción de una fila. En el móvil, solo el icono: con la palabra escrita, al nombre del
+ * «Entregar», en su fila. En el móvil, solo el icono: con la palabra escrita, al nombre del
  * jugador le quedaban 57 px y no se leía de quién era cada pieza (F1.7 de la auditoría del
  * 2026-12-02).
  */
-function RowButton({
-  label,
-  icon: Icon,
+function DeliverButton({
   design,
   isMobile,
-  loading = false,
+  loading,
   onClick,
 }: {
-  label: 'Entregar' | 'Subir';
-  icon: LucideIcon;
   design: Design;
   isMobile: boolean;
-  loading?: boolean;
+  loading: boolean;
   onClick: () => void;
 }) {
-  const icon = <Icon className="h-4 w-4" />;
+  const icon = <Check className="h-4 w-4" />;
   return (
     <Button
       variant="surface"
       size={isMobile ? 'md' : 'sm'}
       iconOnly={isMobile}
-      aria-label={isMobile ? `${label}: ${getDesignName(design)}` : undefined}
+      aria-label={isMobile ? `Entregar: ${getDesignName(design)}` : undefined}
       icon={isMobile ? undefined : icon}
       status={loading ? 'loading' : 'idle'}
       loadingLabel="Entregando"
       onClick={onClick}
     >
-      {isMobile ? icon : label}
+      {isMobile ? icon : 'Entregar'}
     </Button>
   );
 }
@@ -378,7 +374,19 @@ function RowButton({
  * pide por diseño (es la misma petición de la ficha, y la deja ya cargada): suelen ser uno
  * o dos. Mientras llega, o si no dieron ninguno, sale la competición, como en las demás.
  */
-function ReturnedRow({ design, isMobile, onOpen }: { design: Design; isMobile: boolean; onOpen: (id: string) => void }) {
+function ReturnedRow({
+  design,
+  isMobile,
+  loading,
+  onOpen,
+  onDeliver,
+}: {
+  design: Design;
+  isMobile: boolean;
+  loading: boolean;
+  onOpen: (id: string) => void;
+  onDeliver: (design: Design) => void;
+}) {
   const { review } = useDesignReview(design.id);
   return (
     <DesignRow
@@ -387,7 +395,7 @@ function ReturnedRow({ design, isMobile, onOpen }: { design: Design; isMobile: b
       meta={changesNote(review?.votes ?? []) ?? undefined}
       onOpen={onOpen}
       action={
-        <RowButton label="Subir" icon={Upload} design={design} isMobile={isMobile} onClick={() => onOpen(design.id)} />
+        <DeliverButton design={design} isMobile={isMobile} loading={loading} onClick={() => onDeliver(design)} />
       }
     />
   );
@@ -456,7 +464,7 @@ function WeekList({
         </div>
       ) : (
         <div className="-mx-2">
-          <DeliveredFold count={delivered.length}>
+          <DeliveredFold designs={delivered}>
             <ul>
               {delivered.map((design) => (
                 <li key={design.id}>{deliveredRow(design)}</li>

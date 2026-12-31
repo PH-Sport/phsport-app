@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { addWeeks, endOfWeek, isSameWeek, startOfWeek, subWeeks } from 'date-fns';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useDesigns } from '@/lib/hooks/use-designs';
-import type { Design, DesignStatus } from '@/lib/types/design';
+import type { Design } from '@/lib/types/design';
 import { buildDesignerWeek, mergeDesigns, type DesignerWeek } from '@/lib/utils/designer-week';
 import { HORIZON_WEEKS, summarizeUpcoming, upcomingLabel } from '@/lib/utils/upcoming-work';
 
@@ -24,8 +24,8 @@ interface UseDesignerWeekReturn {
   weekLoading: boolean;
   weekFailed: boolean;
   refresh: () => void;
-  /** Cambia el estado de un diseño ya guardado en todas las listas, y las vuelve a pedir. */
-  applyStatus: (id: string, status: DesignStatus) => void;
+  /** Pinta en todas las listas un cambio ya guardado, y las vuelve a pedir. */
+  applyChange: (id: string, change: (design: Design) => Design) => void;
 }
 
 /**
@@ -65,10 +65,10 @@ export function useDesignerWeek(week: Date, now: Date): UseDesignerWeekReturn {
   const refresh = useCallback(() => {
     for (const mutate of [mutateOpen, mutateSelected, mutateRecent]) void mutate();
   }, [mutateOpen, mutateSelected, mutateRecent]);
-  const applyStatus = useCallback(
-    (id: string, status: DesignStatus) => {
+  const applyChange = useCallback(
+    (id: string, change: (design: Design) => Design) => {
       for (const mutate of [mutateOpen, mutateSelected, mutateRecent])
-        void mutate((items) => items?.map((d) => (d.id === id ? { ...d, status } : d)));
+        void mutate((items) => items?.map((d) => (d.id === id ? change(d) : d)));
     },
     [mutateOpen, mutateSelected, mutateRecent]
   );
@@ -86,6 +86,6 @@ export function useDesignerWeek(week: Date, now: Date): UseDesignerWeekReturn {
     weekLoading: selected.isLoading,
     weekFailed: !!selected.error && !selected.isLoading,
     refresh,
-    applyStatus,
+    applyChange,
   };
 }

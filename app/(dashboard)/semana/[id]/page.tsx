@@ -141,7 +141,7 @@ function DesignerDetailPage() {
               ) : (
                 <p className="px-3 py-3 text-sm text-muted-foreground">Todo entregado.</p>
               )}
-              <DeliveredFold count={delivered.length}>
+              <DeliveredFold designs={delivered}>
                 <ul>
                   {delivered.map((d) => (
                     <li key={d.id}>

@@ -72,7 +72,7 @@ export function DesignsList({
             <p className="px-4 py-3 text-sm text-muted-foreground md:px-3">Nada pendiente esta semana.</p>
           )}
           <div className="px-1 md:px-0">
-            <DeliveredFold count={delivered.length}>
+            <DeliveredFold designs={delivered}>
               <ul className="-mx-1 md:mx-0">{delivered.map(row)}</ul>
             </DeliveredFold>
           </div>

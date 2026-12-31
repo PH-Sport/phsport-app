@@ -31,12 +31,12 @@ const cardVariants = {
   enter: { opacity: 0, scale: 0.96, y: 12 },
   // Los muelles son los de Mochi: la tarjeta entra como cambia una forma suya
   // (`morph`) y, al soltarla sin decidir, vuelve como algo pequeño que se suelta
-  // (`snappy`, en `dragTransition`).
+  // (`snappy`, en `dragTransition`). Al irse se mueve con `morph` y se apaga con `fadeOut`.
   center: { opacity: 1, scale: 1, y: 0, transition: framerSpring(springs.morph) },
   exit: (direction: SwipeDirection | null) => ({
     x: direction === 'left' ? -520 : direction === 'right' ? 520 : 0,
     opacity: 0,
-    transition: { duration: 0.22 },
+    transition: { x: framerSpring(springs.morph), opacity: framerSpring(springs.fadeOut) },
   }),
 };
 

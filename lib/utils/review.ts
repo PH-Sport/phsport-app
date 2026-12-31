@@ -10,6 +10,11 @@
  * - El motivo de los cambios es opcional.
  * - Subir a revisión cuenta como entregado: el plazo es del diseñador, y lo que
  *   se tarde en revisar no debe contar en su contra.
+ *
+ * Y del 2026-12-31:
+ * - Cualquier diseñador puede entregar sin revisión: sabe qué debe revisarse y qué no.
+ * - Para quien mira hay cuatro estados: Pendiente, En revisión, Cambios pedidos y
+ *   Entregado. Aprobado es Entregado; quién lo aprobó lo cuenta la ficha.
  */
 
 import { getDesignContext, type DesignStatus, type DesignType } from '@/lib/types/design';
@@ -29,7 +34,7 @@ export type ReviewStatus = 'pending' | 'changes' | 'approved';
 export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
   pending: 'En revisión',
   changes: 'Cambios pedidos',
-  approved: 'Aprobado',
+  approved: 'Entregado',
 };
 
 /** El rótulo del estado, también cuando aún no se ha subido nada. */
@@ -40,9 +45,8 @@ export function reviewStatusLabel(status: ReviewStatus | null | undefined): stri
 /**
  * La etiqueta única de estado de la ficha de un diseño (2026-12-01): junta la
  * entrega y la revisión, que antes eran dos pastillas. Los tonos son los de Mochi:
- * cambios en rojo, como en el feed, y aprobado en oscuro como lo entregado. Aprobado
- * iba en el acento hasta la P1.8 de la auditoría de cierre (2026-12-03): el acento
- * queda para el botón principal y lo que pide actuar ya.
+ * cambios en rojo, como en el feed, y entregado en oscuro. El acento queda para el
+ * botón principal y lo que pide actuar ya (P1.8 de la auditoría de cierre, 2026-12-03).
  */
 export type DesignStateVariant = 'surface' | 'solid' | 'accent' | 'danger';
 
@@ -54,9 +58,8 @@ export function designStateBadge(
   if (review === 'changes') return { label: REVIEW_STATUS_LABELS.changes, variant: 'danger' };
   // Devuelto a pendiente a mano: cuenta el trabajo por hacer, aunque estuviera aprobado.
   if (status === 'BACKLOG') return { label: 'Pendiente', variant: 'surface' };
-  if (review === 'approved') return { label: REVIEW_STATUS_LABELS.approved, variant: 'solid' };
   if (review === 'pending') return { label: REVIEW_STATUS_LABELS.pending, variant: 'surface' };
-  return { label: 'Entregado', variant: 'solid' };
+  return { label: REVIEW_STATUS_LABELS.approved, variant: 'solid' };
 }
 
 /**
@@ -83,21 +86,27 @@ export function canReviewFromSheet(input: {
 }
 
 /**
- * La única acción principal de la ficha según el momento (paso 3 de la ficha,
- * 2026-12-01): subir si no hay nada, revisar si te toca, o subir una versión nueva
- * si han pedido cambios. Si no toca nada de eso, no hay acción principal.
+ * Si le queda entregarlo a quien lo diseña: lo pendiente y lo devuelto con cambios, que
+ * sigue constando como entregado.
  */
-export type PrimaryReviewAction = 'upload' | 'review' | 'new_version' | null;
+export function needsDelivery(design: { status: DesignStatus; review_status?: ReviewStatus | null }): boolean {
+  return design.status === 'BACKLOG' || design.review_status === 'changes';
+}
+
+/**
+ * La única acción principal de la ficha según el momento: revisar si te toca, o entregar
+ * si queda por entregar. Si no toca nada de eso, no hay acción principal. Que haga falta
+ * revisión o no, y subir la imagen, se decide en la ventana de entregar (2026-12-31).
+ */
+export type PrimaryReviewAction = 'deliver' | 'review' | null;
 
 export function primaryReviewAction(input: {
-  hasVersion: boolean;
+  designStatus: DesignStatus;
   status: ReviewStatus | null | undefined;
   canReview: boolean;
 }): PrimaryReviewAction {
-  if (!input.hasVersion) return 'upload';
   if (input.canReview) return 'review';
-  if (input.status === 'changes') return 'new_version';
-  return null;
+  return needsDelivery({ status: input.designStatus, review_status: input.status }) ? 'deliver' : null;
 }
 
 export type ReviewRefusal = 'not_pending' | 'stale_version' | 'own_design';
@@ -149,6 +158,38 @@ export function afterUpload(
     reviewed_by: null,
     approved_at: null,
   };
+}
+
+/**
+ * En qué queda la revisión al entregar sin pedirla: lo que esperaba o tenía cambios
+ * pedidos deja de tenerlos, o seguiría en el feed y diría «Cambios pedidos». Lo aprobado
+ * no se toca: ya pasó por ella.
+ */
+export function reviewAfterDelivery(review: ReviewStatus | null | undefined): ReviewStatus | null {
+  return review === 'approved' ? review : null;
+}
+
+/** Lo que cambia en el diseño al entregarlo sin revisión. La fecha, como en `afterUpload`. */
+export function afterDelivery(
+  design: { status: DesignStatus; delivered_at?: string | null; review_status?: ReviewStatus | null },
+  now: Date
+) {
+  return {
+    status: 'DELIVERED' as const,
+    delivered_at:
+      design.status === 'DELIVERED' && design.delivered_at ? design.delivered_at : now.toISOString(),
+    review_status: reviewAfterDelivery(design.review_status),
+  };
+}
+
+/** El diseño con su estado nuevo, para pintarlo sin esperar a la base. */
+export function withStatus<T extends { status: DesignStatus; review_status?: ReviewStatus | null }>(
+  design: T,
+  status: DesignStatus
+): T {
+  return status === 'DELIVERED'
+    ? { ...design, status, review_status: reviewAfterDelivery(design.review_status) }
+    : { ...design, status };
 }
 
 /** Lo que cambia en el diseño cuando una opinión mueve su estado. */

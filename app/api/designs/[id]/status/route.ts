@@ -7,6 +7,8 @@ import {
   unauthorizedResponse,
   notFoundResponse,
 } from '@/lib/api/errors';
+import { DESIGN_STATUS_COPY } from '@/lib/utils/design-status-copy';
+import { afterDelivery } from '@/lib/utils/review';
 
 export async function PATCH(
   request: Request,
@@ -19,7 +21,7 @@ export async function PATCH(
   const rawBody = await request.json().catch(() => ({}));
   const parsed = updateStatusSchema.safeParse(rawBody);
   if (!parsed.success) return validationErrorResponse(parsed.error, reqId);
-  const { status } = parsed.data;
+  const { status, review_seen: reviewSeen } = parsed.data;
 
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -27,7 +29,7 @@ export async function PATCH(
 
   const { data: originalDesign, error: originalError } = await supabase
     .from('designs')
-    .select('designer_id, status')
+    .select('status, delivered_at')
     .eq('id', id)
     .single();
 
@@ -41,13 +43,18 @@ export async function PATCH(
     updateData.delivered_at = null;
   }
 
-  const { data: updated, error: updateError } = await supabase
-    .from('designs')
-    .update(updateData)
-    .eq('id', id)
-    .select()
-    .single();
+  // Entregar sin revisión, desde la ventana de entregar: quita la que hubiera, y solo si sigue
+  // siendo la que se veía. Si entretanto alguien ha subido o revisado, no se borra: se avisa.
+  const skipsReview = status === 'DELIVERED' && reviewSeen !== undefined;
+  if (skipsReview) Object.assign(updateData, afterDelivery({ ...originalDesign, review_status: reviewSeen }, new Date()));
+
+  let query = supabase.from('designs').update(updateData).eq('id', id);
+  if (skipsReview) query = reviewSeen === null ? query.is('review_status', null) : query.eq('review_status', reviewSeen);
+  const { data: updated, error: updateError } = await query.select().maybeSingle();
 
   if (updateError) return internalErrorResponse(updateError, 'status update', reqId);
+  if (!updated) {
+    return NextResponse.json({ error: DESIGN_STATUS_COPY.changed }, { status: 409 });
+  }
   return NextResponse.json(updated);
 }

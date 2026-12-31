@@ -9,6 +9,7 @@ export const DESIGN_STATUS_COPY = {
   undo: 'Deshacer',
   backToPending: 'Vuelve a pendiente',
   failed: 'No se ha podido cambiar el estado',
+  changed: 'Este diseño ha cambiado mientras tanto. Míralo otra vez.',
   undoFailed: 'No se ha podido deshacer',
 } as const;
 

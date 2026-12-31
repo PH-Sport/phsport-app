@@ -6,7 +6,7 @@ import { Collapse } from '@/components/ui/collapse';
 import { Turn } from '@/components/ui/turn';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { formatDeadline, getUrgency } from '@/lib/utils/deadline';
-import { getDesignName } from '@/lib/utils/design-list';
+import { deliveredLabel, getDesignName } from '@/lib/utils/design-list';
 import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 
@@ -40,6 +40,7 @@ export function DesignRow({
   action?: ReactNode;
 }) {
   const delivered = design.status === 'DELIVERED' && !returned;
+  const inReview = delivered && design.review_status === 'pending';
   const urgency = getUrgency(design.deadline_at, design.status === 'DELIVERED');
   const pressing = urgency === 'h24' || urgency === 'overdue';
   const heading = getDesignName(design);
@@ -53,9 +54,9 @@ export function DesignRow({
         onClick={() => onOpen(design.id)}
         className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-nested px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {/* El punto dice la prisa (ámbar, rojo) o que ya está entregado (verde). */}
+        {/* El punto dice la prisa (ámbar, rojo) o que ya está entregado (verde). En revisión, gris. */}
         <span className="flex w-2 shrink-0 justify-center">
-          {delivered ? (
+          {delivered && !inReview ? (
             <span aria-hidden className="h-2 w-2 rounded-full bg-status-success" />
           ) : urgency ? (
             <UrgencyDot level={urgency} />
@@ -104,26 +105,25 @@ function rowState(design: Design): { label: string; tone: string } | null {
   if (design.review_status === 'changes') return { label: 'Cambios pedidos', tone: 'text-destructive' };
   if (design.status === 'BACKLOG') return null;
   if (design.review_status === 'pending') return { label: 'En revisión', tone: 'text-muted-foreground' };
-  if (design.review_status === 'approved') return { label: 'Aprobado', tone: 'text-foreground' };
   return { label: 'Entregado', tone: 'text-status-success' };
 }
 
 /**
- * Los entregados, plegados en una línea al pie de la lista: casi la mitad de las
- * filas de una semana son trabajo ya hecho y tapaban lo que queda. Se despliegan
- * con un toque.
+ * Lo ya hecho, entregado o en revisión, plegado en una línea al pie de la lista: casi la
+ * mitad de las filas de una semana son trabajo ya hecho y tapaban lo que queda. Se
+ * despliegan con un toque.
  */
 export function DeliveredFold({
-  count,
+  designs,
   children,
   defaultOpen = false,
 }: {
-  count: number;
+  designs: readonly Design[];
   children: ReactNode;
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  if (count === 0) return null;
+  if (designs.length === 0) return null;
   return (
     <div>
       <button
@@ -135,7 +135,7 @@ export function DeliveredFold({
         <Turn open={open} from={-90} to={0}>
           <ChevronDown className="h-4 w-4" />
         </Turn>
-        {count} entregado{count !== 1 ? 's' : ''}
+        {deliveredLabel(designs)}
       </button>
       <Collapse open={open}>{children}</Collapse>
     </div>

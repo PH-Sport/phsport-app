@@ -10,15 +10,15 @@
  * - la imagen en grande, si ya hay versión (se toca para verla entera);
  * - una tarjeta con el diseñador (un solo control) y los detalles;
  * - otra con la revisión;
- * - una sola acción principal abajo, según el momento. Si aún no se ha subido nada,
- *   «Entregar sin subir» va a su lado, a la vista (decisión 2: subir es lo principal).
- *   Mientras Revisión no sea para el equipo (`access.review`), la acción es «Entregar».
+ * - una sola acción principal abajo, según el momento: «Entregar», que abre su ventana
+ *   (`dialogs/deliver-dialog.tsx`), o «Revisar». Mientras Revisión no sea para el equipo
+ *   (`access.review`), «Entregar» entrega sin abrir nada.
  * El «⋯» y cerrar van arriba a la derecha; lo raro (editar, Drive, otra versión,
  * volver a pendiente, eliminar) está en el «⋯».
  *
  * Todo lo que abre encima es también de Mochi (el zoom de la imagen y las preguntas),
- * porque dos capas de sistemas distintos se pelean por el foco. Editar no se abre
- * encima: la ficha se aparta mientras se edita y vuelve al terminar. Datos vía
+ * porque dos capas de sistemas distintos se pelean por el foco. Editar y entregar no se
+ * abren encima: la ficha se aparta y vuelve al terminar. Datos vía
  * useDesign (SWR), mutaciones optimistas con rollback.
  *
  * Se pinta de entrada con el diseño de la lista desde la que se abre (`knownDesign`), que
@@ -71,12 +71,12 @@ import { cn } from '@/lib/utils';
 import type { Design } from '@/lib/types/design';
 import { getDesignContext } from '@/lib/types/design';
 import { mergeDesigns } from '@/lib/utils/designer-week';
-import { designStateBadge } from '@/lib/utils/review';
+import { designStateBadge, needsDelivery, withStatus } from '@/lib/utils/review';
 import { formatDeadlineInPhrase, getUrgency } from '@/lib/utils/deadline';
 import { getDesignName } from '@/lib/utils/design-list';
 import { UrgencyDot } from '@/components/ui/urgency-dot';
 import { Surface } from '@/components/ui/surface';
-import { CreateDesignDialog } from '@/components/features/designs/design-windows';
+import { CreateDesignDialog, DeliverDialog } from '@/components/features/designs/design-windows';
 import {
   DesignReviewHero,
   DesignReviewSection,
@@ -113,6 +113,7 @@ export function DesignDetailSheet({
   onDesignUpdated,
 }: DesignDetailSheetProps) {
   const [editing, setEditing] = useState(false);
+  const [delivering, setDelivering] = useState(false);
   // Al abrir, el foco va al contenido y no al primer botón: si no, «Cerrar» salía
   // con su anillo de foco cada vez, sin haber tocado el teclado.
   const contentRef = useRef<HTMLDivElement>(null);
@@ -221,19 +222,27 @@ export function DesignDetailSheet({
     confirm,
     write: async (target, newStatus) => {
       setUpdating(true);
+      const skipsReview = access.review && newStatus === 'DELIVERED';
+      const next = skipsReview ? withStatus(target, newStatus) : { ...target, status: newStatus };
       try {
         await mutate(
           async () => {
-            await patchDesignStatus(target.id, newStatus);
-            return { ...target, status: newStatus };
+            await patchDesignStatus(target.id, newStatus, skipsReview ? (target.review_status ?? null) : undefined);
+            return next;
           },
           {
-            optimisticData: { ...target, status: newStatus },
+            optimisticData: next,
             rollbackOnError: true,
             revalidate: true,
           }
         );
         onDesignUpdated?.();
+        void reviewActions.refresh();
+      } catch (err) {
+        // Puede haber cambiado entretanto: que se vea cómo está.
+        refreshAll();
+        void reviewActions.refresh();
+        throw err;
       } finally {
         setUpdating(false);
       }
@@ -313,7 +322,10 @@ export function DesignDetailSheet({
   // ya enseña cómo está.
   const deliver = async () => {
     const target = await confirmed();
-    if (target?.status === 'BACKLOG') await statusActions.deliver(target);
+    if (!target) return;
+    if (access.review) {
+      if (needsDelivery(target)) setDelivering(true);
+    } else if (target.status === 'BACKLOG') await statusActions.deliver(target);
   };
   const backToPending = async () => {
     const target = await confirmed();
@@ -325,6 +337,7 @@ export function DesignDetailSheet({
   const reviewActions = useDesignReviewActions({
     designId: access.review ? (design?.id ?? null) : null,
     designerId: design?.designer_id,
+    designStatus: design?.status,
     knownStatus: design?.review_status,
     onChanged: () => {
       // Subir lo da por entregado: la ficha y la lista de fuera lo tienen que ver.
@@ -333,24 +346,13 @@ export function DesignDetailSheet({
     },
   });
 
-  const deliverOnly = !access.review && design?.status === 'BACKLOG';
+  const canDeliver = access.review ? reviewActions.primary === 'deliver' : design?.status === 'BACKLOG';
 
   const primaryButton = !design ? null : reviewActions.primary === 'review' ? (
     <LinkButton as={Link} href={`/revision?d=${design.id}`} variant="accent" fullWidth>
       Revisar
     </LinkButton>
-  ) : reviewActions.primary ? (
-    <Button
-      variant="accent"
-      fullWidth
-      icon={<Upload className="h-4 w-4" />}
-      status={reviewActions.uploading ? 'loading' : 'idle'}
-      loadingLabel="Subiendo"
-      onClick={reviewActions.pickFile}
-    >
-      {reviewActions.primary === 'upload' ? 'Subir a revisión' : 'Subir versión nueva'}
-    </Button>
-  ) : deliverOnly ? (
+  ) : canDeliver ? (
     <Button
       variant="accent"
       fullWidth
@@ -362,16 +364,13 @@ export function DesignDetailSheet({
     </Button>
   ) : null;
 
-  // Decisión 2 (2026-12-01): mientras no se ha subido nada, subir es lo principal y
-  // entregar sin subir va al lado, a la vista. Con versión, entregar ya no tiene
-  // sentido como botón (subir lo da por entregado) y vive en el «⋯».
-  const deliverAside = design?.status === 'BACKLOG' && reviewActions.primary === 'upload';
-  // Subir otra versión cuando no es lo que toca (ya está en revisión o aprobada):
-  // pasa poco, así que va al «⋯».
-  const uploadInMenu = !!reviewActions.latest && reviewActions.primary !== 'new_version';
+  // Subir otra versión, o pedir revisión de algo ya entregado: pasa poco, así que va al «⋯».
+  const uploadInMenu = !!reviewActions.review && design?.status === 'DELIVERED' && !canDeliver;
 
   const state = design ? designStateBadge(design.status, design.review_status) : null;
   const late = urgency === 'overdue';
+  // Se dice aquí y no en las listas, y sin señalar a nadie: puede hacerlo cualquiera.
+  const unreviewed = access.review && design?.status === 'DELIVERED' && !design.review_status;
 
   // Lo que dice el selector cuando no hay a quién marcar. Con la cuenta borrada queda el
   // nombre, como en la lista (F1.15).
@@ -415,19 +414,20 @@ export function DesignDetailSheet({
           ? [
               {
                 id: 'version',
-                label: 'Subir otra versión',
+                label: reviewActions.latest ? 'Subir otra versión' : 'Subir a revisión',
                 icon: <Upload className="h-4 w-4" />,
                 disabled: reviewActions.uploading,
                 onSelect: reviewActions.pickFile,
               },
             ]
           : []),
-        ...(design.status === 'BACKLOG' && !deliverAside && !deliverOnly
+        // A quien le toca revisarlo también puede entregarlo, si alguien lo devolvió a pendiente.
+        ...(design.status === 'BACKLOG' && reviewActions.primary === 'review'
           ? [
               { type: 'separator' as const },
               {
                 id: 'entregar',
-                label: 'Entregar sin subir',
+                label: 'Entregar',
                 icon: <CheckCircle2 className="h-4 w-4" />,
                 disabled: updating,
                 onSelect: () => void deliver(),
@@ -474,26 +474,15 @@ export function DesignDetailSheet({
         loading={!showButton}
         skeleton={<DesignDetailActionSkeleton />}
       >
-        <div className="flex w-full items-center gap-2.5">
-          {deliverAside && (
-            <Button
-              variant="surface"
-              disabled={updating}
-              onClick={() => void deliver()}
-            >
-              Entregar sin subir
-            </Button>
-          )}
-          <div className="min-w-0 flex-1">{primaryButton}</div>
-        </div>
+        {primaryButton}
       </PageTransition>
     ) : undefined;
 
   return (
     <>
       <Dialog
-        // Mientras se edita, la ficha se aparta (no se apila otra ventana encima).
-        open={open && !editing}
+        // Mientras se edita o se entrega, la ficha se aparta (no se apila otra ventana encima).
+        open={open && !editing && !delivering}
         onOpenChange={onOpenChange}
         width={480}
         title={
@@ -586,6 +575,7 @@ export function DesignDetailSheet({
                     >
                       {late ? 'Atrasado · ' : 'Entrega '}
                       {formatDeadlineInPhrase(new Date(design.deadline_at))}
+                      {unreviewed && ' · sin revisar'}
                     </span>
                   </span>
                 </div>
@@ -651,6 +641,18 @@ export function DesignDetailSheet({
           onOpenChange={setEditing}
           onDesignCreated={handleEditComplete}
           design={design}
+        />
+      )}
+      {access.review && (
+        <DeliverDialog
+          open={delivering}
+          onOpenChange={setDelivering}
+          design={design ?? null}
+          onDeliver={statusActions.deliver}
+          onUploaded={() => {
+            void reviewActions.refresh();
+            refreshAll();
+          }}
         />
       )}
     </>

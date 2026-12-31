@@ -6,6 +6,9 @@ import {
   primaryReviewAction,
   designStateBadge,
   afterDecision,
+  afterDelivery,
+  needsDelivery,
+  withStatus,
   afterUpload,
   decideReview,
   downloadName,
@@ -99,6 +102,38 @@ describe('afterUpload', () => {
   });
   it('un entregado sin fecha la recibe ahora', () => {
     expect(afterUpload({ status: 'DELIVERED' }, now).delivered_at).toBe('2026-12-01T10:00:00.000Z');
+  });
+});
+
+describe('entregar sin revisión', () => {
+  const now = new Date('2026-12-31T10:00:00Z');
+  it('lo pendiente queda entregado ahora y sin nada que revisar', () => {
+    expect(afterDelivery({ status: 'BACKLOG', delivered_at: null, review_status: null }, now)).toEqual({
+      status: 'DELIVERED',
+      delivered_at: '2026-12-31T10:00:00.000Z',
+      review_status: null,
+    });
+  });
+  it('lo devuelto deja de tener cambios pedidos y conserva su primera entrega', () => {
+    const r = afterDelivery(
+      { status: 'DELIVERED', delivered_at: '2026-12-28T09:00:00.000Z', review_status: 'changes' },
+      now
+    );
+    expect(r).toEqual({ status: 'DELIVERED', delivered_at: '2026-12-28T09:00:00.000Z', review_status: null });
+  });
+  it('lo que esperaba revisión sale del feed, y lo aprobado sigue aprobado', () => {
+    expect(afterDelivery({ status: 'BACKLOG', review_status: 'pending' }, now).review_status).toBeNull();
+    expect(afterDelivery({ status: 'BACKLOG', review_status: 'approved' }, now).review_status).toBe('approved');
+  });
+  it('en pantalla se ve lo mismo, y volver a pendiente no toca la revisión', () => {
+    const design = { id: 'a', status: 'DELIVERED' as const, review_status: 'changes' as const };
+    expect(withStatus(design, 'DELIVERED')).toEqual({ id: 'a', status: 'DELIVERED', review_status: null });
+    expect(withStatus(design, 'BACKLOG')).toEqual({ id: 'a', status: 'BACKLOG', review_status: 'changes' });
+  });
+  it('queda por entregar lo pendiente y lo devuelto', () => {
+    expect(needsDelivery({ status: 'BACKLOG' })).toBe(true);
+    expect(needsDelivery({ status: 'DELIVERED', review_status: 'changes' })).toBe(true);
+    expect(needsDelivery({ status: 'DELIVERED', review_status: 'pending' })).toBe(false);
   });
 });
 
@@ -238,9 +273,9 @@ describe('etiqueta de estado de la ficha', () => {
     expect(designStateBadge('DELIVERED', null)).toEqual({ label: 'Entregado', variant: 'solid' });
   });
 
-  it('con revisión: en revisión, aprobado o cambios pedidos', () => {
+  it('con revisión: en revisión o cambios pedidos, y lo aprobado es entregado', () => {
     expect(designStateBadge('DELIVERED', 'pending')).toEqual({ label: 'En revisión', variant: 'surface' });
-    expect(designStateBadge('DELIVERED', 'approved')).toEqual({ label: 'Aprobado', variant: 'solid' });
+    expect(designStateBadge('DELIVERED', 'approved')).toEqual({ label: 'Entregado', variant: 'solid' });
     expect(designStateBadge('DELIVERED', 'changes')).toEqual({ label: 'Cambios pedidos', variant: 'danger' });
   });
 
@@ -255,21 +290,22 @@ describe('etiqueta de estado de la ficha', () => {
 });
 
 describe('acción principal de la ficha', () => {
-  it('sin nada subido, subir', () => {
-    expect(primaryReviewAction({ hasVersion: false, status: null, canReview: false })).toBe('upload');
+  it('lo pendiente se entrega, se haya subido algo o no', () => {
+    expect(primaryReviewAction({ designStatus: 'BACKLOG', status: null, canReview: false })).toBe('deliver');
+    expect(primaryReviewAction({ designStatus: 'BACKLOG', status: 'approved', canReview: false })).toBe('deliver');
+  });
+
+  it('lo devuelto con cambios también, aunque conste como entregado', () => {
+    expect(primaryReviewAction({ designStatus: 'DELIVERED', status: 'changes', canReview: false })).toBe('deliver');
   });
 
   it('si te toca opinar, revisar', () => {
-    expect(primaryReviewAction({ hasVersion: true, status: 'pending', canReview: true })).toBe('review');
+    expect(primaryReviewAction({ designStatus: 'DELIVERED', status: 'pending', canReview: true })).toBe('review');
   });
 
-  it('con cambios pedidos, una versión nueva', () => {
-    expect(primaryReviewAction({ hasVersion: true, status: 'changes', canReview: false })).toBe('new_version');
-  });
-
-  it('en revisión sin que te toque, o aprobado, ninguna', () => {
-    expect(primaryReviewAction({ hasVersion: true, status: 'pending', canReview: false })).toBeNull();
-    expect(primaryReviewAction({ hasVersion: true, status: 'approved', canReview: false })).toBeNull();
+  it('entregado, con revisión o sin ella, ninguna', () => {
+    for (const status of [null, 'pending', 'approved'] as const)
+      expect(primaryReviewAction({ designStatus: 'DELIVERED', status, canReview: false })).toBeNull();
   });
 });
 

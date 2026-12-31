@@ -1,6 +1,7 @@
 # Estado del proyecto y traspaso
 
-> **Actualizado:** 2026-12-31. **Mario ha decidido cómo cierra Revisión** (pendiente 18, paso 4), sin hacer. Antes, 2026-12-30: **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
+> **Actualizado:** 2026-12-31. **«Entregar» abre su ventana, con «Necesita revisión»** (pendiente 18, paso 4), en staging y solo para la cuenta
+> de desarrollador; falta que Mario vea cómo se mueve en el ordenador. Antes, 2026-12-30: **Todo lo que había en staging está en producción** (`2ea078f`): los puntos 7 a 13 de
 > diciembre. Lo que más abajo dice «en staging» de esas fechas ya ha salido. Lo último: **la barra de desplazamiento ya no mueve nada en el
 > Mercado** (§13 de diciembre). Solo en staging: el selector Clubes | Jugadores ya no salta al crecer el botón de añadir (§13). Ese mismo día: **al cambiar de sección, la pantalla entra con un fundido corto, y las siluetas de
 > carga también** (§12), con **Mochi 0.9.0**. Antes, 2026-12-29: **lo que solo se mueve, gira o se funde va ya a los fotogramas de la
@@ -2125,11 +2126,11 @@ semana son una sola pantalla en `/mi-semana`, que es adonde llevan los avisos ya
 `/inicio` redirige. Qué sale en cada sitio se decide en `lib/utils/designer-week.ts`.
 
 - **Con Revisión escondida** son dos cifras y «Entregar». Al abrirla
-  (`REVIEW_OPEN_TO_TEAM`) salen solas la tercera cifra, «Te han pedido cambios» y «Subir».
-- **«Subir» abre la ficha:** hoy solo se sube desde ahí.
+  (`REVIEW_OPEN_TO_TEAM`) salen solas la tercera cifra y «Te han pedido cambios», y «Entregar» abre su
+  ventana (2026-12-31, pendiente 18, paso 4).
 - **«Vencen en 48 h» no cuenta lo atrasado**; si lo hay y nada vence hoy, lo avisa en rojo.
 - **Lo devuelto** se busca en las últimas 8 semanas. Más antiguo no saldría.
-- **Faltan** Drive y la casilla «Necesita revisión», a la espera de la cuenta de Google.
+- **Falta** Drive, a la espera de la cuenta de Google.
 
 **Entrada y contraseña** (P3.5 y P3.6; `8448ead`, `3ab5cee`, `075be29`). Entrar, recuperar,
 contraseña nueva e invitación van en una columna, sin el panel oscuro. Un enlace caducado lo
@@ -3527,22 +3528,31 @@ Primera versión en código (§9 de noviembre). Lo que falta, por orden:
    desaparecían. Comprobado en el navegador: siete votos seguidos y ni una
    escritura hacia la base. Pregunta abierta: si hace falta carrusel o vídeo.
 
-   **Decidido por Mario el 2026-12-31, sin hacer:**
+   **Decidido por Mario el 2026-12-31 y construido ese día** (en staging; el equipo no lo ve hasta el paso 6):
+   - **Entregar pregunta si necesita revisión.** Cualquier diseñador puede entregar sin ella: sabe qué debe
+     revisarse. La ventana (`dialogs/deliver-dialog.tsx`), desde la Semana o la ficha, trae la casilla «Necesita
+     revisión» **sin marcar** y «Entregar», y nada más. Al marcarla sale **encima** el recuadro «Subir diseño», y
+     sin imagen no se puede entregar. Lo devuelto con cambios se abre con la casilla ya marcada. Sustituye al
+     «un solo Subir» de la P1.2.
+   - **Cuatro estados a la vista:** Pendiente, En revisión, Cambios pedidos y Entregado. Lo aprobado se lee
+     «Entregado»; en la base sigue siendo `approved`. En revisión ya no está entre los pendientes del diseñador. Al
+     pie de las listas, «1 en revisión · 2 entregados», y la ficha dice «sin revisar» si se entregó sin ella.
+   - **Entregar sin revisión quita la que hubiera** (`afterDelivery`), menos si está aprobada: si no, lo devuelto
+     seguiría diciendo «Cambios pedidos». No avisa a nadie. La app manda la revisión que se veía (`review_seen`), y
+     si entretanto ha cambiado, el servidor no la borra y lo dice. «Deshacer» sale solo si deja todo como estaba.
+   - **Sin arreglar a propósito, para que Mario lo vea y decida: al marcar la casilla, se mueve.** En el
+     ordenador la ventana de Mochi se vuelve a centrar y la casilla acaba 123 px más abajo. En el móvil acaba
+     donde estaba, pero por el camino baja unos 116 px y vuelve. Parece la misma causa: el hueco lo abre un
+     muelle (`Collapse`) y la ventana lo sigue con otro (`Dialog`), que va por detrás. El arreglo sería de Mochi.
+     Dónde verlo: Diseños → un diseño pendiente → «Entregar» → la casilla.
+   - **Para probar la Semana del diseñador con Revisión** hay que compilar una copia con
+     `REVIEW_OPEN_TO_TEAM = true`: la cuenta de desarrollador tiene cara de gestor y, con el rol de prueba
+     Diseñador, no ve Revisión.
+   - La ficha tiene su prueba, con datos inventados y sin escribir en la base: `e2e/entregar.spec.ts`.
+
+   **Decidido el 2026-12-31, sin hacer:**
    - **Izan y Lluís también aprueban.** Hoy solo aprueba el rol Gestor.
-   - **Subir deja el diseño «En revisión», no «Entregado».** Al diseñador le cuenta como trabajo hecho: sale de
-     sus pendientes, con un aviso discreto de que está en revisión. «Subir sin revisar» (la casilla «Necesita
-     revisión» desmarcada, P1.2) lo deja «Entregado» directamente, y **puede hacerlo cualquier diseñador**: son
-     ellos quienes saben qué debe revisarse. No cambia la base: los avisos salen al pasar a «En revisión». Cómo se ve en cada pantalla se está afinando
-     con él; pide que sea acotado y no abrume.
-   - **El botón de la Semana es «Entregar», no «Subir»:** no todos los diseños se suben. Abre una ventana con la casilla
-     «Necesita revisión» **sin marcar** y «Entregar», y nada más. Al marcarla sale **encima** el recuadro discontinuo
-     «Subir diseño»: la ventana crece hacia arriba y ni la casilla ni el botón se mueven, tampoco en el ordenador,
-     donde va centrada. No se puede entregar hasta subirlo. Lo devuelto con cambios vuelve con la casilla ya marcada (propuesto).
-     Sustituye al «un solo Subir», con la casilla marcada de serie, de la P1.2. **Sin decidir:** lo que se entrega sin
-     revisar no pasa por la app, así que tampoco llegaría solo a Drive.
-   - **Propuesto, en la demo, a la espera de su visto bueno:** cuatro estados (Pendiente, En revisión, Cambios
-     pedidos, Entregado; «Aprobado» desaparece) y, al pie de la Semana, «1 en revisión · 2 entregados».
-     La demo, privada de Mario y con datos inventados: https://claude.ai/artifact/KTqRdsQVG4nexouzvAQsMz
+   - **Sin decidir:** lo que se entrega sin revisar no pasa por la app, así que tampoco llegaría solo a Drive.
    - **La imagen se borra de la app a los 14 días; de Drive, nunca** (de momento). Ojo: la copia en Drive aún no
      existe (paso 7). Borrar antes de tenerla perdería los originales.
 5. **Llega a producción con el merge** (pendiente 11), porque usa el sistema de

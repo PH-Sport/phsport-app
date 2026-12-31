@@ -81,6 +81,8 @@ export const updateDesignSchema = z
 export const updateStatusSchema = z
   .object({
     status: z.enum(DESIGN_STATUS_VALUES),
+    /** La revisión que veía quien entrega sin ella, para quitarla solo si sigue siendo esa. */
+    review_seen: z.enum(['pending', 'changes', 'approved']).nullable().optional(),
   })
   .strict();
 

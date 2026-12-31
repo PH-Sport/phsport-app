@@ -8,7 +8,7 @@ import { DashboardPage } from '@/components/ui/dashboard-page';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DesignerWeek } from '@/components/features/dashboard/designer-week';
 import { CreateDesignButton } from '@/components/features/designs/dialogs/create-design-button';
-import { DesignDetailSheet } from '@/components/features/designs/design-windows';
+import { DeliverDialog, DesignDetailSheet } from '@/components/features/designs/design-windows';
 import { InstallNotice } from '@/components/pwa/install-prompt';
 import { MyWeekSkeleton } from '@/components/skeletons/my-week-skeleton';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -17,7 +17,9 @@ import { useDesignSheet } from '@/lib/hooks/use-design-sheet';
 import { patchDesignStatus, useDesignStatusChange } from '@/lib/hooks/use-design-status';
 import { useDesignerWeek } from '@/lib/hooks/use-designer-week';
 import { useNow } from '@/lib/hooks/use-now';
+import type { Design } from '@/lib/types/design';
 import { viewModeFor } from '@/lib/utils/access';
+import { withStatus } from '@/lib/utils/review';
 
 /**
  * «Semana» para quien diseña, que es también su pantalla de entrada. La dirección sigue
@@ -62,14 +64,33 @@ function MyWeek() {
     write: async (design, next) => {
       setBusy((ids) => new Set(ids).add(design.id));
       try {
-        await patchDesignStatus(design.id, next);
-        data.applyStatus(design.id, next);
+        if (access.review && next === 'DELIVERED') {
+          await patchDesignStatus(design.id, next, design.review_status ?? null);
+          data.applyChange(design.id, (d) => withStatus(d, next));
+        } else {
+          await patchDesignStatus(design.id, next);
+          data.applyChange(design.id, (d) => ({ ...d, status: next }));
+        }
+      } catch (err) {
+        // Puede haber cambiado entretanto: que se vea cómo está.
+        data.refresh();
+        throw err;
       } finally {
         setBusy((ids) => new Set([...ids].filter((id) => id !== design.id)));
       }
     },
     onUndone: data.refresh,
   });
+
+  // Con Revisión, entregar abre su ventana, que pregunta si la necesita. El diseño se queda
+  // puesto al cerrarla, para que no se vacíe mientras se va.
+  const [delivering, setDelivering] = useState<Design | null>(null);
+  const [deliverOpen, setDeliverOpen] = useState(false);
+  const deliver = (design: Design) => {
+    if (!access.review) return void statusActions.deliver(design);
+    setDelivering(design);
+    setDeliverOpen(true);
+  };
 
   return (
     <DashboardPage
@@ -100,7 +121,7 @@ function MyWeek() {
           onRetry={data.refresh}
           busy={busy}
           onOpen={sheet.openDesign}
-          onDeliver={(design) => void statusActions.deliver(design)}
+          onDeliver={deliver}
           onBackToPending={(design) => void statusActions.backToPending(design)}
         />
       )}
@@ -123,6 +144,18 @@ function MyWeek() {
         onOpenChange={sheet.onOpenChange}
         onDesignUpdated={data.refresh}
       />
+
+      {access.review && (
+        <DeliverDialog
+          open={deliverOpen}
+          onOpenChange={setDeliverOpen}
+          design={delivering}
+          onDeliver={statusActions.deliver}
+          onUploaded={(design) =>
+            data.applyChange(design.id, (d) => ({ ...d, status: 'DELIVERED', review_status: 'pending' }))
+          }
+        />
+      )}
 
       {/* «Instala PHSPORT», una sola vez y en la pantalla de entrada (P2.3); el sitio fijo es Ajustes. */}
       <InstallNotice />

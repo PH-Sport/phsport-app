@@ -227,7 +227,7 @@ y en el pendiente 19, e Isma ha usado el Mercado sin ayuda.
 1. Mario lo prueba en su iPhone, desde staging.
 2. ~~Mario decide si Izan y Lluís cierran revisiones, si subir cuenta como entregado y
    cuándo se borran las imágenes.~~ Decidido el 2026-12-31 (pendiente 18 del estado, paso 4);
-   falta afinar cómo se ve y construirlo.
+   construido ese día, en staging. Falta que Mario decida si la casilla puede moverse al marcarla.
 3. Se enseña al equipo con la demostración y se recoge qué cambiar.
 4. Se abre al equipo: `REVIEW_OPEN_TO_TEAM` y los avisos, a la vez. Lo segundo es una
    migración y pide el «sí» de Mario.

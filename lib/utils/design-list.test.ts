@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designSearchTerm, getDesignName, splitByDelivery, designCountLabel, SEARCH_LIMIT } from './design-list';
+import { deliveredLabel, designSearchTerm, getDesignName, splitByDelivery, designCountLabel, SEARCH_LIMIT } from './design-list';
 
 const d = (id: string, status: 'BACKLOG' | 'DELIVERED', deadline_at: string) => ({ id, status, deadline_at });
 
@@ -19,6 +19,20 @@ describe('splitByDelivery', () => {
     const list = [d('b', 'BACKLOG', '2026-12-05T00:00:00Z'), d('a', 'BACKLOG', '2026-12-01T00:00:00Z')];
     splitByDelivery(list);
     expect(list.map((p) => p.id)).toEqual(['b', 'a']);
+  });
+});
+
+describe('deliveredLabel', () => {
+  const of = (...states: ('pending' | 'approved' | 'changes' | null)[]) => deliveredLabel(states.map((review_status) => ({ review_status })));
+  it('dice cuánto espera revisión y cuánto está entregado', () => {
+    expect(of('pending', 'approved', null)).toBe('1 en revisión · 2 entregados');
+  });
+  it('lo devuelto con cambios no cuenta como entregado', () => {
+    expect(of('changes', null)).toBe('1 con cambios · 1 entregado');
+  });
+  it('lo que no hay no se nombra', () => {
+    expect(of(null)).toBe('1 entregado');
+    expect(of('pending', 'pending')).toBe('2 en revisión');
   });
 });
 

@@ -13,26 +13,35 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
 import { useDesignReview } from '@/lib/hooks/use-design-review';
 import { uploadDesignVersion } from '@/lib/hooks/review-actions';
-import { ACCEPTED_MIME_TYPES, canReviewFromSheet, primaryReviewAction, type ReviewStatus } from '@/lib/utils/review';
+import type { DesignStatus } from '@/lib/types/design';
+import {
+  ACCEPTED_MIME_TYPES,
+  canReviewFromSheet,
+  needsDelivery,
+  primaryReviewAction,
+  type ReviewStatus,
+} from '@/lib/utils/review';
 import { ReviewImage } from './review-image';
 import { ReviewZoomDialog } from './review-zoom-dialog';
 import { VoteList } from './vote-list';
 
 /**
- * La revisión de un diseño para su ficha: subir la imagen (o una versión nueva
- * tras pedir cambios), saber si te toca revisarla y cuál es la acción principal.
- * La ficha lo usa una vez y reparte: la acción principal va a su pie, la imagen a
- * `DesignReviewHero`, la versión y los votos a `DesignReviewSection`, y subir otra
- * versión (cuando no es lo principal) a su «⋯». Es el único sitio desde el que se sube.
+ * La revisión de un diseño para su ficha: saber si te toca revisarla, cuál es la acción
+ * principal y subir otra versión de lo ya entregado. La ficha lo usa una vez y reparte:
+ * la acción principal va a su pie, la imagen a `DesignReviewHero`, la versión y los votos
+ * a `DesignReviewSection`, y subir a su «⋯». Lo que queda por entregar se sube desde la
+ * ventana de entregar (`deliver-dialog.tsx`).
  */
 export function useDesignReviewActions({
   designId,
   designerId,
+  designStatus,
   knownStatus,
   onChanged,
 }: {
   designId: string | null;
   designerId?: string | null;
+  designStatus?: DesignStatus;
   /** El estado que consta en el propio diseño, que se sabe antes que la revisión. */
   knownStatus?: ReviewStatus | null;
   /** Tras subir: la ficha y las listas tienen que enterarse de que ya está entregado. */
@@ -45,26 +54,34 @@ export function useDesignReviewActions({
 
   const status = review?.review_status ?? null;
   const latest = review?.versions[0] ?? null;
+  // Qué toca hacer lo dice el propio diseño, que cambia al momento al entregar; la revisión
+  // se vuelve a pedir y tarda algo más.
+  const own = knownStatus ?? null;
   const canReview = canReviewFromSheet({
-    status,
+    status: own,
     hasVersion: !!latest,
     userId: user?.id,
     designerId,
     uploadedBy: latest?.uploaded_by,
     voterIds: (review?.votes ?? []).map((v) => v.reviewer_id),
   });
-  // Mientras carga no se propone nada: «Subir» saldría un instante y cambiaría.
-  const primary = isLoading || !review ? null : primaryReviewAction({ hasVersion: !!latest, status, canReview });
+  // Mientras carga algo que espera revisión no se propone nada: puede que te toque revisarlo,
+  // y «Entregar» saldría un instante y cambiaría.
+  const waiting = own === 'pending' && isLoading;
+  const primary =
+    !designId || !designStatus || waiting ? null : primaryReviewAction({ designStatus, status: own, canReview });
 
-  // Mientras carga, qué va a haber, para guardarle el sitio: sin estado no se ha subido
-  // nada y toca subir; con él, hay imagen y puede tocar revisarla o subir otra.
+  // Mientras carga, qué va a haber, para guardarle el sitio: con estado hay imagen, y puede
+  // tocar revisarla.
   const expects =
     designId && isLoading
       ? {
           version: !!knownStatus,
           approved: knownStatus === 'approved',
           changes: knownStatus === 'changes',
-          action: knownStatus === 'pending' ? !!user && designerId !== user.id : knownStatus !== 'approved',
+          action:
+            (!!designStatus && needsDelivery({ status: designStatus, review_status: knownStatus })) ||
+            (knownStatus === 'pending' && !!user && designerId !== user.id),
         }
       : null;
 
@@ -104,6 +121,7 @@ export function useDesignReviewActions({
     uploading,
     pickFile: () => inputRef.current?.click(),
     fileInput,
+    refresh: () => mutate(),
   };
 }
 
@@ -115,7 +133,7 @@ const HERO_BOX = 'aspect-[4/5] max-h-[46vh] w-full rounded-nested';
 /**
  * La imagen de la última versión, en grande: es lo que se revisa, así que manda en
  * la ficha (fase C del plan de Mochi, 2026-12-01). Se toca para verla a tamaño
- * completo. Sin versión todavía no se pinta nada: la acción de abajo ya dice «Subir».
+ * completo. Sin versión no se pinta nada.
  */
 export function DesignReviewHero({ designTitle, actions }: { designTitle: string; actions: DesignReviewActions }) {
   const { latest, expects } = actions;

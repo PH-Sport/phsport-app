@@ -4,6 +4,8 @@
  * enseñan la misma fila, los pendientes primero y los entregados plegados al pie.
  */
 
+import type { ReviewStatus } from './review';
+
 interface Listable {
   status: 'BACKLOG' | 'DELIVERED';
   deadline_at: string;
@@ -22,6 +24,21 @@ export function splitByDelivery<T extends Listable>(designs: readonly T[]): { pe
   const delivered: T[] = [];
   for (const d of designs) (d.status === 'DELIVERED' ? delivered : pending).push(d);
   return { pending: pending.sort(byDeadline), delivered: delivered.sort(byDeadline) };
+}
+
+/** El pie de una lista, con lo ya hecho: «1 en revisión · 2 entregados». */
+export function deliveredLabel(delivered: ReadonlyArray<{ review_status?: ReviewStatus | null }>): string {
+  const count = (status: ReviewStatus) => delivered.filter((d) => d.review_status === status).length;
+  const returned = count('changes');
+  const inReview = count('pending');
+  const done = delivered.length - returned - inReview;
+  return [
+    returned > 0 && `${returned} con cambios`,
+    inReview > 0 && `${inReview} en revisión`,
+    done > 0 && `${done} entregado${done !== 1 ? 's' : ''}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /**
